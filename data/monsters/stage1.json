@@ -1,0 +1,38 @@
+[
+	{
+		"id": "slime",
+		"name": "Schleim",
+		"color": "#3fa7c9",
+		"element": "water",
+		"stat_scaling": { "str": 0.6, "int": 0.3, "dex": 0.5, "vit": 0.8, "agi": 0.4 },
+		"hp_multiplier": 0.8,
+		"attack": { "name": "Schleimklatscher", "stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "water" },
+		"xp": 4,
+		"class_xp": 3,
+		"loot": [ { "item": "burnt_wand", "chance": 0.1 } ]
+	},
+	{
+		"id": "wolf",
+		"name": "Wolf",
+		"color": "#8a8a8a",
+		"element": "wind",
+		"stat_scaling": { "str": 0.8, "int": 0.2, "dex": 0.7, "vit": 0.6, "agi": 1.0 },
+		"hp_multiplier": 0.7,
+		"attack": { "name": "Biss", "stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical" },
+		"xp": 5,
+		"class_xp": 4,
+		"loot": [ { "item": "old_sword", "chance": 0.1 } ]
+	},
+	{
+		"id": "goblin_archer",
+		"name": "Goblin-Schütze",
+		"color": "#7a9a2a",
+		"element": "earth",
+		"stat_scaling": { "str": 0.5, "int": 0.3, "dex": 0.8, "vit": 0.6, "agi": 0.7 },
+		"hp_multiplier": 0.7,
+		"attack": { "name": "Pfeil", "stat": "dex", "power": 0.9, "range": [2, 4], "damage_type": "physical", "element": "physical" },
+		"xp": 6,
+		"class_xp": 5,
+		"loot": [ { "item": "crooked_bow", "chance": 0.08 }, { "item": "normal_bow", "chance": 0.05 } ]
+	}
+]

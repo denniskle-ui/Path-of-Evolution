@@ -1,0 +1,65 @@
+class_name CombatantFactory
+extends RefCounted
+## Turns characters and monsters into plain combat units (Dictionaries) for the simulator.
+## Characters and monsters end up in the same format.
+
+
+static func _attack_from(data: Dictionary, fallback_name: String) -> Dictionary:
+	var a: Dictionary = data if not data.is_empty() else DB.bal("combat/unarmed_attack", {})
+	var r: Array = a.get("range", [1, 1])
+	return {
+		"id": "attack", "name": a.get("name", fallback_name), "kind": "active",
+		"damage_type": a.get("damage_type", "physical"), "element": a.get("element", "physical"),
+		"scaling": {"stat": a.get("stat", "str"), "base": float(a.get("power", 1.0)), "per_level": 0.0},
+		"range": [int(r[0]), int(r[1])], "area": "single", "cooldown": 0,
+	}
+
+
+static func from_character(c: CharacterData) -> Dictionary:
+	var cls: Dictionary = DB.get_entry("classes", c.active_class_id)
+	var item: Dictionary = DB.get_entry("items", c.weapon_id)
+	var stats := StatCalculator.compute_stats(c.level(), c.affinity, cls.get("stat_scaling", {}), c.class_level(), item.get("stat_bonus", {}))
+	var crit_bonus := float(item.get("crit_chance", 0.0))
+	for p in LearningSystem.active_passives(c):
+		var eff: Dictionary = LearningSystem.skill_data(p).get("effect", {})
+		if eff.has("crit_chance"):
+			var lvl := LearningSystem.skill_level(c, p) if c.is_learned(p) else 1
+			crit_bonus += StatCalculator.skill_multiplier(eff.crit_chance, lvl)
+	var slots := []
+	var limit := int(cls.get("active_slots", 5))
+	for slot in c.active_slots():
+		if slots.size() >= limit:
+			break
+		var skill_id: String = slot.get("skill", "")
+		if skill_id == "" or not LearningSystem.can_use(c, skill_id):
+			continue
+		slots.append({
+			"skill": LearningSystem.skill_data(skill_id),
+			"level": LearningSystem.skill_level(c, skill_id) if c.is_learned(skill_id) else 1,
+			"condition": slot.get("condition", "always"),
+			"value": float(slot.get("value", 0)),
+			"target": slot.get("target", "nearest"),
+		})
+	var attack_name: String = item.get("name", "Angriff")
+	return {
+		"name": c.display_name, "char_id": c.id, "label": c.display_name.substr(0, 1),
+		"color": cls.get("color", "#4a7bd0"), "element": "neutral",
+		"stats": stats, "hp": stats.hp, "max_hp": stats.hp,
+		"weapon_type": item.get("weapon_type", ""), "crit_bonus": crit_bonus,
+		"basic": _attack_from(item.get("attack", {}), attack_name), "slots": slots,
+	}
+
+
+static func from_monster(monster_id: String, level: int) -> Dictionary:
+	var m: Dictionary = DB.get_entry("monsters", monster_id)
+	var stats := StatCalculator.compute_stats(level, {}, m.get("stat_scaling", {}), 1, {}, float(m.get("hp_multiplier", 1.0)))
+	var slots := []
+	for skill_id in m.get("skills", []):
+		slots.append({"skill": LearningSystem.skill_data(skill_id), "level": 1, "condition": "always", "value": 0.0, "target": "nearest"})
+	return {
+		"name": "%s Lv%d" % [m.get("name", monster_id), level], "monster_id": monster_id, "level": level,
+		"label": String(m.get("name", "?")).substr(0, 1), "color": m.get("color", "#c04040"),
+		"element": m.get("element", "neutral"), "stats": stats, "hp": stats.hp, "max_hp": stats.hp,
+		"weapon_type": "", "crit_bonus": 0.0,
+		"basic": _attack_from(m.get("attack", {}), "Angriff"), "slots": slots,
+	}

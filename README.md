@@ -7,19 +7,35 @@ Engine: **Godot 4.8** (2D, Renderer „Compatibility“), Ziele: **Web** (Vercel
 
 1. [Godot 4.8](https://godotengine.org/download) installieren (Standard-Version, nicht .NET).
 2. In Godot „Importieren“ → `project.godot` aus diesem Ordner wählen.
-3. F5 startet den Platzhalter-Startbildschirm.
+3. F5 startet den Prototyp (Tabs Team / Jagd / Hilfe).
+
+## Prototyp Stufe 1: was drin ist
+
+- 3 Charaktere (Aron, Mira, Lysa), 3 Klassen (Krieger, Magier, Bogenschütze), freier Klassenwechsel
+- Skills lernen über Waffen: nutzbar solange ausgerüstet, nach X Einsätzen dauerhaft gelernt; Skillstufen steigen durch Einsatz
+- Passive Präzision lernt man über kritische Treffer mit dem Krummen Bogen
+- Fusion: Hieb + Feuerball → Feuerhieb (Krieger), Starker Schuss + Feuerball → Feuerschuss (Bogenschütze); Grund-Skills merken sich ihre Stufe
+- Autobattle auf 10×7-Kachelfeld, 5 aktive Slots mit Bedingung + Zielwahl, Abklingzeiten, kein Mana, kein Friendly Fire
+- Stats = Grundwert(Charakterstufe) × Affinität × Klassen-Skalierung (+ Klassenstufen-Bonus) + Waffe
+- 2 Gebiete (Grünwald, Steinhügel), 3 Monster mit Element und Beute, Spielstand wird automatisch gespeichert
+
+## Zahlen ändern ohne Code
+
+Alle Werte liegen in `data/` (Details: [data/README.md](data/README.md)). Datei auf GitHub öffnen → Stift-Symbol → Zahl ändern → „Commit changes“.
+Nach dem Merge auf `main` baut die Pipeline automatisch die Web-Version neu.
 
 Tests lokal: `godot --headless --path . -s res://tests/run_tests.gd`
 
 ## Ordnerstruktur
 
 ```
-data/                 Spielinhalte als JSON (Klassen, Skills, Fusionen, Items, Traits, Inherent)
+data/                 Spielinhalte als JSON (Klassen, Skills, Fusionen, Items, Monster, Gebiete, ...)
+data/balance.json     alle Stellschrauben (Formeln, Kurven, Elemente, Start-Inventar)
 src/core/data/        DataRegistry: lädt data/ (Autoload)
 src/core/character/   CharacterData: Zustand eines Charakters
 src/core/stats/       StatCalculator: alle Formeln an einer Stelle
 src/core/learning/    LearningSystem: Skill-XP, Lernen, Fusion
-src/core/combat/      CombatSimulator + BattleLog: headless Autobattler
+src/core/combat/      CombatSimulator, BattleRules (Bedingungen/Ziele), CombatantFactory, BattleLog
 src/presentation/     Szenen und UI (spielt BattleLogs nur ab)
 src/meta/             GameState, Missionen, Weltkarte, Speichern
 assets/               Sprites, Tilesets, Fonts, Audio

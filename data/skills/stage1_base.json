@@ -4,40 +4,51 @@
 		"name": "Hieb",
 		"kind": "active",
 		"skill_tier": "base",
+		"damage_type": "physical",
 		"element": "physical",
 		"requires_weapon": ["one_hand_sword"],
 		"scaling": { "stat": "str", "base": 1.10, "per_level": 0.05 },
-		"range": { "min": 1, "max": 1 },
-		"area": "single"
+		"range": [1, 1],
+		"area": "single",
+		"cooldown": 2,
+		"learn": { "type": "use", "count": 10 }
 	},
 	{
 		"id": "fireball",
 		"name": "Feuerball",
 		"kind": "active",
 		"skill_tier": "base",
+		"damage_type": "magic",
 		"element": "fire",
 		"requires_weapon": [],
 		"scaling": { "stat": "int", "base": 1.10, "per_level": 0.05 },
-		"range": { "min": 1, "max": 4 },
-		"area": "square_3x3"
+		"range": [1, 4],
+		"area": "square_3x3",
+		"cooldown": 3,
+		"learn": { "type": "use", "count": 10 }
 	},
 	{
 		"id": "power_shot",
 		"name": "Starker Schuss",
 		"kind": "active",
 		"skill_tier": "base",
+		"damage_type": "physical",
 		"element": "physical",
 		"requires_weapon": ["bow"],
 		"scaling": { "stat": "dex", "base": 1.10, "per_level": 0.05 },
-		"range": { "min": 3, "max": 5 },
-		"area": "single"
+		"range": [3, 5],
+		"area": "single",
+		"cooldown": 2,
+		"learn": { "type": "use", "count": 10 }
 	},
 	{
 		"id": "precision",
 		"name": "Präzision",
 		"kind": "passive",
 		"skill_tier": "base",
-		"unlock_condition": { "type": "crit_count", "weapon_type": "bow", "count": 25 },
-		"effect": { "crit_chance_bonus": 0.05 }
+		"description": "Mehr kritische Treffer.",
+		"requires_weapon": [],
+		"learn": { "type": "crit", "weapon_type": "bow", "count": 8 },
+		"effect": { "crit_chance": { "base": 0.05, "per_level": 0.01 } }
 	}
 ]

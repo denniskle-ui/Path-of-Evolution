@@ -1,19 +1,170 @@
 class_name LearningSystem
 extends RefCounted
-## Learning & fusion module: skill XP from item use, learning thresholds,
-## skill levels and fusions. Rules only, operates on CharacterData.
-## Stage 1 placeholder: interfaces only, logic follows once the rules are final.
+## Learning & fusion module: which skills a character may use, learning via item use,
+## skill XP/levels and fusions. Rules only, operates on CharacterData.
+##
+## Rules (Stage 1):
+## - An equipped weapon grants its `teaches` skills temporarily (usable before learned).
+## - Each battle use of a granted, unlearned skill adds learning progress; at the skill's
+##   learn count it is learned permanently. Passives with learn type "crit" count critical
+##   hits with the given weapon type instead.
+## - Learned skills gain XP per use; level from XP, cost per level depends on skill tier.
+## - Fusion (active class must match the recipe): both inputs are consumed (unlearned, XP kept),
+##   the result gets fusion_xp_inherit x both input XP. Relearning restores the old level.
 
 
-## Called per combat use of a skill granted by an equipped item.
-static func add_skill_use(_character: CharacterData, _skill_id: String, _efficiency: float = 1.0) -> void:
-	pass # TODO: XP gain, learning threshold, level-ups. Offline uses lower efficiency.
+static func skill_data(skill_id: String) -> Dictionary:
+	return DB.get_entry("skills", skill_id)
 
 
-## Returns the fusion recipe id for two skills and a class, or "" if none exists.
-static func find_fusion(skill_a: String, skill_b: String, class_id: String) -> String:
-	for recipe in DataRegistry.get_all("fusions"):
-		var inputs: Array = recipe.get("inputs", [])
-		if inputs.has(skill_a) and inputs.has(skill_b) and recipe.get("class_bound", "") == class_id:
-			return recipe.id
-	return ""
+static func skill_level(c: CharacterData, skill_id: String) -> int:
+	var tier: String = skill_data(skill_id).get("skill_tier", "base")
+	return StatCalculator.skill_level_info(int(c.skill_state(skill_id).xp), tier).level
+
+
+static func weapon_type(c: CharacterData) -> String:
+	return DB.get_entry("items", c.weapon_id).get("weapon_type", "")
+
+
+static func granted_skill_ids(c: CharacterData) -> Array:
+	return DB.get_entry("items", c.weapon_id).get("teaches", [])
+
+
+## True if the skill may be used right now (learned or granted by the weapon,
+## class binding matches, weapon requirement met).
+static func can_use(c: CharacterData, skill_id: String) -> bool:
+	var s := skill_data(skill_id)
+	if s.is_empty():
+		return false
+	if not (c.is_learned(skill_id) or granted_skill_ids(c).has(skill_id)):
+		return false
+	var bound: String = s.get("class_bound", "")
+	if bound != "" and bound != c.active_class_id:
+		return false
+	var req: Array = s.get("requires_weapon", [])
+	return req.is_empty() or req.has(weapon_type(c))
+
+
+static func usable_skills(c: CharacterData, kind: String) -> Array:
+	var result := []
+	for s in DB.get_all("skills"):
+		if s.get("kind", "") == kind and can_use(c, s.id):
+			result.append(s.id)
+	return result
+
+
+## Passives that are equipped and usable; drops ones that became unusable.
+static func active_passives(c: CharacterData) -> Array:
+	var limit := int(DB.get_entry("classes", c.active_class_id).get("passive_slots", 5))
+	var result := []
+	for p in c.passives:
+		if can_use(c, p) and result.size() < limit:
+			result.append(p)
+	return result
+
+
+## Applies one battle's usage counters. efficiency < 1 for offline hunts (later).
+## usage = { "uses": { skill_id: n }, "crits": { weapon_type: n } }
+## Returns human readable messages (German, for the UI).
+static func apply_usage(c: CharacterData, usage: Dictionary, efficiency: float = 1.0) -> Array:
+	var messages := []
+	var xp_per_use := float(DB.bal("learning/xp_per_use", 1))
+	var uses: Dictionary = usage.get("uses", {})
+	for skill_id in uses:
+		messages.append_array(_progress(c, skill_id, int(uses[skill_id]), xp_per_use, efficiency))
+	var crits: Dictionary = usage.get("crits", {})
+	for wt in crits:
+		for s in DB.get_all("skills"):
+			var learn: Dictionary = s.get("learn", {})
+			if learn.get("type", "") != "crit" or learn.get("weapon_type", "") != wt:
+				continue
+			# Learning needs the granting weapon; XP needs the passive equipped.
+			if c.is_learned(s.id) and not c.passives.has(s.id):
+				continue
+			if not can_use(c, s.id):
+				continue
+			messages.append_array(_progress(c, s.id, int(crits[wt]), xp_per_use, efficiency))
+	return messages
+
+
+static func _progress(c: CharacterData, skill_id: String, count: int, xp_per_use: float, efficiency: float) -> Array:
+	var messages := []
+	var s := skill_data(skill_id)
+	if s.is_empty() or count <= 0:
+		return messages
+	var state := c.skill_state(skill_id)
+	if state.learned:
+		var before := skill_level(c, skill_id)
+		state.xp += maxi(1, roundi(count * xp_per_use * efficiency))
+		var after := skill_level(c, skill_id)
+		if after > before:
+			messages.append("%s: %s erreicht Stufe %d" % [c.display_name, s.name, after])
+	elif granted_skill_ids(c).has(skill_id):
+		var needed := int(s.get("learn", {}).get("count", 10))
+		state.progress = mini(needed, int(state.progress) + maxi(1, roundi(count * efficiency)))
+		if state.progress >= needed:
+			state.learned = true
+			state.progress = 0
+			if s.get("kind", "") == "passive" and not c.passives.has(skill_id):
+				c.passives.append(skill_id)
+			var lvl := skill_level(c, skill_id)
+			var suffix := " (erinnert sich an Stufe %d)" % lvl if lvl > 1 else ""
+			messages.append("%s hat %s gelernt!%s" % [c.display_name, s.name, suffix])
+	return messages
+
+
+## Learning progress 0..count for an unlearned skill.
+static func learn_progress(c: CharacterData, skill_id: String) -> Vector2i:
+	var needed := int(skill_data(skill_id).get("learn", {}).get("count", 10))
+	return Vector2i(int(c.skill_state(skill_id).progress), needed)
+
+
+## Recipes the character can fuse right now (active class matches, both inputs learned).
+## Both directions are stored as separate recipes; one entry per result is returned.
+static func available_fusions(c: CharacterData) -> Array:
+	var result := []
+	var seen := {}
+	for r in DB.get_all("fusions"):
+		if r.get("class", "") != c.active_class_id or seen.has(r.result):
+			continue
+		var ok := true
+		for input_id in r.inputs:
+			ok = ok and c.is_learned(input_id)
+		if ok:
+			result.append(r)
+			seen[r.result] = true
+	return result
+
+
+static func fuse(c: CharacterData, recipe_id: String) -> String:
+	var r: Dictionary = DB.get_entry("fusions", recipe_id)
+	if r.is_empty() or not available_fusions(c).any(func(x): return x.result == r.result):
+		return ""
+	var ratio := float(DB.bal("learning/fusion_xp_inherit", 0.5))
+	var gained := 0
+	for input_id in r.inputs:
+		var st := c.skill_state(input_id)
+		gained += roundi(int(st.xp) * ratio)
+		st.learned = false
+		st.progress = 0
+		c.passives.erase(input_id)
+	var result_state := c.skill_state(r.result)
+	result_state.learned = true
+	result_state.xp = int(result_state.xp) + gained
+	var names := []
+	for input_id in r.inputs:
+		names.append(skill_data(input_id).name)
+	return "%s + %s → %s (Stufe %d)" % [names[0], names[1], skill_data(r.result).name, skill_level(c, r.result)]
+
+
+## Discovery hints: recipes where the character knows (or once knew) at least one input.
+static func fusion_hints(c: CharacterData) -> Array:
+	var result := []
+	for r in DB.get_all("fusions"):
+		var known := false
+		for input_id in r.inputs:
+			known = known or c.is_learned(input_id) or int(c.skill_state(input_id).xp) > 0
+		var hint: String = r.get("hint", "")
+		if known and hint != "" and not result.has(hint) and not c.is_learned(r.result):
+			result.append(hint)
+	return result
