@@ -1,0 +1,200 @@
+{
+	"_info": "Ebenen aus dem LPC-Generator (github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator). Neue Ebene: Eintrag ergänzen, tools/lpc_import.py erneut ausführen. z = Zeichenreihenfolge (klein = hinten). recolor = Farbton verschieben (hue -180..180, sat/val Faktoren).",
+	"layers": [
+		{
+			"id": "body_male",
+			"src": "body/bodies/male/walk.png",
+			"z": 0
+		},
+		{
+			"id": "body_female",
+			"src": "body/bodies/female/walk.png",
+			"z": 0
+		},
+		{
+			"id": "head_male",
+			"src": "head/heads/human/male/walk.png",
+			"z": 30
+		},
+		{
+			"id": "head_female",
+			"src": "head/heads/human/female/walk.png",
+			"z": 30
+		},
+		{
+			"id": "hair_plain_brown",
+			"src": "hair/plain/adult/walk.png",
+			"z": 40,
+			"recolor": {
+				"hue": 5,
+				"sat": 0.75,
+				"val": 0.55
+			}
+		},
+		{
+			"id": "hair_plain_blonde",
+			"src": "hair/plain/adult/walk.png",
+			"z": 40,
+			"recolor": {
+				"hue": 25,
+				"sat": 0.6,
+				"val": 1.15
+			}
+		},
+		{
+			"id": "hair_ponytail_bg_black",
+			"src": "hair/ponytail/adult/bg/walk.png",
+			"z": -20,
+			"recolor": {
+				"hue": 200,
+				"sat": 0.35,
+				"val": 0.35
+			}
+		},
+		{
+			"id": "hair_ponytail_fg_black",
+			"src": "hair/ponytail/adult/fg/walk.png",
+			"z": 40,
+			"recolor": {
+				"hue": 200,
+				"sat": 0.35,
+				"val": 0.35
+			}
+		},
+		{
+			"id": "plate_torso_male",
+			"src": "torso/armour/plate/male/walk.png",
+			"z": 20
+		},
+		{
+			"id": "plate_torso_female",
+			"src": "torso/armour/plate/female/walk.png",
+			"z": 20
+		},
+		{
+			"id": "plate_legs_male",
+			"src": "legs/armour/plate/male/walk.png",
+			"z": 10
+		},
+		{
+			"id": "plate_legs_female",
+			"src": "legs/armour/plate/thin/walk.png",
+			"z": 10
+		},
+		{
+			"id": "plate_feet_male",
+			"src": "feet/armour/plate/male/walk.png",
+			"z": 15
+		},
+		{
+			"id": "plate_feet_female",
+			"src": "feet/armour/plate/thin/walk.png",
+			"z": 15
+		},
+		{
+			"id": "robe_blue_female",
+			"src": "torso/clothes/robe/female/walk/blue.png",
+			"z": 20
+		},
+		{
+			"id": "wizard_hat_blue",
+			"src": "hat/magic/wizard/base/adult/walk/blue.png",
+			"z": 50
+		},
+		{
+			"id": "leather_torso_male",
+			"src": "torso/armour/leather/male/walk.png",
+			"z": 20
+		},
+		{
+			"id": "leather_torso_female",
+			"src": "torso/armour/leather/female/walk.png",
+			"z": 20
+		},
+		{
+			"id": "tunic_blue_male",
+			"src": "torso/armour/leather/male/walk.png",
+			"z": 20,
+			"recolor": {
+				"hue": 190,
+				"sat": 1.0,
+				"val": 0.8
+			}
+		},
+		{
+			"id": "pants_male",
+			"src": "legs/pants/male/walk.png",
+			"z": 10
+		},
+		{
+			"id": "pants_female",
+			"src": "legs/pants/thin/walk.png",
+			"z": 10
+		},
+		{
+			"id": "boots_male",
+			"src": "feet/boots/basic/male/walk.png",
+			"z": 15,
+			"recolor": {
+				"hue": 20,
+				"sat": 1.0,
+				"val": 0.5
+			}
+		},
+		{
+			"id": "boots_female",
+			"src": "feet/boots/basic/thin/walk.png",
+			"z": 15,
+			"recolor": {
+				"hue": 20,
+				"sat": 1.0,
+				"val": 0.5
+			}
+		},
+		{
+			"id": "quiver",
+			"src": "quiver/walk/quiver.png",
+			"z": -10
+		},
+		{
+			"id": "sword_bg",
+			"src": "weapon/sword/arming/universal/bg/walk/steel.png",
+			"z": -30
+		},
+		{
+			"id": "sword_fg",
+			"src": "weapon/sword/arming/universal/fg/walk/steel.png",
+			"z": 60
+		},
+		{
+			"id": "wand_bg",
+			"src": "weapon/magic/simple/background/walk/simple.png",
+			"z": -30
+		},
+		{
+			"id": "wand_fg",
+			"src": "weapon/magic/simple/foreground/walk/simple.png",
+			"z": 60
+		},
+		{
+			"id": "bow_bg",
+			"src": "weapon/ranged/bow/normal/walk/background/normal.png",
+			"z": -30
+		},
+		{
+			"id": "bow_fg",
+			"src": "weapon/ranged/bow/normal/walk/foreground/normal.png",
+			"z": 60
+		},
+		{
+			"id": "recurve_bg",
+			"src": "weapon/ranged/bow/recurve/walk/background/recurve.png",
+			"z": -30
+		},
+		{
+			"id": "recurve_fg",
+			"src": "weapon/ranged/bow/recurve/walk/foreground/recurve.png",
+			"z": 60
+		}
+	]
+}

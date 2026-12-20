@@ -23,7 +23,11 @@ const HELP := """[b]So testest du den Prototyp[/b]
 • data/classes/: Klassen-Skalierung, erlaubte Waffen, Start-Slots
 • data/items/, data/monsters/, data/areas/, data/characters/, data/fusions/
 
-Der Spielstand wird automatisch im Browser gespeichert. „Neues Spiel“ im Tab Team setzt ihn zurück."""
+Der Spielstand wird automatisch im Browser gespeichert. „Neues Spiel“ im Tab Team setzt ihn zurück.
+
+[b]Grafiken[/b]: Figuren aus dem Liberated Pixel Cup (LPC) Character Generator, Lizenzen CC-BY-SA 3.0 / OGA-BY 3.0 / GPL 3.0.
+Autoren: {AUTHORS}
+Details pro Datei: data/credits/lpc.json"""
 
 
 func _ready() -> void:
@@ -50,7 +54,13 @@ func _ready() -> void:
 	help.bbcode_enabled = true
 	help.add_theme_font_size_override("normal_font_size", 7)
 	help.add_theme_font_size_override("bold_font_size", 7)
-	help.text = HELP
+	var authors := {}
+	for entry in DataRegistry.get_all("credits"):
+		for a in entry.get("authors", []):
+			authors[a] = true
+	var names := authors.keys()
+	names.sort()
+	help.text = HELP.replace("{AUTHORS}", ", ".join(names))
 	tabs.add_child(help)
 	tabs.current_tab = 1
 

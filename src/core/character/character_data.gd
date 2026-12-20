@@ -5,6 +5,9 @@ extends Resource
 
 var id: String = ""
 var display_name: String = ""
+## Look: body type ("male"/"female") and hair sprite layer ids. Outfit comes from the class, weapon from the item.
+var body: String = "male"
+var hair: Array = []
 ## Total character XP; level is derived (StatCalculator.character_level_info).
 var xp: int = 0
 var active_class_id: String = ""
@@ -56,7 +59,7 @@ func active_slots() -> Array:
 
 func to_dict() -> Dictionary:
 	return {
-		"id": id, "name": display_name, "xp": xp, "class": active_class_id, "class_xp": class_xp,
+		"id": id, "name": display_name, "body": body, "hair": hair, "xp": xp, "class": active_class_id, "class_xp": class_xp,
 		"affinity": affinity, "skills": skills, "weapon": weapon_id, "slots_by_class": slots_by_class,
 		"passives": passives, "trait": personality_trait_id, "inherent": inherent_ids,
 	}
@@ -66,6 +69,9 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	var c := CharacterData.new()
 	c.id = d.get("id", "")
 	c.display_name = d.get("name", c.id)
+	var template := DB.get_entry("characters", c.id)
+	c.body = d.get("body", template.get("body", "male"))
+	c.hair = d.get("hair", template.get("hair", [])).duplicate()
 	c.xp = int(d.get("xp", 0))
 	c.active_class_id = d.get("class", "")
 	c.affinity = d.get("affinity", {}).duplicate()
