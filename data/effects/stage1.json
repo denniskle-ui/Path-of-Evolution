@@ -1,0 +1,10 @@
+[
+	{ "id": "arrow", "kind": "projectile", "shape": "arrow", "color": "#e8d8b0", "size": 7, "speed": 18, "arc": 6 },
+	{ "id": "power_arrow", "kind": "projectile", "shape": "arrow", "color": "#ffffff", "size": 9, "speed": 24, "arc": 2, "trail": "#ffffff" },
+	{ "id": "fire_arrow", "kind": "projectile", "shape": "arrow", "color": "#ffb040", "size": 9, "speed": 20, "arc": 4, "trail": "#ff7020" },
+	{ "id": "magic_bolt", "kind": "projectile", "shape": "orb", "color": "#9fe8ff", "size": 2.5, "speed": 12, "arc": 0, "trail": "#5fb8ff" },
+	{ "id": "fireball", "kind": "projectile", "shape": "orb", "color": "#ffb040", "size": 4.5, "speed": 9, "arc": 10, "trail": "#ff5010" },
+	{ "id": "fire_burst", "kind": "burst", "color": "#ff9030", "color2": "#ffe070", "particles": 14, "radius": 14, "duration": 0.45 },
+	{ "id": "slash_spark", "kind": "burst", "color": "#ffffff", "color2": "#c0d8ff", "particles": 6, "radius": 7, "duration": 0.2 },
+	{ "id": "magic_spark", "kind": "burst", "color": "#9fe8ff", "color2": "#ffffff", "particles": 8, "radius": 8, "duration": 0.3 }
+]

@@ -12,6 +12,7 @@ static func _attack_from(data: Dictionary, fallback_name: String) -> Dictionary:
 		"damage_type": a.get("damage_type", "physical"), "element": a.get("element", "physical"),
 		"scaling": {"stat": a.get("stat", "str"), "base": float(a.get("power", 1.0)), "per_level": 0.0},
 		"range": [int(r[0]), int(r[1])], "area": "single", "cooldown": 0,
+		"anim": a.get("anim", ""), "projectile": a.get("projectile", ""), "impact": a.get("impact", ""),
 	}
 
 

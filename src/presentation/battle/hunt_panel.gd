@@ -70,6 +70,7 @@ func _button(parent: Control, text: String, cb: Callable) -> Button:
 func _cycle_speed() -> void:
 	_speed_idx = (_speed_idx + 1) % SPEEDS.size()
 	_speed_btn.text = "Tempo %dx" % int(SPEEDS[_speed_idx])
+	_view.time_scale = SPEEDS[_speed_idx]
 
 
 func _replaying() -> bool:
@@ -159,8 +160,11 @@ func _run_instant() -> void:
 			if not (m.begins_with("Sieg") or m.begins_with("+") or m.begins_with("Niederlage") or m.begins_with("Unentschieden")):
 				notable.append(m)
 	_view.setup(last.events[0])
+	_view.skip_fx = true
 	for e in last.events:
 		_view.apply_event(e)
+	_view.skip_fx = false
+	_view.clear_fx()
 	_log.clear()
 	_log.append_text("[b]10 Kämpfe sofort:[/b] %d Siege, %d Niederlagen/Unentschieden\n" % [wins, 10 - wins])
 	for m in notable:

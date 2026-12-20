@@ -11,6 +11,8 @@
 		"range": [1, 1],
 		"area": "single",
 		"cooldown": 2,
+		"anim": "slash",
+		"impact": "slash_spark",
 		"learn": { "type": "use", "count": 10 }
 	},
 	{
@@ -25,6 +27,9 @@
 		"range": [1, 4],
 		"area": "square_3x3",
 		"cooldown": 3,
+		"anim": "spellcast",
+		"projectile": "fireball",
+		"impact": "fire_burst",
 		"learn": { "type": "use", "count": 10 }
 	},
 	{
@@ -39,6 +44,8 @@
 		"range": [3, 5],
 		"area": "single",
 		"cooldown": 2,
+		"anim": "shoot",
+		"projectile": "power_arrow",
 		"learn": { "type": "use", "count": 10 }
 	},
 	{

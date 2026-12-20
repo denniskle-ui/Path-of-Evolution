@@ -1,5 +1,5 @@
 {
-	"_info": "Ebenen aus dem LPC-Generator (github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator). Neue Ebene: Eintrag ergänzen, tools/lpc_import.py erneut ausführen. z = Zeichenreihenfolge (klein = hinten). recolor = Farbton verschieben (hue -180..180, sat/val Faktoren).",
+	"_info": "Ebenen aus dem LPC-Generator (github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator). Neue Ebene: Eintrag ergänzen, tools/lpc_import.py erneut ausführen. z = Zeichenreihenfolge (klein = hinten). recolor = Farbton verschieben (hue -180..180, sat/val Faktoren). anims: Quellen je Animation (slash, thrust, shoot, spellcast, hurt); fehlende werden aus dem walk-Pfad abgeleitet (walk -> Animationsname), sonst wird die Standpose verwendet.",
 	"layers": [
 		{
 			"id": "body_male",
@@ -159,12 +159,20 @@
 		{
 			"id": "sword_bg",
 			"src": "weapon/sword/arming/universal/bg/walk/steel.png",
-			"z": -30
+			"z": -30,
+			"anims": {
+				"slash": "weapon/sword/arming/attack_slash/bg/steel.png",
+				"hurt": "weapon/sword/arming/universal/bg/hurt/steel.png"
+			}
 		},
 		{
 			"id": "sword_fg",
 			"src": "weapon/sword/arming/universal/fg/walk/steel.png",
-			"z": 60
+			"z": 60,
+			"anims": {
+				"slash": "weapon/sword/arming/attack_slash/fg/steel.png",
+				"hurt": "weapon/sword/arming/universal/fg/hurt/steel.png"
+			}
 		},
 		{
 			"id": "wand_bg",
@@ -179,22 +187,38 @@
 		{
 			"id": "bow_bg",
 			"src": "weapon/ranged/bow/normal/walk/background/normal.png",
-			"z": -30
+			"z": -30,
+			"anims": {
+				"shoot": "weapon/ranged/bow/normal/universal/background/shoot/normal.png",
+				"hurt": "weapon/ranged/bow/normal/universal/background/hurt/normal.png"
+			}
 		},
 		{
 			"id": "bow_fg",
 			"src": "weapon/ranged/bow/normal/walk/foreground/normal.png",
-			"z": 60
+			"z": 60,
+			"anims": {
+				"shoot": "weapon/ranged/bow/normal/universal/foreground/shoot/normal.png",
+				"hurt": "weapon/ranged/bow/normal/universal/foreground/hurt/normal.png"
+			}
 		},
 		{
 			"id": "recurve_bg",
 			"src": "weapon/ranged/bow/recurve/walk/background/recurve.png",
-			"z": -30
+			"z": -30,
+			"anims": {
+				"shoot": "weapon/ranged/bow/recurve/universal/background/shoot/recurve.png",
+				"hurt": "weapon/ranged/bow/recurve/universal/background/hurt/recurve.png"
+			}
 		},
 		{
 			"id": "recurve_fg",
 			"src": "weapon/ranged/bow/recurve/walk/foreground/recurve.png",
-			"z": 60
+			"z": 60,
+			"anims": {
+				"shoot": "weapon/ranged/bow/recurve/universal/foreground/shoot/recurve.png",
+				"hurt": "weapon/ranged/bow/recurve/universal/foreground/hurt/recurve.png"
+			}
 		}
 	]
 }

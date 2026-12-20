@@ -33,7 +33,8 @@ func simulate(team_a: Array, team_b: Array, seed_value: int) -> BattleLog:
 	var start_units := []
 	for u in _units:
 		start_units.append({"uid": u.uid, "name": u.name, "label": u.label, "color": u.color, "team": u.team,
-			"pos": u.pos, "hp": u.hp, "max_hp": u.max_hp, "sprite": u.get("sprite", [])})
+			"pos": u.pos, "hp": u.hp, "max_hp": u.max_hp, "sprite": u.get("sprite", []),
+			"attack_anim": u.basic.get("anim", "")})
 	_log.add(0, "battle_start", {"units": start_units, "width": _w, "height": _h})
 
 	var max_rounds := int(DB.bal("combat/max_rounds", 40))
@@ -211,7 +212,8 @@ func _move_into_range(u: Dictionary, target: Vector2i, lo: int, hi: int) -> void
 func _execute(u: Dictionary, skill: Dictionary, level: int, target: Dictionary) -> void:
 	var tiles := BattleRules.area_tiles(skill.get("area", "single"), target.pos)
 	_log.add(_round, "action", {"uid": u.uid, "skill": skill.get("id", ""), "skill_name": skill.get("name", ""),
-		"target": target.pos, "tiles": tiles, "element": skill.get("element", "physical")})
+		"target": target.pos, "tiles": tiles, "element": skill.get("element", "physical"),
+		"anim": skill.get("anim", ""), "projectile": skill.get("projectile", ""), "impact": skill.get("impact", "")})
 	if int(skill.get("cooldown", 0)) > 0:
 		# +1 because the unit's own next turn start ticks once before it may act again.
 		u.cooldowns[skill.id] = int(skill.cooldown) + 1
