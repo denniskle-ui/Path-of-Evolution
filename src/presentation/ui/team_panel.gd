@@ -105,6 +105,14 @@ func _build_character(c: CharacterData) -> void:
 	title.add_theme_color_override("font_color", Color("#ffd75e"))
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(title)
+	if Appearance.alt_sprite(c) != "":
+		var alt := CheckBox.new()
+		alt.text = "KI-Figur"
+		alt.tooltip_text = "Zeigt die hochgeladene Vergleichsfigur statt der LPC-Ebenen."
+		alt.button_pressed = c.use_alt_sprite
+		alt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		alt.toggled.connect(func(on): GameState.set_alt_sprite(c, on))
+		head.add_child(alt)
 
 	var row := _row()
 	_small(row, "Klasse:")

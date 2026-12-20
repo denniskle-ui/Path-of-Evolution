@@ -106,6 +106,11 @@ func toggle_passive(c: CharacterData, skill_id: String, on: bool) -> void:
 	_after_change()
 
 
+func set_alt_sprite(c: CharacterData, on: bool) -> void:
+	c.use_alt_sprite = on
+	_after_change()
+
+
 func _after_change() -> void:
 	save_game()
 	changed.emit()
