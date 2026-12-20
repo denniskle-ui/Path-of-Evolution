@@ -1,5 +1,35 @@
 [
-	{ "id": "iron_sword", "name": "Eisenschwert", "weapon_type": "one_hand_sword", "teaches": ["slash"] },
-	{ "id": "ember_rod", "name": "Glutstab", "weapon_type": "rod", "teaches": ["fireball"] },
-	{ "id": "hunting_bow", "name": "Jagdbogen", "weapon_type": "bow", "teaches": ["power_shot"] }
+	{
+		"id": "old_sword",
+		"name": "Altes Schwert",
+		"weapon_type": "one_hand_sword",
+		"stat_bonus": { "str": 2 },
+		"attack": { "stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical" },
+		"teaches": ["slash"]
+	},
+	{
+		"id": "burnt_wand",
+		"name": "Verbrannter Zauberstab",
+		"weapon_type": "rod",
+		"stat_bonus": { "int": 2 },
+		"attack": { "stat": "int", "power": 0.8, "range": [1, 3], "damage_type": "magic", "element": "physical" },
+		"teaches": ["fireball"]
+	},
+	{
+		"id": "crooked_bow",
+		"name": "Krummer Bogen",
+		"weapon_type": "bow",
+		"stat_bonus": { "dex": 1 },
+		"crit_chance": 0.05,
+		"attack": { "stat": "dex", "power": 0.9, "range": [2, 5], "damage_type": "physical", "element": "physical" },
+		"teaches": ["precision"]
+	},
+	{
+		"id": "normal_bow",
+		"name": "Normaler Bogen",
+		"weapon_type": "bow",
+		"stat_bonus": { "dex": 2 },
+		"attack": { "stat": "dex", "power": 1.0, "range": [2, 5], "damage_type": "physical", "element": "physical" },
+		"teaches": ["power_shot"]
+	}
 ]

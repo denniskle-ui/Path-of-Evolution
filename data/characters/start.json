@@ -1,0 +1,5 @@
+[
+	{ "id": "aron", "name": "Aron", "class": "warrior", "weapon": "old_sword", "trait": "brave", "affinity": { "str": 1.10, "int": 0.90, "dex": 0.95, "vit": 1.05, "agi": 0.95 } },
+	{ "id": "mira", "name": "Mira", "class": "mage", "weapon": "burnt_wand", "trait": "cautious", "affinity": { "str": 0.85, "int": 1.15, "dex": 1.00, "vit": 0.90, "agi": 1.05 } },
+	{ "id": "lysa", "name": "Lysa", "class": "archer", "weapon": "normal_bow", "trait": "brave", "affinity": { "str": 0.95, "int": 1.05, "dex": 1.10, "vit": 0.90, "agi": 1.05 } }
+]

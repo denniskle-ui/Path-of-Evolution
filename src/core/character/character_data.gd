@@ -1,21 +1,82 @@
 class_name CharacterData
 extends Resource
-## Character module: one playable character. Holds state only, no rules.
-## Placeholder fields for Stage 1; extended in later stages (inheritance, mutations).
+## Character module: one playable character. Holds state only; rules live in
+## StatCalculator / LearningSystem. Saved as plain JSON via to_dict()/from_dict().
 
-@export var id: String = ""
-@export var display_name: String = ""
-@export var level: int = 1
-@export var active_class_id: String = ""
-## Character affinity per stat, e.g. { "str": 0.82, "int": 1.10 } (replaces old IV model).
-@export var affinity: Dictionary = {}
-## skill_id -> { "level": int, "xp": int, "learned": bool }
-@export var skills: Dictionary = {}
-## Equipped skill ids, limited by the active class' slot counts.
-@export var active_slots: PackedStringArray = []
-@export var passive_slots: PackedStringArray = []
-@export var personality_trait_id: String = ""
-## Up to 3 inherent effect ids (unlocked via inheritance, mutation, rare events).
-@export var inherent_ids: PackedStringArray = []
-## Per-skill condition rules for the autobattler (Gambit-like). Format TBD.
-@export var battle_rules: Array = []
+var id: String = ""
+var display_name: String = ""
+## Total character XP; level is derived (StatCalculator.character_level_info).
+var xp: int = 0
+var active_class_id: String = ""
+## class_id -> total class XP.
+var class_xp: Dictionary = {}
+## Character affinity per stat, e.g. { "str": 0.82, "int": 1.10 }.
+var affinity: Dictionary = {}
+## skill_id -> { "learned": bool, "progress": int, "xp": int }
+## progress = uses toward learning, xp = total skill XP (kept when a skill is fused away,
+## so a relearned skill "remembers" its level).
+var skills: Dictionary = {}
+var weapon_id: String = ""
+## Active slots per class (templates): class_id -> Array of
+## { "skill": id, "condition": id, "value": number, "target": id }
+var slots_by_class: Dictionary = {}
+## Equipped passive skill ids.
+var passives: Array = []
+var personality_trait_id: String = ""
+## Up to 3 inherent effect ids (unlocked via inheritance, mutation, rare events). Later stage.
+var inherent_ids: Array = []
+
+
+func level() -> int:
+	return StatCalculator.character_level_info(xp).level
+
+
+func class_level(class_id: String = "") -> int:
+	if class_id == "":
+		class_id = active_class_id
+	return StatCalculator.class_level_info(int(class_xp.get(class_id, 0))).level
+
+
+func skill_state(skill_id: String) -> Dictionary:
+	if not skills.has(skill_id):
+		skills[skill_id] = {"learned": false, "progress": 0, "xp": 0}
+	return skills[skill_id]
+
+
+func is_learned(skill_id: String) -> bool:
+	return skills.has(skill_id) and bool(skills[skill_id].get("learned", false))
+
+
+func active_slots() -> Array:
+	if not slots_by_class.has(active_class_id):
+		var defaults: Array = DB.get_entry("classes", active_class_id).get("default_slots", [])
+		slots_by_class[active_class_id] = defaults.duplicate(true)
+	return slots_by_class[active_class_id]
+
+
+func to_dict() -> Dictionary:
+	return {
+		"id": id, "name": display_name, "xp": xp, "class": active_class_id, "class_xp": class_xp,
+		"affinity": affinity, "skills": skills, "weapon": weapon_id, "slots_by_class": slots_by_class,
+		"passives": passives, "trait": personality_trait_id, "inherent": inherent_ids,
+	}
+
+
+static func from_dict(d: Dictionary) -> CharacterData:
+	var c := CharacterData.new()
+	c.id = d.get("id", "")
+	c.display_name = d.get("name", c.id)
+	c.xp = int(d.get("xp", 0))
+	c.active_class_id = d.get("class", "")
+	c.affinity = d.get("affinity", {}).duplicate()
+	c.weapon_id = d.get("weapon", "")
+	c.slots_by_class = d.get("slots_by_class", {}).duplicate(true)
+	c.passives = d.get("passives", []).duplicate()
+	c.personality_trait_id = d.get("trait", "")
+	c.inherent_ids = d.get("inherent", []).duplicate()
+	for class_id in d.get("class_xp", {}):
+		c.class_xp[class_id] = int(d.class_xp[class_id])
+	for skill_id in d.get("skills", {}):
+		var s: Dictionary = d.skills[skill_id]
+		c.skills[skill_id] = {"learned": bool(s.get("learned", false)), "progress": int(s.get("progress", 0)), "xp": int(s.get("xp", 0))}
+	return c

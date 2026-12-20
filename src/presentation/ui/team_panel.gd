@@ -1,0 +1,350 @@
+extends HBoxContainer
+## "Team" tab: pick a character, switch class, equip a weapon, see skills and learning
+## progress, fuse skills, set the 5 active slots (skill + condition + target) and passives.
+## Reads state from GameState and only calls GameState to change it.
+
+var _selected := 0
+var _char_buttons: Array[Button] = []
+var _inventory_label: Label
+var _scroll: ScrollContainer
+var _content: VBoxContainer
+var _rebuild_queued := false
+
+
+func _ready() -> void:
+	add_theme_constant_override("separation", 6)
+	var left := VBoxContainer.new()
+	left.custom_minimum_size.x = 92
+	add_child(left)
+	var group := ButtonGroup.new()
+	for i in GameState.roster.size():
+		var b := Button.new()
+		b.toggle_mode = true
+		b.button_group = group
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.pressed.connect(_select.bind(i))
+		left.add_child(b)
+		_char_buttons.append(b)
+	_char_buttons[0].button_pressed = true
+	var inv_title := Label.new()
+	inv_title.text = "Inventar"
+	inv_title.add_theme_color_override("font_color", Color("#ffd75e"))
+	left.add_child(inv_title)
+	_inventory_label = Label.new()
+	_inventory_label.add_theme_font_size_override("font_size", 7)
+	_inventory_label.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_inventory_label.custom_minimum_size.x = 92
+	left.add_child(_inventory_label)
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left.add_child(spacer)
+	var reset := Button.new()
+	reset.text = "Neues Spiel"
+	reset.pressed.connect(_confirm_reset)
+	left.add_child(reset)
+
+	_scroll = ScrollContainer.new()
+	_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(_scroll)
+	_content = VBoxContainer.new()
+	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(_content)
+
+	GameState.changed.connect(_queue_rebuild)
+	_rebuild()
+
+
+func _select(i: int) -> void:
+	_selected = i
+	_scroll.scroll_vertical = 0
+	_queue_rebuild()
+
+
+func _queue_rebuild() -> void:
+	if not _rebuild_queued:
+		_rebuild_queued = true
+		_rebuild.call_deferred()
+
+
+func _char() -> CharacterData:
+	return GameState.roster[clampi(_selected, 0, GameState.roster.size() - 1)]
+
+
+func _rebuild() -> void:
+	_rebuild_queued = false
+	var keep_scroll := _scroll.scroll_vertical
+	for i in _char_buttons.size():
+		var c: CharacterData = GameState.roster[i]
+		_char_buttons[i].text = "%s  Lv %d\n%s" % [c.display_name, c.level(), DataRegistry.get_entry("classes", c.active_class_id).get("name", "?")]
+	var inv := []
+	for item_id in GameState.inventory:
+		var item := DataRegistry.get_entry("items", item_id)
+		var total := int(GameState.inventory[item_id])
+		inv.append("%s %d/%d" % [item.get("name", item_id), total - GameState.equipped_count(item_id), total])
+	_inventory_label.text = "\n".join(inv) + "\n(frei/gesamt)"
+	for child in _content.get_children():
+		child.queue_free()
+	_build_character(_char())
+	await get_tree().process_frame
+	_scroll.scroll_vertical = keep_scroll
+
+
+# --- Sections --------------------------------------------------------------------
+
+func _build_character(c: CharacterData) -> void:
+	var lvl := StatCalculator.character_level_info(c.xp)
+	_label("%s   Stufe %d   (%d/%d EP)" % [c.display_name, lvl.level, lvl.into, lvl.needed], 10, Color("#ffd75e"))
+
+	var row := _row()
+	_small(row, "Klasse:")
+	var class_opt := OptionButton.new()
+	for cls in DataRegistry.get_all("classes"):
+		class_opt.add_item(cls.name)
+		class_opt.set_item_metadata(class_opt.item_count - 1, cls.id)
+		if cls.id == c.active_class_id:
+			class_opt.select(class_opt.item_count - 1)
+	class_opt.item_selected.connect(func(i): GameState.switch_class(c, class_opt.get_item_metadata(i)))
+	row.add_child(class_opt)
+	var cl := StatCalculator.class_level_info(int(c.class_xp.get(c.active_class_id, 0)))
+	_small(row, "Klassenstufe %d (%d/%d)  Skalierung +%.1f %%" % [cl.level, cl.into, cl.needed, 100.0 * StatCalculator.class_level_bonus(cl.level)])
+
+	row = _row()
+	_small(row, "Waffe:")
+	var weapon_opt := OptionButton.new()
+	weapon_opt.add_item("– keine –")
+	weapon_opt.set_item_metadata(0, "")
+	for item_id in GameState.equippable_items(c):
+		weapon_opt.add_item(DataRegistry.get_entry("items", item_id).name)
+		weapon_opt.set_item_metadata(weapon_opt.item_count - 1, item_id)
+		if item_id == c.weapon_id:
+			weapon_opt.select(weapon_opt.item_count - 1)
+	weapon_opt.item_selected.connect(func(i): GameState.equip(c, weapon_opt.get_item_metadata(i)))
+	row.add_child(weapon_opt)
+	var teaches := []
+	for s in LearningSystem.granted_skill_ids(c):
+		teaches.append(LearningSystem.skill_data(s).name)
+	if not teaches.is_empty():
+		_small(row, "lehrt: " + ", ".join(teaches))
+
+	var u := CombatantFactory.from_character(c)
+	var st: Dictionary = u.stats
+	var names: Dictionary = DataRegistry.bal("stat_names", {})
+	var parts := []
+	for s in StatCalculator.STATS:
+		parts.append("%s %d" % [names.get(s, s), roundi(st[s])])
+	_label("  ".join(parts) + "    LP %d  VER %.1f  RES %.1f  Krit %.0f %%" % [st.hp, st.def, st.res, 100.0 * StatCalculator.crit_chance(st.dex, u.crit_bonus)], 7)
+	var aff := []
+	for s in StatCalculator.STATS:
+		aff.append("%s %d %%" % [names.get(s, s), roundi(100.0 * float(c.affinity.get(s, 1.0)))])
+	_label("Affinität: " + "  ".join(aff), 7, Color(0.75, 0.75, 0.75))
+
+	_header("Skills")
+	_build_skills(c)
+	_build_fusions(c)
+	_header("Aktive Slots (%s) – oben = höchste Priorität" % DataRegistry.get_entry("classes", c.active_class_id).name)
+	_build_slots(c)
+	_header("Passive Slots")
+	_build_passives(c)
+
+
+func _build_skills(c: CharacterData) -> void:
+	var shown := 0
+	for s in DataRegistry.get_all("skills"):
+		var learned := c.is_learned(s.id)
+		var granted := LearningSystem.granted_skill_ids(c).has(s.id)
+		var xp := int(c.skills.get(s.id, {}).get("xp", 0))
+		if not (learned or granted or xp > 0):
+			continue
+		shown += 1
+		var text := ""
+		var color := Color.WHITE
+		var info := StatCalculator.skill_level_info(xp, s.get("skill_tier", "base"))
+		if learned:
+			text = "%s  Stufe %d  (%d/%d XP)" % [s.name, info.level, info.into, info.needed]
+		elif granted:
+			var p := LearningSystem.learn_progress(c, s.id)
+			var what := "Krits mit Bogen" if s.get("learn", {}).get("type", "") == "crit" else "Einsätze"
+			text = "%s  lernt: %d/%d %s" % [s.name, p.x, p.y, what]
+			if xp > 0:
+				text += "  (erinnert Stufe %d)" % info.level
+			color = Color("#9fd0ff")
+		else:
+			text = "%s  vergessen (Stufe %d gespeichert, neu lernen über Item)" % [s.name, info.level]
+			color = Color(0.6, 0.6, 0.6)
+		if s.has("scaling"):
+			var sc: Dictionary = s.scaling
+			var names: Dictionary = DataRegistry.bal("stat_names", {})
+			text += "   %d %% %s" % [roundi(100.0 * StatCalculator.skill_multiplier(sc, info.level)), names.get(sc.stat, sc.stat)]
+			if sc.has("secondary_stat"):
+				text += " + %d %% %s" % [roundi(100.0 * float(sc.secondary_ratio)), names.get(sc.secondary_stat, sc.secondary_stat)]
+		if (learned or granted) and not LearningSystem.can_use(c, s.id):
+			text += "   [nicht nutzbar: %s]" % _why_unusable(c, s)
+			color = Color(0.85, 0.55, 0.45)
+		_label(text, 7, color)
+	if shown == 0:
+		_label("Noch keine Skills. Rüste eine Waffe aus, sie lehrt Skills im Kampf.", 7)
+
+
+func _why_unusable(c: CharacterData, s: Dictionary) -> String:
+	var bound: String = s.get("class_bound", "")
+	if bound != "" and bound != c.active_class_id:
+		return "nur " + DataRegistry.get_entry("classes", bound).name
+	return "braucht passende Waffe"
+
+
+func _build_fusions(c: CharacterData) -> void:
+	for r in LearningSystem.available_fusions(c):
+		var names := []
+		for input_id in r.inputs:
+			names.append(LearningSystem.skill_data(input_id).name)
+		var b := Button.new()
+		b.text = "Fusionieren: %s + %s → %s" % [names[0], names[1], LearningSystem.skill_data(r.result).name]
+		b.tooltip_text = "Beide Skills werden verbraucht (Stufe bleibt gespeichert). Das Ergebnis erhält 50 % ihrer XP."
+		b.pressed.connect(func(): _show_message(GameState.fuse(c, r.id)))
+		_content.add_child(b)
+	for hint in LearningSystem.fusion_hints(c):
+		_label("Hinweis: " + hint, 7, Color("#c8a8ff"))
+
+
+func _build_slots(c: CharacterData) -> void:
+	var usable := LearningSystem.usable_skills(c, "active")
+	var slots := c.active_slots()
+	var count := int(DataRegistry.get_entry("classes", c.active_class_id).get("active_slots", 5))
+	for i in count:
+		var slot: Dictionary = slots[i] if i < slots.size() else {"skill": "", "condition": "always", "value": 0, "target": "nearest"}
+		var row := _row()
+		_small(row, "%d." % (i + 1))
+		var skill_opt := OptionButton.new()
+		skill_opt.custom_minimum_size.x = 120
+		skill_opt.clip_text = true
+		skill_opt.fit_to_longest_item = false
+		skill_opt.add_item("– leer –")
+		skill_opt.set_item_metadata(0, "")
+		var options: Array = usable.duplicate()
+		if slot.skill != "" and not options.has(slot.skill):
+			options.append(slot.skill)
+		for sid in options:
+			var label: String = LearningSystem.skill_data(sid).get("name", sid)
+			if not usable.has(sid):
+				label += " (gesperrt)"
+			skill_opt.add_item(label)
+			skill_opt.set_item_metadata(skill_opt.item_count - 1, sid)
+			if sid == slot.skill:
+				skill_opt.select(skill_opt.item_count - 1)
+		row.add_child(skill_opt)
+		var cond_opt := OptionButton.new()
+		cond_opt.custom_minimum_size.x = 100
+		cond_opt.clip_text = true
+		cond_opt.fit_to_longest_item = false
+		for cd in BattleRules.CONDITIONS:
+			cond_opt.add_item(cd.label)
+			cond_opt.set_item_metadata(cond_opt.item_count - 1, cd.id)
+			if cd.id == slot.get("condition", "always"):
+				cond_opt.select(cond_opt.item_count - 1)
+		row.add_child(cond_opt)
+		var value := SpinBox.new()
+		value.min_value = 0
+		value.max_value = 100
+		value.step = 1
+		value.custom_minimum_size.x = 40
+		value.value = float(slot.get("value", 0))
+		value.visible = BattleRules.condition_def(slot.get("condition", "always")).has_value
+		row.add_child(value)
+		var target_opt := OptionButton.new()
+		target_opt.custom_minimum_size.x = 76
+		target_opt.clip_text = true
+		target_opt.fit_to_longest_item = false
+		for t in BattleRules.TARGETS:
+			target_opt.add_item(t.label)
+			target_opt.set_item_metadata(target_opt.item_count - 1, t.id)
+			if t.id == slot.get("target", "nearest"):
+				target_opt.select(target_opt.item_count - 1)
+		row.add_child(target_opt)
+		var commit := func(_x = null):
+			var cond: String = cond_opt.get_item_metadata(cond_opt.selected)
+			var v := value.value
+			if cond != slot.get("condition", "always"):
+				v = BattleRules.condition_def(cond).default
+			GameState.set_slot(c, i, {"skill": skill_opt.get_item_metadata(skill_opt.selected), "condition": cond,
+				"value": v, "target": target_opt.get_item_metadata(target_opt.selected)})
+		skill_opt.item_selected.connect(commit)
+		cond_opt.item_selected.connect(commit)
+		target_opt.item_selected.connect(commit)
+		value.value_changed.connect(commit)
+	_label("Ohne passenden Skill greift die Figur mit der Waffe an. Waffen-Skills funktionieren schon vor dem Lernen.", 7, Color(0.7, 0.7, 0.7))
+
+
+func _build_passives(c: CharacterData) -> void:
+	var usable := LearningSystem.usable_skills(c, "passive")
+	if usable.is_empty():
+		_label("Keine passiven Skills verfügbar.", 7)
+		return
+	var limit := int(DataRegistry.get_entry("classes", c.active_class_id).get("passive_slots", 5))
+	for sid in usable:
+		var s := LearningSystem.skill_data(sid)
+		var cb := CheckBox.new()
+		var lvl := LearningSystem.skill_level(c, sid) if c.is_learned(sid) else 1
+		var extra := "" if c.is_learned(sid) else " (von Waffe geliehen)"
+		cb.text = "%s Stufe %d – %s%s" % [s.name, lvl, s.get("description", ""), extra]
+		cb.button_pressed = c.passives.has(sid)
+		cb.disabled = not cb.button_pressed and LearningSystem.active_passives(c).size() >= limit
+		cb.toggled.connect(func(on): GameState.toggle_passive(c, sid, on))
+		_content.add_child(cb)
+
+
+# --- Helpers ----------------------------------------------------------------------
+
+func _row() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 3)
+	_content.add_child(row)
+	return row
+
+
+func _label(text: String, size: int = 8, color: Color = Color.WHITE) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	_content.add_child(l)
+	return l
+
+
+func _small(parent: Control, text: String) -> void:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", 7)
+	parent.add_child(l)
+
+
+func _header(text: String) -> void:
+	var sep := HSeparator.new()
+	_content.add_child(sep)
+	_label(text, 8, Color("#ffd75e"))
+
+
+func _show_message(text: String) -> void:
+	if text == "":
+		return
+	var d := AcceptDialog.new()
+	d.title = "Fusion"
+	d.dialog_text = text
+	add_child(d)
+	d.popup_centered()
+	d.confirmed.connect(d.queue_free)
+
+
+func _confirm_reset() -> void:
+	var d := ConfirmationDialog.new()
+	d.title = "Neues Spiel"
+	d.dialog_text = "Spielstand löschen und neu beginnen?"
+	add_child(d)
+	d.popup_centered()
+	d.confirmed.connect(_reset)
+
+
+func _reset() -> void:
+	GameState.new_game()
+	_select(0)

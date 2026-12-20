@@ -3,27 +3,43 @@
 		"id": "warrior",
 		"name": "Krieger",
 		"tier": "base",
-		"stat_scaling": { "str": 1.0, "int": 0.5, "dex": 0.7, "vit": 0.9 },
+		"color": "#c0503c",
+		"stat_scaling": { "str": 1.0, "int": 0.5, "dex": 0.7, "vit": 0.9, "agi": 0.7 },
 		"weapon_types": ["one_hand_sword", "two_hand_sword", "axe"],
 		"active_slots": 5,
-		"passive_slots": 5
+		"passive_slots": 5,
+		"default_slots": [
+			{ "skill": "fire_slash", "condition": "always", "value": 0, "target": "nearest" },
+			{ "skill": "slash", "condition": "always", "value": 0, "target": "nearest" }
+		]
 	},
 	{
 		"id": "mage",
 		"name": "Magier",
 		"tier": "base",
-		"stat_scaling": { "str": 0.5, "int": 1.0, "dex": 0.6, "vit": 0.6 },
+		"color": "#5a6fd6",
+		"stat_scaling": { "str": 0.5, "int": 1.0, "dex": 0.6, "vit": 0.6, "agi": 0.7 },
 		"weapon_types": ["staff", "rod"],
 		"active_slots": 5,
-		"passive_slots": 5
+		"passive_slots": 5,
+		"default_slots": [
+			{ "skill": "fireball", "condition": "enemies_in_area", "value": 2, "target": "most_in_area" },
+			{ "skill": "fireball", "condition": "always", "value": 0, "target": "lowest_hp" }
+		]
 	},
 	{
 		"id": "archer",
 		"name": "Bogenschütze",
 		"tier": "base",
-		"stat_scaling": { "str": 0.7, "int": 0.5, "dex": 1.0, "vit": 0.7 },
+		"color": "#4f9a4a",
+		"stat_scaling": { "str": 0.7, "int": 0.5, "dex": 1.0, "vit": 0.7, "agi": 0.9 },
 		"weapon_types": ["bow"],
 		"active_slots": 5,
-		"passive_slots": 5
+		"passive_slots": 5,
+		"default_slots": [
+			{ "skill": "fire_shot", "condition": "always", "value": 0, "target": "lowest_hp" },
+			{ "skill": "power_shot", "condition": "target_hp_above", "value": 50, "target": "highest_hp" },
+			{ "skill": "power_shot", "condition": "always", "value": 0, "target": "lowest_hp" }
+		]
 	}
 ]

@@ -1,20 +1,243 @@
 class_name CombatSimulator
 extends RefCounted
 ## Combat module: headless autobattler on a tile grid. No nodes, no rendering,
-## deterministic for a given seed, so it runs in tests, on the server side of
-## offline extrapolation and in the visible battle scene alike.
-## Stage 1 placeholder: produces a log skeleton without real combat rules.
+## deterministic for a given seed, so it runs in tests, in offline extrapolation
+## and in the visible battle scene alike.
+##
+## Per round every living unit acts once, fastest (AGI) first:
+## 1. pick a plan: first slot (priority order) that is off cooldown, whose conditions hold
+##    for some enemy; otherwise the weapon's basic attack on the nearest enemy.
+## 2. move up to `move` tiles until the plan's target is within the skill range
+##    (melee walks in, ranged keeps its minimum distance).
+## 3. act: first slot that is ready and has a valid target in range, else basic attack.
+## No friendly fire. Units are Dictionaries from CombatantFactory.
 
-const MAX_TURNS := 100
+var _rng := RandomNumberGenerator.new()
+var _units: Array = []
+var _log: BattleLog
+var _w := 10
+var _h := 7
+var _round := 0
 
 
-func simulate(team_a: Array[CharacterData], team_b: Array[CharacterData], seed_value: int) -> BattleLog:
-	var battle_log := BattleLog.new()
-	battle_log.seed_value = seed_value
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value
-	battle_log.add(0, "battle_start", {"team_a": team_a.size(), "team_b": team_b.size()})
-	# TODO: turn order, battle rules, targeting on tiles, damage via StatCalculator.
-	battle_log.winner = "draw"
-	battle_log.add(0, "battle_end", {"winner": battle_log.winner})
-	return battle_log
+## team_a = player units, team_b = enemies. Returns the full log incl. usage counters.
+func simulate(team_a: Array, team_b: Array, seed_value: int) -> BattleLog:
+	_log = BattleLog.new()
+	_log.seed_value = seed_value
+	_rng.seed = seed_value
+	_w = int(DB.bal("combat/grid_width", 10))
+	_h = int(DB.bal("combat/grid_height", 7))
+	_units = []
+	_place(team_a, "a", 1)
+	_place(team_b, "b", _w - 2)
+	var start_units := []
+	for u in _units:
+		start_units.append({"uid": u.uid, "name": u.name, "label": u.label, "color": u.color, "team": u.team,
+			"pos": u.pos, "hp": u.hp, "max_hp": u.max_hp})
+	_log.add(0, "battle_start", {"units": start_units, "width": _w, "height": _h})
+
+	var max_rounds := int(DB.bal("combat/max_rounds", 40))
+	_round = 1
+	while _round <= max_rounds and _winner() == "":
+		var order := _alive()
+		order.sort_custom(func(x, y): return x.stats.agi > y.stats.agi if x.stats.agi != y.stats.agi else x.uid < y.uid)
+		for u in order:
+			if u.alive and _winner() == "":
+				_take_turn(u)
+		_round += 1
+	_log.winner = _winner()
+	if _log.winner == "":
+		_log.winner = "draw"
+	_log.add(_round, "battle_end", {"winner": _log.winner})
+	return _log
+
+
+func _place(team: Array, side: String, column: int) -> void:
+	var rows := _spread_rows(team.size())
+	for i in team.size():
+		var u: Dictionary = team[i].duplicate(true)
+		u.uid = _units.size()
+		u.team = side
+		u.alive = true
+		u.cooldowns = {}
+		u.pos = Vector2i(column if i < _h else column + (1 if side == "a" else -1), rows[i % rows.size()])
+		_units.append(u)
+
+
+func _spread_rows(n: int) -> Array:
+	var rows := []
+	var count := mini(n, _h)
+	for i in n:
+		rows.append(int(round((i % count + 0.5) * _h / float(maxi(count, 1)) - 0.5)))
+	return rows
+
+
+func _alive(team: String = "") -> Array:
+	return _units.filter(func(u): return u.alive and (team == "" or u.team == team))
+
+
+func _winner() -> String:
+	var a := _alive("a").size()
+	var b := _alive("b").size()
+	if a == 0 and b == 0:
+		return "draw"
+	if b == 0:
+		return "a"
+	if a == 0:
+		return "b"
+	return ""
+
+
+func _enemies_of(u: Dictionary) -> Array:
+	return _alive("b" if u.team == "a" else "a")
+
+
+func _take_turn(u: Dictionary) -> void:
+	for k in u.cooldowns.keys():
+		u.cooldowns[k] = maxi(0, u.cooldowns[k] - 1)
+	var enemies := _enemies_of(u)
+	if enemies.is_empty():
+		return
+	# 1. plan (ignoring range)
+	var plan_skill: Dictionary = u.basic
+	var plan_target: Dictionary = _pick(u, enemies, "nearest", u.basic)
+	for slot in u.slots:
+		var cands := _valid_targets(u, slot, enemies, false)
+		if not cands.is_empty():
+			plan_skill = slot.skill
+			plan_target = _pick(u, cands, slot.target, slot.skill)
+			break
+	# 2. move
+	_move_into_range(u, plan_target.pos, int(plan_skill.range[0]), int(plan_skill.range[1]))
+	# 3. act
+	for slot in u.slots:
+		var cands := _valid_targets(u, slot, enemies, true)
+		if not cands.is_empty():
+			_execute(u, slot.skill, int(slot.level), _pick(u, cands, slot.target, slot.skill))
+			return
+	var in_range := enemies.filter(func(e): return _in_range(u.pos, e.pos, u.basic))
+	if not in_range.is_empty():
+		_execute(u, u.basic, 1, _pick(u, in_range, "nearest", u.basic))
+	else:
+		_log.add(_round, "wait", {"uid": u.uid})
+
+
+func _valid_targets(u: Dictionary, slot: Dictionary, enemies: Array, need_range: bool) -> Array:
+	var skill: Dictionary = slot.skill
+	if int(u.cooldowns.get(skill.id, 0)) > 0:
+		return []
+	if not BattleRules.self_condition_ok(slot.condition, slot.value, u):
+		return []
+	return enemies.filter(func(e):
+		if need_range and not _in_range(u.pos, e.pos, skill):
+			return false
+		return BattleRules.target_condition_ok(slot.condition, slot.value, e, _hits(u, skill, e.pos).size()))
+
+
+func _in_range(from: Vector2i, to: Vector2i, skill: Dictionary) -> bool:
+	var d := BattleRules.distance(from, to)
+	return d >= int(skill.range[0]) and d <= int(skill.range[1])
+
+
+func _hits(u: Dictionary, skill: Dictionary, center: Vector2i) -> Array:
+	var tiles := BattleRules.area_tiles(skill.get("area", "single"), center)
+	return _enemies_of(u).filter(func(e): return tiles.has(e.pos))
+
+
+func _pick(u: Dictionary, cands: Array, pattern: String, skill: Dictionary) -> Dictionary:
+	var best: Dictionary = cands[0]
+	var best_score := -INF
+	for e in cands:
+		var score := 0.0
+		match pattern:
+			"lowest_hp":
+				score = -float(e.hp)
+			"highest_hp":
+				score = float(e.hp)
+			"most_in_area":
+				score = _hits(u, skill, e.pos).size() * 100.0 - BattleRules.distance(u.pos, e.pos)
+			_:
+				score = -float(BattleRules.distance(u.pos, e.pos))
+		if score > best_score:
+			best_score = score
+			best = e
+	return best
+
+
+func _occupied(pos: Vector2i) -> bool:
+	return _units.any(func(o): return o.alive and o.pos == pos)
+
+
+## How far `d` is from the wanted band [lo, hi]; 0 = in range.
+static func _band_error(d: int, lo: int, hi: int) -> int:
+	if d < lo:
+		return lo - d
+	if d > hi:
+		return d - hi
+	return 0
+
+
+## Breadth-first search over tiles reachable within `move` steps (units block),
+## then picks the tile closest to the wanted range band; ties: shorter path, then
+## same row as the target (looks tidier), then search order (deterministic).
+func _move_into_range(u: Dictionary, target: Vector2i, lo: int, hi: int) -> void:
+	var start: Vector2i = u.pos
+	if _band_error(BattleRules.distance(start, target), lo, hi) == 0:
+		return
+	var steps := int(u.stats.move)
+	var dist := {start: 0}
+	var queue: Array[Vector2i] = [start]
+	var best := start
+	var best_key := Vector3i(_band_error(BattleRules.distance(start, target), lo, hi), 0, absi(start.y - target.y))
+	while not queue.is_empty():
+		var p: Vector2i = queue.pop_front()
+		if int(dist[p]) >= steps:
+			continue
+		for dir in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+			var n: Vector2i = p + dir
+			if dist.has(n) or n.x < 0 or n.y < 0 or n.x >= _w or n.y >= _h or _occupied(n):
+				continue
+			dist[n] = int(dist[p]) + 1
+			queue.append(n)
+			var key := Vector3i(_band_error(BattleRules.distance(n, target), lo, hi), dist[n], absi(n.y - target.y))
+			if key < best_key:
+				best_key = key
+				best = n
+	if best != start:
+		u.pos = best
+		_log.add(_round, "move", {"uid": u.uid, "from": start, "to": best})
+
+
+func _execute(u: Dictionary, skill: Dictionary, level: int, target: Dictionary) -> void:
+	var tiles := BattleRules.area_tiles(skill.get("area", "single"), target.pos)
+	_log.add(_round, "action", {"uid": u.uid, "skill": skill.get("id", ""), "skill_name": skill.get("name", ""),
+		"target": target.pos, "tiles": tiles, "element": skill.get("element", "physical")})
+	if int(skill.get("cooldown", 0)) > 0:
+		# +1 because the unit's own next turn start ticks once before it may act again.
+		u.cooldowns[skill.id] = int(skill.cooldown) + 1
+	if u.has("char_id") and skill.id != "attack":
+		_log.count_use(u.char_id, skill.id)
+	var magic: bool = skill.get("damage_type", "physical") == "magic"
+	for t in _hits(u, skill, target.pos):
+		if not magic and _rng.randf() > StatCalculator.hit_chance(u.stats.dex, t.stats.agi):
+			_log.add(_round, "miss", {"uid": t.uid})
+			continue
+		var dmg := StatCalculator.raw_damage(skill.scaling, level, u.stats)
+		var elem := StatCalculator.element_multiplier(skill.get("element", "physical"), t.element)
+		dmg *= elem
+		var crit := _rng.randf() < StatCalculator.crit_chance(u.stats.dex, u.crit_bonus)
+		if crit:
+			dmg *= float(DB.bal("combat/crit_multiplier", 1.5))
+			if u.has("char_id") and u.weapon_type != "":
+				_log.count_crit(u.char_id, u.weapon_type)
+		dmg *= StatCalculator.defense_factor(t.stats.res if magic else t.stats.def)
+		var v := float(DB.bal("combat/damage_variance", 0.1))
+		dmg *= _rng.randf_range(1.0 - v, 1.0 + v)
+		var amount := maxi(1, roundi(dmg))
+		t.hp = maxi(0, t.hp - amount)
+		_log.add(_round, "damage", {"uid": t.uid, "amount": amount, "crit": crit, "element_mult": elem, "hp": t.hp})
+		if t.hp == 0:
+			t.alive = false
+			_log.add(_round, "defeat", {"uid": t.uid})
+			if t.has("monster_id"):
+				_log.defeated.append({"monster_id": t.monster_id, "level": t.level})

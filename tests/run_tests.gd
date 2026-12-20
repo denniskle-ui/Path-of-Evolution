@@ -19,6 +19,8 @@ func _run() -> void:
 	_check_references(registry)
 	_check_combat()
 	_check_stats()
+	_check_learning()
+	_check_game_state()
 
 	if _failures.is_empty():
 		print("All checks passed.")
@@ -38,21 +40,115 @@ func _check_references(registry: Node) -> void:
 	for recipe in registry.get_all("fusions"):
 		for input_id in recipe.get("inputs", []):
 			_check(registry.has_entry("skills", input_id), "fusion '%s': unknown input skill '%s'" % [recipe.id, input_id])
-		var class_id: String = recipe.get("class_bound", "")
-		_check(class_id == "" or registry.has_entry("classes", class_id), "fusion '%s': unknown class '%s'" % [recipe.id, class_id])
+		_check(registry.has_entry("skills", recipe.get("result", "")), "fusion '%s': unknown result skill" % recipe.id)
+		_check(registry.has_entry("classes", recipe.get("class", "")), "fusion '%s': unknown class" % recipe.id)
 	for item in registry.get_all("items"):
 		for skill_id in item.get("teaches", []):
 			_check(registry.has_entry("skills", skill_id), "item '%s': unknown skill '%s'" % [item.id, skill_id])
+	for m in registry.get_all("monsters"):
+		for drop in m.get("loot", []):
+			_check(registry.has_entry("items", drop.get("item", "")), "monster '%s': unknown loot item" % m.id)
+	for area in registry.get_all("areas"):
+		for e in area.get("encounters", []):
+			for monster_id in e.get("monsters", []):
+				_check(registry.has_entry("monsters", monster_id), "area '%s': unknown monster '%s'" % [area.id, monster_id])
+	for cls in registry.get_all("classes"):
+		for slot in cls.get("default_slots", []):
+			_check(registry.has_entry("skills", slot.get("skill", "")), "class '%s': unknown default slot skill" % cls.id)
+	for d in registry.get_all("characters"):
+		_check(registry.has_entry("classes", d.get("class", "")), "character '%s': unknown class" % d.id)
+		_check(registry.has_entry("items", d.get("weapon", "")), "character '%s': unknown weapon" % d.id)
+		_check(int(registry.bal("new_game/inventory", {}).get(d.get("weapon", ""), 0)) > 0, "character '%s': start weapon missing in new_game/inventory" % d.id)
+
+
+func _make_char(class_id: String, weapon: String) -> CharacterData:
+	var c := CharacterData.new()
+	c.id = "test_" + class_id
+	c.display_name = "Test"
+	c.active_class_id = class_id
+	c.weapon_id = weapon
+	return c
 
 
 func _check_combat() -> void:
+	var team_a := [CombatantFactory.from_character(_make_char("warrior", "old_sword")),
+		CombatantFactory.from_character(_make_char("mage", "burnt_wand")),
+		CombatantFactory.from_character(_make_char("archer", "normal_bow"))]
+	var team_b := [CombatantFactory.from_monster("slime", 1), CombatantFactory.from_monster("wolf", 1),
+		CombatantFactory.from_monster("goblin_archer", 1)]
 	var sim := CombatSimulator.new()
-	var a := sim.simulate([], [], 42).to_dict()
-	var b := sim.simulate([], [], 42).to_dict()
-	_check(a == b, "combat simulation is deterministic for the same seed")
-	_check(not a.events.is_empty(), "combat simulation produces a log")
+	var a := sim.simulate(team_a, team_b, 42).to_dict()
+	var b := CombatSimulator.new().simulate(team_a, team_b, 42).to_dict()
+	_check(str(a) == str(b), "combat simulation is deterministic for the same seed")
+	_check(a.winner in ["a", "b", "draw"], "combat has a result")
+	_check(a.events.any(func(e): return e.type == "damage"), "combat deals damage")
+	_check(not a.usage.is_empty(), "combat records skill usage")
+	var wins := 0
+	for i in 20:
+		if CombatSimulator.new().simulate(team_a, team_b, 1000 + i).winner == "a":
+			wins += 1
+	print("Level-1 team vs 3 level-1 monsters: %d/20 wins" % wins)
+	_check(wins >= 10, "fresh team wins most starter fights (%d/20)" % wins)
 
 
 func _check_stats() -> void:
 	var mult := StatCalculator.skill_multiplier({"base": 1.10, "per_level": 0.05}, 2)
 	_check(is_equal_approx(mult, 1.15), "skill level 2 multiplier is 115%%, got %s" % mult)
+	var info := StatCalculator.level_info(15, 10, 1.5)
+	_check(info.level == 2 and info.into == 5 and info.needed == 15, "xp curve: %s" % info)
+	_check(is_equal_approx(StatCalculator.element_multiplier("fire", "wind"), 1.25), "fire beats wind")
+	_check(is_equal_approx(StatCalculator.element_multiplier("fire", "water"), 0.75), "water resists fire")
+
+
+func _check_learning() -> void:
+	var c := _make_char("mage", "burnt_wand")
+	_check(LearningSystem.can_use(c, "fireball"), "wand grants Feuerball before it is learned")
+	_check(not c.is_learned("fireball"), "Feuerball not learned yet")
+	LearningSystem.apply_usage(c, {"uses": {"fireball": 10}})
+	_check(c.is_learned("fireball"), "Feuerball learned after 10 uses")
+	LearningSystem.apply_usage(c, {"uses": {"fireball": 20}})
+	var fb_level := LearningSystem.skill_level(c, "fireball")
+	_check(fb_level > 1, "Feuerball levels up with use")
+	# Warrior: learn Hieb, then fuse.
+	c.active_class_id = "warrior"
+	c.weapon_id = "old_sword"
+	_check(LearningSystem.can_use(c, "fireball"), "learned Feuerball is universal")
+	_check(LearningSystem.available_fusions(c).is_empty(), "no fusion without Hieb")
+	LearningSystem.apply_usage(c, {"uses": {"slash": 10}})
+	LearningSystem.apply_usage(c, {"uses": {"slash": 10}})
+	var fusions := LearningSystem.available_fusions(c)
+	_check(fusions.size() == 1 and fusions[0].result == "fire_slash", "Hieb + Feuerball fusion available for Krieger")
+	var xp_sum := int(c.skill_state("slash").xp) + int(c.skill_state("fireball").xp)
+	LearningSystem.fuse(c, fusions[0].id)
+	_check(c.is_learned("fire_slash"), "Feuerhieb learned by fusion")
+	_check(not c.is_learned("slash") and not c.is_learned("fireball"), "fusion consumes both base skills")
+	_check(int(c.skill_state("fire_slash").xp) == roundi(int(c.skill_state("slash").xp) * 0.5) + roundi(int(c.skill_state("fireball").xp) * 0.5), "fusion inherits 50%% XP of both (sum %d)" % xp_sum)
+	_check(LearningSystem.can_use(c, "fire_slash"), "Krieger can use Feuerhieb")
+	c.active_class_id = "archer"
+	c.weapon_id = "normal_bow"
+	_check(not LearningSystem.can_use(c, "fire_slash"), "Feuerhieb is bound to Krieger")
+	# Relearn remembers level.
+	c.active_class_id = "mage"
+	c.weapon_id = "burnt_wand"
+	LearningSystem.apply_usage(c, {"uses": {"fireball": 10}})
+	_check(c.is_learned("fireball") and LearningSystem.skill_level(c, "fireball") == fb_level, "relearned Feuerball remembers its level")
+	# Passive via crits.
+	var a := _make_char("archer", "crooked_bow")
+	LearningSystem.apply_usage(a, {"crits": {"bow": 8}})
+	_check(a.is_learned("precision") and a.passives.has("precision"), "Präzision learned via 8 bow crits and auto-equipped")
+
+
+func _check_game_state() -> void:
+	var gs: Node = root.get_node("GameState")
+	gs.new_game(7)
+	_check(gs.roster.size() == 3, "new game has 3 characters")
+	var r: Dictionary = gs.run_battle()
+	_check(r.log.winner != "", "a hunt produces a result")
+	_check(not r.messages.is_empty(), "a hunt produces messages")
+	var mira = gs.roster[1]
+	gs.switch_class(mira, "warrior")
+	_check(mira.weapon_id == "", "mage wand is unequipped when switching to Krieger (sword in use)")
+	gs.switch_class(mira, "mage")
+	gs.equip(mira, "burnt_wand")
+	_check(mira.weapon_id == "burnt_wand", "wand can be re-equipped")
+	gs.new_game(7)

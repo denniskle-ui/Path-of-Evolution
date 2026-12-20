@@ -1,22 +1,6 @@
 [
-	{
-		"id": "fire_slash",
-		"name": "Feuerhieb",
-		"inputs": ["slash", "fireball"],
-		"class_bound": "warrior",
-		"skill_tier": "fusion_1",
-		"element": "fire",
-		"scaling": { "stat": "str", "base": 1.25, "per_level": 0.06, "secondary_stat": "int", "secondary_ratio": 0.3 },
-		"xp_inherit_ratio": 0.5
-	},
-	{
-		"id": "fire_shot",
-		"name": "Feuerschuss",
-		"inputs": ["fireball", "power_shot"],
-		"class_bound": "archer",
-		"skill_tier": "fusion_1",
-		"element": "fire",
-		"scaling": { "stat": "dex", "base": 1.25, "per_level": 0.06, "secondary_stat": "int", "secondary_ratio": 0.3 },
-		"xp_inherit_ratio": 0.5
-	}
+	{ "id": "slash+fireball", "inputs": ["slash", "fireball"], "class": "warrior", "result": "fire_slash", "hint": "Ein Krieger spürt: Hieb und ein Feuerzauber könnten verschmelzen." },
+	{ "id": "fireball+slash", "inputs": ["fireball", "slash"], "class": "warrior", "result": "fire_slash", "hint": "Ein Krieger spürt: Hieb und ein Feuerzauber könnten verschmelzen." },
+	{ "id": "power_shot+fireball", "inputs": ["power_shot", "fireball"], "class": "archer", "result": "fire_shot", "hint": "Ein Bogenschütze spürt: Starker Schuss und ein Feuerzauber könnten verschmelzen." },
+	{ "id": "fireball+power_shot", "inputs": ["fireball", "power_shot"], "class": "archer", "result": "fire_shot", "hint": "Ein Bogenschütze spürt: Starker Schuss und ein Feuerzauber könnten verschmelzen." }
 ]

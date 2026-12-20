@@ -1,7 +1,212 @@
 extends Node
-## Meta module root: roster, missions, world map progress, save/load.
-## Autoloaded as GameState. Placeholder for Stage 1.
+## Meta module root: roster, inventory, hunts, save/load. Autoloaded as GameState.
+## All rule decisions are delegated to core (StatCalculator, LearningSystem, CombatSimulator).
 
-const SAVE_VERSION := 1
+signal changed
+
+const SAVE_VERSION := 2
+const SAVE_PATH := "user://save.json"
 
 var roster: Array[CharacterData] = []
+## item_id -> count owned
+var inventory: Dictionary = {}
+var area_id: String = ""
+var battle_counter: int = 0
+var base_seed: int = 0
+
+
+func _ready() -> void:
+	if not load_game():
+		new_game()
+
+
+func new_game(seed_value: int = -1) -> void:
+	roster.clear()
+	for d in DataRegistry.get_all("characters"):
+		var c := CharacterData.new()
+		c.id = d.id
+		c.display_name = d.get("name", d.id)
+		c.active_class_id = d.get("class", "")
+		c.affinity = d.get("affinity", {}).duplicate()
+		c.weapon_id = d.get("weapon", "")
+		c.personality_trait_id = d.get("trait", "")
+		roster.append(c)
+	inventory = {}
+	var start_inv: Dictionary = DataRegistry.bal("new_game/inventory", {})
+	for item_id in start_inv:
+		inventory[item_id] = int(start_inv[item_id])
+	area_id = DataRegistry.bal("new_game/start_area", "")
+	battle_counter = 0
+	base_seed = seed_value if seed_value >= 0 else randi()
+	save_game()
+	changed.emit()
+
+
+# --- Equipment & classes -------------------------------------------------------
+
+func equipped_count(item_id: String, except: CharacterData = null) -> int:
+	var n := 0
+	for c in roster:
+		if c != except and c.weapon_id == item_id:
+			n += 1
+	return n
+
+
+## Items this character could equip now (fits class, a free copy exists).
+func equippable_items(c: CharacterData) -> Array:
+	var types: Array = DataRegistry.get_entry("classes", c.active_class_id).get("weapon_types", [])
+	var result := []
+	for item_id in inventory:
+		var item := DataRegistry.get_entry("items", item_id)
+		if types.has(item.get("weapon_type", "")) and int(inventory[item_id]) - equipped_count(item_id, c) > 0:
+			result.append(item_id)
+	return result
+
+
+func equip(c: CharacterData, item_id: String) -> void:
+	if item_id == "" or equippable_items(c).has(item_id):
+		c.weapon_id = item_id
+		_after_change()
+
+
+func switch_class(c: CharacterData, class_id: String) -> void:
+	if not DataRegistry.has_entry("classes", class_id):
+		return
+	c.active_class_id = class_id
+	var types: Array = DataRegistry.get_entry("classes", class_id).get("weapon_types", [])
+	if not types.has(DataRegistry.get_entry("items", c.weapon_id).get("weapon_type", "")):
+		c.weapon_id = ""
+		var options := equippable_items(c)
+		if not options.is_empty():
+			c.weapon_id = options[0]
+	_after_change()
+
+
+func fuse(c: CharacterData, recipe_id: String) -> String:
+	var msg := LearningSystem.fuse(c, recipe_id)
+	_after_change()
+	return msg
+
+
+func set_slot(c: CharacterData, index: int, slot: Dictionary) -> void:
+	var slots := c.active_slots()
+	while slots.size() <= index:
+		slots.append({"skill": "", "condition": "always", "value": 0, "target": "nearest"})
+	slots[index] = slot
+	_after_change()
+
+
+func toggle_passive(c: CharacterData, skill_id: String, on: bool) -> void:
+	if on and not c.passives.has(skill_id):
+		c.passives.append(skill_id)
+	elif not on:
+		c.passives.erase(skill_id)
+	_after_change()
+
+
+func _after_change() -> void:
+	save_game()
+	changed.emit()
+
+
+# --- Hunts -----------------------------------------------------------------------
+
+## Runs one battle in the current area and applies all results.
+## Returns { "log": BattleLog, "messages": Array[String] }.
+func run_battle() -> Dictionary:
+	battle_counter += 1
+	var seed_value := hash([base_seed, battle_counter])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var area := DataRegistry.get_entry("areas", area_id)
+	var encounter := _pick_encounter(area, rng)
+	var lr: Array = area.get("level_range", [1, 1])
+	var team_b := []
+	for monster_id in encounter:
+		team_b.append(CombatantFactory.from_monster(monster_id, rng.randi_range(int(lr[0]), int(lr[1]))))
+	var team_a := []
+	for c in roster:
+		team_a.append(CombatantFactory.from_character(c))
+	var battle_log := CombatSimulator.new().simulate(team_a, team_b, seed_value)
+	var messages := _apply_results(battle_log, rng)
+	save_game()
+	changed.emit()
+	return {"log": battle_log, "messages": messages}
+
+
+func _pick_encounter(area: Dictionary, rng: RandomNumberGenerator) -> Array:
+	var encounters: Array = area.get("encounters", [])
+	var total := 0.0
+	for e in encounters:
+		total += float(e.get("weight", 1))
+	var roll := rng.randf() * total
+	for e in encounters:
+		roll -= float(e.get("weight", 1))
+		if roll <= 0.0:
+			return e.monsters
+	return encounters[0].monsters if not encounters.is_empty() else []
+
+
+func _apply_results(battle_log: BattleLog, rng: RandomNumberGenerator) -> Array:
+	var messages := []
+	match battle_log.winner:
+		"a": messages.append("Sieg!")
+		"b": messages.append("Niederlage. Das Team zieht sich zurück.")
+		_: messages.append("Unentschieden (Zeit abgelaufen).")
+	var xp := 0
+	var class_xp := 0
+	for d in battle_log.defeated:
+		var m := DataRegistry.get_entry("monsters", d.monster_id)
+		xp += int(m.get("xp", 0)) * int(d.level)
+		class_xp += int(m.get("class_xp", 0)) * int(d.level)
+		for drop in m.get("loot", []):
+			if rng.randf() < float(drop.get("chance", 0)):
+				inventory[drop.item] = int(inventory.get(drop.item, 0)) + 1
+				messages.append("Beute: %s" % DataRegistry.get_entry("items", drop.item).get("name", drop.item))
+	if xp > 0:
+		messages.append("+%d EP, +%d Klassen-EP für alle" % [xp, class_xp])
+	for c in roster:
+		var lvl_before := c.level()
+		var cl_before := c.class_level()
+		c.xp += xp
+		c.class_xp[c.active_class_id] = int(c.class_xp.get(c.active_class_id, 0)) + class_xp
+		if c.level() > lvl_before:
+			messages.append("%s erreicht Stufe %d" % [c.display_name, c.level()])
+		if c.class_level() > cl_before:
+			messages.append("%s: %s-Stufe %d" % [c.display_name, DataRegistry.get_entry("classes", c.active_class_id).name, c.class_level()])
+		messages.append_array(LearningSystem.apply_usage(c, battle_log.usage.get(c.id, {})))
+	return messages
+
+
+# --- Save / load -----------------------------------------------------------------
+
+func save_game() -> void:
+	var chars := []
+	for c in roster:
+		chars.append(c.to_dict())
+	var data := {"version": SAVE_VERSION, "roster": chars, "inventory": inventory, "area": area_id,
+		"battle_counter": battle_counter, "seed": base_seed}
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(data))
+
+
+func load_game() -> bool:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return false
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	if typeof(data) != TYPE_DICTIONARY or int(data.get("version", 0)) != SAVE_VERSION:
+		return false
+	roster.clear()
+	for d in data.get("roster", []):
+		roster.append(CharacterData.from_dict(d))
+	inventory = {}
+	for item_id in data.get("inventory", {}):
+		if DataRegistry.has_entry("items", item_id):
+			inventory[item_id] = int(data.inventory[item_id])
+	area_id = data.get("area", "")
+	if not DataRegistry.has_entry("areas", area_id):
+		area_id = DataRegistry.bal("new_game/start_area", "")
+	battle_counter = int(data.get("battle_counter", 0))
+	base_seed = int(data.get("seed", 0))
+	return not roster.is_empty()

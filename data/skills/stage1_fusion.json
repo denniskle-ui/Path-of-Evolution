@@ -1,0 +1,30 @@
+[
+	{
+		"id": "fire_slash",
+		"name": "Feuerhieb",
+		"kind": "active",
+		"skill_tier": "fusion_1",
+		"class_bound": "warrior",
+		"damage_type": "physical",
+		"element": "fire",
+		"requires_weapon": ["one_hand_sword"],
+		"scaling": { "stat": "str", "base": 1.25, "per_level": 0.06, "secondary_stat": "int", "secondary_ratio": 0.3 },
+		"range": [1, 1],
+		"area": "single",
+		"cooldown": 2
+	},
+	{
+		"id": "fire_shot",
+		"name": "Feuerschuss",
+		"kind": "active",
+		"skill_tier": "fusion_1",
+		"class_bound": "archer",
+		"damage_type": "physical",
+		"element": "fire",
+		"requires_weapon": ["bow"],
+		"scaling": { "stat": "dex", "base": 1.25, "per_level": 0.06, "secondary_stat": "int", "secondary_ratio": 0.3 },
+		"range": [3, 5],
+		"area": "single",
+		"cooldown": 2
+	}
+]

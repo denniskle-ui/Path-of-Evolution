@@ -1,0 +1,66 @@
+{
+	"_info": "Alle Stellschrauben des Prototyps. Zahlen ändern, committen, fertig. Kein Code nötig.",
+	"stats": ["str", "int", "dex", "vit", "agi"],
+	"stat_names": { "str": "STR", "int": "INT", "dex": "GES", "vit": "VIT", "agi": "AGI" },
+
+	"character": {
+		"_info": "Grundwert jedes Stats = base_stat_start + base_stat_per_level x (Charakterstufe - 1). Danach x Affinität x Klassen-Skalierung.",
+		"base_stat_start": 10,
+		"base_stat_per_level": 2,
+		"xp_first_level": 30,
+		"xp_growth": 1.5
+	},
+	"class_level": {
+		"_info": "Klassenstufe erhöht die Skalierung der Klasse um bonus_factor x ln(Stufe): Stufe 5 = +8 %, Stufe 10 = +11,5 %, ohne Obergrenze.",
+		"bonus_factor": 0.05,
+		"xp_first_level": 20,
+		"xp_growth": 1.3
+	},
+	"derived": {
+		"hp_base": 20,
+		"hp_per_vit": 3,
+		"def_per_vit": 0.5,
+		"res_per_int": 0.5,
+		"move": 3
+	},
+	"combat": {
+		"_info": "Schaden = Skill-% x Stat x Element x Krit, danach x 100/(100+VER oder RES). Magie trifft immer.",
+		"grid_width": 10,
+		"grid_height": 7,
+		"max_rounds": 40,
+		"hit_base": 0.9,
+		"hit_per_point": 0.01,
+		"hit_min": 0.5,
+		"hit_max": 0.99,
+		"crit_base": 0.05,
+		"crit_per_dex": 0.002,
+		"crit_multiplier": 1.5,
+		"defense_constant": 100,
+		"damage_variance": 0.1,
+		"unarmed_attack": { "name": "Faustschlag", "stat": "str", "power": 0.6, "range": [1, 1], "damage_type": "physical", "element": "physical" }
+	},
+	"learning": {
+		"_info": "Skill-Lernen: uses/count steht beim Skill. Hier: XP pro Einsatz und XP pro Skillstufe je Skill-Rang.",
+		"xp_per_use": 1,
+		"skill_xp_first_level": { "base": 6, "fusion_1": 12 },
+		"skill_xp_growth": 1.3,
+		"fusion_xp_inherit": 0.5
+	},
+	"elements": {
+		"_info": "Angreifer-Element -> Verteidiger-Element -> Multiplikator. Fehlende Einträge = 1.0. Neue Elemente einfach ergänzen.",
+		"names": { "physical": "Physisch", "fire": "Feuer", "wind": "Wind", "earth": "Erde", "water": "Wasser", "light": "Licht", "dark": "Dunkel", "neutral": "Neutral" },
+		"matrix": {
+			"fire": { "wind": 1.25, "water": 0.75 },
+			"wind": { "earth": 1.25, "fire": 0.75 },
+			"earth": { "water": 1.25, "wind": 0.75 },
+			"water": { "fire": 1.25, "earth": 0.75 },
+			"light": { "dark": 1.25 },
+			"dark": { "light": 1.25 }
+		}
+	},
+	"new_game": {
+		"_info": "Start-Inventar (Item-ID: Anzahl). Die Start-Waffen der Charaktere müssen hier enthalten sein.",
+		"inventory": { "old_sword": 1, "burnt_wand": 1, "normal_bow": 1 },
+		"start_area": "green_forest"
+	}
+}

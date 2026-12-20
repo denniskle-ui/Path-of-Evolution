@@ -6,15 +6,20 @@ extends Node
 const DATA_ROOT := "res://data"
 const CATEGORIES: PackedStringArray = [
 	"classes", "skills", "fusions", "items", "traits", "inherent",
+	"monsters", "areas", "characters",
 ]
+const BALANCE_PATH := "res://data/balance.json"
 
 ## category -> { id -> Dictionary }
 var _tables: Dictionary = {}
 var errors: PackedStringArray = []
+## All tunable numbers from data/balance.json (one JSON object).
+var balance: Dictionary = {}
 
 
 func _ready() -> void:
 	reload()
+	DB.registry = self
 
 
 func reload() -> void:
@@ -22,6 +27,11 @@ func reload() -> void:
 	errors.clear()
 	for category in CATEGORIES:
 		_tables[category] = _load_category(category)
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(BALANCE_PATH))
+	if typeof(parsed) == TYPE_DICTIONARY:
+		balance = parsed
+	else:
+		errors.append("%s: expected a JSON object" % BALANCE_PATH)
 	if not errors.is_empty():
 		for e in errors:
 			push_error("DataRegistry: " + e)
@@ -35,8 +45,19 @@ func has_entry(category: String, id: String) -> bool:
 	return _tables.get(category, {}).has(id)
 
 
+## All entries of a category in file order.
 func get_all(category: String) -> Array:
 	return _tables.get(category, {}).values()
+
+
+## Reads a value from balance.json by path, e.g. bal("combat/crit_base", 0.05).
+func bal(path: String, default: Variant = null) -> Variant:
+	var node: Variant = balance
+	for key in path.split("/"):
+		if typeof(node) != TYPE_DICTIONARY or not node.has(key):
+			return default
+		node = node[key]
+	return node
 
 
 func count(category: String) -> int:
