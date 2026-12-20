@@ -15,7 +15,7 @@ runs:
   steps:
     - name: Cache Godot
       id: cache
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: ~/godot-cache
         key: godot-${{ inputs.version }}-${{ inputs.release }}-${{ inputs.templates }}
