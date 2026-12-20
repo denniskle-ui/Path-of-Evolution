@@ -13,6 +13,11 @@ static func layers_for(c: CharacterData) -> Array:
 	ids.append_array(c.hair)
 	ids.append_array(DB.get_entry("classes", c.active_class_id).get("outfit", {}).get(c.body, []))
 	ids.append_array(DB.get_entry("items", c.weapon_id).get("sprite", []))
+	return sort_layers(ids)
+
+
+## Drops unknown layer ids and sorts by draw order (z).
+static func sort_layers(ids: Array) -> Array:
 	ids = ids.filter(func(id): return DB.has_entry("sprite_layers", id))
 	ids.sort_custom(func(a, b): return int(DB.get_entry("sprite_layers", a).z) < int(DB.get_entry("sprite_layers", b).z))
 	return ids

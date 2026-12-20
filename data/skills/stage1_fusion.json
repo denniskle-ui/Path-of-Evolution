@@ -11,7 +11,9 @@
 		"scaling": { "stat": "str", "base": 1.25, "per_level": 0.06, "secondary_stat": "int", "secondary_ratio": 0.3 },
 		"range": [1, 1],
 		"area": "single",
-		"cooldown": 2
+		"cooldown": 2,
+		"anim": "slash",
+		"impact": "fire_burst"
 	},
 	{
 		"id": "fire_shot",
@@ -25,6 +27,9 @@
 		"scaling": { "stat": "dex", "base": 1.25, "per_level": 0.06, "secondary_stat": "int", "secondary_ratio": 0.3 },
 		"range": [3, 5],
 		"area": "single",
-		"cooldown": 2
+		"cooldown": 2,
+		"anim": "shoot",
+		"projectile": "fire_arrow",
+		"impact": "fire_burst"
 	}
 ]

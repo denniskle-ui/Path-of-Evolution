@@ -5,6 +5,8 @@ Usage: python3 tools/lpc_import.py <path to Universal-LPC-Spritesheet-Character-
 
 For each layer it writes assets/sprites/lpc/<id>.png as a normalized walk sheet
 (9 columns x 4 rows of 64x64 frames; rows = up, left, down, right; column 0 = standing),
+and assets/sprites/lpc/<anim>/<id>.png for the action animations in ANIMS
+(128x128 cells, figure centred, so oversized weapon swings fit; missing ones = standing pose),
 and data/sprite_layers/lpc.json (id, z) plus data/credits/lpc.json (authors and licenses
 from the generator's CREDITS.csv). Needs Pillow.
 """
@@ -18,6 +20,34 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FRAME, COLS, ROWS = 64, 9, 4
+BIG = 128
+# animation -> frame count (LPC standard). "hurt" has a single row in LPC.
+ANIMS = {"slash": 6, "thrust": 8, "shoot": 13, "spellcast": 7, "hurt": 6}
+
+
+def normalize_anim(img, frames, rows_in, walk_sheet):
+    out = Image.new("RGBA", (BIG * frames, BIG * ROWS))
+    off = (BIG - FRAME) // 2
+    if img is None:
+        for row in range(ROWS):
+            stand = walk_sheet.crop((0, row * FRAME, FRAME, row * FRAME + FRAME))
+            for col in range(frames):
+                out.paste(stand, (col * BIG + off, row * BIG + off))
+        return out
+    img = img.convert("RGBA")
+    cell = img.height // rows_in
+    pad = (BIG - cell) // 2
+    for row in range(ROWS):
+        src_row = 0 if rows_in == 1 else row
+        for col in range(frames):
+            src_col = min(col, img.width // cell - 1)
+            f = img.crop((src_col * cell, src_row * cell, src_col * cell + cell, src_row * cell + cell))
+            if cell > BIG:
+                f = f.crop(((cell - BIG) // 2,) * 2 + ((cell + BIG) // 2,) * 2)
+                out.paste(f, (col * BIG, row * BIG))
+            else:
+                out.paste(f, (col * BIG + pad, row * BIG + pad))
+    return out
 
 
 def normalize(img):
@@ -78,18 +108,33 @@ def main():
         if "recolor" in layer:
             img = recolor(img, **layer["recolor"])
         img.save(os.path.join(out_dir, layer["id"] + ".png"))
+        used_sources = [layer["src"]]
+        for anim, frames in ANIMS.items():
+            src = layer.get("anims", {}).get(anim) or layer["src"].replace("/walk", "/" + anim)
+            path = os.path.join(lpc, "spritesheets", src)
+            sheet = None
+            if os.path.exists(path):
+                sheet = Image.open(path)
+                used_sources.append(src)
+                if "recolor" in layer:
+                    sheet = recolor(sheet.convert("RGBA"), **layer["recolor"])
+            os.makedirs(os.path.join(out_dir, anim), exist_ok=True)
+            normalize_anim(sheet, frames, 1 if anim == "hurt" else ROWS, img).save(os.path.join(out_dir, anim, layer["id"] + ".png"))
         layers.append({"id": layer["id"], "z": layer["z"]})
-        c = credit_for(rows, layer["src"])
-        if c is None:
-            sys.exit("No credits found for " + layer["src"])
-        key = c["filename"].strip()
-        credits.setdefault(key, {
-            "id": key,
-            "authors": [a.strip() for a in c["authors"].split(",") if a.strip()],
-            "licenses": [l.strip() for l in c["licenses"].split(",") if l.strip()],
-            "urls": [u.strip() for u in c["urls"].split(",") if u.strip()],
-            "used_as": [],
-        })["used_as"].append(layer["id"])
+        for src in used_sources:
+            c = credit_for(rows, src)
+            if c is None:
+                sys.exit("No credits found for " + src)
+            key = c["filename"].strip()
+            entry = credits.setdefault(key, {
+                "id": key,
+                "authors": [a.strip() for a in c["authors"].split(",") if a.strip()],
+                "licenses": [l.strip() for l in c["licenses"].split(",") if l.strip()],
+                "urls": [u.strip() for u in c["urls"].split(",") if u.strip()],
+                "used_as": [],
+            })
+            if layer["id"] not in entry["used_as"]:
+                entry["used_as"].append(layer["id"])
     for sub, data in (("sprite_layers", layers), ("credits", list(credits.values()))):
         os.makedirs(os.path.join(ROOT, "data", sub), exist_ok=True)
         with open(os.path.join(ROOT, "data", sub, "lpc.json"), "w", encoding="utf-8") as f:

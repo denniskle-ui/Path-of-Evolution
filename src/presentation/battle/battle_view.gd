@@ -1,20 +1,34 @@
 class_name BattleView
 extends Control
-## Draws the tile battlefield and replays BattleLog events one by one.
-## Placeholder graphics: coloured squares with a letter, HP bars, highlighted range/area tiles.
+## Draws the tile battlefield and replays BattleLog events with animation:
+## walking, attack animations (LPC slash/shoot/spellcast/hurt), projectiles, impact
+## bursts, hit flash + shake, crit screen shake, area telegraphs, floating numbers.
+## Projectiles and bursts are drawn procedurally from data/effects/*.json (no art needed).
+## The view runs on its own clock (time_scale = replay speed), so visuals match the pacing.
 
 const TILE := 24
 const TEAM_COLORS := {"a": Color("#7fb2ff"), "b": Color("#ff7f7f")}
+const SPRITE_SCALE := 0.75
+const FRAME_TIME := 0.07
+const MOVE_TIME := 0.22
 
 var grid_w := 10
 var grid_h := 7
-## uid -> { name, label, color, team, pos, hp, max_hp, alive }
+var time_scale := 1.0
+## When true (instant fights), events only update state, no effects are spawned.
+var skip_fx := false
+## uid -> unit state (see setup)
 var units: Dictionary = {}
-var highlight: Array = []
-var highlight_color := Color(1, 0.6, 0.2, 0.45)
 var actor_uid := -1
-## [{ pos: Vector2i, text, color, ttl }]
-var floaters: Array = []
+var _clock := 0.0
+var _highlight: Array = []
+var _highlight_color := Color(1, 1, 0.6, 0.4)
+var _highlight_until := 0.0
+var _fx: Array = []
+var _floaters: Array = []
+var _screen_shake_until := 0.0
+var _screen_shake_amp := 0.0
+var _draw_offset := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -29,137 +43,356 @@ func setup(start_event: Dictionary) -> void:
 	for u in start_event.units:
 		units[u.uid] = {"name": u.name, "label": u.label, "color": Color(u.color), "team": u.team,
 			"pos": u.pos, "hp": u.hp, "max_hp": u.max_hp, "alive": true, "sprite": u.get("sprite", []),
-			"dir": LayeredSprite.DIR_RIGHT if u.team == "a" else LayeredSprite.DIR_LEFT, "walk": 0.0}
-	highlight = []
-	floaters = []
+			"attack_anim": u.get("attack_anim", ""), "msprite": u.get("msprite", {}),
+			"dir": LayeredSprite.DIR_RIGHT if u.team == "a" else LayeredSprite.DIR_LEFT,
+			"from": Vector2(u.pos), "move_t0": -10.0, "anim": "", "anim_t0": 0.0, "anim_hold": false,
+			"lunge_to": Vector2.ZERO, "flash_until": 0.0, "shake_until": 0.0}
+	_fx.clear()
+	_floaters.clear()
+	_highlight = []
 	actor_uid = -1
 	queue_redraw()
 
 
-## Applies one log event to the view. Returns the pause (seconds) before the next event.
+# --- Events ---------------------------------------------------------------------
+
+## Applies one log event. Returns the pause (view seconds) before the next event.
 func apply_event(e: Dictionary) -> float:
 	match e.type:
 		"move":
-			var mu: Dictionary = units[e.uid]
-			var d: Vector2i = e.to - e.from
-			if absi(d.x) >= absi(d.y):
-				mu.dir = LayeredSprite.DIR_RIGHT if d.x > 0 else LayeredSprite.DIR_LEFT
-			else:
-				mu.dir = LayeredSprite.DIR_DOWN if d.y > 0 else LayeredSprite.DIR_UP
-			mu.walk = 0.35
-			mu.pos = e.to
+			var u: Dictionary = units[e.uid]
+			_face(u, e.to - e.from)
+			u.from = Vector2(e.from)
+			u.move_t0 = _clock
+			u.pos = e.to
 			actor_uid = e.uid
-			highlight = []
-			queue_redraw()
-			return 0.25
+			return MOVE_TIME + 0.03
 		"action":
-			actor_uid = e.uid
-			var au: Dictionary = units[e.uid]
-			var t: Vector2i = e.target
-			if t != au.pos:
-				var dd: Vector2i = t - au.pos
-				if absi(dd.x) >= absi(dd.y):
-					au.dir = LayeredSprite.DIR_RIGHT if dd.x > 0 else LayeredSprite.DIR_LEFT
-				else:
-					au.dir = LayeredSprite.DIR_DOWN if dd.y > 0 else LayeredSprite.DIR_UP
-			highlight = e.tiles
-			highlight_color = Color(1, 0.55, 0.15, 0.5) if e.get("element", "") == "fire" else Color(1, 1, 0.6, 0.4)
-			if e.skill != "attack":
-				_float(units[e.uid].pos, e.skill_name, Color.WHITE)
-			queue_redraw()
-			return 0.35
+			return _apply_action(e)
 		"damage":
 			var u: Dictionary = units[e.uid]
 			u.hp = e.hp
-			var col := Color(1, 0.9, 0.2) if e.crit else Color(1, 0.4, 0.4)
-			var txt := str(e.amount) + ("!" if e.crit else "")
-			_float(u.pos, txt, col)
-			queue_redraw()
-			return 0.2
+			if not skip_fx:
+				u.flash_until = _clock + 0.12
+				u.shake_until = _clock + 0.2
+				_float(u.pos, str(e.amount) + ("!" if e.crit else ""), Color(1, 0.9, 0.2) if e.crit else Color(1, 0.45, 0.45), 1.15 if e.crit else 1.0)
+				if e.crit:
+					_screen_shake_until = _clock + 0.25
+					_screen_shake_amp = 2.5
+			return 0.12
 		"miss":
-			_float(units[e.uid].pos, "Verfehlt", Color(0.8, 0.8, 0.8))
-			return 0.15
+			if not skip_fx:
+				_float(units[e.uid].pos, "Verfehlt", Color(0.85, 0.85, 0.85))
+			return 0.12
 		"defeat":
-			units[e.uid].alive = false
-			queue_redraw()
-			return 0.2
+			var u: Dictionary = units[e.uid]
+			u.alive = false
+			u.anim = "hurt"
+			u.anim_t0 = _clock
+			u.anim_hold = true
+			return 0.3
 		"wait":
 			return 0.05
-	highlight = []
-	queue_redraw()
 	return 0.1
 
 
-func _float(pos: Vector2i, text: String, color: Color) -> void:
-	floaters.append({"pos": pos, "text": text, "color": color, "ttl": 0.7})
+func _apply_action(e: Dictionary) -> float:
+	var u: Dictionary = units[e.uid]
+	actor_uid = e.uid
+	var target: Vector2i = e.target
+	if target != u.pos:
+		_face(u, target - u.pos)
+	var anim: String = e.get("anim", "")
+	if anim == "":
+		anim = u.attack_anim
+	if anim == "" or u.sprite.is_empty():
+		anim = "lunge" if u.sprite.is_empty() else "slash"
+	var frames: int = LayeredSprite.ANIM_FRAMES.get(anim, 5)
+	var hit_t: float = LayeredSprite.ANIM_HIT_FRAME.get(anim, 2) * FRAME_TIME
+	if not u.msprite.is_empty():
+		anim = "attack"
+		frames = int(u.msprite.frames.get("attack", 1))
+		hit_t = float(u.msprite.get("hit_frame", 2)) * FRAME_TIME
+	u.anim = anim
+	u.anim_t0 = _clock
+	u.anim_hold = false
+	u.lunge_to = Vector2(target - u.pos).normalized() if target != u.pos else Vector2.ZERO
+	var travel := 0.0
+	var proj := DataRegistry.get_entry("effects", e.get("projectile", ""))
+	var from_px := _tile_center(u.pos) + Vector2(0, -10)
+	var to_px := _tile_center(target) + Vector2(0, -6)
+	if not proj.is_empty():
+		travel = from_px.distance_to(to_px) / (float(proj.get("speed", 12)) * TILE)
+	var impact_t := _clock + hit_t + travel
+	if skip_fx:
+		return 0.0
+	_highlight = e.tiles
+	_highlight_until = impact_t + 0.1
+	_highlight_color = Color(1, 0.5, 0.15, 0.55) if e.get("element", "") == "fire" else Color(1, 1, 0.6, 0.35)
+	if not proj.is_empty():
+		_fx.append({"kind": "projectile", "def": proj, "t0": _clock + hit_t, "dur": travel, "from": from_px, "to": to_px})
+	var impact := DataRegistry.get_entry("effects", e.get("impact", ""))
+	if not impact.is_empty():
+		var radius_mult := 1.8 if e.tiles.size() > 1 else 1.0
+		_fx.append({"kind": "burst", "def": impact, "t0": impact_t, "dur": float(impact.get("duration", 0.4)),
+			"pos": to_px, "radius_mult": radius_mult, "seed": e.uid * 31 + int(_clock * 100)})
+	if e.skill != "attack":
+		_float(u.pos, e.skill_name, Color.WHITE, 0.9)
+	var anim_rest := maxf(0.0, frames * FRAME_TIME - hit_t) * 0.3
+	return hit_t + travel + anim_rest + 0.04
+
+
+func _face(u: Dictionary, d: Vector2i) -> void:
+	if d == Vector2i.ZERO:
+		return
+	if not u.msprite.is_empty():
+		if d.x != 0:
+			u.dir = LayeredSprite.DIR_RIGHT if d.x > 0 else LayeredSprite.DIR_LEFT
+		return
+	if absi(d.x) >= absi(d.y):
+		u.dir = LayeredSprite.DIR_RIGHT if d.x > 0 else LayeredSprite.DIR_LEFT
+	else:
+		u.dir = LayeredSprite.DIR_DOWN if d.y > 0 else LayeredSprite.DIR_UP
+
+
+func _float(pos: Vector2i, text: String, color: Color, size_mult: float = 1.0) -> void:
+	_floaters.append({"pos": pos, "text": text, "color": color, "t0": _clock, "size": size_mult})
+
+
+## Drops all running effects (used after instant fights).
+func clear_fx() -> void:
+	_fx.clear()
+	_floaters.clear()
+	_highlight = []
+	for uid in units:
+		units[uid].move_t0 = -10.0
+		if not units[uid].anim_hold:
+			units[uid].anim = ""
 
 
 func _process(delta: float) -> void:
-	var walking := false
-	for uid in units:
-		if units[uid].walk > 0.0:
-			units[uid].walk = maxf(0.0, units[uid].walk - delta)
-			walking = true
-	if floaters.is_empty():
-		if walking:
-			queue_redraw()
-		return
-	for f in floaters:
-		f.ttl -= delta
-	floaters = floaters.filter(func(f): return f.ttl > 0)
+	_clock += delta * time_scale
+	_fx = _fx.filter(func(f): return _clock < f.t0 + f.dur + 0.05)
+	_floaters = _floaters.filter(func(f): return _clock - f.t0 < 0.8)
 	queue_redraw()
 
 
+# --- Drawing ----------------------------------------------------------------------
+
+func _tile_center(p: Vector2) -> Vector2:
+	return Vector2(p.x * TILE + TILE / 2.0, p.y * TILE + TILE / 2.0)
+
+
+func _unit_tile_pos(u: Dictionary) -> Vector2:
+	var t := clampf((_clock - u.move_t0) / MOVE_TIME, 0.0, 1.0)
+	return u.from.lerp(Vector2(u.pos), t)
+
+
 func _draw() -> void:
-	var font := get_theme_default_font()
+	var offset := Vector2.ZERO
+	if _clock < _screen_shake_until:
+		offset = Vector2(sin(_clock * 90.0), cos(_clock * 70.0)) * _screen_shake_amp
+	_draw_offset = offset
+	draw_set_transform(offset)
 	for y in grid_h:
 		for x in grid_w:
 			var c := Color("#3d6b3a") if (x + y) % 2 == 0 else Color("#447541")
 			draw_rect(Rect2(x * TILE, y * TILE, TILE, TILE), c)
-	for t in highlight:
-		draw_rect(Rect2(t.x * TILE, t.y * TILE, TILE, TILE), highlight_color)
+	if _clock < _highlight_until:
+		var pulse := 0.75 + 0.25 * sin(_clock * 20.0)
+		var col := _highlight_color
+		col.a *= pulse
+		for t in _highlight:
+			draw_rect(Rect2(t.x * TILE, t.y * TILE, TILE, TILE), col)
+			draw_rect(Rect2(t.x * TILE, t.y * TILE, TILE, TILE), Color(col, 0.9), false, 1.0)
 	var order := units.keys()
-	order.sort_custom(func(a, b): return units[a].pos.y < units[b].pos.y if units[a].pos.y != units[b].pos.y else a < b)
+	order.sort_custom(_unit_order)
 	for uid in order:
-		var u: Dictionary = units[uid]
-		if not u.sprite.is_empty():
-			_draw_sprite_unit(uid, u)
-			continue
-		var r := Rect2(u.pos.x * TILE + 3, u.pos.y * TILE + 2, TILE - 6, TILE - 7)
-		if not u.alive:
-			draw_line(r.position, r.end, Color(0.2, 0.2, 0.2), 2)
-			draw_line(Vector2(r.end.x, r.position.y), Vector2(r.position.x, r.end.y), Color(0.2, 0.2, 0.2), 2)
-			continue
-		draw_rect(r, u.color)
-		draw_rect(r, Color.WHITE if uid == actor_uid else TEAM_COLORS[u.team], false, 1.0)
-		draw_string(font, Vector2(r.position.x, r.position.y + 12), u.label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 10, Color.WHITE)
-		var frac := clampf(float(u.hp) / u.max_hp, 0, 1)
-		draw_rect(Rect2(r.position.x, r.end.y + 1, r.size.x, 2), Color(0.15, 0.15, 0.15))
-		draw_rect(Rect2(r.position.x, r.end.y + 1, r.size.x * frac, 2), TEAM_COLORS[u.team])
-	for f in floaters:
-		var p := Vector2(f.pos.x * TILE - 2 * TILE, f.pos.y * TILE - 2 + 10 * (f.ttl - 0.7))
-		draw_string_outline(font, p, f.text, HORIZONTAL_ALIGNMENT_CENTER, TILE * 5, 8, 3, Color(0, 0, 0, 0.8))
-		draw_string(font, p, f.text, HORIZONTAL_ALIGNMENT_CENTER, TILE * 5, 8, f.color)
-
-
-## LPC unit: shadow, stacked sprite (feet on the tile), HP bar under the tile.
-func _draw_sprite_unit(uid: int, u: Dictionary) -> void:
-	var tile := Rect2(u.pos.x * TILE, u.pos.y * TILE, TILE, TILE)
-	var center := tile.get_center()
-	if not u.alive:
-		draw_line(tile.position + Vector2(6, 6), tile.end - Vector2(6, 6), Color(0.2, 0.2, 0.2), 2)
-		draw_line(Vector2(tile.end.x - 6, tile.position.y + 6), Vector2(tile.position.x + 6, tile.end.y - 6), Color(0.2, 0.2, 0.2), 2)
-		return
-	var shadow := Color(1, 1, 0.5, 0.8) if uid == actor_uid else Color(0, 0, 0, 0.35)
-	draw_set_transform(Vector2(center.x, tile.end.y - 4), 0, Vector2(1, 0.45))
-	draw_circle(Vector2.ZERO, 8, shadow)
+		_draw_unit(uid, units[uid], offset)
+	for f in _fx:
+		if _clock >= f.t0:
+			if f.kind == "projectile":
+				_draw_projectile(f)
+			else:
+				_draw_burst(f)
+	var font := get_theme_default_font()
+	for f in _floaters:
+		var age: float = _clock - f.t0
+		var p := Vector2(f.pos.x * TILE - 2 * TILE, f.pos.y * TILE - 6 - 14 * age)
+		var size := int(round(8 * f.size))
+		var col: Color = f.color
+		col.a = clampf(1.6 - age * 2.0, 0, 1)
+		draw_string_outline(font, p, f.text, HORIZONTAL_ALIGNMENT_CENTER, TILE * 5, size, 3, Color(0, 0, 0, 0.8 * col.a))
+		draw_string(font, p, f.text, HORIZONTAL_ALIGNMENT_CENTER, TILE * 5, size, col)
 	draw_set_transform(Vector2.ZERO)
+
+
+func _unit_order(a: int, b: int) -> bool:
+	var ya: float = _unit_tile_pos(units[a]).y
+	var yb: float = _unit_tile_pos(units[b]).y
+	if ya != yb:
+		return ya < yb
+	return a < b
+
+
+func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
+	var tp := _unit_tile_pos(u)
+	var tile := Rect2(tp.x * TILE, tp.y * TILE, TILE, TILE)
+	var center := tile.get_center()
+	var anim_age: float = _clock - u.anim_t0
+	var frames: int = LayeredSprite.ANIM_FRAMES.get(u.anim, 5)
+	if not u.msprite.is_empty():
+		frames = int(u.msprite.frames.get(u.anim, u.msprite.frames.get("idle", 1)))
+	var anim_running: bool = u.anim != "" and (u.anim_hold or anim_age < frames * FRAME_TIME)
+	var shake := Vector2.ZERO
+	if _clock < u.shake_until:
+		shake.x = sin(_clock * 120.0) * 1.5
+	var flash: bool = _clock < u.flash_until
+	var modulate := Color(4, 4, 4, 1) if flash else Color.WHITE
+	if not u.alive and anim_age > frames * FRAME_TIME:
+		modulate.a = clampf(1.0 - (anim_age - frames * FRAME_TIME) * 0.8, 0.35, 1.0)
+
+	if u.alive:
+		var shadow := Color(1, 1, 0.5, 0.8) if uid == actor_uid else Color(0, 0, 0, 0.35)
+		draw_set_transform(offset + Vector2(center.x, tile.end.y - 4), 0, Vector2(1, 0.45))
+		draw_circle(Vector2.ZERO, 8, shadow)
+		draw_set_transform(offset)
+
+	if not u.msprite.is_empty():
+		_draw_sheet_unit(u, tile, shake, anim_running, anim_age, frames, modulate)
+	elif u.sprite.is_empty():
+		_draw_square_unit(u, tile, shake, flash, anim_running, anim_age, modulate)
+	else:
+		var dest := Rect2(center.x - 32 * SPRITE_SCALE + shake.x, tile.end.y - 3 - 64 * SPRITE_SCALE, 64 * SPRITE_SCALE, 64 * SPRITE_SCALE)
+		if anim_running and LayeredSprite.ANIM_FRAMES.has(u.anim):
+			var frame := mini(int(anim_age / FRAME_TIME), frames - 1)
+			LayeredSprite.draw_layers_anim(self, u.sprite, dest, u.dir, u.anim, frame, modulate)
+		else:
+			var walk_frame := 0
+			if _clock - u.move_t0 < MOVE_TIME:
+				walk_frame = 1 + int((_clock - u.move_t0) / MOVE_TIME * 8.0) % 8
+			LayeredSprite.draw_layers(self, u.sprite, dest, u.dir, walk_frame, Rect2(0, 0, 64, 64), modulate)
+	if u.alive:
+		var frac := clampf(float(u.hp) / u.max_hp, 0, 1)
+		draw_rect(Rect2(tile.position.x + 3, tile.end.y - 2, TILE - 6, 2), Color(0.15, 0.15, 0.15))
+		draw_rect(Rect2(tile.position.x + 3, tile.end.y - 2, (TILE - 6) * frac, 2), TEAM_COLORS[u.team])
+
+
+## Single-sheet monsters (data/monsters "sprite"): rows idle, walk, attack, death; drawn facing right,
+## mirrored when facing left. Without a death row they squash and fade.
+func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: bool, anim_age: float, frames: int, modulate: Color) -> void:
+	var ms: Dictionary = u.msprite
+	var tex := _monster_texture(ms.sheet)
+	if tex == null:
+		return
+	var cell := Vector2(float(ms.cell[0]), float(ms.cell[1]))
+	var scale := float(ms.get("scale", 0.75))
+	var row_names := ["idle", "walk", "attack", "death"]
+	var anim := "idle"
 	var frame := 0
-	if u.walk > 0.0:
-		frame = 1 + int(Time.get_ticks_msec() / 70.0) % 8
-	var scale := 0.75
-	var dest := Rect2(center.x - 32 * scale, tile.end.y - 3 - 64 * scale, 64 * scale, 64 * scale)
-	LayeredSprite.draw_layers(self, u.sprite, dest, u.dir, frame)
-	var frac := clampf(float(u.hp) / u.max_hp, 0, 1)
-	draw_rect(Rect2(tile.position.x + 3, tile.end.y - 2, TILE - 6, 2), Color(0.15, 0.15, 0.15))
-	draw_rect(Rect2(tile.position.x + 3, tile.end.y - 2, (TILE - 6) * frac, 2), TEAM_COLORS[u.team])
+	var has_death: bool = ms.frames.has("death")
+	if not u.alive:
+		anim = "death" if has_death else "idle"
+		frame = mini(int(anim_age / FRAME_TIME), int(ms.frames.get(anim, 1)) - 1) if has_death else 0
+	elif anim_running and u.anim == "attack":
+		anim = "attack"
+		frame = mini(int(anim_age / FRAME_TIME), frames - 1)
+	elif _clock - u.move_t0 < MOVE_TIME:
+		anim = "walk"
+		frame = int((_clock - u.move_t0) / MOVE_TIME * float(ms.frames.get("walk", 1))) % int(ms.frames.get("walk", 1))
+	else:
+		frame = int(_clock / 0.15) % int(ms.frames.get("idle", 1))
+	var row := row_names.find(anim)
+	var size := cell * scale
+	var foot := float(ms.get("foot", cell.y)) * scale
+	var dest := Rect2(tile.get_center().x - size.x / 2 + shake.x, tile.end.y - 3 - foot, size.x, size.y)
+	if not u.alive and not has_death:
+		var k := clampf(anim_age / 0.35, 0, 1)
+		dest = Rect2(dest.position.x - 2 * k, dest.end.y - dest.size.y * (1 - 0.6 * k), dest.size.x + 4 * k, dest.size.y * (1 - 0.6 * k))
+	var src := Rect2(frame * cell.x, row * cell.y, cell.x, cell.y)
+	if u.dir == LayeredSprite.DIR_LEFT:
+		# Mirror around the sprite's centre line.
+		var cx := dest.get_center().x
+		draw_set_transform(_draw_offset + Vector2(2.0 * cx, 0), 0, Vector2(-1, 1))
+		draw_texture_rect_region(tex, dest, src, modulate)
+		draw_set_transform(_draw_offset)
+	else:
+		draw_texture_rect_region(tex, dest, src, modulate)
+
+
+var _monster_tex := {}
+
+
+func _monster_texture(sheet: String) -> Texture2D:
+	if not _monster_tex.has(sheet):
+		var path := "res://assets/sprites/monsters/%s.png" % sheet
+		_monster_tex[sheet] = load(path) if ResourceLoader.exists(path) else null
+	return _monster_tex[sheet]
+
+
+## Placeholder monsters: coloured square that lunges towards its target and squashes when defeated.
+func _draw_square_unit(u: Dictionary, tile: Rect2, shake: Vector2, flash: bool, anim_running: bool, anim_age: float, modulate: Color) -> void:
+	var r := Rect2(tile.position.x + 3, tile.position.y + 2, TILE - 6, TILE - 7)
+	if anim_running and u.anim == "lunge":
+		var k := sin(clampf(anim_age / (5 * FRAME_TIME), 0, 1) * PI)
+		r.position += u.lunge_to * 6.0 * k
+	if not u.alive:
+		var k := clampf(anim_age / 0.35, 0, 1)
+		r = Rect2(r.position.x - 2 * k, r.end.y - r.size.y * (1 - 0.7 * k), r.size.x + 4 * k, r.size.y * (1 - 0.7 * k))
+	r.position += shake
+	var col: Color = Color.WHITE if flash else u.color
+	col.a = modulate.a
+	draw_rect(r, col)
+	if u.alive:
+		draw_rect(r, TEAM_COLORS[u.team], false, 1.0)
+		draw_string(get_theme_default_font(), Vector2(r.position.x, r.position.y + 12), u.label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 10, Color.WHITE)
+
+
+func _draw_projectile(f: Dictionary) -> void:
+	var d: Dictionary = f.def
+	var t := clampf((_clock - f.t0) / maxf(f.dur, 0.001), 0.0, 1.0)
+	var arc := float(d.get("arc", 0))
+	var pos := _arc_point(f, t, arc)
+	var ahead := _arc_point(f, clampf(t + 0.05, 0, 1), arc)
+	var dir: Vector2 = (ahead - pos).normalized() if ahead != pos else (f.to - f.from).normalized()
+	var color := Color(d.get("color", "#ffffff"))
+	var size := float(d.get("size", 4))
+	var orb: bool = d.get("shape", "") == "orb"
+	if d.has("trail"):
+		var trail := Color(d.trail)
+		for i in range(1, 5):
+			trail.a = 0.5 - i * 0.1
+			draw_circle(_arc_point(f, clampf(t - i * 0.04, 0, 1), arc), maxf(1.0, (size if orb else 2.0) * (1.0 - i * 0.18)), trail)
+	if orb:
+		draw_circle(pos, size * 1.8, Color(color, 0.25))
+		draw_circle(pos, size, color)
+		draw_circle(pos, size * 0.45, Color(1, 1, 0.9))
+	else:
+		draw_line(pos - dir * size, pos, color, 1.5)
+		draw_line(pos, pos - dir * 3 + dir.orthogonal() * 2, color, 1.0)
+		draw_line(pos, pos - dir * 3 - dir.orthogonal() * 2, color, 1.0)
+
+
+func _arc_point(f: Dictionary, t: float, arc: float) -> Vector2:
+	return f.from.lerp(f.to, t) + Vector2(0, -arc * 4.0 * t * (1.0 - t))
+
+
+func _draw_burst(f: Dictionary) -> void:
+	var d: Dictionary = f.def
+	var t := clampf((_clock - f.t0) / maxf(f.dur, 0.001), 0.0, 1.0)
+	var ease_t := 1.0 - pow(1.0 - t, 2.0)
+	var radius := float(d.get("radius", 10)) * float(f.radius_mult)
+	var c1 := Color(d.get("color", "#ffffff"))
+	var c2 := Color(d.get("color2", "#ffffff"))
+	draw_arc(f.pos, maxf(0.5, radius * ease_t), 0, TAU, 20, Color(c2, (1.0 - t) * 0.8), 1.5)
+	if t < 0.3:
+		draw_circle(f.pos, radius * 0.5 * (1.0 - t / 0.3), Color(c2, 0.6))
+	var n := int(d.get("particles", 8))
+	for i in n:
+		var h := absi(hash([f.seed, i]))
+		var ang := TAU * i / n + float(h % 100) / 100.0 * 0.6
+		var dist := radius * ease_t * (0.6 + float((h >> 8) % 100) / 250.0)
+		var p: Vector2 = f.pos + Vector2(cos(ang), sin(ang)) * dist + Vector2(0, -6.0 * t)
+		var col := c2.lerp(c1, t)
+		col.a = 1.0 - t
+		draw_circle(p, maxf(0.6, 2.2 * (1.0 - t)), col)

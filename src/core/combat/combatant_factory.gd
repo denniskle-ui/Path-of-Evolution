@@ -12,6 +12,7 @@ static func _attack_from(data: Dictionary, fallback_name: String) -> Dictionary:
 		"damage_type": a.get("damage_type", "physical"), "element": a.get("element", "physical"),
 		"scaling": {"stat": a.get("stat", "str"), "base": float(a.get("power", 1.0)), "per_level": 0.0},
 		"range": [int(r[0]), int(r[1])], "area": "single", "cooldown": 0,
+		"anim": a.get("anim", ""), "projectile": a.get("projectile", ""), "impact": a.get("impact", ""),
 	}
 
 
@@ -60,6 +61,7 @@ static func from_monster(monster_id: String, level: int) -> Dictionary:
 	return {
 		"name": "%s Lv%d" % [m.get("name", monster_id), level], "monster_id": monster_id, "level": level,
 		"label": String(m.get("name", "?")).substr(0, 1), "color": m.get("color", "#c04040"),
+		"sprite": Appearance.sort_layers(m.get("layers", [])), "msprite": m.get("sprite", {}),
 		"element": m.get("element", "neutral"), "stats": stats, "hp": stats.hp, "max_hp": stats.hp,
 		"weapon_type": "", "crit_bonus": 0.0,
 		"basic": _attack_from(m.get("attack", {}), "Angriff"), "slots": slots,

@@ -92,6 +92,18 @@
 		"z": 15
 	},
 	{
+		"id": "body_goblin",
+		"z": 0
+	},
+	{
+		"id": "head_goblin",
+		"z": 30
+	},
+	{
+		"id": "leather_torso_teen",
+		"z": 20
+	},
+	{
 		"id": "quiver",
 		"z": -10
 	},
