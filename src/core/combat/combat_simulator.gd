@@ -34,7 +34,7 @@ func simulate(team_a: Array, team_b: Array, seed_value: int) -> BattleLog:
 	for u in _units:
 		start_units.append({"uid": u.uid, "name": u.name, "label": u.label, "color": u.color, "team": u.team,
 			"pos": u.pos, "hp": u.hp, "max_hp": u.max_hp, "sprite": u.get("sprite", []),
-			"attack_anim": u.basic.get("anim", "")})
+			"attack_anim": u.basic.get("anim", ""), "msprite": u.get("msprite", {})})
 	_log.add(0, "battle_start", {"units": start_units, "width": _w, "height": _h})
 
 	var max_rounds := int(DB.bal("combat/max_rounds", 40))

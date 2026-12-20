@@ -61,6 +61,7 @@ static func from_monster(monster_id: String, level: int) -> Dictionary:
 	return {
 		"name": "%s Lv%d" % [m.get("name", monster_id), level], "monster_id": monster_id, "level": level,
 		"label": String(m.get("name", "?")).substr(0, 1), "color": m.get("color", "#c04040"),
+		"sprite": Appearance.sort_layers(m.get("layers", [])), "msprite": m.get("sprite", {}),
 		"element": m.get("element", "neutral"), "stats": stats, "hp": stats.hp, "max_hp": stats.hp,
 		"weapon_type": "", "crit_bonus": 0.0,
 		"basic": _attack_from(m.get("attack", {}), "Angriff"), "slots": slots,

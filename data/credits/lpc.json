@@ -2764,6 +2764,492 @@
 		]
 	},
 	{
+		"id": "body/bodies/teen/walk.png",
+		"authors": [
+			"bluecarrot16",
+			"Evert",
+			"TheraHedwig",
+			"Benjamin K. Smith (BenCreating)",
+			"MuffinElZangano",
+			"Durrani",
+			"Pierre Vigier (pvigier)",
+			"Eliza Wyatt (ElizaWy)",
+			"Matthew Krohn (makrohn)",
+			"Johannes Sjölund (wulax)",
+			"Stephen Challener (Redshrike)"
+		],
+		"licenses": [
+			"OGA-BY 3.0",
+			"CC-BY-SA 3.0",
+			"GPL 3.0"
+		],
+		"urls": [
+			"https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
+			"https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+			"https://opengameart.org/content/lpc-ladies",
+			"https://opengameart.org/content/lpc-teen-unisex-base-clothes",
+			"https://opengameart.org/content/lpc-jump-expanded",
+			"https://opengameart.org/content/lpc-revised-character-basics",
+			"https://opengameart.org/content/lpc-be-seated",
+			"https://gitlab.com/vagabondgame/lpc-characters",
+			"https://opengameart.org/content/lpc-male-jumping-animation-by-durrani",
+			"https://opengameart.org/content/lpc-jump-expanded"
+		],
+		"used_as": [
+			"body_goblin"
+		]
+	},
+	{
+		"id": "body/bodies/teen/slash.png",
+		"authors": [
+			"bluecarrot16",
+			"Evert",
+			"TheraHedwig",
+			"Benjamin K. Smith (BenCreating)",
+			"MuffinElZangano",
+			"Durrani",
+			"Pierre Vigier (pvigier)",
+			"Eliza Wyatt (ElizaWy)",
+			"Matthew Krohn (makrohn)",
+			"Johannes Sjölund (wulax)",
+			"Stephen Challener (Redshrike)"
+		],
+		"licenses": [
+			"OGA-BY 3.0",
+			"CC-BY-SA 3.0",
+			"GPL 3.0"
+		],
+		"urls": [
+			"https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
+			"https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+			"https://opengameart.org/content/lpc-ladies",
+			"https://opengameart.org/content/lpc-teen-unisex-base-clothes",
+			"https://opengameart.org/content/lpc-jump-expanded",
+			"https://opengameart.org/content/lpc-revised-character-basics",
+			"https://opengameart.org/content/lpc-be-seated",
+			"https://gitlab.com/vagabondgame/lpc-characters",
+			"https://opengameart.org/content/lpc-male-jumping-animation-by-durrani",
+			"https://opengameart.org/content/lpc-jump-expanded"
+		],
+		"used_as": [
+			"body_goblin"
+		]
+	},
+	{
+		"id": "body/bodies/teen/thrust.png",
+		"authors": [
+			"bluecarrot16",
+			"Evert",
+			"TheraHedwig",
+			"Benjamin K. Smith (BenCreating)",
+			"MuffinElZangano",
+			"Durrani",
+			"Pierre Vigier (pvigier)",
+			"Eliza Wyatt (ElizaWy)",
+			"Matthew Krohn (makrohn)",
+			"Johannes Sjölund (wulax)",
+			"Stephen Challener (Redshrike)"
+		],
+		"licenses": [
+			"OGA-BY 3.0",
+			"CC-BY-SA 3.0",
+			"GPL 3.0"
+		],
+		"urls": [
+			"https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
+			"https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+			"https://opengameart.org/content/lpc-ladies",
+			"https://opengameart.org/content/lpc-teen-unisex-base-clothes",
+			"https://opengameart.org/content/lpc-jump-expanded",
+			"https://opengameart.org/content/lpc-revised-character-basics",
+			"https://opengameart.org/content/lpc-be-seated",
+			"https://gitlab.com/vagabondgame/lpc-characters",
+			"https://opengameart.org/content/lpc-male-jumping-animation-by-durrani",
+			"https://opengameart.org/content/lpc-jump-expanded"
+		],
+		"used_as": [
+			"body_goblin"
+		]
+	},
+	{
+		"id": "body/bodies/teen/shoot.png",
+		"authors": [
+			"bluecarrot16",
+			"Evert",
+			"TheraHedwig",
+			"Benjamin K. Smith (BenCreating)",
+			"MuffinElZangano",
+			"Durrani",
+			"Pierre Vigier (pvigier)",
+			"Eliza Wyatt (ElizaWy)",
+			"Matthew Krohn (makrohn)",
+			"Johannes Sjölund (wulax)",
+			"Stephen Challener (Redshrike)"
+		],
+		"licenses": [
+			"OGA-BY 3.0",
+			"CC-BY-SA 3.0",
+			"GPL 3.0"
+		],
+		"urls": [
+			"https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
+			"https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+			"https://opengameart.org/content/lpc-ladies",
+			"https://opengameart.org/content/lpc-teen-unisex-base-clothes",
+			"https://opengameart.org/content/lpc-jump-expanded",
+			"https://opengameart.org/content/lpc-revised-character-basics",
+			"https://opengameart.org/content/lpc-be-seated",
+			"https://gitlab.com/vagabondgame/lpc-characters",
+			"https://opengameart.org/content/lpc-male-jumping-animation-by-durrani",
+			"https://opengameart.org/content/lpc-jump-expanded"
+		],
+		"used_as": [
+			"body_goblin"
+		]
+	},
+	{
+		"id": "body/bodies/teen/spellcast.png",
+		"authors": [
+			"bluecarrot16",
+			"Evert",
+			"TheraHedwig",
+			"Benjamin K. Smith (BenCreating)",
+			"MuffinElZangano",
+			"Durrani",
+			"Pierre Vigier (pvigier)",
+			"Eliza Wyatt (ElizaWy)",
+			"Matthew Krohn (makrohn)",
+			"Johannes Sjölund (wulax)",
+			"Stephen Challener (Redshrike)"
+		],
+		"licenses": [
+			"OGA-BY 3.0",
+			"CC-BY-SA 3.0",
+			"GPL 3.0"
+		],
+		"urls": [
+			"https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
+			"https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+			"https://opengameart.org/content/lpc-ladies",
+			"https://opengameart.org/content/lpc-teen-unisex-base-clothes",
+			"https://opengameart.org/content/lpc-jump-expanded",
+			"https://opengameart.org/content/lpc-revised-character-basics",
+			"https://opengameart.org/content/lpc-be-seated",
+			"https://gitlab.com/vagabondgame/lpc-characters",
+			"https://opengameart.org/content/lpc-male-jumping-animation-by-durrani",
+			"https://opengameart.org/content/lpc-jump-expanded"
+		],
+		"used_as": [
+			"body_goblin"
+		]
+	},
+	{
+		"id": "body/bodies/teen/hurt.png",
+		"authors": [
+			"bluecarrot16",
+			"Evert",
+			"TheraHedwig",
+			"Benjamin K. Smith (BenCreating)",
+			"MuffinElZangano",
+			"Durrani",
+			"Pierre Vigier (pvigier)",
+			"Eliza Wyatt (ElizaWy)",
+			"Matthew Krohn (makrohn)",
+			"Johannes Sjölund (wulax)",
+			"Stephen Challener (Redshrike)"
+		],
+		"licenses": [
+			"OGA-BY 3.0",
+			"CC-BY-SA 3.0",
+			"GPL 3.0"
+		],
+		"urls": [
+			"https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
+			"https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+			"https://opengameart.org/content/lpc-ladies",
+			"https://opengameart.org/content/lpc-teen-unisex-base-clothes",
+			"https://opengameart.org/content/lpc-jump-expanded",
+			"https://opengameart.org/content/lpc-revised-character-basics",
+			"https://opengameart.org/content/lpc-be-seated",
+			"https://gitlab.com/vagabondgame/lpc-characters",
+			"https://opengameart.org/content/lpc-male-jumping-animation-by-durrani",
+			"https://opengameart.org/content/lpc-jump-expanded"
+		],
+		"used_as": [
+			"body_goblin"
+		]
+	},
+	{
+		"id": "head/heads/goblin/adult/walk.png",
+		"authors": [
+			"bluecarrot16",
+			"Stephen Challener (Redshrike)",
+			"William.Thomsponj"
+		],
+		"licenses": [
+			"OGA-BY 3.0",
+			"CC-BY 4.0",
+			"GPL 2.0",
+			"GPL 3.0"
+		],
+		"urls": [
+			"https://opengameart.org/content/lpc-goblin",
+			"https://opengameart.org/content/lpc-folk"
+		],
+		"used_as": [
+			"head_goblin"
+		]
+	},
+	{
+		"id": "head/heads/goblin/adult/slash.png",
+		"authors": [
+			"bluecarrot16",
+			"Stephen Challener (Redshrike)",
+			"William.Thomsponj"
+		],
+		"licenses": [
+			"OGA-BY 3.0",
+			"CC-BY 4.0",
+			"GPL 2.0",
+			"GPL 3.0"
+		],
+		"urls": [
+			"https://opengameart.org/content/lpc-goblin",
+			"https://opengameart.org/content/lpc-folk"
+		],
+		"used_as": [
+			"head_goblin"
+		]
+	},
+	{
+		"id": "head/heads/goblin/adult/thrust.png",
+		"authors": [
+			"bluecarrot16",
+			"Stephen Challener (Redshrike)",
+			"William.Thomsponj"
+		],
+		"licenses": [
+			"OGA-BY 3.0",
+			"CC-BY 4.0",
+			"GPL 2.0",
+			"GPL 3.0"
+		],
+		"urls": [
+			"https://opengameart.org/content/lpc-goblin",
+			"https://opengameart.org/content/lpc-folk"
+		],
+		"used_as": [
+			"head_goblin"
+		]
+	},
+	{
+		"id": "head/heads/goblin/adult/shoot.png",
+		"authors": [
+			"bluecarrot16",
+			"Stephen Challener (Redshrike)",
+			"William.Thomsponj"
+		],
+		"licenses": [
+			"OGA-BY 3.0",
+			"CC-BY 4.0",
+			"GPL 2.0",
+			"GPL 3.0"
+		],
+		"urls": [
+			"https://opengameart.org/content/lpc-goblin",
+			"https://opengameart.org/content/lpc-folk"
+		],
+		"used_as": [
+			"head_goblin"
+		]
+	},
+	{
+		"id": "head/heads/goblin/adult/spellcast.png",
+		"authors": [
+			"bluecarrot16",
+			"Stephen Challener (Redshrike)",
+			"William.Thomsponj"
+		],
+		"licenses": [
+			"OGA-BY 3.0",
+			"CC-BY 4.0",
+			"GPL 2.0",
+			"GPL 3.0"
+		],
+		"urls": [
+			"https://opengameart.org/content/lpc-goblin",
+			"https://opengameart.org/content/lpc-folk"
+		],
+		"used_as": [
+			"head_goblin"
+		]
+	},
+	{
+		"id": "head/heads/goblin/adult/hurt.png",
+		"authors": [
+			"bluecarrot16",
+			"Stephen Challener (Redshrike)",
+			"William.Thomsponj"
+		],
+		"licenses": [
+			"OGA-BY 3.0",
+			"CC-BY 4.0",
+			"GPL 2.0",
+			"GPL 3.0"
+		],
+		"urls": [
+			"https://opengameart.org/content/lpc-goblin",
+			"https://opengameart.org/content/lpc-folk"
+		],
+		"used_as": [
+			"head_goblin"
+		]
+	},
+	{
+		"id": "torso/armour/leather/teen/walk.png",
+		"authors": [
+			"Michael Whitlock (bigbeargames)",
+			"Matthew Krohn (makrohn)",
+			"Johannes Sjölund (wulax)",
+			"bluecarrot16",
+			"JaidynReiman"
+		],
+		"licenses": [
+			"OGA-BY 3.0",
+			"CC-BY-SA 3.0",
+			"GPL 3.0"
+		],
+		"urls": [
+			"https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+			"https://opengameart.org/content/lpc-combat-armor-for-women",
+			"https://opengameart.org/content/lpc-clothing-updates",
+			"https://opengameart.org/content/lpc-expanded-armor"
+		],
+		"used_as": [
+			"leather_torso_teen"
+		]
+	},
+	{
+		"id": "torso/armour/leather/teen/slash.png",
+		"authors": [
+			"Michael Whitlock (bigbeargames)",
+			"Matthew Krohn (makrohn)",
+			"Johannes Sjölund (wulax)",
+			"bluecarrot16",
+			"JaidynReiman"
+		],
+		"licenses": [
+			"OGA-BY 3.0",
+			"CC-BY-SA 3.0",
+			"GPL 3.0"
+		],
+		"urls": [
+			"https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+			"https://opengameart.org/content/lpc-combat-armor-for-women",
+			"https://opengameart.org/content/lpc-clothing-updates",
+			"https://opengameart.org/content/lpc-expanded-armor"
+		],
+		"used_as": [
+			"leather_torso_teen"
+		]
+	},
+	{
+		"id": "torso/armour/leather/teen/thrust.png",
+		"authors": [
+			"Michael Whitlock (bigbeargames)",
+			"Matthew Krohn (makrohn)",
+			"Johannes Sjölund (wulax)",
+			"bluecarrot16",
+			"JaidynReiman"
+		],
+		"licenses": [
+			"OGA-BY 3.0",
+			"CC-BY-SA 3.0",
+			"GPL 3.0"
+		],
+		"urls": [
+			"https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+			"https://opengameart.org/content/lpc-combat-armor-for-women",
+			"https://opengameart.org/content/lpc-clothing-updates",
+			"https://opengameart.org/content/lpc-expanded-armor"
+		],
+		"used_as": [
+			"leather_torso_teen"
+		]
+	},
+	{
+		"id": "torso/armour/leather/teen/shoot.png",
+		"authors": [
+			"Michael Whitlock (bigbeargames)",
+			"Matthew Krohn (makrohn)",
+			"Johannes Sjölund (wulax)",
+			"bluecarrot16",
+			"JaidynReiman"
+		],
+		"licenses": [
+			"OGA-BY 3.0",
+			"CC-BY-SA 3.0",
+			"GPL 3.0"
+		],
+		"urls": [
+			"https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+			"https://opengameart.org/content/lpc-combat-armor-for-women",
+			"https://opengameart.org/content/lpc-clothing-updates",
+			"https://opengameart.org/content/lpc-expanded-armor"
+		],
+		"used_as": [
+			"leather_torso_teen"
+		]
+	},
+	{
+		"id": "torso/armour/leather/teen/spellcast.png",
+		"authors": [
+			"Michael Whitlock (bigbeargames)",
+			"Matthew Krohn (makrohn)",
+			"Johannes Sjölund (wulax)",
+			"bluecarrot16",
+			"JaidynReiman"
+		],
+		"licenses": [
+			"OGA-BY 3.0",
+			"CC-BY-SA 3.0",
+			"GPL 3.0"
+		],
+		"urls": [
+			"https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+			"https://opengameart.org/content/lpc-combat-armor-for-women",
+			"https://opengameart.org/content/lpc-clothing-updates",
+			"https://opengameart.org/content/lpc-expanded-armor"
+		],
+		"used_as": [
+			"leather_torso_teen"
+		]
+	},
+	{
+		"id": "torso/armour/leather/teen/hurt.png",
+		"authors": [
+			"Michael Whitlock (bigbeargames)",
+			"Matthew Krohn (makrohn)",
+			"Johannes Sjölund (wulax)",
+			"bluecarrot16",
+			"JaidynReiman"
+		],
+		"licenses": [
+			"OGA-BY 3.0",
+			"CC-BY-SA 3.0",
+			"GPL 3.0"
+		],
+		"urls": [
+			"https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+			"https://opengameart.org/content/lpc-combat-armor-for-women",
+			"https://opengameart.org/content/lpc-clothing-updates",
+			"https://opengameart.org/content/lpc-expanded-armor"
+		],
+		"used_as": [
+			"leather_torso_teen"
+		]
+	},
+	{
 		"id": "quiver/walk.png",
 		"authors": [
 			"Johannes Sjölund (wulax)"

@@ -28,6 +28,7 @@ var _fx: Array = []
 var _floaters: Array = []
 var _screen_shake_until := 0.0
 var _screen_shake_amp := 0.0
+var _draw_offset := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -42,7 +43,7 @@ func setup(start_event: Dictionary) -> void:
 	for u in start_event.units:
 		units[u.uid] = {"name": u.name, "label": u.label, "color": Color(u.color), "team": u.team,
 			"pos": u.pos, "hp": u.hp, "max_hp": u.max_hp, "alive": true, "sprite": u.get("sprite", []),
-			"attack_anim": u.get("attack_anim", ""),
+			"attack_anim": u.get("attack_anim", ""), "msprite": u.get("msprite", {}),
 			"dir": LayeredSprite.DIR_RIGHT if u.team == "a" else LayeredSprite.DIR_LEFT,
 			"from": Vector2(u.pos), "move_t0": -10.0, "anim": "", "anim_t0": 0.0, "anim_hold": false,
 			"lunge_to": Vector2.ZERO, "flash_until": 0.0, "shake_until": 0.0}
@@ -108,6 +109,10 @@ func _apply_action(e: Dictionary) -> float:
 		anim = "lunge" if u.sprite.is_empty() else "slash"
 	var frames: int = LayeredSprite.ANIM_FRAMES.get(anim, 5)
 	var hit_t: float = LayeredSprite.ANIM_HIT_FRAME.get(anim, 2) * FRAME_TIME
+	if not u.msprite.is_empty():
+		anim = "attack"
+		frames = int(u.msprite.frames.get("attack", 1))
+		hit_t = float(u.msprite.get("hit_frame", 2)) * FRAME_TIME
 	u.anim = anim
 	u.anim_t0 = _clock
 	u.anim_hold = false
@@ -139,6 +144,10 @@ func _apply_action(e: Dictionary) -> float:
 
 func _face(u: Dictionary, d: Vector2i) -> void:
 	if d == Vector2i.ZERO:
+		return
+	if not u.msprite.is_empty():
+		if d.x != 0:
+			u.dir = LayeredSprite.DIR_RIGHT if d.x > 0 else LayeredSprite.DIR_LEFT
 		return
 	if absi(d.x) >= absi(d.y):
 		u.dir = LayeredSprite.DIR_RIGHT if d.x > 0 else LayeredSprite.DIR_LEFT
@@ -183,6 +192,7 @@ func _draw() -> void:
 	var offset := Vector2.ZERO
 	if _clock < _screen_shake_until:
 		offset = Vector2(sin(_clock * 90.0), cos(_clock * 70.0)) * _screen_shake_amp
+	_draw_offset = offset
 	draw_set_transform(offset)
 	for y in grid_h:
 		for x in grid_w:
@@ -231,6 +241,8 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 	var center := tile.get_center()
 	var anim_age: float = _clock - u.anim_t0
 	var frames: int = LayeredSprite.ANIM_FRAMES.get(u.anim, 5)
+	if not u.msprite.is_empty():
+		frames = int(u.msprite.frames.get(u.anim, u.msprite.frames.get("idle", 1)))
 	var anim_running: bool = u.anim != "" and (u.anim_hold or anim_age < frames * FRAME_TIME)
 	var shake := Vector2.ZERO
 	if _clock < u.shake_until:
@@ -246,7 +258,9 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 		draw_circle(Vector2.ZERO, 8, shadow)
 		draw_set_transform(offset)
 
-	if u.sprite.is_empty():
+	if not u.msprite.is_empty():
+		_draw_sheet_unit(u, tile, shake, anim_running, anim_age, frames, modulate)
+	elif u.sprite.is_empty():
 		_draw_square_unit(u, tile, shake, flash, anim_running, anim_age, modulate)
 	else:
 		var dest := Rect2(center.x - 32 * SPRITE_SCALE + shake.x, tile.end.y - 3 - 64 * SPRITE_SCALE, 64 * SPRITE_SCALE, 64 * SPRITE_SCALE)
@@ -262,6 +276,58 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 		var frac := clampf(float(u.hp) / u.max_hp, 0, 1)
 		draw_rect(Rect2(tile.position.x + 3, tile.end.y - 2, TILE - 6, 2), Color(0.15, 0.15, 0.15))
 		draw_rect(Rect2(tile.position.x + 3, tile.end.y - 2, (TILE - 6) * frac, 2), TEAM_COLORS[u.team])
+
+
+## Single-sheet monsters (data/monsters "sprite"): rows idle, walk, attack, death; drawn facing right,
+## mirrored when facing left. Without a death row they squash and fade.
+func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: bool, anim_age: float, frames: int, modulate: Color) -> void:
+	var ms: Dictionary = u.msprite
+	var tex := _monster_texture(ms.sheet)
+	if tex == null:
+		return
+	var cell := Vector2(float(ms.cell[0]), float(ms.cell[1]))
+	var scale := float(ms.get("scale", 0.75))
+	var row_names := ["idle", "walk", "attack", "death"]
+	var anim := "idle"
+	var frame := 0
+	var has_death: bool = ms.frames.has("death")
+	if not u.alive:
+		anim = "death" if has_death else "idle"
+		frame = mini(int(anim_age / FRAME_TIME), int(ms.frames.get(anim, 1)) - 1) if has_death else 0
+	elif anim_running and u.anim == "attack":
+		anim = "attack"
+		frame = mini(int(anim_age / FRAME_TIME), frames - 1)
+	elif _clock - u.move_t0 < MOVE_TIME:
+		anim = "walk"
+		frame = int((_clock - u.move_t0) / MOVE_TIME * float(ms.frames.get("walk", 1))) % int(ms.frames.get("walk", 1))
+	else:
+		frame = int(_clock / 0.15) % int(ms.frames.get("idle", 1))
+	var row := row_names.find(anim)
+	var size := cell * scale
+	var foot := float(ms.get("foot", cell.y)) * scale
+	var dest := Rect2(tile.get_center().x - size.x / 2 + shake.x, tile.end.y - 3 - foot, size.x, size.y)
+	if not u.alive and not has_death:
+		var k := clampf(anim_age / 0.35, 0, 1)
+		dest = Rect2(dest.position.x - 2 * k, dest.end.y - dest.size.y * (1 - 0.6 * k), dest.size.x + 4 * k, dest.size.y * (1 - 0.6 * k))
+	var src := Rect2(frame * cell.x, row * cell.y, cell.x, cell.y)
+	if u.dir == LayeredSprite.DIR_LEFT:
+		# Mirror around the sprite's centre line.
+		var cx := dest.get_center().x
+		draw_set_transform(_draw_offset + Vector2(2.0 * cx, 0), 0, Vector2(-1, 1))
+		draw_texture_rect_region(tex, dest, src, modulate)
+		draw_set_transform(_draw_offset)
+	else:
+		draw_texture_rect_region(tex, dest, src, modulate)
+
+
+var _monster_tex := {}
+
+
+func _monster_texture(sheet: String) -> Texture2D:
+	if not _monster_tex.has(sheet):
+		var path := "res://assets/sprites/monsters/%s.png" % sheet
+		_monster_tex[sheet] = load(path) if ResourceLoader.exists(path) else null
+	return _monster_tex[sheet]
 
 
 ## Placeholder monsters: coloured square that lunges towards its target and squashes when defeated.

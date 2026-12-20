@@ -152,6 +152,31 @@
 			}
 		},
 		{
+			"id": "body_goblin",
+			"src": "body/bodies/teen/walk.png",
+			"z": 0,
+			"recolor": {
+				"hue": 75,
+				"sat": 1.25,
+				"val": 0.62
+			}
+		},
+		{
+			"id": "head_goblin",
+			"src": "head/heads/goblin/adult/walk.png",
+			"z": 30
+		},
+		{
+			"id": "leather_torso_teen",
+			"src": "torso/armour/leather/teen/walk.png",
+			"z": 20,
+			"recolor": {
+				"hue": -10,
+				"sat": 0.8,
+				"val": 0.7
+			}
+		},
+		{
 			"id": "quiver",
 			"src": "quiver/walk/quiver.png",
 			"z": -10
