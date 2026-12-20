@@ -1,0 +1,4 @@
+[
+	{ "id": "ember_touch", "name": "Glutberührung", "category": "extra_effect", "description": "Feuerschaden kann vergiften.", "effect": { "on_element": "fire", "apply_status": "poison", "chance": 0.15 } },
+	{ "id": "double_spark", "name": "Doppelfunke", "category": "extra_effect", "description": "Blitz trifft zweimal mit 55% Schaden.", "effect": { "on_element": "lightning", "extra_hits": 1, "hit_damage_ratio": 0.55 } }
+]

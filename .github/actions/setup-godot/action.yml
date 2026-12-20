@@ -1,0 +1,53 @@
+name: Setup Godot
+description: Downloads the Godot editor (Linux, headless use) and selected export templates, with caching.
+inputs:
+  version:
+    description: Godot version, e.g. "4.8"
+    required: true
+  release:
+    description: Release tag suffix, e.g. "stable"
+    default: stable
+  templates:
+    description: 'Which export templates to install: "none", "web" or "android"'
+    default: none
+runs:
+  using: composite
+  steps:
+    - name: Cache Godot
+      id: cache
+      uses: actions/cache@v6
+      with:
+        path: ~/godot-cache
+        key: godot-${{ inputs.version }}-${{ inputs.release }}-${{ inputs.templates }}
+    - name: Download Godot
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        tag="${{ inputs.version }}-${{ inputs.release }}"
+        base="https://github.com/godotengine/godot/releases/download/$tag"
+        mkdir -p ~/godot-cache/templates
+        cd ~/godot-cache
+        curl -fsSL -o godot.zip "$base/Godot_v${tag}_linux.x86_64.zip"
+        unzip -q godot.zip && rm godot.zip
+        mv "Godot_v${tag}_linux.x86_64" godot
+        if [ "${{ inputs.templates }}" != "none" ]; then
+          curl -fsSL -o templates.tpz "$base/Godot_v${tag}_export_templates.tpz"
+          case "${{ inputs.templates }}" in
+            web) pattern='templates/web_nothreads_*' ;;
+            android) pattern='templates/android_*' ;;
+          esac
+          unzip -q -j templates.tpz "$pattern" 'templates/version.txt' -d templates
+          rm templates.tpz
+        fi
+    - name: Install Godot
+      shell: bash
+      run: |
+        set -euo pipefail
+        sudo ln -sf ~/godot-cache/godot /usr/local/bin/godot
+        if [ -f ~/godot-cache/templates/version.txt ]; then
+          dir=~/.local/share/godot/export_templates/$(cat ~/godot-cache/templates/version.txt)
+          mkdir -p "$dir"
+          cp ~/godot-cache/templates/* "$dir/"
+        fi
+        godot --version

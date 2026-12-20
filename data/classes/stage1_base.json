@@ -1,0 +1,29 @@
+[
+	{
+		"id": "warrior",
+		"name": "Krieger",
+		"tier": "base",
+		"stat_scaling": { "str": 1.0, "int": 0.5, "dex": 0.7, "vit": 0.9 },
+		"weapon_types": ["one_hand_sword", "two_hand_sword", "axe"],
+		"active_slots": 5,
+		"passive_slots": 5
+	},
+	{
+		"id": "mage",
+		"name": "Magier",
+		"tier": "base",
+		"stat_scaling": { "str": 0.5, "int": 1.0, "dex": 0.6, "vit": 0.6 },
+		"weapon_types": ["staff", "rod"],
+		"active_slots": 5,
+		"passive_slots": 5
+	},
+	{
+		"id": "archer",
+		"name": "Bogenschütze",
+		"tier": "base",
+		"stat_scaling": { "str": 0.7, "int": 0.5, "dex": 1.0, "vit": 0.7 },
+		"weapon_types": ["bow"],
+		"active_slots": 5,
+		"passive_slots": 5
+	}
+]

@@ -1,0 +1,5 @@
+[
+	{ "id": "iron_sword", "name": "Eisenschwert", "weapon_type": "one_hand_sword", "teaches": ["slash"] },
+	{ "id": "ember_rod", "name": "Glutstab", "weapon_type": "rod", "teaches": ["fireball"] },
+	{ "id": "hunting_bow", "name": "Jagdbogen", "weapon_type": "bow", "teaches": ["power_shot"] }
+]
