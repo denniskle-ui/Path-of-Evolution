@@ -1,0 +1,130 @@
+[
+	{
+		"id": "body_male",
+		"z": 0
+	},
+	{
+		"id": "body_female",
+		"z": 0
+	},
+	{
+		"id": "head_male",
+		"z": 30
+	},
+	{
+		"id": "head_female",
+		"z": 30
+	},
+	{
+		"id": "hair_plain_brown",
+		"z": 40
+	},
+	{
+		"id": "hair_plain_blonde",
+		"z": 40
+	},
+	{
+		"id": "hair_ponytail_bg_black",
+		"z": -20
+	},
+	{
+		"id": "hair_ponytail_fg_black",
+		"z": 40
+	},
+	{
+		"id": "plate_torso_male",
+		"z": 20
+	},
+	{
+		"id": "plate_torso_female",
+		"z": 20
+	},
+	{
+		"id": "plate_legs_male",
+		"z": 10
+	},
+	{
+		"id": "plate_legs_female",
+		"z": 10
+	},
+	{
+		"id": "plate_feet_male",
+		"z": 15
+	},
+	{
+		"id": "plate_feet_female",
+		"z": 15
+	},
+	{
+		"id": "robe_blue_female",
+		"z": 20
+	},
+	{
+		"id": "wizard_hat_blue",
+		"z": 50
+	},
+	{
+		"id": "leather_torso_male",
+		"z": 20
+	},
+	{
+		"id": "leather_torso_female",
+		"z": 20
+	},
+	{
+		"id": "tunic_blue_male",
+		"z": 20
+	},
+	{
+		"id": "pants_male",
+		"z": 10
+	},
+	{
+		"id": "pants_female",
+		"z": 10
+	},
+	{
+		"id": "boots_male",
+		"z": 15
+	},
+	{
+		"id": "boots_female",
+		"z": 15
+	},
+	{
+		"id": "quiver",
+		"z": -10
+	},
+	{
+		"id": "sword_bg",
+		"z": -30
+	},
+	{
+		"id": "sword_fg",
+		"z": 60
+	},
+	{
+		"id": "wand_bg",
+		"z": -30
+	},
+	{
+		"id": "wand_fg",
+		"z": 60
+	},
+	{
+		"id": "bow_bg",
+		"z": -30
+	},
+	{
+		"id": "bow_fg",
+		"z": 60
+	},
+	{
+		"id": "recurve_bg",
+		"z": -30
+	},
+	{
+		"id": "recurve_fg",
+		"z": 60
+	}
+]

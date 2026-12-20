@@ -15,6 +15,8 @@ Neue Inhalte = neue Einträge oder neue Dateien, **kein Code nötig**. `DataRegi
 | `monsters/` | Gegner: Stat-Skalierung, Element, Angriff, EP, Beute-Tabelle |
 | `areas/` | Jagdgebiete: Stufenbereich, Gegnergruppen mit Gewichtung |
 | `characters/` | Start-Team: Name, Klasse, Waffe, Affinität |
+| `sprite_layers/` | Grafik-Ebenen (vom Import-Skript erzeugt): id + Zeichenreihenfolge `z` |
+| `credits/` | Autoren und Lizenzen der Grafiken (vom Import-Skript erzeugt) |
 | `balance.json` | **eine** Datei (kein Array) mit allen Formeln und Kurven, Kommentare in `_info` |
 
 ## Die wichtigsten Stellschrauben
@@ -37,3 +39,14 @@ Flächen: `single`, `square_3x3`, `plus`. Bedingungen und Zielwahl der Slots ste
 Die Einträge sind Platzhalter für Stufe 1, Werte sind nicht balanciert.
 `tests/run_tests.gd` prüft, dass alle Verweise (Fusionen, `teaches`, Beute, Gegnergruppen, Start-Slots) auf existierende IDs zeigen.
 Ein Tippfehler in einer ID lässt also den CI-Lauf rot werden, statt still im Spiel zu fehlen.
+
+## Figuren-Grafik (Baukasten)
+
+Jede Figur wird aus Ebenen zusammengesetzt (`src/core/character/appearance.gd`):
+Körper + Kopf (`characters/*.json` → `body`), Haare (`characters` → `hair`), Kleidung der aktiven Klasse
+(`classes` → `outfit.male` / `outfit.female`) und Waffe (`items` → `sprite`). Neue Klasse = neue Outfit-Liste, kein Code.
+
+Neue Ebenen kommen aus dem [LPC Character Generator](https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator):
+Eintrag in `tools/lpc_manifest.json` ergänzen, dann `python3 tools/lpc_import.py <Pfad zum LPC-Checkout>`.
+Das Skript schreibt die PNGs nach `assets/sprites/lpc/` und aktualisiert `sprite_layers/` und `credits/`.
+Lizenz: CC-BY-SA 3.0 / OGA-BY 3.0 / GPL 3.0, Autoren müssen genannt werden (passiert im Tab Hilfe).

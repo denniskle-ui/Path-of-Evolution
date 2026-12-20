@@ -94,7 +94,17 @@ func _rebuild() -> void:
 
 func _build_character(c: CharacterData) -> void:
 	var lvl := StatCalculator.character_level_info(c.xp)
-	_label("%s   Stufe %d   (%d/%d EP)" % [c.display_name, lvl.level, lvl.into, lvl.needed], 10, Color("#ffd75e"))
+	var head := _row()
+	var portrait := LayeredSprite.new()
+	portrait.custom_minimum_size = Vector2(30, 42)
+	portrait.set_layers(Appearance.layers_for(c))
+	head.add_child(portrait)
+	var title := Label.new()
+	title.text = "%s   Stufe %d   (%d/%d EP)" % [c.display_name, lvl.level, lvl.into, lvl.needed]
+	title.add_theme_font_size_override("font_size", 10)
+	title.add_theme_color_override("font_color", Color("#ffd75e"))
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(title)
 
 	var row := _row()
 	_small(row, "Klasse:")

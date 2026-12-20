@@ -1,6 +1,7 @@
 [
 	{
 		"id": "old_sword",
+		"sprite": ["sword_bg", "sword_fg"],
 		"name": "Altes Schwert",
 		"weapon_type": "one_hand_sword",
 		"stat_bonus": { "str": 2 },
@@ -9,6 +10,7 @@
 	},
 	{
 		"id": "burnt_wand",
+		"sprite": ["wand_bg", "wand_fg"],
 		"name": "Verbrannter Zauberstab",
 		"weapon_type": "rod",
 		"stat_bonus": { "int": 2 },
@@ -17,6 +19,7 @@
 	},
 	{
 		"id": "crooked_bow",
+		"sprite": ["recurve_bg", "recurve_fg"],
 		"name": "Krummer Bogen",
 		"weapon_type": "bow",
 		"stat_bonus": { "dex": 1 },
@@ -26,6 +29,7 @@
 	},
 	{
 		"id": "normal_bow",
+		"sprite": ["bow_bg", "bow_fg"],
 		"name": "Normaler Bogen",
 		"weapon_type": "bow",
 		"stat_bonus": { "dex": 2 },
