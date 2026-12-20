@@ -8,6 +8,8 @@ var display_name: String = ""
 ## Look: body type ("male"/"female") and hair sprite layer ids. Outfit comes from the class, weapon from the item.
 var body: String = "male"
 var hair: Array = []
+## Show the alternative full-figure sprite (if the character has one for the active class).
+var use_alt_sprite: bool = false
 ## Total character XP; level is derived (StatCalculator.character_level_info).
 var xp: int = 0
 var active_class_id: String = ""
@@ -59,7 +61,7 @@ func active_slots() -> Array:
 
 func to_dict() -> Dictionary:
 	return {
-		"id": id, "name": display_name, "body": body, "hair": hair, "xp": xp, "class": active_class_id, "class_xp": class_xp,
+		"id": id, "name": display_name, "body": body, "hair": hair, "alt_sprite": use_alt_sprite, "xp": xp, "class": active_class_id, "class_xp": class_xp,
 		"affinity": affinity, "skills": skills, "weapon": weapon_id, "slots_by_class": slots_by_class,
 		"passives": passives, "trait": personality_trait_id, "inherent": inherent_ids,
 	}
@@ -72,6 +74,7 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	var template := DB.get_entry("characters", c.id)
 	c.body = d.get("body", template.get("body", "male"))
 	c.hair = d.get("hair", template.get("hair", [])).duplicate()
+	c.use_alt_sprite = bool(d.get("alt_sprite", false))
 	c.xp = int(d.get("xp", 0))
 	c.active_class_id = d.get("class", "")
 	c.affinity = d.get("affinity", {}).duplicate()

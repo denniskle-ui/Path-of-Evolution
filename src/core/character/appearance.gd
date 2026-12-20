@@ -6,6 +6,9 @@ extends RefCounted
 
 
 static func layers_for(c: CharacterData) -> Array:
+	var alt := alt_sprite(c)
+	if c.use_alt_sprite and alt != "":
+		return [alt]
 	var ids: Array = ["body_" + c.body, "head_" + c.body]
 	ids.append_array(c.hair)
 	ids.append_array(DB.get_entry("classes", c.active_class_id).get("outfit", {}).get(c.body, []))
@@ -13,3 +16,10 @@ static func layers_for(c: CharacterData) -> Array:
 	ids = ids.filter(func(id): return DB.has_entry("sprite_layers", id))
 	ids.sort_custom(func(a, b): return int(DB.get_entry("sprite_layers", a).z) < int(DB.get_entry("sprite_layers", b).z))
 	return ids
+
+
+## Optional full-figure sprite for the active class (e.g. a hand-made/AI figure to compare styles).
+## Set per character in data/characters: "alt_sprites": { class_id: sprite_layer_id }.
+static func alt_sprite(c: CharacterData) -> String:
+	var id: String = DB.get_entry("characters", c.id).get("alt_sprites", {}).get(c.active_class_id, "")
+	return id if DB.has_entry("sprite_layers", id) else ""

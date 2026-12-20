@@ -21,7 +21,8 @@ var crop := Rect2(12, 8, 40, 56)
 
 static func texture(id: String) -> Texture2D:
 	if not _cache.has(id):
-		_cache[id] = load(PATH % id) if ResourceLoader.exists(PATH % id) else null
+		var path: String = DB.get_entry("sprite_layers", id).get("file", PATH % id)
+		_cache[id] = load(path) if ResourceLoader.exists(path) else null
 	return _cache[id]
 
 
