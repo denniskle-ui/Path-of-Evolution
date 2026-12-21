@@ -43,6 +43,21 @@
 					"boulders_three": 103, "stairs_right": 104, "stairs_left": 105, "rock_ledge": 106, "rock_wall": 107, "rock_arch": 108
 				}
 			},
+			"deco_big": {
+				"_info": "Große Objekte (Bäume, Stämme, Felsen) in eigener Größe; ersetzt gleichnamige Einträge aus deco.",
+				"file": "res://assets/terrain/green_forest_deco_big.png",
+				"cell": [96, 100],
+				"anchor": [48, 96],
+				"columns": 8,
+				"items": {
+					"oak": 0, "birch": 1, "tree_old": 2, "tree_hole": 3, "oak_huge": 4, "tree_ancient": 5, "tree_dead": 6,
+					"log_fallen": 7, "log_hollow": 8, "boulder_mossy": 9, "stump_big": 10, "pine": 11, "pine_young": 12,
+					"log_hollow_moss": 13, "birch_big": 14, "willow": 15, "tree_lightning": 16, "tree_cave": 17, "tree_ivy": 18,
+					"log_pile": 19, "pillar_ruin": 20, "wall_ruin": 21, "thicket": 22, "runestone": 23, "root_arch": 24,
+					"boulder_round": 25, "rock_jagged": 26, "rocks_stacked": 27, "boulder_split": 28, "boulder_ivy": 29,
+					"boulder_roots": 30, "standing_stone": 31, "boulders_three": 32, "rock_ledge": 33, "rock_wall": 34, "rock_arch": 35
+				}
+			},
 			"cliffs": {
 				"file": "res://assets/terrain/green_forest_cliffs.png",
 				"cell": [32, 48],

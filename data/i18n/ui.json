@@ -48,7 +48,7 @@
 	{"id": "ui.skill.only_class", "en": "only {class}", "de": "nur {class}"},
 	{"id": "ui.skill.needs_weapon", "en": "needs a matching weapon", "de": "braucht passende Waffe"},
 	{"id": "ui.skill.none", "en": "No skills yet. Equip a weapon, it teaches skills in battle.", "de": "Noch keine Skills. Rüste eine Waffe aus, sie lehrt Skills im Kampf."},
-	{"id": "ui.fusion.button", "en": "Fuse: {a} + {b} → {result}", "de": "Fusionieren: {a} + {b} → {result}"},
+	{"id": "ui.fusion.button", "en": "Fuse: {a} + {b} » {result}", "de": "Fusionieren: {a} + {b} » {result}"},
 	{"id": "ui.fusion.tooltip", "en": "Both skills are consumed (their level is kept). The result gets 50 % of their XP.", "de": "Beide Skills werden verbraucht (Stufe bleibt gespeichert). Das Ergebnis erhält 50 % ihrer XP."},
 	{"id": "ui.fusion.hint", "en": "Hint: {hint}", "de": "Hinweis: {hint}"},
 	{"id": "ui.fusion.title", "en": "Fusion", "de": "Fusion"},
@@ -94,11 +94,11 @@
 	{"id": "battle.miss", "en": "Miss", "de": "Verfehlt"},
 	{"id": "log.battle_header", "en": "[b]Battle {n}[/b] in {area}", "de": "[b]Kampf {n}[/b] in {area}"},
 	{"id": "log.action", "en": "{unit}: {skill}", "de": "{unit}: {skill}"},
-	{"id": "log.damage", "en": "   → {unit} −{amount} HP{extra}", "de": "   → {unit} −{amount} LP{extra}"},
+	{"id": "log.damage", "en": "   » {unit} −{amount} HP{extra}", "de": "   » {unit} −{amount} LP{extra}"},
 	{"id": "log.crit", "en": " Critical!", "de": " Kritisch!"},
 	{"id": "log.effective", "en": " Effective!", "de": " Effektiv!"},
 	{"id": "log.resisted", "en": " Resisted.", "de": " Resistent."},
-	{"id": "log.miss", "en": "   → {unit} dodges", "de": "   → {unit} weicht aus"},
+	{"id": "log.miss", "en": "   » {unit} dodges", "de": "   » {unit} weicht aus"},
 	{"id": "log.defeat", "en": "{unit} defeated", "de": "{unit} besiegt"},
 	{"id": "log.instant_summary", "en": "[b]10 battles now:[/b] {wins} wins, {losses} losses/draws", "de": "[b]10 Kämpfe sofort:[/b] {wins} Siege, {losses} Niederlagen/Unentschieden"},
 	{"id": "msg.victory", "en": "Victory!", "de": "Sieg!"},
@@ -112,5 +112,5 @@
 	{"id": "msg.skill_level_up", "en": "{name}: {skill} reaches level {level}", "de": "{name}: {skill} erreicht Stufe {level}"},
 	{"id": "msg.learned", "en": "{name} learned {skill}!{suffix}", "de": "{name} hat {skill} gelernt!{suffix}"},
 	{"id": "msg.learned_remembers", "en": " (remembers level {level})", "de": " (erinnert sich an Stufe {level})"},
-	{"id": "msg.fused", "en": "{a} + {b} → {result} (level {level})", "de": "{a} + {b} → {result} (Stufe {level})"}
+	{"id": "msg.fused", "en": "{a} + {b} » {result} (level {level})", "de": "{a} + {b} » {result} (Stufe {level})"}
 ]

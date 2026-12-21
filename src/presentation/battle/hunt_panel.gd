@@ -16,6 +16,7 @@ var _idx := 0
 var _pause := 0.0
 var _messages: Array = []
 var _auto_delay := -1.0
+var _row: BoxContainer
 
 
 func _ready() -> void:
@@ -38,14 +39,17 @@ func _ready() -> void:
 	_speed_btn = _button(bar, Loc.t("ui.hunt.speed", {"n": 1}), _cycle_speed)
 	_instant = _button(bar, Loc.t("ui.hunt.instant"), _run_instant)
 
-	var row := HBoxContainer.new()
+	# Side by side in landscape, log below the map in portrait (phones).
+	var row := BoxContainer.new()
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(row)
+	_row = row
 	_view = BattleView.new()
 	_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_view.size_flags_stretch_ratio = 2.4
 	row.add_child(_view)
+	_view.map_changed.connect(_update_orientation)
 	_log = RichTextLabel.new()
 	_log.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_log.scroll_following = true
@@ -54,6 +58,18 @@ func _ready() -> void:
 	_log.add_theme_font_size_override("bold_font_size", 7)
 	row.add_child(_log)
 	_log.append_text(Loc.t("ui.hunt.intro") + "\n")
+	resized.connect(_update_orientation)
+	_update_orientation()
+
+
+func _update_orientation() -> void:
+	var portrait := size.y > size.x
+	_row.vertical = portrait
+	_view.base_zoom = 2.0 if portrait and size.x >= 300.0 else 1.0
+	# Portrait: the map gets the height it needs (at most 75 %), the log the rest.
+	_view.size_flags_vertical = Control.SIZE_FILL if portrait else Control.SIZE_EXPAND_FILL
+	_view.custom_minimum_size = Vector2(160, minf(_view.preferred_height(), size.y * 0.75) if portrait else 120.0)
+	_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 
 func _on_area_selected(index: int) -> void:

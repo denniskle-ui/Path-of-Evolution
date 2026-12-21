@@ -7,6 +7,9 @@ Usage:
   python3 tools/ai_tiles_import.py deco  <ai_deco.jpg>  <out.png> <names> [--factor F] [--debug <dir>]
   extra options: --rows a-b (only rows a..b of the sheet), --cell-h H (tiles: taller cells for cube blocks),
                  --cube 1 (tiles are tall cubes: diamond corner = top of the vertical left edge)
+  deco only:     --cell WxH (bigger cells, anchor bottom centre at (W/2, H-4)),
+                 --heights <json> (name -> target height in px: only these objects are imported,
+                 each scaled to its own height, e.g. a sheet of big trees and logs)
 
   <names>  one name per object, rows separated by "/", objects by ","; "-" skips an object
            (e.g. tiles that are not full blocks, like stairs). If a row has fewer separate objects
@@ -75,7 +78,7 @@ def left_corner_y(m: np.ndarray, cube: bool = False) -> int:
 
 def main() -> None:
     args = sys.argv[1:]
-    opts = {"--tile": "32", "--factor": "", "--debug": None, "--colors": "128", "--cell-h": "", "--rows": "", "--cube": ""}
+    opts = {"--tile": "32", "--factor": "", "--debug": None, "--colors": "128", "--cell-h": "", "--rows": "", "--cube": "", "--cell": "", "--heights": ""}
     for k in list(opts):
         if k in args:
             i = args.index(k)
@@ -84,6 +87,11 @@ def main() -> None:
     kind, src, out_path, names_spec = args
     names = [r.split(",") for r in names_spec.split("/")]
     objs = cut_objects(src, names, opts["--rows"])
+    heights = {}
+    if opts["--heights"]:
+        with open(opts["--heights"]) as f:
+            heights = json.load(f)
+        objs = [o for o in objs if o[0] in heights]
 
     small, anchors = [], []
     if kind == "tiles":
@@ -105,12 +113,13 @@ def main() -> None:
         width = Image.open(src).size[0]
         factor = float(opts["--factor"]) if opts["--factor"] else 4.0 * width / 1248
         for name, rgb, m in objs:
-            img = downscale(rgb, m, factor)
+            img = downscale(rgb, m, m.shape[0] / heights[name] if name in heights else factor)
             ys, xs = np.where(img[..., 3] > 0)
             small.append(img)
             anchors.append(((xs.min() + xs.max() + 1) / 2, ys.max() + 1))
         lifts = [0] * len(objs)
-        cell_w, cell_h, ax, ay = 64, 64, 32, 60
+        cell_w, cell_h = (int(v) for v in (opts["--cell"] or "64x64").split("x"))
+        ax, ay = cell_w // 2, cell_h - 4
 
     import ai_sheet_import
     ai_sheet_import.PALETTE_COLORS = int(opts["--colors"])
