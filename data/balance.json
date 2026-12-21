@@ -36,6 +36,11 @@
 		"crit_multiplier": 1.5,
 		"defense_constant": 100,
 		"damage_variance": 0.1,
+		"_heights": "Höhenstufen: jump_up/jump_down = max. Stufen hoch/runter pro Schritt; hit_per_level = Trefferbonus pro Stufe höher als das Ziel; range_per_levels = +1 Fernkampf-Reichweite pro so vielen Stufen Vorsprung. Nahkampf nur bei höchstens 1 Stufe Unterschied.",
+		"jump_up": 1,
+		"jump_down": 2,
+		"hit_per_level": 0.05,
+		"range_per_levels": 2,
 		"unarmed_attack": { "stat": "str", "power": 0.6, "range": [1, 1], "damage_type": "physical", "element": "physical" }
 	},
 	"learning": {

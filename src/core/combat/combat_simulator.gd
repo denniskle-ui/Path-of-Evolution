@@ -18,24 +18,27 @@ var _log: BattleLog
 var _w := 10
 var _h := 7
 var _round := 0
+var _map := BattleMap.new()
 
 
 ## team_a = player units, team_b = enemies. Returns the full log incl. usage counters.
-func simulate(team_a: Array, team_b: Array, seed_value: int) -> BattleLog:
+## area_id picks the battle map (size, obstacles, look; see BattleMap); "" = plain default grid.
+func simulate(team_a: Array, team_b: Array, seed_value: int, area_id: String = "") -> BattleLog:
 	_log = BattleLog.new()
 	_log.seed_value = seed_value
 	_rng.seed = seed_value
-	_w = int(DB.bal("combat/grid_width", 10))
-	_h = int(DB.bal("combat/grid_height", 7))
+	_map = BattleMap.for_area(area_id, seed_value)
+	_w = _map.width
+	_h = _map.height
 	_units = []
-	_place(team_a, "a", 1)
-	_place(team_b, "b", _w - 2)
+	_place(team_a, "a")
+	_place(team_b, "b")
 	var start_units := []
 	for u in _units:
 		start_units.append({"uid": u.uid, "name": u.name, "label": u.label, "color": u.color, "team": u.team,
 			"pos": u.pos, "hp": u.hp, "max_hp": u.max_hp, "sprite": u.get("sprite", []),
 			"attack_anim": u.basic.get("anim", ""), "msprite": u.get("msprite", {})})
-	_log.add(0, "battle_start", {"units": start_units, "width": _w, "height": _h})
+	_log.add(0, "battle_start", {"units": start_units, "width": _w, "height": _h, "map": _map.to_dict()})
 
 	var max_rounds := int(DB.bal("combat/max_rounds", 40))
 	_round = 1
@@ -53,24 +56,23 @@ func simulate(team_a: Array, team_b: Array, seed_value: int) -> BattleLog:
 	return _log
 
 
-func _place(team: Array, side: String, column: int) -> void:
-	var rows := _spread_rows(team.size())
+## Units start in their side's start zone (BattleMap), spread over the rows: first every
+## other row, then the gaps.
+func _place(team: Array, side: String) -> void:
+	var zone: Array = _map.start_left if side == "a" else _map.start_right
+	var chosen: Array = []
+	for gap in [2, 1, 0]:
+		for c in zone:
+			if chosen.size() < team.size() and not chosen.has(c) and chosen.all(func(o): return absi(o.y - c.y) >= gap and o != c):
+				chosen.append(c)
 	for i in team.size():
 		var u: Dictionary = team[i].duplicate(true)
 		u.uid = _units.size()
 		u.team = side
 		u.alive = true
 		u.cooldowns = {}
-		u.pos = Vector2i(column if i < _h else column + (1 if side == "a" else -1), rows[i % rows.size()])
+		u.pos = chosen[i] if i < chosen.size() else Vector2i(0 if side == "a" else _w - 1, i)
 		_units.append(u)
-
-
-func _spread_rows(n: int) -> Array:
-	var rows := []
-	var count := mini(n, _h)
-	for i in n:
-		rows.append(int(round((i % count + 0.5) * _h / float(maxi(count, 1)) - 0.5)))
-	return rows
 
 
 func _alive(team: String = "") -> Array:
@@ -136,8 +138,20 @@ func _valid_targets(u: Dictionary, slot: Dictionary, enemies: Array, need_range:
 
 
 func _in_range(from: Vector2i, to: Vector2i, skill: Dictionary) -> bool:
-	var d := BattleRules.distance(from, to)
-	return d >= int(skill.range[0]) and d <= int(skill.range[1])
+	return _range_error(from, to, int(skill.range[0]), int(skill.range[1])) == 0
+
+
+## How far `from` is from being able to hit `to` with a range band [lo, hi]; 0 = can hit.
+## Heights: melee (hi 1) only reaches one level up or down; ranged attacks gain
+## +1 maximum range per `range_per_levels` levels of high ground (balance combat).
+func _range_error(from: Vector2i, to: Vector2i, lo: int, hi: int) -> int:
+	var dh := _map.level(from) - _map.level(to)
+	var err := 0
+	if hi <= 1:
+		err = maxi(0, absi(dh) - 1)
+	else:
+		hi += maxi(0, dh) / int(DB.bal("combat/range_per_levels", 2))
+	return _band_error(BattleRules.distance(from, to), lo, hi) + err
 
 
 func _hits(u: Dictionary, skill: Dictionary, center: Vector2i) -> Array:
@@ -178,35 +192,55 @@ static func _band_error(d: int, lo: int, hi: int) -> int:
 	return 0
 
 
-## Breadth-first search over tiles reachable within `move` steps (units block; units with
-## "flying" in data/monsters pass over them but must end on a free tile),
-## then picks the tile closest to the wanted range band; ties: shorter path, then
-## same row as the target (looks tidier), then search order (deterministic).
+## Walking distance from every free tile to `target`, around obstacles and by the height
+## rules (units ignored).
+func _goal_distances(target: Vector2i) -> Dictionary:
+	var dist := {target: 0}
+	var queue: Array[Vector2i] = [target]
+	while not queue.is_empty():
+		var p: Vector2i = queue.pop_front()
+		for dir in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+			var n: Vector2i = p + dir
+			if not dist.has(n) and _map.can_step(n, p):
+				dist[n] = int(dist[p]) + 1
+				queue.append(n)
+	return dist
+
+
+## Breadth-first search over tiles reachable within `move` steps (units and obstacles block;
+## units with "flying" in data/monsters pass over both but must end on a free tile),
+## then picks the tile closest to the wanted range band; ties: shorter walk to the target
+## around obstacles, shorter path, same row as the target (looks tidier), search order.
 func _move_into_range(u: Dictionary, target: Vector2i, lo: int, hi: int) -> void:
 	var start: Vector2i = u.pos
-	if _band_error(BattleRules.distance(start, target), lo, hi) == 0:
+	if _range_error(start, target, lo, hi) == 0:
 		return
 	var steps := int(u.stats.move)
 	var dist := {start: 0}
 	var queue: Array[Vector2i] = [start]
 	var best := start
-	var best_key := Vector3i(_band_error(BattleRules.distance(start, target), lo, hi), 0, absi(start.y - target.y))
+	var goal := _goal_distances(target)
+	var far := _w * _h
+	var best_key := Vector4i(_range_error(start, target, lo, hi), int(goal.get(start, far)), 0, absi(start.y - target.y))
 	while not queue.is_empty():
 		var p: Vector2i = queue.pop_front()
 		if int(dist[p]) >= steps:
 			continue
 		for dir in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
 			var n: Vector2i = p + dir
-			if dist.has(n) or n.x < 0 or n.y < 0 or n.x >= _w or n.y >= _h:
+			if dist.has(n) or not _map.inside(n):
 				continue
-			var blocked := _occupied(n)
-			if blocked and not u.get("flying", false):
+			var flying: bool = u.get("flying", false)
+			if not flying and not _map.can_step(p, n):
+				continue
+			var blocked := _occupied(n) or _map.obstacles.has(n)
+			if blocked and not flying:
 				continue
 			dist[n] = int(dist[p]) + 1
 			queue.append(n)
 			if blocked:
-				continue  # flying units pass over units (later also obstacles) but can't stop there
-			var key := Vector3i(_band_error(BattleRules.distance(n, target), lo, hi), dist[n], absi(n.y - target.y))
+				continue  # flying units pass over units and obstacles but can't stop there
+			var key := Vector4i(_range_error(n, target, lo, hi), int(goal.get(n, far)), dist[n], absi(n.y - target.y))
 			if key < best_key:
 				best_key = key
 				best = n
@@ -227,7 +261,7 @@ func _execute(u: Dictionary, skill: Dictionary, level: int, target: Dictionary) 
 		_log.count_use(u.char_id, skill.id)
 	var magic: bool = skill.get("damage_type", "physical") == "magic"
 	for t in _hits(u, skill, target.pos):
-		if not magic and _rng.randf() > StatCalculator.hit_chance(u.stats.dex, t.stats.agi):
+		if not magic and _rng.randf() > StatCalculator.hit_chance(u.stats.dex, t.stats.agi, _map.level(u.pos) - _map.level(t.pos)):
 			_log.add(_round, "miss", {"uid": t.uid})
 			continue
 		var dmg := StatCalculator.raw_damage(skill.scaling, level, u.stats)
