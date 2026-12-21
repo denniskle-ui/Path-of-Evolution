@@ -213,7 +213,7 @@ func _execute(u: Dictionary, skill: Dictionary, level: int, target: Dictionary) 
 	var tiles := BattleRules.area_tiles(skill.get("area", "single"), target.pos)
 	_log.add(_round, "action", {"uid": u.uid, "skill": skill.get("id", ""), "skill_name": skill.get("name", ""),
 		"target": target.pos, "tiles": tiles, "element": skill.get("element", "physical"),
-		"anim": skill.get("anim", ""), "projectile": skill.get("projectile", ""), "impact": skill.get("impact", "")})
+		"anim": skill.get("anim", ""), "sheet_anim": skill.get("sheet_anim", ""), "projectile": skill.get("projectile", ""), "impact": skill.get("impact", "")})
 	if int(skill.get("cooldown", 0)) > 0:
 		# +1 because the unit's own next turn start ticks once before it may act again.
 		u.cooldowns[skill.id] = int(skill.cooldown) + 1

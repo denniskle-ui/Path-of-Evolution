@@ -11,7 +11,7 @@ Engine: **Godot 4.8** (2D, Renderer „Compatibility“), Ziele: **Web** (Vercel
 
 ## Prototyp Stufe 1: was drin ist
 
-- 3 Charaktere (Aron, Mira, Lysa), 3 Klassen (Krieger, Magier, Bogenschütze), freier Klassenwechsel
+- 3 Charaktere (Aron, Edrin, Fenn), 3 Klassen (Krieger, Magier, Bogenschütze), freier Klassenwechsel
 - Skills lernen über Waffen: nutzbar solange ausgerüstet, nach X Einsätzen dauerhaft gelernt; Skillstufen steigen durch Einsatz
 - Passive Präzision lernt man über kritische Treffer mit dem Krummen Bogen
 - Fusion: Hieb + Feuerball → Feuerhieb (Krieger), Starker Schuss + Feuerball → Feuerschuss (Bogenschütze); Grund-Skills merken sich ihre Stufe
