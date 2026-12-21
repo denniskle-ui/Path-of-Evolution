@@ -235,7 +235,9 @@ func _check_formations() -> void:
 	_check(d == [c, c + Vector2i(-1, -1), c + Vector2i(-1, 1)], "diamond: front, then left and right one row back (%s)" % [d])
 	var s4: Dictionary = DB.get_entry("formations", "diamond").slots[3]
 	_check(int(s4.rank) == 2 and int(s4.file) == 0, "diamond: 4th place two rows behind the front")
-	_check(Formation.cells(m, "a", "diamond", 5).size() == 3, "diamond holds at most 3 units")
+	_check(Formation.cells(m, "a", "diamond", 5).size() == 4, "diamond holds 4 units")
+	_check(Formation.cells(m, "a", "diamond", 4)[3] == c + Vector2i(-2, 0), "diamond: 4th unit two rows behind the front")
+	_check(Formation.cells(m, "a", "triangle", 5) == d, "triangle: 3 places, front then left and right behind")
 	var b := Formation.cells(m, "b", "column", 3)
 	var cb := m.deploy_cell("b", 0, 2)
 	_check(b == [cb, cb + Vector2i(1, 0), cb + Vector2i(2, 0)], "column on the right side runs away from the enemy (%s)" % [b])

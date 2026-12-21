@@ -15,7 +15,7 @@ var area_id: String = ""
 var battle_counter: int = 0
 var base_seed: int = 0
 ## Formation of the player team (data/formations); kept per team, changeable any time.
-var formation_id := "diamond"
+var formation_id := "triangle"
 var _last_encounter_formation := ""
 
 
@@ -44,7 +44,7 @@ func new_game(seed_value: int = -1) -> void:
 	area_id = DataRegistry.bal("new_game/start_area", "")
 	battle_counter = 0
 	base_seed = seed_value if seed_value >= 0 else randi()
-	formation_id = "diamond"
+	formation_id = "triangle"
 	save_game()
 	changed.emit()
 
@@ -300,9 +300,9 @@ func load_game() -> bool:
 		area_id = DataRegistry.bal("new_game/start_area", "")
 	battle_counter = int(data.get("battle_counter", 0))
 	base_seed = int(data.get("seed", 0))
-	formation_id = String(data.get("formation", "diamond"))
+	formation_id = String(data.get("formation", "triangle"))
 	if not DataRegistry.has_entry("formations", formation_id):
-		formation_id = "diamond"
+		formation_id = "triangle"
 	var settings: Dictionary = data.get("settings", {})
 	Appearance.use_ai_sprites = bool(settings.get("ai_characters", true))
 	CombatantFactory.use_ai_monsters = bool(settings.get("ai_monsters", true))
