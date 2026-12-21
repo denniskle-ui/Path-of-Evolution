@@ -1,14 +1,23 @@
 class_name BattleView
 extends Control
-## Draws the tile battlefield and replays BattleLog events with animation:
+## Draws the isometric tile battlefield and replays BattleLog events with animation:
 ## walking, attack animations (LPC slash/shoot/spellcast/hurt), projectiles, impact
 ## bursts, hit flash + shake, crit screen shake, area telegraphs, floating numbers.
 ## Projectiles and bursts are drawn procedurally from data/effects/*.json (no art needed).
 ## The view runs on its own clock (time_scale = replay speed), so visuals match the pacing.
+## Isometric: grid +x runs down-right on screen, +y down-left. Combat logic stays on the plain grid;
+## only this view projects it (see _iso). Units are drawn back to front by x + y.
 
-const TILE := 24
+## Diamond tile size on screen (2:1).
+const TILE_W := 28
+const TILE_H := 14
+## Space above the top tile for the tallest sprites.
+const HEADROOM := 52
+## Units are laid out in a virtual 24px box whose bottom (minus 3px) sits on the tile centre.
+const UNIT_BOX := 24
 const TEAM_COLORS := {"a": Color("#7fb2ff"), "b": Color("#ff7f7f")}
-const SPRITE_SCALE := 0.75
+## LPC figures are drawn 1:1 (non-integer scaling makes pixel art soft and uneven).
+const SPRITE_SCALE := 1.0
 const FRAME_TIME := 0.07
 const MOVE_TIME := 0.22
 
@@ -32,19 +41,24 @@ var _draw_offset := Vector2.ZERO
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(grid_w * TILE, grid_h * TILE)
+	custom_minimum_size = _map_size()
+
+
+func _map_size() -> Vector2:
+	return Vector2((grid_w + grid_h) * TILE_W / 2.0, HEADROOM + (grid_w + grid_h) * TILE_H / 2.0 + 4)
 
 
 func setup(start_event: Dictionary) -> void:
 	grid_w = int(start_event.get("width", 10))
 	grid_h = int(start_event.get("height", 7))
-	custom_minimum_size = Vector2(grid_w * TILE, grid_h * TILE)
+	custom_minimum_size = _map_size()
 	units.clear()
 	for u in start_event.units:
 		units[u.uid] = {"name": u.name, "label": u.label, "color": Color(u.color), "team": u.team,
 			"pos": u.pos, "hp": u.hp, "max_hp": u.max_hp, "alive": true, "sprite": u.get("sprite", []),
 			"attack_anim": u.get("attack_anim", ""), "msprite": u.get("msprite", {}),
 			"dir": LayeredSprite.DIR_RIGHT if u.team == "a" else LayeredSprite.DIR_LEFT,
+			"facing": Vector2i(1, 0) if u.team == "a" else Vector2i(-1, 0),
 			"from": Vector2(u.pos), "move_t0": -10.0, "anim": "", "anim_t0": 0.0, "anim_hold": false,
 			"lunge_to": Vector2.ZERO, "flash_until": 0.0, "shake_until": 0.0}
 	_fx.clear()
@@ -72,6 +86,10 @@ func apply_event(e: Dictionary) -> float:
 		"damage":
 			var u: Dictionary = units[e.uid]
 			u.hp = e.hp
+			if not u.msprite.is_empty() and _sheet_has(u.msprite, "hit") and u.alive:
+				u.anim = "hit"
+				u.anim_t0 = _clock
+				u.anim_hold = false
 			if not skip_fx:
 				u.flash_until = _clock + 0.12
 				u.shake_until = _clock + 0.2
@@ -110,19 +128,19 @@ func _apply_action(e: Dictionary) -> float:
 	var frames: int = LayeredSprite.ANIM_FRAMES.get(anim, 5)
 	var hit_t: float = LayeredSprite.ANIM_HIT_FRAME.get(anim, 2) * FRAME_TIME
 	if not u.msprite.is_empty():
-		anim = "attack"
-		frames = int(u.msprite.frames.get("attack", 1))
-		hit_t = float(u.msprite.get("hit_frame", 2)) * FRAME_TIME
+		anim = _sheet_anim(u.msprite, anim)
+		frames = _sheet_frames(u, anim)
+		hit_t = float(u.msprite.get("hit_frames", {}).get(anim, u.msprite.get("hit_frame", 2))) * FRAME_TIME
 	u.anim = anim
 	u.anim_t0 = _clock
 	u.anim_hold = false
-	u.lunge_to = Vector2(target - u.pos).normalized() if target != u.pos else Vector2.ZERO
+	u.lunge_to = (_iso(Vector2(target)) - _iso(Vector2(u.pos))).normalized() if target != u.pos else Vector2.ZERO
 	var travel := 0.0
 	var proj := DataRegistry.get_entry("effects", e.get("projectile", ""))
 	var from_px := _tile_center(u.pos) + Vector2(0, -10)
 	var to_px := _tile_center(target) + Vector2(0, -6)
 	if not proj.is_empty():
-		travel = from_px.distance_to(to_px) / (float(proj.get("speed", 12)) * TILE)
+		travel = from_px.distance_to(to_px) / (float(proj.get("speed", 12)) * UNIT_BOX)
 	var impact_t := _clock + hit_t + travel
 	if skip_fx:
 		return 0.0
@@ -142,17 +160,41 @@ func _apply_action(e: Dictionary) -> float:
 	return hit_t + travel + anim_rest + 0.04
 
 
+## Sheet row for an action animation: LPC names map to sheet rows where the sheet has them
+## (spellcast -> cast), everything else falls back to "attack".
+func _sheet_anim(ms: Dictionary, anim: String) -> String:
+	var row: String = {"spellcast": "cast"}.get(anim, anim)
+	return row if _sheet_has(ms, row) else "attack"
+
+
+## Isometric sheets have per-direction rows "<anim>_front" (facing down-right) and "<anim>_back"
+## (facing up-right), mirrored for the left-facing directions; plain "<anim>" rows serve all directions.
+func _sheet_has(ms: Dictionary, anim: String) -> bool:
+	return ms.frames.has(anim) or ms.frames.has(anim + "_front")
+
+
+func _sheet_row(u: Dictionary, anim: String) -> String:
+	var side := "back" if u.facing.x < 0 or u.facing.y < 0 else "front"
+	if u.msprite.frames.has(anim + "_" + side):
+		return anim + "_" + side
+	return anim if u.msprite.frames.has(anim) else anim + "_front"
+
+
+func _sheet_frames(u: Dictionary, anim: String) -> int:
+	return int(u.msprite.frames.get(_sheet_row(u, anim), 1))
+
+
+## Facing on the grid (dominant axis) for iso sheets, plus the LPC/monster direction by where the
+## move points on screen: right/left from the screen x, up/down only for straight vertical moves.
 func _face(u: Dictionary, d: Vector2i) -> void:
 	if d == Vector2i.ZERO:
 		return
-	if not u.msprite.is_empty():
-		if d.x != 0:
-			u.dir = LayeredSprite.DIR_RIGHT if d.x > 0 else LayeredSprite.DIR_LEFT
-		return
-	if absi(d.x) >= absi(d.y):
-		u.dir = LayeredSprite.DIR_RIGHT if d.x > 0 else LayeredSprite.DIR_LEFT
-	else:
-		u.dir = LayeredSprite.DIR_DOWN if d.y > 0 else LayeredSprite.DIR_UP
+	u.facing = Vector2i(signi(d.x), 0) if absi(d.x) >= absi(d.y) else Vector2i(0, signi(d.y))
+	var sx := d.x - d.y
+	if sx != 0:
+		u.dir = LayeredSprite.DIR_RIGHT if sx > 0 else LayeredSprite.DIR_LEFT
+	elif u.msprite.is_empty():
+		u.dir = LayeredSprite.DIR_DOWN if d.x + d.y > 0 else LayeredSprite.DIR_UP
 
 
 func _float(pos: Vector2i, text: String, color: Color, size_mult: float = 1.0) -> void:
@@ -179,8 +221,19 @@ func _process(delta: float) -> void:
 
 # --- Drawing ----------------------------------------------------------------------
 
+## Screen position of a tile's centre (fractional tiles allowed, for movement).
+func _iso(p: Vector2) -> Vector2:
+	return Vector2(grid_h * TILE_W / 2.0 + (p.x - p.y) * TILE_W / 2.0, HEADROOM + TILE_H / 2.0 + (p.x + p.y) * TILE_H / 2.0)
+
+
 func _tile_center(p: Vector2) -> Vector2:
-	return Vector2(p.x * TILE + TILE / 2.0, p.y * TILE + TILE / 2.0)
+	return _iso(p)
+
+
+func _diamond(p: Vector2) -> PackedVector2Array:
+	var c := _iso(p)
+	return PackedVector2Array([c + Vector2(0, -TILE_H / 2.0), c + Vector2(TILE_W / 2.0, 0),
+		c + Vector2(0, TILE_H / 2.0), c + Vector2(-TILE_W / 2.0, 0)])
 
 
 func _unit_tile_pos(u: Dictionary) -> Vector2:
@@ -194,17 +247,26 @@ func _draw() -> void:
 		offset = Vector2(sin(_clock * 90.0), cos(_clock * 70.0)) * _screen_shake_amp
 	_draw_offset = offset
 	draw_set_transform(offset)
+	# Ground slab: darker sides under the two front edges give the map some depth.
+	var depth := Vector2(0, 5)
+	var left := _iso(Vector2(-0.5, grid_h - 0.5))
+	var front := _iso(Vector2(grid_w - 0.5, grid_h - 0.5))
+	var right := _iso(Vector2(grid_w - 0.5, -0.5))
+	draw_colored_polygon(PackedVector2Array([left, front, front + depth, left + depth]), Color("#2c4a2a"))
+	draw_colored_polygon(PackedVector2Array([front, right, right + depth, front + depth]), Color("#233d22"))
 	for y in grid_h:
 		for x in grid_w:
 			var c := Color("#3d6b3a") if (x + y) % 2 == 0 else Color("#447541")
-			draw_rect(Rect2(x * TILE, y * TILE, TILE, TILE), c)
+			draw_colored_polygon(_diamond(Vector2(x, y)), c)
 	if _clock < _highlight_until:
 		var pulse := 0.75 + 0.25 * sin(_clock * 20.0)
 		var col := _highlight_color
 		col.a *= pulse
 		for t in _highlight:
-			draw_rect(Rect2(t.x * TILE, t.y * TILE, TILE, TILE), col)
-			draw_rect(Rect2(t.x * TILE, t.y * TILE, TILE, TILE), Color(col, 0.9), false, 1.0)
+			var poly := _diamond(Vector2(t))
+			draw_colored_polygon(poly, col)
+			poly.append(poly[0])
+			draw_polyline(poly, Color(col, 0.9), 1.0)
 	var order := units.keys()
 	order.sort_custom(_unit_order)
 	for uid in order:
@@ -218,31 +280,32 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	for f in _floaters:
 		var age: float = _clock - f.t0
-		var p := Vector2(f.pos.x * TILE - 2 * TILE, f.pos.y * TILE - 6 - 14 * age)
+		var p := _iso(Vector2(f.pos)) + Vector2(-60, -22 - 14 * age)
 		var size := int(round(8 * f.size))
 		var col: Color = f.color
 		col.a = clampf(1.6 - age * 2.0, 0, 1)
-		draw_string_outline(font, p, f.text, HORIZONTAL_ALIGNMENT_CENTER, TILE * 5, size, 3, Color(0, 0, 0, 0.8 * col.a))
-		draw_string(font, p, f.text, HORIZONTAL_ALIGNMENT_CENTER, TILE * 5, size, col)
+		draw_string_outline(font, p, f.text, HORIZONTAL_ALIGNMENT_CENTER, 120, size, 3, Color(0, 0, 0, 0.8 * col.a))
+		draw_string(font, p, f.text, HORIZONTAL_ALIGNMENT_CENTER, 120, size, col)
 	draw_set_transform(Vector2.ZERO)
 
 
 func _unit_order(a: int, b: int) -> bool:
-	var ya: float = _unit_tile_pos(units[a]).y
-	var yb: float = _unit_tile_pos(units[b]).y
-	if ya != yb:
-		return ya < yb
+	var pa := _unit_tile_pos(units[a])
+	var pb := _unit_tile_pos(units[b])
+	if pa.x + pa.y != pb.x + pb.y:
+		return pa.x + pa.y < pb.x + pb.y
 	return a < b
 
 
 func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 	var tp := _unit_tile_pos(u)
-	var tile := Rect2(tp.x * TILE, tp.y * TILE, TILE, TILE)
+	var foot := _iso(tp)
+	var tile := Rect2(foot.x - UNIT_BOX / 2.0, foot.y + 3 - UNIT_BOX, UNIT_BOX, UNIT_BOX)
 	var center := tile.get_center()
 	var anim_age: float = _clock - u.anim_t0
 	var frames: int = LayeredSprite.ANIM_FRAMES.get(u.anim, 5)
 	if not u.msprite.is_empty():
-		frames = int(u.msprite.frames.get(u.anim, u.msprite.frames.get("idle", 1)))
+		frames = _sheet_frames(u, u.anim if _sheet_has(u.msprite, u.anim) else "idle")
 	var anim_running: bool = u.anim != "" and (u.anim_hold or anim_age < frames * FRAME_TIME)
 	var shake := Vector2.ZERO
 	if _clock < u.shake_until:
@@ -274,35 +337,39 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 			LayeredSprite.draw_layers(self, u.sprite, dest, u.dir, walk_frame, Rect2(0, 0, 64, 64), modulate)
 	if u.alive:
 		var frac := clampf(float(u.hp) / u.max_hp, 0, 1)
-		draw_rect(Rect2(tile.position.x + 3, tile.end.y - 2, TILE - 6, 2), Color(0.15, 0.15, 0.15))
-		draw_rect(Rect2(tile.position.x + 3, tile.end.y - 2, (TILE - 6) * frac, 2), TEAM_COLORS[u.team])
+		draw_rect(Rect2(tile.position.x + 3, tile.end.y + 1, UNIT_BOX - 6, 2), Color(0.15, 0.15, 0.15))
+		draw_rect(Rect2(tile.position.x + 3, tile.end.y + 1, (UNIT_BOX - 6) * frac, 2), TEAM_COLORS[u.team])
 
 
-## Single-sheet monsters (data/monsters "sprite"): rows idle, walk, attack, death; drawn facing right,
-## mirrored when facing left. Without a death row they squash and fade.
+## Single-sheet units (data/monsters "sprite", or a character's "battle_sheet"): one row per animation,
+## by default idle, walk, attack, death ("rows" overrides the order and may add cast / hit);
+## drawn facing right, mirrored when facing left. Without a death row they squash and fade.
 func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: bool, anim_age: float, frames: int, modulate: Color) -> void:
 	var ms: Dictionary = u.msprite
-	var tex := _monster_texture(ms.sheet)
+	var tex := _monster_texture(ms.get("file", "res://assets/sprites/monsters/%s.png" % ms.sheet))
 	if tex == null:
 		return
 	var cell := Vector2(float(ms.cell[0]), float(ms.cell[1]))
 	var scale := float(ms.get("scale", 0.75))
-	var row_names := ["idle", "walk", "attack", "death"]
+	var row_names: Array = ms.get("rows", ["idle", "walk", "attack", "death"])
 	var anim := "idle"
-	var frame := 0
-	var has_death: bool = ms.frames.has("death")
+	var has_death := _sheet_has(ms, "death")
 	if not u.alive:
 		anim = "death" if has_death else "idle"
-		frame = mini(int(anim_age / FRAME_TIME), int(ms.frames.get(anim, 1)) - 1) if has_death else 0
-	elif anim_running and u.anim == "attack":
-		anim = "attack"
-		frame = mini(int(anim_age / FRAME_TIME), frames - 1)
+	elif anim_running and _sheet_has(ms, u.anim):
+		anim = u.anim
 	elif _clock - u.move_t0 < MOVE_TIME:
 		anim = "walk"
-		frame = int((_clock - u.move_t0) / MOVE_TIME * float(ms.frames.get("walk", 1))) % int(ms.frames.get("walk", 1))
+	var row_name := _sheet_row(u, anim)
+	var n := int(ms.frames.get(row_name, 1))
+	var frame := 0
+	if anim == "walk":
+		frame = int((_clock - u.move_t0) / MOVE_TIME * float(n)) % n
+	elif anim == "idle":
+		frame = int(_clock / float(ms.get("idle_time", 0.15))) % n
 	else:
-		frame = int(_clock / 0.15) % int(ms.frames.get("idle", 1))
-	var row := row_names.find(anim)
+		frame = mini(int(anim_age / FRAME_TIME), n - 1)
+	var row := row_names.find(row_name)
 	var size := cell * scale
 	var foot := float(ms.get("foot", cell.y)) * scale
 	var dest := Rect2(tile.get_center().x - size.x / 2 + shake.x, tile.end.y - 3 - foot, size.x, size.y)
@@ -323,16 +390,15 @@ func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: 
 var _monster_tex := {}
 
 
-func _monster_texture(sheet: String) -> Texture2D:
-	if not _monster_tex.has(sheet):
-		var path := "res://assets/sprites/monsters/%s.png" % sheet
-		_monster_tex[sheet] = load(path) if ResourceLoader.exists(path) else null
-	return _monster_tex[sheet]
+func _monster_texture(path: String) -> Texture2D:
+	if not _monster_tex.has(path):
+		_monster_tex[path] = load(path) if ResourceLoader.exists(path) else null
+	return _monster_tex[path]
 
 
 ## Placeholder monsters: coloured square that lunges towards its target and squashes when defeated.
 func _draw_square_unit(u: Dictionary, tile: Rect2, shake: Vector2, flash: bool, anim_running: bool, anim_age: float, modulate: Color) -> void:
-	var r := Rect2(tile.position.x + 3, tile.position.y + 2, TILE - 6, TILE - 7)
+	var r := Rect2(tile.position.x + 3, tile.position.y + 2, UNIT_BOX - 6, UNIT_BOX - 7)
 	if anim_running and u.anim == "lunge":
 		var k := sin(clampf(anim_age / (5 * FRAME_TIME), 0, 1) * PI)
 		r.position += u.lunge_to * 6.0 * k

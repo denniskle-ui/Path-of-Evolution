@@ -44,7 +44,7 @@ static func from_character(c: CharacterData) -> Dictionary:
 	var attack_name: String = item.get("name", "Angriff")
 	return {
 		"name": c.display_name, "char_id": c.id, "label": c.display_name.substr(0, 1),
-		"sprite": Appearance.layers_for(c),
+		"sprite": Appearance.layers_for(c), "msprite": Appearance.battle_sheet(c),
 		"color": cls.get("color", "#4a7bd0"), "element": "neutral",
 		"stats": stats, "hp": stats.hp, "max_hp": stats.hp,
 		"weapon_type": item.get("weapon_type", ""), "crit_bonus": crit_bonus,

@@ -1,3 +1,9 @@
 [
-	{ "id": "ai_warrior_aron", "z": 0, "file": "res://assets/sprites/custom/ai_warrior_aron.png", "note": "KI-Vergleichsfigur (Den, 2026-12-20), nur Stand-Pose, ersetzt alle Ebenen" }
+	{ "id": "ai_warrior_aron", "z": 0, "file": "res://assets/sprites/custom/ai_warrior_aron.png",
+		"note": "KI-Figur (Den), ersetzt alle Ebenen. Portrait: Stand-Pose. Kampf: battle_sheet, isometrisch, aus drei KI-Sheets (2026-12-21: Lauf v2 Variante A, Kampf vorne, Kampf hinten; Hieb jeweils Variante A, vorne ohne Erholungsbild, Rücken-Zauber ohne Bild 3 wegen Schwerthand), siehe tools/ai_sheet_import.py",
+		"battle_sheet": { "file": "res://assets/sprites/custom/ai_warrior_aron_battle.png", "sheet": "ai_warrior_aron_battle",
+			"cell": [96, 64],
+			"rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "cast_front", "hit_front", "death_front", "attack_back", "cast_back", "hit_back", "death_back"],
+			"frames": { "idle_front": 1, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "cast_front": 3, "hit_front": 2, "death_front": 3, "attack_back": 4, "cast_back": 2, "hit_back": 2, "death_back": 3 },
+			"hit_frames": { "attack": 1, "cast": 1 }, "idle_time": 0.5, "scale": 1.0, "foot": 64 } }
 ]
