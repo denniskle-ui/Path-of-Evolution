@@ -12,11 +12,12 @@ extends Control
 const TILE_W := 28
 const TILE_H := 14
 ## Space above the top tile for the tallest sprites.
-const HEADROOM := 40
+const HEADROOM := 52
 ## Units are laid out in a virtual 24px box whose bottom (minus 3px) sits on the tile centre.
 const UNIT_BOX := 24
 const TEAM_COLORS := {"a": Color("#7fb2ff"), "b": Color("#ff7f7f")}
-const SPRITE_SCALE := 0.75
+## LPC figures are drawn 1:1 (non-integer scaling makes pixel art soft and uneven).
+const SPRITE_SCALE := 1.0
 const FRAME_TIME := 0.07
 const MOVE_TIME := 0.22
 

@@ -4,7 +4,8 @@ frames left to right, facing right) into a clean battle sheet for BattleView's s
 
 Usage:
   python3 tools/ai_sheet_import.py <out.png> <ai_sheet.png> <rows> [<ai_sheet2.png> <rows2> ...]
-                                   [--height 51] [--cell 96x64] [--debug <dir>]
+                                   [--height 51] [--cell 96x64] [--sample smooth|crisp] [--colors 32]
+                                   [--debug <dir>]
   e.g. ... out.png side.png idle:2,walk:4,attack:5 iso.jpg walk_front:4,walk_back:4:2.3.4
 
   <rows>    animation names and frame counts in the order of the rows in that image. The counts are
@@ -13,8 +14,13 @@ Usage:
             AI swapped the weapon hand; "-" skips the row. Several source images (or the same image
             twice, to split a row into e.g. idle + walk) go into one output sheet.
   --height  target height in pixels of each source's first frame (top-left, its standing pose, even
-            when that frame is not kept); all frames of a source share that scale factor, so crouching or lying frames stay smaller.
-            51 matches the LPC figures.
+            when that frame is not kept); all frames of a source share that scale
+            factor, so crouching or lying frames stay smaller. Import at the size the game shows
+            and draw at scale 1.0: scaling pixel art at runtime by a non-integer factor makes it look
+            uneven and soft. Below ~50 px the AI figures lose their faces.
+  --sample  smooth (default): area average, clean but slightly soft. crisp: median colour per pixel,
+            harder edges but noisier on detailed AI art.
+  --colors  shared palette size (default 32).
   --cell    output cell size; the figure is anchored at the cell's horizontal centre, feet on the
             bottom pixel row.
 
@@ -22,8 +28,8 @@ What it does:
   1. Keys out magenta (#FF00FF and the off shades AI images use).
   2. Finds the rows (horizontal background bands) and the frames inside each row (background
      columns). Cell sizes in AI sheets are never exact, so frames are found by content, not by grid.
-  3. Downscales every frame with one common factor (area average, alpha-weighted), then thresholds
-     alpha so edges stay hard, and reduces all frames to one shared palette (no colour flicker).
+  3. Downscales every frame with one common factor (see --sample; hard alpha edge either way),
+     and reduces all frames to one shared palette (no colour flicker).
   4. Aligns frames: feet on one baseline, horizontally on the body's centre line (median of the
      chest/belt band), so the figure does not jump between frames or animations.
   5. Writes one row per animation and prints the "sprite" entry for data/ (sheet, cell, rows, frames, foot).
@@ -73,6 +79,30 @@ def downscale(rgb: np.ndarray, alpha: np.ndarray, factor: float) -> np.ndarray:
     on = a_s >= 0.5
     out[on, :3] = np.clip(col[on], 0, 255).astype(np.uint8)
     out[on, 3] = 255
+    return out
+
+
+def downscale_crisp(rgb: np.ndarray, alpha: np.ndarray, factor: float) -> np.ndarray:
+    """Point-sampled downscale: each target pixel takes the median colour of the centre of its source
+    block (no blending with neighbours, so edges and outlines stay hard instead of turning into
+    in-between colours). Alpha comes from the coverage of the whole block."""
+    h, w = alpha.shape
+    nh, nw = max(1, round(h / factor)), max(1, round(w / factor))
+    fy, fx = h / nh, w / nw
+    out = np.zeros((nh, nw, 4), np.uint8)
+    for j in range(nh):
+        y0, y1 = int(j * fy), max(int(j * fy) + 1, int((j + 1) * fy))
+        cy0, cy1 = int(j * fy + fy * 0.25), max(int(j * fy + fy * 0.25) + 1, int(j * fy + fy * 0.75))
+        for i in range(nw):
+            x0, x1 = int(i * fx), max(int(i * fx) + 1, int((i + 1) * fx))
+            if alpha[y0:y1, x0:x1].mean() < 0.5:
+                continue
+            cx0, cx1 = int(i * fx + fx * 0.25), max(int(i * fx + fx * 0.25) + 1, int(i * fx + fx * 0.75))
+            centre = rgb[cy0:cy1, cx0:cx1][alpha[cy0:cy1, cx0:cx1]]
+            if len(centre) == 0:
+                centre = rgb[y0:y1, x0:x1][alpha[y0:y1, x0:x1]]
+            out[j, i, :3] = np.median(centre, axis=0)
+            out[j, i, 3] = 255
     return out
 
 
@@ -144,7 +174,7 @@ def parse_rows(spec: str) -> list:
 
 def main() -> None:
     args = sys.argv[1:]
-    opts = {"--height": "51", "--cell": "96x64", "--debug": None}
+    opts = {"--height": "51", "--cell": "96x64", "--debug": None, "--sample": "smooth", "--colors": "32"}
     for k in list(opts):
         if k in args:
             i = args.index(k)
@@ -154,6 +184,9 @@ def main() -> None:
     if not pairs or len(pairs) % 2:
         sys.exit(__doc__)
     target_h = int(opts["--height"])
+    scaler = downscale_crisp if opts["--sample"] == "crisp" else downscale
+    global PALETTE_COLORS
+    PALETTE_COLORS = int(opts["--colors"])
     cell_w, cell_h = (int(v) for v in opts["--cell"].split("x"))
 
     rows = []  # (name, [small RGBA frames])
@@ -162,7 +195,7 @@ def main() -> None:
         factor = first_h / target_h
         print(f"{src_path}: scale 1/{factor:.2f}")
         for name, frames in cut:
-            rows.append((name, [crop_alpha(downscale(r, m, factor)) for r, m in frames]))
+            rows.append((name, [crop_alpha(scaler(r, m, factor)) for r, m in frames]))
 
     # One palette across every frame of every source, so colours match between animations.
     flat = shared_palette([f for _, frames in rows for f in frames])
