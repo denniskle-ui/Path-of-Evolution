@@ -3,7 +3,10 @@
 
 Usage:
   python3 tools/grip_tool.py <sprite_layer_id> <out.html> [weapon item ids ...]
-  e.g. python3 tools/grip_tool.py ai_warrior_aron_bare /tmp/grips.html old_sword knight_sword golden_sword
+  e.g. python3 tools/grip_tool.py ai_warrior_aron_bare /tmp/grips.html old_sword knight_sword buckler tower_shield
+
+Items with a "back" image (shields) go to the left hand ("offgrips", angle 0 = upright); with any of
+them the page gets a right/left hand switch and copies { "grips": ..., "offgrips": ... }.
 
 The page shows every frame of the sheet (data/sprite_layers "battle_sheet"). Tap the fist to set the
 grip point, turn the weapon with the angle buttons, choose in front of / behind the body, or "no weapon"
@@ -44,11 +47,19 @@ def main() -> None:
     sheet = load_entries("sprite_layers")[layer_id]["battle_sheet"]
     items = load_entries("items")
     weapon_ids = sys.argv[3:] or [i for i, e in items.items() if "art" in e][:4]
-    weapons = [{"id": w, "src": data_uri(items[w]["art"]["sprite"]), "grip": items[w]["art"]["grip"]}
-               for w in weapon_ids]
+    weapons, offhands = [], []
+    for w in weapon_ids:
+        art = items[w]["art"]
+        entry = {"id": w, "src": data_uri(art["sprite"]), "grip": art["grip"]}
+        if "back" in art:  # shields: front + inner side, held in the left hand
+            entry.update({"back": data_uri(art["back"]), "back_grip": art.get("back_grip", art["grip"])})
+            offhands.append(entry)
+        else:
+            weapons.append(entry)
     config = {
         "layer": layer_id, "sheet": data_uri(sheet["file"]), "cell": sheet["cell"], "rows": sheet["rows"],
         "frames": sheet["frames"], "grips": sheet.get("grips", {}), "weapons": weapons,
+        "offgrips": sheet.get("offgrips", {}), "offhands": offhands,
     }
     html = open(os.path.join(ROOT, "tools", "grip_tool_template.html"), encoding="utf-8").read()
     html = html.replace("/*CONFIG*/null", json.dumps(config))

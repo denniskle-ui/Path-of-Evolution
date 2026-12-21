@@ -23,7 +23,7 @@
 		"attack": { "stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical" },
 		"xp": 5,
 		"class_xp": 4,
-		"loot": [{ "item": "old_sword", "chance": 0.1 }, { "item": "iron_sword", "chance": 0.05 }, { "item": "crystal_sword", "chance": 0.01 }, { "item": "leather_armor", "chance": 0.04 }]
+		"loot": [{ "item": "old_sword", "chance": 0.1 }, { "item": "iron_sword", "chance": 0.05 }, { "item": "round_shield", "chance": 0.04 }, { "item": "crystal_sword", "chance": 0.01 }, { "item": "leather_armor", "chance": 0.04 }]
 	},
 	{
 		"id": "goblin_archer",
@@ -49,7 +49,7 @@
 		"attack": { "stat": "str", "power": 1.1, "range": [1, 1], "damage_type": "physical", "element": "physical" },
 		"xp": 6,
 		"class_xp": 5,
-		"loot": [{ "item": "old_sword", "chance": 0.08 }, { "item": "steel_sword", "chance": 0.05 }, { "item": "knight_sword", "chance": 0.02 }, { "item": "dark_plate", "chance": 0.02 }]
+		"loot": [{ "item": "old_sword", "chance": 0.08 }, { "item": "steel_sword", "chance": 0.05 }, { "item": "kite_shield", "chance": 0.03 }, { "item": "knight_sword", "chance": 0.02 }, { "item": "dark_plate", "chance": 0.02 }]
 	},
 	{
 		"id": "spider",
@@ -136,7 +136,7 @@
 		"attack": { "stat": "str", "power": 1.2, "range": [1, 1], "damage_type": "physical", "element": "physical" },
 		"xp": 9,
 		"class_xp": 7,
-		"loot": [{ "item": "old_sword", "chance": 0.12 }, { "item": "sabre", "chance": 0.04 }, { "item": "golden_sword", "chance": 0.02 }, { "item": "golden_plate", "chance": 0.01 }]
+		"loot": [{ "item": "old_sword", "chance": 0.12 }, { "item": "sabre", "chance": 0.04 }, { "item": "tower_shield", "chance": 0.02 }, { "item": "sun_shield", "chance": 0.01 }, { "item": "golden_sword", "chance": 0.02 }, { "item": "golden_plate", "chance": 0.01 }]
 	},
 	{
 		"id": "goblin_shaman",

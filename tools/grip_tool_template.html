@@ -43,7 +43,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;backgr
 <body>
 <header>
 <h1>Griffpunkte setzen</h1>
-<p>Bild wählen, auf die Faust tippen, Waffe drehen. Grün markierte Bilder sind fertig.</p>
+<p>Hand wählen, Bild wählen, auf die Faust tippen, Gegenstand drehen. Grün markierte Bilder sind für die gewählte Hand fertig.</p>
 </header>
 <main>
 <section>
@@ -52,7 +52,8 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;backgr
 </section>
 <aside>
 <div class="card">
-<h2>Waffe in diesem Bild</h2>
+<h2>In diesem Bild</h2>
+<div class="row" id="hands" style="margin-bottom:8px"><button id="hr">Rechte Hand (Waffe)</button><button id="hl">Linke Hand (Schild)</button></div>
 <div class="row"><span class="small">Winkel</span><span class="val" id="angv">0°</span></div>
 <input type="range" id="ang" min="-180" max="180" step="5" value="0">
 <div class="row">
@@ -60,12 +61,12 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;backgr
 <button id="lf">Vor dem Körper</button><button id="lb">Hinter dem Körper</button>
 </div>
 <div class="row" style="margin-top:8px">
-<button id="prev">Wie vorheriges Bild</button><button id="none">Keine Waffe</button>
+<button id="prev">Wie vorheriges Bild</button><button id="none">Nichts in dieser Hand</button>
 </div>
 </div>
 <div class="card">
 <h2>Vorschau</h2>
-<div class="row" style="margin-bottom:8px"><select id="weapon" aria-label="Waffe"></select></div>
+<div class="row" style="margin-bottom:8px"><select id="weapon" aria-label="Waffe"></select><select id="shield" aria-label="Schild"></select></div>
 <canvas id="anim"></canvas>
 </div>
 <div class="card">
@@ -82,14 +83,20 @@ const C = /*CONFIG*/null;
 const [CW, CH] = C.cell;
 const list = [];
 C.rows.forEach((r, ri) => { for (let f = 0; f < (C.frames[r] || 1); f++) list.push({ r, ri, f }); });
-let grips = JSON.parse(JSON.stringify(C.grips || {}));
+// Two hands: "grips" = right hand (weapon), "offgrips" = left hand (shield etc., angle 0 = upright).
+const HAS_OFF = (C.offhands || []).length > 0;
+let data = { grips: JSON.parse(JSON.stringify(C.grips || {})), offgrips: JSON.parse(JSON.stringify(C.offgrips || {})) };
 const KEY = "grips:" + C.layer;
-try { const s = localStorage.getItem(KEY); if (s) grips = JSON.parse(s); } catch (e) {}
+const restore = v => { if (v && (v.grips || v.offgrips)) data = { grips: v.grips || {}, offgrips: v.offgrips || {} }; else if (v) data.grips = v; };
+try { const s = localStorage.getItem(KEY); if (s) restore(JSON.parse(s)); } catch (e) {}
 const hot = window.claude?.hot;
-if (hot?.data?.grips) grips = hot.data.grips;
-let cur = 0, wi = 0;
+if (hot?.data?.data) restore(hot.data.data); else if (hot?.data?.grips) restore(hot.data.grips);
+let hand = "grips";
+let cur = 0, wi = 0, si = 0;
 const sheet = new Image(); sheet.src = C.sheet;
-const weps = C.weapons.map(w => { const i = new Image(); i.src = w.src; return { ...w, img: i }; });
+const img = src => { const i = new Image(); i.src = src; return i; };
+const weps = C.weapons.map(w => ({ ...w, img: img(w.src) }));
+const shields = (C.offhands || []).map(w => ({ ...w, img: img(w.src), bimg: img(w.back || w.src) }));
 const $ = id => document.getElementById(id);
 const big = $("big"), bx = big.getContext("2d");
 const ZOOM = 6;
@@ -97,18 +104,18 @@ const ZOOM = 6;
 const VX = Math.round(CW * 0.125), VW = CW - 2 * VX;
 big.width = VW * ZOOM; big.height = CH * ZOOM;
 
-const get = (r, f) => (grips[r] || [])[f];
+const get = (r, f, key = hand) => (data[key][r] || [])[f];
 function set(r, f, v) {
-  const n = C.frames[r] || 1;
-  grips[r] = grips[r] || [];
-  while (grips[r].length < n) grips[r].push(null);
-  grips[r][f] = v;
+  const n = C.frames[r] || 1, g = data[hand];
+  g[r] = g[r] || [];
+  while (g[r].length < n) g[r].push(null);
+  g[r][f] = v;
   save();
 }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(grips)); } catch (e) {}
-  hot?.snapshot?.(() => ({ grips }));
-  $("out").value = JSON.stringify(grips);
+  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+  hot?.snapshot?.(() => ({ data }));
+  $("out").value = JSON.stringify(HAS_OFF ? data : data.grips);
 }
 
 function drawFrame(ctx, it, z, w, ox = 0) {
@@ -116,19 +123,28 @@ function drawFrame(ctx, it, z, w, ox = 0) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.translate(-ox * z, 0);
-  const g = get(it.r, it.f);
+  const held = [];
+  const g = get(it.r, it.f, "grips");
+  if (g && w) held.push([g, w.img, w.grip]);
+  const o = get(it.r, it.f, "offgrips"), sh = shields[si];
+  if (o && sh) {
+    const back = it.r.endsWith("_back");
+    held.push([o, back ? sh.bimg : sh.img, back ? sh.back_grip || sh.grip : sh.grip]);
+  }
   const body = () => ctx.drawImage(sheet, it.f * CW, it.ri * CH, CW, CH, 0, 0, CW * z, CH * z);
-  const wep = () => {
-    if (!g || !w || !w.img.complete) return;
+  const item = ([p, im, grip]) => {
+    if (!im.complete) return;
     ctx.save();
     ctx.scale(z, z);
-    ctx.translate(g[0], g[1]);
-    ctx.rotate(g[2] * Math.PI / 180);
-    ctx.translate(-(w.grip[0] + 0.5), -(w.grip[1] + 0.5));
-    ctx.drawImage(w.img, 0, 0);
+    ctx.translate(p[0], p[1]);
+    ctx.rotate(p[2] * Math.PI / 180);
+    ctx.translate(-(grip[0] + 0.5), -(grip[1] + 0.5));
+    ctx.drawImage(im, 0, 0);
     ctx.restore();
   };
-  if (g && g[3] === "back") { wep(); body(); } else { body(); wep(); }
+  held.filter(h => h[0][3] === "back").forEach(item);
+  body();
+  held.filter(h => h[0][3] !== "back").forEach(item);
 }
 
 function renderBig() {
@@ -139,7 +155,9 @@ function renderBig() {
     bx.strokeRect((g[0] - 0.5) * ZOOM, (g[1] - 0.5) * ZOOM, ZOOM, ZOOM);
   }
   bx.setTransform(1, 0, 0, 1, 0, 0);
-  $("where").textContent = it.r + " · Bild " + (it.f + 1) + (g ? " · " + g[0] + "," + g[1] : " · keine Waffe");
+  $("where").textContent = (hand === "grips" ? "Rechts" : "Links") + " · " + it.r + " · Bild " + (it.f + 1) + (g ? " · " + g[0] + "," + g[1] : " · leer");
+  $("hr").classList.toggle("sel", hand === "grips");
+  $("hl").classList.toggle("sel", hand === "offgrips");
   $("ang").value = g ? g[2] : 0;
   $("angv").textContent = (g ? g[2] : 0) + "°";
   $("lf").classList.toggle("sel", !!g && g[3] !== "back");
@@ -166,7 +184,7 @@ function point(e) {
 }
 big.addEventListener("pointerdown", e => {
   const it = list[cur], g = get(it.r, it.f), p = point(e);
-  set(it.r, it.f, [p[0], p[1], g ? g[2] : 90, g ? g[3] : "front"]);
+  set(it.r, it.f, [p[0], p[1], g ? g[2] : (hand === "grips" ? 90 : 0), g ? g[3] : "front"]);
   renderAll();
 });
 function change(fn) {
@@ -187,6 +205,11 @@ $("prev").onclick = () => {
 };
 $("weapon").innerHTML = weps.map((w, i) => `<option value="${i}">${w.id.replace(/_/g, " ")}</option>`).join("");
 $("weapon").onchange = e => { wi = +e.target.value; renderAll(); };
+$("shield").innerHTML = shields.map((w, i) => `<option value="${i}">${w.id.replace(/_/g, " ")}</option>`).join("");
+$("shield").onchange = e => { si = +e.target.value; renderAll(); };
+$("hr").onclick = () => { hand = "grips"; renderAll(); };
+$("hl").onclick = () => { hand = "offgrips"; renderAll(); };
+if (!HAS_OFF) { $("hands").style.display = "none"; $("shield").style.display = "none"; }
 $("copy").onclick = async () => {
   try { await navigator.clipboard.writeText($("out").value); $("copied").textContent = "Kopiert."; }
   catch (e) { $("out").select(); $("copied").textContent = "Text markiert, bitte selbst kopieren."; }
@@ -207,6 +230,7 @@ setInterval(() => {
 
 sheet.onload = renderAll;
 weps.forEach(w => w.img.onload = renderAll);
+shields.forEach(w => { w.img.onload = renderAll; w.bimg.onload = renderAll; });
 save();
 }
 </script>

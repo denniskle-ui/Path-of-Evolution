@@ -3,17 +3,18 @@
 into separate weapon images: one in-hand sprite per weapon plus an inventory icon.
 
 Usage:
-  python3 tools/ai_weapon_import.py <ai_sheet.jpg> <names> --size 20 [--grip diagonal|bow] [--icon 18]
+  python3 tools/ai_weapon_import.py <ai_sheet.jpg> <names> --size 20 [--grip diagonal|bow|center] [--icon 18]
   e.g. ... swords.jpg old_sword,iron_sword,steel_sword,short_sword/sabre,knight_sword,crystal_sword,golden_sword --size 22
 
   <names>  one name per item, rows separated by "/", items by ","; "-" skips an item.
-           A name ending in "_drawn" (bows) gets no icon: it is a second state of the weapon above it.
+           A name ending in "_drawn" (bows) or "_back" (inner side of a shield) gets no icon: it is a
+           second state or view of the item above it.
   --size   largest side in pixels of the BIGGEST item on the sheet. All items share one scale factor,
            so a short sword stays shorter than a long one. This is the size drawn in the hand (1:1).
   --grip   where the hand holds it, as a first guess (fine-tuned later per frame):
            diagonal = weapons drawn handle bottom-left, tip top-right: 18 % along the weapon from
                       the pommel; bow = bows drawn upright with the string on the left: middle of the
-                      bow body (right edge, half height).
+                      bow body (right edge, half height); center = shields (handle in the middle).
   --colors shared palette size (default 64).
   --icon   largest side of the inventory icon; each icon is scaled on its own to fill that size.
 
@@ -52,6 +53,8 @@ def opt(name: str, default: str) -> str:
 
 def grip_point(img: np.ndarray, mode: str) -> list:
     ys, xs = np.where(img[..., 3] > 0)
+    if mode == "center":
+        return [img.shape[1] // 2, img.shape[0] // 2]
     if mode == "bow":
         mid = img.shape[0] // 2
         row = np.where(img[mid, :, 3] > 0)[0]
@@ -87,7 +90,7 @@ def main() -> None:
         Image.fromarray(np.ascontiguousarray(img), "RGBA").save(os.path.join(OUT_DIR, name + ".png"))
         entry = {"sprite": f"res://assets/sprites/weapons/{name}.png", "size": [img.shape[1], img.shape[0]],
                  "grip": grip_point(img, mode)}
-        if not name.endswith("_drawn"):
+        if not name.endswith(("_drawn", "_back")):
             ic = crop_alpha(downscale(rgb, m, max(rgb.shape[:2]) / icon))
             Image.fromarray(np.ascontiguousarray(ic), "RGBA").save(os.path.join(OUT_DIR, "icons", name + ".png"))
             entry["icon"] = f"res://assets/sprites/weapons/icons/{name}.png"

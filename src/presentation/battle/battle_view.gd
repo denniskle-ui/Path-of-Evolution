@@ -725,9 +725,23 @@ func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: 
 		dest = Rect2(dest.position.x - 2 * k, dest.end.y - dest.size.y * (1 - 0.6 * k), dest.size.x + 4 * k, dest.size.y * (1 - 0.6 * k))
 	var src := Rect2(frame * cell.x, row * cell.y, cell.x, cell.y)
 	var mirrored: bool = u.dir == LayeredSprite.DIR_LEFT
+	# Held items: [art, grip] for the weapon (right hand) and the off-hand item (left hand). Shields
+	# show their inner side ("back" image) in the rows seen from behind.
+	var held := []
 	var grip := _weapon_grip(ms, row_name, frame)
-	if not grip.is_empty() and String(grip[3]) == "back":
-		_draw_weapon(ms.weapon, grip, dest, scale, mirrored, modulate)
+	if not grip.is_empty():
+		held.append([ms.weapon, grip])
+	var off := _weapon_grip(ms, row_name, frame, "offhand", "offgrips")
+	if not off.is_empty():
+		var art: Dictionary = ms.offhand
+		if row_name.ends_with("_back") and art.has("back"):
+			art = art.duplicate()
+			art["sprite"] = art.back
+			art["grip"] = art.get("back_grip", art.get("grip", [0, 0]))
+		held.append([art, off])
+	for h in held:
+		if String(h[1][3]) == "back":
+			_draw_weapon(h[0], h[1], dest, scale, mirrored, modulate)
 	if mirrored:
 		# Mirror around the sprite's centre line.
 		var cx := dest.get_center().x
@@ -736,18 +750,21 @@ func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: 
 		_xf(_draw_offset)
 	else:
 		_draw_outlined(tex, dest, src, modulate)
-	if not grip.is_empty() and String(grip[3]) != "back":
-		_draw_weapon(ms.weapon, grip, dest, scale, mirrored, modulate)
+	for h in held:
+		if String(h[1][3]) != "back":
+			_draw_weapon(h[0], h[1], dest, scale, mirrored, modulate)
 
 
 ## Swappable weapons: a sheet drawn without weapon has "grips" { row: [[x, y, angle, layer] or null per
 ## frame] } (hand position in cell pixels, rotation in degrees clockwise from the weapon image's own
 ## 45 degree pose, "front"/"back" of the body). The equipped item's "art" arrives as msprite.weapon.
+## "offgrips" (same format) is the left hand for the off-hand item (msprite.offhand, e.g. a shield,
+## angle 0 = upright as drawn).
 ## Returns [] when nothing is to be drawn (no weapon, no grip for this frame).
-func _weapon_grip(ms: Dictionary, row_name: String, frame: int) -> Array:
-	if not ms.has("weapon") or not ms.has("grips"):
+func _weapon_grip(ms: Dictionary, row_name: String, frame: int, art_key := "weapon", grips_key := "grips") -> Array:
+	if not ms.has(art_key) or not ms.has(grips_key):
 		return []
-	var frames: Array = ms.grips.get(row_name, [])
+	var frames: Array = ms[grips_key].get(row_name, [])
 	if frame >= frames.size() or frames[frame] == null:
 		return []
 	return frames[frame]

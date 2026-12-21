@@ -135,19 +135,22 @@ func _build_character(c: CharacterData) -> void:
 			weapon_opt.select(weapon_opt.item_count - 1)
 	weapon_opt.item_selected.connect(func(i): GameState.equip(c, weapon_opt.get_item_metadata(i)))
 	row.add_child(weapon_opt)
-	if not DataRegistry.get_entry("classes", c.active_class_id).get("armor_types", []).is_empty():
+	for slot in [["armor", "armor_types", "ui.team.armor", c.armor_id], ["offhand", "offhand_types", "ui.team.offhand", c.offhand_id]]:
+		if DataRegistry.get_entry("classes", c.active_class_id).get(slot[1], []).is_empty():
+			continue
 		row = _row()
-		_small(row, Loc.t("ui.team.armor"))
-		var armor_opt := OptionButton.new()
-		armor_opt.add_item(Loc.t("ui.team.no_weapon"))
-		armor_opt.set_item_metadata(0, "")
-		for item_id in GameState.equippable_items(c, "armor"):
-			armor_opt.add_item(Loc.name_of("items", item_id))
-			armor_opt.set_item_metadata(armor_opt.item_count - 1, item_id)
-			if item_id == c.armor_id:
-				armor_opt.select(armor_opt.item_count - 1)
-		armor_opt.item_selected.connect(func(i): GameState.equip(c, armor_opt.get_item_metadata(i), "armor"))
-		row.add_child(armor_opt)
+		_small(row, Loc.t(slot[2]))
+		var opt := OptionButton.new()
+		opt.add_item(Loc.t("ui.team.no_weapon"))
+		opt.set_item_metadata(0, "")
+		for item_id in GameState.equippable_items(c, slot[0]):
+			opt.add_item(Loc.name_of("items", item_id))
+			opt.set_item_metadata(opt.item_count - 1, item_id)
+			if item_id == slot[3]:
+				opt.select(opt.item_count - 1)
+		var slot_name: String = slot[0]
+		opt.item_selected.connect(func(i): GameState.equip(c, opt.get_item_metadata(i), slot_name))
+		row.add_child(opt)
 	var teaches := []
 	for s in LearningSystem.granted_skill_ids(c):
 		teaches.append(Loc.name_of("skills", s))

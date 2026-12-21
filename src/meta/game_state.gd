@@ -33,6 +33,7 @@ func new_game(seed_value: int = -1) -> void:
 		c.affinity = d.get("affinity", {}).duplicate()
 		c.weapon_id = d.get("weapon", "")
 		c.armor_id = d.get("armor", "")
+		c.offhand_id = d.get("offhand", "")
 		c.personality_trait_id = d.get("trait", "")
 		roster.append(c)
 	inventory = {}
@@ -52,7 +53,7 @@ func equipped_count(item_id: String, except: CharacterData = null) -> int:
 	var n := 0
 	for c in roster:
 		if c != except:
-			n += int(c.weapon_id == item_id) + int(c.armor_id == item_id)
+			n += int(c.weapon_id == item_id) + int(c.armor_id == item_id) + int(c.offhand_id == item_id)
 	return n
 
 
@@ -60,7 +61,7 @@ func equipped_count(item_id: String, except: CharacterData = null) -> int:
 func equipped_map() -> Dictionary:
 	var result := {}
 	for c in roster:
-		for item_id in [c.weapon_id, c.armor_id]:
+		for item_id in [c.weapon_id, c.armor_id, c.offhand_id]:
 			if item_id != "":
 				if not result.has(item_id):
 					result[item_id] = []
@@ -111,7 +112,16 @@ func remove_sample_items() -> void:
 
 ## Equipment slots: "weapon" (class weapon_types, item weapon_type) and "armor" (class armor_types,
 ## item item_type, e.g. heavy_armor / robe).
-const SLOT_KEYS := {"weapon": ["weapon_types", "weapon_type"], "armor": ["armor_types", "item_type"]}
+## "offhand" (class offhand_types, item item_type, e.g. shield); a two-handed weapon (item_categories
+## "hands": 2) leaves only off-hand items worn elsewhere ("anchor": "back", e.g. a quiver).
+const SLOT_KEYS := {"weapon": ["weapon_types", "weapon_type"], "armor": ["armor_types", "item_type"], "offhand": ["offhand_types", "item_type"]}
+
+
+func _offhand_fits(weapon_id: String, offhand_id: String) -> bool:
+	if offhand_id == "":
+		return true
+	var hands := int(InventoryModel.category_value(weapon_id, "hands", 1)) if weapon_id != "" else 1
+	return hands < 2 or String(InventoryModel.category_value(offhand_id, "anchor", "hand")) == "back"
 
 
 ## Items this character could equip now in that slot (fits class, a free copy exists).
@@ -122,7 +132,8 @@ func equippable_items(c: CharacterData, slot: String = "weapon") -> Array:
 	for item_id in inventory:
 		var item := DataRegistry.get_entry("items", item_id)
 		if types.has(item.get(keys[1], "")) and int(inventory[item_id]) - equipped_count(item_id, c) > 0:
-			result.append(item_id)
+			if slot != "offhand" or _offhand_fits(c.weapon_id, item_id):
+				result.append(item_id)
 	return result
 
 
@@ -130,8 +141,12 @@ func equip(c: CharacterData, item_id: String, slot: String = "weapon") -> void:
 	if item_id == "" or equippable_items(c, slot).has(item_id):
 		if slot == "armor":
 			c.armor_id = item_id
+		elif slot == "offhand":
+			c.offhand_id = item_id
 		else:
 			c.weapon_id = item_id
+			if not _offhand_fits(item_id, c.offhand_id):
+				c.offhand_id = ""  # a two-handed weapon takes the shield hand
 		_after_change()
 
 
@@ -150,6 +165,9 @@ func switch_class(c: CharacterData, class_id: String) -> void:
 		var options := equippable_items(c, "armor")
 		if not options.is_empty():
 			c.armor_id = options[0]
+	if not cls.get("offhand_types", []).has(DataRegistry.get_entry("items", c.offhand_id).get("item_type", "")) \
+			or not _offhand_fits(c.weapon_id, c.offhand_id):
+		c.offhand_id = ""
 	_after_change()
 
 
@@ -296,13 +314,15 @@ func load_game() -> bool:
 	for item_id in data.get("inventory", {}):
 		if DataRegistry.has_entry("items", item_id):
 			inventory[item_id] = int(data.inventory[item_id])
-	# Saves from before body armour: the characters got their start armour (CharacterData.from_dict),
-	# the inventory gets the armour from the start inventory once.
+	# Saves from before body armour / off-hand items: the characters got their start gear
+	# (CharacterData.from_dict), the inventory gets that kind of item from the start inventory once.
 	var roster_data: Array = data.get("roster", [])
-	if not roster_data.is_empty() and not Dictionary(roster_data[0]).has("armor"):
+	if not roster_data.is_empty():
+		var first: Dictionary = roster_data[0]
 		var start_inv: Dictionary = DataRegistry.bal("new_game/inventory", {})
 		for item_id in start_inv:
-			if InventoryModel.path_of(item_id).has("body") and DataRegistry.has_entry("items", item_id):
+			var path := InventoryModel.path_of(item_id)
+			if DataRegistry.has_entry("items", item_id) and ((path.has("body") and not first.has("armor")) or (path.has("offhand") and not first.has("offhand"))):
 				inventory[item_id] = int(inventory.get(item_id, 0)) + int(start_inv[item_id])
 	area_id = data.get("area", "")
 	if not DataRegistry.has_entry("areas", area_id):
