@@ -53,7 +53,8 @@ var _ground_deco: Array = []  # [Vector2i, deco name, flip]
 var _border: Array = []  # [Vector2i, tile name, deco name or "", flip], back to front
 var _obstacles: Dictionary = {}  # Vector2i -> [deco name, flip]
 var _heights: Dictionary = {}  # Vector2i -> level
-var _walls: Dictionary = {}  # Vector2i -> wall block name (terrain "cliffs" sheet)
+var _walls: Dictionary = {}  # Vector2i -> [wall block, top edge block] (terrain "cliffs" sheet)
+var _stairs: Dictionary = {}  # Vector2i -> [stairs name, flip]
 var _deco_at: Dictionary = {}  # Vector2i -> [deco name, flip], built from _ground_deco
 ## While > 0, _draw_unit draws a see-through copy (units hidden behind higher ground).
 var _ghost := 0.0
@@ -111,6 +112,7 @@ func _load_map(start_event: Dictionary) -> void:
 	_border = m.get("border", [])
 	_heights = m.get("heights", {})
 	_walls = m.get("walls", {})
+	_stairs = m.get("stairs", {})
 	_deco_at.clear()
 	for d in _ground_deco:
 		_deco_at[d[0]] = [d[1], d[2]]
@@ -130,8 +132,10 @@ func _sheet_item(sheet: Dictionary, name: String) -> Array:
 	var index := 0
 	var lift := 0
 	var scale := 1.0
+	var mirrored := false
 	if item is Dictionary:
 		index = int(item.index)
+		mirrored = item.get("flip", false)
 		lift = int(item.get("lift", 0))
 		scale = float(item.get("scale", 1.0))
 	elif item is Array:
@@ -149,12 +153,12 @@ func _sheet_item(sheet: Dictionary, name: String) -> Array:
 	var src := Rect2(Vector2(index % cols, index / cols) * cell, cell)
 	var anchor := Vector2(float(sheet.anchor[0]), float(sheet.anchor[1]))
 	if scale == 1.0:
-		return [_terrain_tex[path], src, anchor, lift]
+		return [_terrain_tex[path], src, anchor, lift, mirrored]
 	var key := "%s:%d:%.2f" % [path, index, scale]
 	if not _scaled_tex.has(key):
 		_scaled_tex[key] = _shrink(_terrain_tex[path], src, scale)
 	var tex: Texture2D = _scaled_tex[key]
-	return [tex, Rect2(Vector2.ZERO, tex.get_size()), (anchor * scale).round(), lift]
+	return [tex, Rect2(Vector2.ZERO, tex.get_size()), (anchor * scale).round(), lift, mirrored]
 
 
 static func _shrink(tex: Texture2D, src: Rect2, scale: float) -> Texture2D:
@@ -182,6 +186,8 @@ func _draw_item(sheet: Dictionary, name: String, at: Vector2, lift_extra: int = 
 		return 0
 	var lift: int = it[3] + lift_extra
 	var anchor: Vector2 = it[2]
+	if it[4]:
+		flip = not flip  # item defined as a mirrored variant ({"index", "flip": true})
 	if flip:
 		draw_set_transform(_draw_offset + Vector2(2.0 * at.x, 0), 0, Vector2(-1, 1))
 	draw_texture_rect_region(it[0], Rect2(at - anchor - Vector2(0, lift), it[1].size), it[1], color)
@@ -192,6 +198,11 @@ func _draw_item(sheet: Dictionary, name: String, at: Vector2, lift_extra: int = 
 
 func _level(cell: Vector2i) -> int:
 	return int(_heights.get(cell, 0))
+
+
+## Height a unit stands at: the cell's level, half a level more on stairs.
+func _stand(cell: Vector2i) -> float:
+	return _level(cell) + (0.5 if _stairs.has(cell) else 0.0)
 
 
 ## Screen point of a cell's top surface (its height included).
@@ -205,14 +216,22 @@ func _draw_cell(cell: Vector2i, tile: String) -> int:
 	var base := _iso(Vector2(cell))
 	var h := _level(cell)
 	if h > 0 and _terrain.has("cliffs"):
-		var wall: String = _walls.get(cell, "")
+		var w: Array = _walls.get(cell, ["", ""])
 		for j in range(1, h + 1):
-			# Lower wall blocks a bit darker, so cliffs read as depth.
+			# The top level gets the grass edge block (overhang), lower ones the rock wall,
+			# a bit darker further down so cliffs read as depth.
 			var shade := 0.78 + 0.07 * j
-			_draw_item(_terrain.cliffs, wall, base - Vector2(0, LEVEL_PX * j), 0, false, Color(shade, shade, shade))
+			var piece: String = w[1] if j == h and w[1] != "" else w[0]
+			_draw_item(_terrain.cliffs, piece, base - Vector2(0, LEVEL_PX * j), 0, false, Color(shade, shade, shade))
 	# Higher ground slightly brighter (like FFTA's light from above).
 	var light := 1.0 + HEIGHT_LIGHT * h
-	var lift := _draw_item(_terrain.tiles, tile, base - Vector2(0, LEVEL_PX * h), 0, false, Color(light, light, light))
+	var lift := 0
+	if _stairs.has(cell):
+		# Stairs fill the cell from its own level up to the next one (towards the back).
+		_draw_item(_terrain.cliffs, _stairs[cell][0], base - Vector2(0, LEVEL_PX * (h + 1)), 0, _stairs[cell][1], Color(light, light, light))
+	else:
+		var sheet: Dictionary = _terrain.tiles if _terrain.tiles.items.has(tile) else _terrain.get("cliffs", _terrain.tiles)
+		lift = _draw_item(sheet, tile, base - Vector2(0, LEVEL_PX * h), 0, false, Color(light, light, light))
 	if _deco_at.has(cell):
 		# Low decoration sits on the back corner so it does not cover the unit's feet.
 		var d: Array = _deco_at[cell]
@@ -563,7 +582,7 @@ func _draw_plain_ground() -> void:
 func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 	var tp := _unit_tile_pos(u)
 	var walk := clampf((_clock - u.move_t0) / MOVE_TIME, 0.0, 1.0)
-	var foot := _iso(tp) - Vector2(0, LEVEL_PX * lerpf(_level(Vector2i(u.from.round())), _level(u.pos), walk))
+	var foot := _iso(tp) - Vector2(0, LEVEL_PX * lerpf(_stand(Vector2i(u.from.round())), _stand(u.pos), walk))
 	var tile := Rect2(foot.x - UNIT_BOX / 2.0, foot.y + 3 - UNIT_BOX, UNIT_BOX, UNIT_BOX)
 	var center := tile.get_center()
 	var anim_age: float = _clock - u.anim_t0

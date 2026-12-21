@@ -25,7 +25,8 @@ var obstacles: Dictionary = {}  # Vector2i -> [deco name, flip]
 var border: Array = []  # [Vector2i, tile name, deco name or "", flip], back to front
 var path: Array = []  # Vector2i cells of the guaranteed path
 var heights: Dictionary = {}  # Vector2i -> level (missing = 0); border cells included
-var walls: Dictionary = {}  # Vector2i -> wall block name (cliff sheet) for raised cells
+var walls: Dictionary = {}  # Vector2i -> [wall block, top edge block] (cliff sheet) for raised cells
+var stairs: Dictionary = {}  # Vector2i -> [stairs name, flip]: path cell one level below its back neighbour
 var climb := 1
 var drop := 2
 
@@ -73,7 +74,7 @@ func start_zone(cell: Vector2i, margin: int) -> bool:
 
 func to_dict() -> Dictionary:
 	return {"width": width, "height": height, "ground": ground, "deco": deco, "obstacles": obstacles,
-		"border": border, "path": path, "heights": heights, "walls": walls}
+		"border": border, "path": path, "heights": heights, "walls": walls, "stairs": stairs}
 
 
 # --- Generation ----------------------------------------------------------------------
@@ -103,11 +104,29 @@ func _generate(t: Dictionary, rng: RandomNumberGenerator) -> void:
 			if not obstacles.has(cell) and rng.randf() < chance:
 				deco.append([cell, pick(rng, gd.items), rng.randf() < 0.5])
 	_make_border(t.get("border", {}), rng)
-	var wall_items: Array = t.get("cliffs", {}).get("walls", [])
-	if not wall_items.is_empty():
+	var cliffs: Dictionary = t.get("cliffs", {})
+	if cliffs.has("walls"):
 		for cell in heights:
 			if level(cell) > 0:
-				walls[cell] = pick(rng, wall_items)
+				walls[cell] = [pick(rng, cliffs.walls), pick(rng, cliffs.edges) if cliffs.has("edges") else ""]
+	if cliffs.has("stairs"):
+		_make_stairs(cliffs.stairs, rng)
+
+
+## Where the path climbs one level towards the back (-x or -y), the lower cell shows stairs or
+## a ramp. Stairs art rises towards -x; mirrored it rises towards -y. (Climbing towards the
+## viewer has no stairs art: that side is hidden anyway.)
+func _make_stairs(items: Array, rng: RandomNumberGenerator) -> void:
+	for i in range(1, path.size()):
+		for pair in [[path[i - 1], path[i]], [path[i], path[i - 1]]]:
+			var lo: Vector2i = pair[0]
+			var hi: Vector2i = pair[1]
+			if level(hi) - level(lo) != 1:
+				continue
+			if hi - lo == Vector2i(-1, 0):
+				stairs[lo] = [pick(rng, items), false]
+			elif hi - lo == Vector2i(0, -1):
+				stairs[lo] = [pick(rng, items), true]
 
 
 ## Hills: a blob of `size` cells at level 1 (grown by random steps), sometimes with a smaller
@@ -181,6 +200,18 @@ func _make_path(cfg: Dictionary, rng: RandomNumberGenerator) -> void:
 	if not tiles.is_empty():
 		for cell in path:
 			ground[cell] = pick(rng, tiles)
+	if cfg.has("tiles_x"):
+		# Directional path pieces: straight along x, straight along y, or a turn.
+		for i in path.size():
+			var along_x := false
+			var along_y := false
+			for j in [i - 1, i + 1]:
+				if j >= 0 and j < path.size():
+					var d: Vector2i = path[j] - path[i]
+					along_x = along_x or d.x != 0
+					along_y = along_y or d.y != 0
+			var key := "tiles_turn" if along_x and along_y else ("tiles_y" if along_y else "tiles_x")
+			ground[path[i]] = pick(rng, cfg[key])
 
 
 func _place_obstacles(cfg: Dictionary, rng: RandomNumberGenerator) -> void:
