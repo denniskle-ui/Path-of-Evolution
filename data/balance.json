@@ -62,6 +62,13 @@
 			"dark": { "light": 1.25 }
 		}
 	},
+	"inventory": {
+		"_info": "Inventar-Raster: slots = Anzahl Plätze. Ausrüstung belegt je Stück einen Platz, Verbrauchsgüter/Material stapeln bis stack_max pro Platz. sample_fill = wie viele Test-Items der Knopf in Einstellungen hinzufügt.",
+		"slots": 9999,
+		"stack_max": 99,
+		"sample_fill": 300
+	},
+
 	"new_game": {
 		"_info": "Start-Inventar (Item-ID: Anzahl). Die Start-Waffen der Charaktere müssen hier enthalten sein.",
 		"inventory": { "old_sword": 1, "burnt_wand": 1, "normal_bow": 1 },
