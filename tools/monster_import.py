@@ -16,6 +16,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # animation -> (x, y of first frame, frame count, mirror) in the source sheet
 SOURCES = {
+    "slime": {
+        "file": "lpc-monsters/slime.png",
+        "cell": (64, 64),
+        "anims": {"idle": (0, 128, 6, False), "walk": (0, 128, 6, False), "attack": (0, 192, 8, False)},
+        "credit": {
+            "authors": ["Charles Sanchez (CharlesGabriel)", "bluecarrot16"],
+            "licenses": ["CC-BY-SA 3.0", "GPL 3.0"],
+            "urls": ["https://opengameart.org/content/lpc-monsters"],
+        },
+    },
     "wolf": {
         "file": "wolfsheet1.png",
         "cell": (64, 32),

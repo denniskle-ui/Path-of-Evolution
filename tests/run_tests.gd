@@ -90,6 +90,10 @@ func _check_combat() -> void:
 	print("Level-1 team vs 3 level-1 monsters: %d/20 wins" % wins)
 	_check(wins >= 10, "fresh team wins most starter fights (%d/20)" % wins)
 	_check_flying()
+	CombatantFactory.use_ai_monsters = false
+	_check(CombatantFactory.from_monster("slime", 1).msprite.get("sheet", "") == "slime", "classic monster look when AI monsters are off")
+	CombatantFactory.use_ai_monsters = true
+	_check(CombatantFactory.from_monster("slime", 1).msprite.get("sheet", "") == "ai_slime", "AI monster look by default")
 
 
 ## Monsters with "flying" pass over other units when moving; walkers are blocked.

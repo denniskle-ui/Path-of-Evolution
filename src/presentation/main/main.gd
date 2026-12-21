@@ -62,7 +62,32 @@ func _ready() -> void:
 	names.sort()
 	help.text = HELP.replace("{AUTHORS}", ", ".join(names))
 	tabs.add_child(help)
+	tabs.add_child(_make_settings())
 	tabs.current_tab = 1
+
+
+## Graphics switches for testing: AI sprites are the default, off shows the classic figures.
+func _make_settings() -> Control:
+	var box := VBoxContainer.new()
+	box.name = "Einstellungen"
+	box.add_theme_constant_override("separation", 4)
+	var chars := CheckBox.new()
+	chars.text = "KI-Figuren für Charaktere"
+	chars.button_pressed = Appearance.use_ai_sprites
+	box.add_child(chars)
+	var mons := CheckBox.new()
+	mons.text = "KI-Figuren für Monster"
+	mons.button_pressed = CombatantFactory.use_ai_monsters
+	box.add_child(mons)
+	var apply := func(_on): GameState.set_ai_sprites(chars.button_pressed, mons.button_pressed)
+	chars.toggled.connect(apply)
+	mons.toggled.connect(apply)
+	var note := Label.new()
+	note.text = "Aus: klassische Figuren (LPC / OpenGameArt) zum Vergleichen. Monster ohne klassische Figur erscheinen als Farbfeld. Gilt ab dem nächsten Kampf."
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.add_theme_font_size_override("font_size", 7)
+	box.add_child(note)
+	return box
 
 
 func _make_theme() -> Theme:

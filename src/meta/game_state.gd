@@ -106,8 +106,10 @@ func toggle_passive(c: CharacterData, skill_id: String, on: bool) -> void:
 	_after_change()
 
 
-func set_alt_sprite(c: CharacterData, on: bool) -> void:
-	c.use_alt_sprite = on
+## Settings tab: AI sprites are the default; off shows the classic figures (for comparison).
+func set_ai_sprites(characters: bool, monsters: bool) -> void:
+	Appearance.use_ai_sprites = characters
+	CombatantFactory.use_ai_monsters = monsters
 	_after_change()
 
 
@@ -192,7 +194,8 @@ func save_game() -> void:
 	for c in roster:
 		chars.append(c.to_dict())
 	var data := {"version": SAVE_VERSION, "roster": chars, "inventory": inventory, "area": area_id,
-		"battle_counter": battle_counter, "seed": base_seed}
+		"battle_counter": battle_counter, "seed": base_seed,
+		"settings": {"ai_characters": Appearance.use_ai_sprites, "ai_monsters": CombatantFactory.use_ai_monsters}}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(data))
@@ -216,4 +219,7 @@ func load_game() -> bool:
 		area_id = DataRegistry.bal("new_game/start_area", "")
 	battle_counter = int(data.get("battle_counter", 0))
 	base_seed = int(data.get("seed", 0))
+	var settings: Dictionary = data.get("settings", {})
+	Appearance.use_ai_sprites = bool(settings.get("ai_characters", true))
+	CombatantFactory.use_ai_monsters = bool(settings.get("ai_monsters", true))
 	return not roster.is_empty()
