@@ -60,8 +60,12 @@ var _deco_at: Dictionary = {}  # Vector2i -> [deco name, flip], built from _grou
 var _ghost := 0.0
 ## Camera: top-left of the visible part of the map (map pixels). Follows the acting unit;
 ## dragging pans by hand and pauses the follow for a moment.
+signal map_changed
+
 var _cam := Vector2.ZERO
 var _cam_manual_until := -1.0
+var zoom_toggled := false
+var base_zoom := 1.0
 var _outline: Dictionary = {}
 
 
@@ -69,6 +73,11 @@ func _ready() -> void:
 	clip_contents = true
 	custom_minimum_size = Vector2(160, 120)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+
+
+## Height the whole map needs on screen at the base zoom.
+func preferred_height() -> float:
+	return _map_size().y * base_zoom
 
 
 func _map_size() -> Vector2:
@@ -96,6 +105,7 @@ func setup(start_event: Dictionary) -> void:
 	_load_map(start_event)
 	_cam = _cam_target()
 	_cam_manual_until = -1.0
+	map_changed.emit()
 	queue_redraw()
 
 
@@ -181,6 +191,10 @@ static func _shrink(tex: Texture2D, src: Rect2, scale: float) -> Texture2D:
 ## Draws a terrain sheet item with its anchor on the given point (tile centre or deco base),
 ## optionally mirrored around the anchor. Returns the item's own lift.
 func _draw_item(sheet: Dictionary, name: String, at: Vector2, lift_extra: int = 0, flip := false, color := Color.WHITE) -> int:
+	# Big objects (trees, logs, boulders) come from "deco_big" in their own size when listed there.
+	var big: Dictionary = _terrain.get("deco_big", {})
+	if not big.is_empty() and is_same(sheet, _terrain.get("deco")) and big.items.has(name):
+		sheet = big
 	var it := _sheet_item(sheet, name)
 	if it.is_empty():
 		return 0
@@ -189,10 +203,10 @@ func _draw_item(sheet: Dictionary, name: String, at: Vector2, lift_extra: int = 
 	if it[4]:
 		flip = not flip  # item defined as a mirrored variant ({"index", "flip": true})
 	if flip:
-		draw_set_transform(_draw_offset + Vector2(2.0 * at.x, 0), 0, Vector2(-1, 1))
+		_xf(_draw_offset + Vector2(2.0 * at.x, 0), Vector2(-1, 1))
 	draw_texture_rect_region(it[0], Rect2(at - anchor - Vector2(0, lift), it[1].size), it[1], color)
 	if flip:
-		draw_set_transform(_draw_offset)
+		_xf(_draw_offset)
 	return it[3]
 
 
@@ -247,17 +261,30 @@ func _draw_cell(cell: Vector2i, tile: String) -> int:
 
 
 ## Obstacles are drawn between the units, back to front. One that hides a unit standing
-## just behind it turns see-through.
+## behind it (its picture overlaps the unit) turns see-through.
 func _draw_obstacle(cell: Vector2i) -> void:
 	var o: Array = _obstacles[cell]
-	var color := Color.WHITE
+	_draw_item(_terrain.deco, o[0], _top(cell) + Vector2(0, 3), 0, o[1], _fade_color(cell, o[0]))
+
+
+func _fade_color(cell: Vector2i, item: String) -> Color:
+	var sheet: Dictionary = _terrain.get("deco_big", {})
+	if sheet.is_empty() or not sheet.items.has(item):
+		sheet = _terrain.deco
+	var it := _sheet_item(sheet, item)
+	if it.is_empty():
+		return Color.WHITE
+	var at := _top(cell) + Vector2(0, 3)
+	var pic := Rect2(at - it[2] - Vector2(0, it[3]), it[1].size).grow_individual(-it[1].size.x * 0.15, -4, -it[1].size.x * 0.15, -4)
 	for uid in units:
 		var u: Dictionary = units[uid]
-		var d: Vector2i = cell - u.pos
-		if u.alive and d.x >= 0 and d.y >= 0 and d.x + d.y in [1, 2]:
-			color.a = 0.55
-			break
-	_draw_item(_terrain.deco, o[0], _top(cell) + Vector2(0, 3), 0, o[1], color)
+		var p := _unit_tile_pos(u)
+		if not u.alive or p.x + p.y >= cell.x + cell.y:
+			continue
+		var foot := _tile_center(p)
+		if pic.intersects(Rect2(foot - Vector2(9, 40), Vector2(18, 40))):
+			return Color(1, 1, 1, 0.5)
+	return Color.WHITE
 
 
 ## Back-to-front list of everything that can overlap: [depth, kind, id]; kind 0 = border cell,
@@ -282,7 +309,7 @@ func _draw_world(offset: Vector2) -> void:
 				var b: Array = _border[o[2]]
 				var lift := _draw_cell(b[0], b[1])
 				if b[2] != "":
-					_draw_item(_terrain.deco, b[2], _top(b[0]) + Vector2(0, 3), lift, b[3])
+					_draw_item(_terrain.deco, b[2], _top(b[0]) + Vector2(0, 3), lift, b[3], _fade_color(b[0], b[2]))
 			1:
 				_draw_cell(o[2], _ground[o[2]])
 			2:
@@ -479,19 +506,39 @@ func _cam_target() -> Vector2:
 		box = r if first else box.merge(r)
 		first = false
 	var focus := box.get_center()
-	if (box.size.x > size.x or box.size.y > size.y) and units.has(actor_uid):
+	var vis := _visible_size()
+	if (box.size.x > vis.x or box.size.y > vis.y) and units.has(actor_uid):
 		focus = _tile_center(Vector2(units[actor_uid].pos)) - Vector2(0, 12)
-	return _clamp_cam(focus - size / 2.0)
+	return _clamp_cam(focus - vis / 2.0)
+
+
+## Pixel zoom of the map: base_zoom (the hunt panel sets 2 on tall phone screens);
+## double tap / double click switches between 1x and 2x.
+func _zoom() -> float:
+	if zoom_toggled:
+		return 3.0 - base_zoom
+	return base_zoom
+
+
+func _visible_size() -> Vector2:
+	return size / _zoom()
+
+
+## draw_set_transform in map pixels (applies the zoom).
+func _xf(pos: Vector2, scl := Vector2.ONE) -> void:
+	var z := _zoom()
+	draw_set_transform(pos * z, 0, scl * z)
 
 
 func _clamp_cam(c: Vector2) -> Vector2:
 	var m := _map_size()
+	var vis := _visible_size()
 	var out := c
 	for i in 2:
-		if m[i] <= size[i]:
-			out[i] = (m[i] - size[i]) / 2.0
+		if m[i] <= vis[i]:
+			out[i] = (m[i] - vis[i]) / 2.0
 		else:
-			out[i] = clampf(c[i], 0.0, m[i] - size[i])
+			out[i] = clampf(c[i], 0.0, m[i] - vis[i])
 	return out
 
 
@@ -501,8 +548,13 @@ func _gui_input(event: InputEvent) -> void:
 		rel = event.relative
 	elif event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 		rel = event.relative
+	if event is InputEventMouseButton and event.double_click and event.pressed:
+		zoom_toggled = not zoom_toggled
+		_cam_manual_until = -1.0
+		accept_event()
+		return
 	if rel != Vector2.ZERO:
-		_cam = _clamp_cam(_cam - rel)
+		_cam = _clamp_cam(_cam - rel / _zoom())
 		_cam_manual_until = _clock + 3.0 * time_scale
 		accept_event()
 
@@ -535,7 +587,7 @@ func _draw() -> void:
 	if _clock < _screen_shake_until:
 		offset += (Vector2(sin(_clock * 90.0), cos(_clock * 70.0)) * _screen_shake_amp).round()
 	_draw_offset = offset
-	draw_set_transform(offset)
+	_xf(offset)
 	if _terrain.is_empty():
 		_draw_plain_ground()
 		if _clock < _highlight_until:
@@ -602,9 +654,9 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 
 	if u.alive and _ghost == 0.0:
 		var shadow := Color(1, 1, 0.5, 0.8) if uid == actor_uid else Color(0, 0, 0, 0.35)
-		draw_set_transform(offset + Vector2(center.x, tile.end.y - 4), 0, Vector2(1, 0.45))
+		_xf(offset + Vector2(center.x, tile.end.y - 4), Vector2(1, 0.45))
 		draw_circle(Vector2.ZERO, 8, shadow)
-		draw_set_transform(offset)
+		_xf(offset)
 
 	if not u.msprite.is_empty():
 		_draw_sheet_unit(u, tile, shake, anim_running, anim_age, frames, modulate)
@@ -673,9 +725,9 @@ func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: 
 	if u.dir == LayeredSprite.DIR_LEFT:
 		# Mirror around the sprite's centre line.
 		var cx := dest.get_center().x
-		draw_set_transform(_draw_offset + Vector2(2.0 * cx, 0), 0, Vector2(-1, 1))
+		_xf(_draw_offset + Vector2(2.0 * cx, 0), Vector2(-1, 1))
 		_draw_outlined(tex, dest, src, modulate)
-		draw_set_transform(_draw_offset)
+		_xf(_draw_offset)
 	else:
 		_draw_outlined(tex, dest, src, modulate)
 
