@@ -4,11 +4,14 @@ extends RefCounted
 ## Characters and monsters end up in the same format.
 
 
-static func _attack_from(data: Dictionary, fallback_name: String) -> Dictionary:
-	var a: Dictionary = data if not data.is_empty() else DB.bal("combat/unarmed_attack", {})
+static func _attack_from(data: Dictionary, attack_name: String) -> Dictionary:
+	var a: Dictionary = data
+	if a.is_empty():
+		a = DB.bal("combat/unarmed_attack", {})
+		attack_name = Loc.t("attack.unarmed")
 	var r: Array = a.get("range", [1, 1])
 	return {
-		"id": "attack", "name": a.get("name", fallback_name), "kind": "active",
+		"id": "attack", "name": attack_name, "kind": "active",
 		"damage_type": a.get("damage_type", "physical"), "element": a.get("element", "physical"),
 		"scaling": {"stat": a.get("stat", "str"), "base": float(a.get("power", 1.0)), "per_level": 0.0},
 		"range": [int(r[0]), int(r[1])], "area": "single", "cooldown": 0,
@@ -35,13 +38,13 @@ static func from_character(c: CharacterData) -> Dictionary:
 		if skill_id == "" or not LearningSystem.can_use(c, skill_id):
 			continue
 		slots.append({
-			"skill": LearningSystem.skill_data(skill_id),
+			"skill": _named_skill(skill_id),
 			"level": LearningSystem.skill_level(c, skill_id) if c.is_learned(skill_id) else 1,
 			"condition": slot.get("condition", "always"),
 			"value": float(slot.get("value", 0)),
 			"target": slot.get("target", "nearest"),
 		})
-	var attack_name: String = item.get("name", "Angriff")
+	var attack_name := Loc.name_of("items", c.weapon_id) if not item.is_empty() else Loc.t("attack.default")
 	return {
 		"name": c.display_name, "char_id": c.id, "label": c.display_name.substr(0, 1),
 		"sprite": Appearance.layers_for(c), "msprite": Appearance.battle_sheet(c),
@@ -55,14 +58,22 @@ static func from_character(c: CharacterData) -> Dictionary:
 static func from_monster(monster_id: String, level: int) -> Dictionary:
 	var m: Dictionary = DB.get_entry("monsters", monster_id)
 	var stats := StatCalculator.compute_stats(level, {}, m.get("stat_scaling", {}), 1, {}, float(m.get("hp_multiplier", 1.0)))
+	var monster_name := Loc.name_of("monsters", monster_id)
 	var slots := []
 	for skill_id in m.get("skills", []):
-		slots.append({"skill": LearningSystem.skill_data(skill_id), "level": 1, "condition": "always", "value": 0.0, "target": "nearest"})
+		slots.append({"skill": _named_skill(skill_id), "level": 1, "condition": "always", "value": 0.0, "target": "nearest"})
 	return {
-		"name": "%s Lv%d" % [m.get("name", monster_id), level], "monster_id": monster_id, "level": level,
-		"label": String(m.get("name", "?")).substr(0, 1), "color": m.get("color", "#c04040"),
+		"name": Loc.t("unit.monster", {"name": monster_name, "level": level}), "monster_id": monster_id, "level": level,
+		"label": monster_name.substr(0, 1), "color": m.get("color", "#c04040"),
 		"sprite": Appearance.sort_layers(m.get("layers", [])), "msprite": m.get("sprite", {}),
 		"element": m.get("element", "neutral"), "stats": stats, "hp": stats.hp, "max_hp": stats.hp,
 		"weapon_type": "", "crit_bonus": 0.0,
-		"basic": _attack_from(m.get("attack", {}), "Angriff"), "slots": slots,
+		"basic": _attack_from(m.get("attack", {}), Loc.t("monsters.%s.attack" % monster_id)), "slots": slots,
 	}
+
+
+## Skill data plus its display name in the current language (the combat log shows it).
+static func _named_skill(skill_id: String) -> Dictionary:
+	var s := LearningSystem.skill_data(skill_id).duplicate()
+	s["name"] = Loc.name_of("skills", skill_id)
+	return s

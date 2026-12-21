@@ -27,7 +27,7 @@ func _ready() -> void:
 		_char_buttons.append(b)
 	_char_buttons[0].button_pressed = true
 	var inv_title := Label.new()
-	inv_title.text = "Inventar"
+	inv_title.text = Loc.t("ui.team.inventory")
 	inv_title.add_theme_color_override("font_color", Color("#ffd75e"))
 	left.add_child(inv_title)
 	_inventory_label = Label.new()
@@ -39,7 +39,7 @@ func _ready() -> void:
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left.add_child(spacer)
 	var reset := Button.new()
-	reset.text = "Neues Spiel"
+	reset.text = Loc.t("ui.team.new_game")
 	reset.pressed.connect(_confirm_reset)
 	left.add_child(reset)
 
@@ -76,13 +76,12 @@ func _rebuild() -> void:
 	var keep_scroll := _scroll.scroll_vertical
 	for i in _char_buttons.size():
 		var c: CharacterData = GameState.roster[i]
-		_char_buttons[i].text = "%s  Lv %d\n%s" % [c.display_name, c.level(), DataRegistry.get_entry("classes", c.active_class_id).get("name", "?")]
+		_char_buttons[i].text = Loc.t("ui.team.char_button", {"name": c.display_name, "level": c.level(), "class": Loc.name_of("classes", c.active_class_id)})
 	var inv := []
 	for item_id in GameState.inventory:
-		var item := DataRegistry.get_entry("items", item_id)
 		var total := int(GameState.inventory[item_id])
-		inv.append("%s %d/%d" % [item.get("name", item_id), total - GameState.equipped_count(item_id), total])
-	_inventory_label.text = "\n".join(inv) + "\n(frei/gesamt)"
+		inv.append("%s %d/%d" % [Loc.name_of("items", item_id), total - GameState.equipped_count(item_id), total])
+	_inventory_label.text = "\n".join(inv) + "\n" + Loc.t("ui.team.free_total")
 	for child in _content.get_children():
 		child.queue_free()
 	_build_character(_char())
@@ -100,40 +99,40 @@ func _build_character(c: CharacterData) -> void:
 	portrait.set_layers(Appearance.layers_for(c))
 	head.add_child(portrait)
 	var title := Label.new()
-	title.text = "%s   Stufe %d   (%d/%d EP)" % [c.display_name, lvl.level, lvl.into, lvl.needed]
+	title.text = Loc.t("ui.team.title", {"name": c.display_name, "level": lvl.level, "into": lvl.into, "needed": lvl.needed})
 	title.add_theme_font_size_override("font_size", 10)
 	title.add_theme_color_override("font_color", Color("#ffd75e"))
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(title)
 	if Appearance.alt_sprite(c) != "":
 		var alt := CheckBox.new()
-		alt.text = "KI-Figur"
-		alt.tooltip_text = "Zeigt die hochgeladene Vergleichsfigur statt der LPC-Ebenen."
+		alt.text = Loc.t("ui.team.ai_sprite")
+		alt.tooltip_text = Loc.t("ui.team.ai_sprite_tooltip")
 		alt.button_pressed = c.use_alt_sprite
 		alt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		alt.toggled.connect(func(on): GameState.set_alt_sprite(c, on))
 		head.add_child(alt)
 
 	var row := _row()
-	_small(row, "Klasse:")
+	_small(row, Loc.t("ui.team.class"))
 	var class_opt := OptionButton.new()
 	for cls in DataRegistry.get_all("classes"):
-		class_opt.add_item(cls.name)
+		class_opt.add_item(Loc.name_of("classes", cls.id))
 		class_opt.set_item_metadata(class_opt.item_count - 1, cls.id)
 		if cls.id == c.active_class_id:
 			class_opt.select(class_opt.item_count - 1)
 	class_opt.item_selected.connect(func(i): GameState.switch_class(c, class_opt.get_item_metadata(i)))
 	row.add_child(class_opt)
 	var cl := StatCalculator.class_level_info(int(c.class_xp.get(c.active_class_id, 0)))
-	_small(row, "Klassenstufe %d (%d/%d)  Skalierung +%.1f %%" % [cl.level, cl.into, cl.needed, 100.0 * StatCalculator.class_level_bonus(cl.level)])
+	_small(row, Loc.t("ui.team.class_level", {"level": cl.level, "into": cl.into, "needed": cl.needed, "bonus": "%.1f" % (100.0 * StatCalculator.class_level_bonus(cl.level))}))
 
 	row = _row()
-	_small(row, "Waffe:")
+	_small(row, Loc.t("ui.team.weapon"))
 	var weapon_opt := OptionButton.new()
-	weapon_opt.add_item("– keine –")
+	weapon_opt.add_item(Loc.t("ui.team.no_weapon"))
 	weapon_opt.set_item_metadata(0, "")
 	for item_id in GameState.equippable_items(c):
-		weapon_opt.add_item(DataRegistry.get_entry("items", item_id).name)
+		weapon_opt.add_item(Loc.name_of("items", item_id))
 		weapon_opt.set_item_metadata(weapon_opt.item_count - 1, item_id)
 		if item_id == c.weapon_id:
 			weapon_opt.select(weapon_opt.item_count - 1)
@@ -141,28 +140,28 @@ func _build_character(c: CharacterData) -> void:
 	row.add_child(weapon_opt)
 	var teaches := []
 	for s in LearningSystem.granted_skill_ids(c):
-		teaches.append(LearningSystem.skill_data(s).name)
+		teaches.append(Loc.name_of("skills", s))
 	if not teaches.is_empty():
-		_small(row, "lehrt: " + ", ".join(teaches))
+		_small(row, Loc.t("ui.team.teaches", {"skills": ", ".join(teaches)}))
 
 	var u := CombatantFactory.from_character(c)
 	var st: Dictionary = u.stats
-	var names: Dictionary = DataRegistry.bal("stat_names", {})
 	var parts := []
 	for s in StatCalculator.STATS:
-		parts.append("%s %d" % [names.get(s, s), roundi(st[s])])
-	_label("  ".join(parts) + "    LP %d  VER %.1f  RES %.1f  Krit %.0f %%" % [st.hp, st.def, st.res, 100.0 * StatCalculator.crit_chance(st.dex, u.crit_bonus)], 7)
+		parts.append("%s %d" % [Loc.t("stat." + s), roundi(st[s])])
+	_label(Loc.t("ui.team.stats", {"stats": "  ".join(parts), "hp": int(st.hp), "def": "%.1f" % st.def, "res": "%.1f" % st.res,
+		"crit": "%.0f" % (100.0 * StatCalculator.crit_chance(st.dex, u.crit_bonus))}), 7)
 	var aff := []
 	for s in StatCalculator.STATS:
-		aff.append("%s %d %%" % [names.get(s, s), roundi(100.0 * float(c.affinity.get(s, 1.0)))])
-	_label("Affinität: " + "  ".join(aff), 7, Color(0.75, 0.75, 0.75))
+		aff.append("%s %d %%" % [Loc.t("stat." + s), roundi(100.0 * float(c.affinity.get(s, 1.0)))])
+	_label(Loc.t("ui.team.affinity", {"values": "  ".join(aff)}), 7, Color(0.75, 0.75, 0.75))
 
-	_header("Skills")
+	_header(Loc.t("ui.team.skills"))
 	_build_skills(c)
 	_build_fusions(c)
-	_header("Aktive Slots (%s) – oben = höchste Priorität" % DataRegistry.get_entry("classes", c.active_class_id).name)
+	_header(Loc.t("ui.team.active_slots", {"class": Loc.name_of("classes", c.active_class_id)}))
 	_build_slots(c)
-	_header("Passive Slots")
+	_header(Loc.t("ui.team.passive_slots"))
 	_build_passives(c)
 
 
@@ -178,51 +177,54 @@ func _build_skills(c: CharacterData) -> void:
 		var text := ""
 		var color := Color.WHITE
 		var info := StatCalculator.skill_level_info(xp, s.get("skill_tier", "base"))
+		var skill_name := Loc.name_of("skills", s.id)
 		if learned:
-			text = "%s  Stufe %d  (%d/%d XP)" % [s.name, info.level, info.into, info.needed]
+			text = Loc.t("ui.skill.learned", {"name": skill_name, "level": info.level, "into": info.into, "needed": info.needed})
 		elif granted:
 			var p := LearningSystem.learn_progress(c, s.id)
-			var what := "Krits mit Bogen" if s.get("learn", {}).get("type", "") == "crit" else "Einsätze"
-			text = "%s  lernt: %d/%d %s" % [s.name, p.x, p.y, what]
+			var learn: Dictionary = s.get("learn", {})
+			var args := {"name": skill_name, "progress": p.x, "needed": p.y}
+			if learn.get("type", "") == "crit":
+				args.weapon = Loc.name_of("weapon_types", learn.get("weapon_type", ""))
+				text = Loc.t("ui.skill.learning_crits", args)
+			else:
+				text = Loc.t("ui.skill.learning_uses", args)
 			if xp > 0:
-				text += "  (erinnert Stufe %d)" % info.level
+				text += Loc.t("ui.skill.remembers", {"level": info.level})
 			color = Color("#9fd0ff")
 		else:
-			text = "%s  vergessen (Stufe %d gespeichert, neu lernen über Item)" % [s.name, info.level]
+			text = Loc.t("ui.skill.forgotten", {"name": skill_name, "level": info.level})
 			color = Color(0.6, 0.6, 0.6)
 		if s.has("scaling"):
 			var sc: Dictionary = s.scaling
-			var names: Dictionary = DataRegistry.bal("stat_names", {})
-			text += "   %d %% %s" % [roundi(100.0 * StatCalculator.skill_multiplier(sc, info.level)), names.get(sc.stat, sc.stat)]
+			text += "   %d %% %s" % [roundi(100.0 * StatCalculator.skill_multiplier(sc, info.level)), Loc.t("stat." + sc.stat)]
 			if sc.has("secondary_stat"):
-				text += " + %d %% %s" % [roundi(100.0 * float(sc.secondary_ratio)), names.get(sc.secondary_stat, sc.secondary_stat)]
+				text += " + %d %% %s" % [roundi(100.0 * float(sc.secondary_ratio)), Loc.t("stat." + sc.secondary_stat)]
 		if (learned or granted) and not LearningSystem.can_use(c, s.id):
-			text += "   [nicht nutzbar: %s]" % _why_unusable(c, s)
+			text += Loc.t("ui.skill.unusable", {"reason": _why_unusable(c, s)})
 			color = Color(0.85, 0.55, 0.45)
 		_label(text, 7, color)
 	if shown == 0:
-		_label("Noch keine Skills. Rüste eine Waffe aus, sie lehrt Skills im Kampf.", 7)
+		_label(Loc.t("ui.skill.none"), 7)
 
 
 func _why_unusable(c: CharacterData, s: Dictionary) -> String:
 	var bound: String = s.get("class_bound", "")
 	if bound != "" and bound != c.active_class_id:
-		return "nur " + DataRegistry.get_entry("classes", bound).name
-	return "braucht passende Waffe"
+		return Loc.t("ui.skill.only_class", {"class": Loc.name_of("classes", bound)})
+	return Loc.t("ui.skill.needs_weapon")
 
 
 func _build_fusions(c: CharacterData) -> void:
 	for r in LearningSystem.available_fusions(c):
-		var names := []
-		for input_id in r.inputs:
-			names.append(LearningSystem.skill_data(input_id).name)
 		var b := Button.new()
-		b.text = "Fusionieren: %s + %s → %s" % [names[0], names[1], LearningSystem.skill_data(r.result).name]
-		b.tooltip_text = "Beide Skills werden verbraucht (Stufe bleibt gespeichert). Das Ergebnis erhält 50 % ihrer XP."
+		b.text = Loc.t("ui.fusion.button", {"a": Loc.name_of("skills", r.inputs[0]), "b": Loc.name_of("skills", r.inputs[1]),
+			"result": Loc.name_of("skills", r.result)})
+		b.tooltip_text = Loc.t("ui.fusion.tooltip")
 		b.pressed.connect(func(): _show_message(GameState.fuse(c, r.id)))
 		_content.add_child(b)
 	for hint in LearningSystem.fusion_hints(c):
-		_label("Hinweis: " + hint, 7, Color("#c8a8ff"))
+		_label(Loc.t("ui.fusion.hint", {"hint": Loc.t(hint)}), 7, Color("#c8a8ff"))
 
 
 func _build_slots(c: CharacterData) -> void:
@@ -237,15 +239,15 @@ func _build_slots(c: CharacterData) -> void:
 		skill_opt.custom_minimum_size.x = 120
 		skill_opt.clip_text = true
 		skill_opt.fit_to_longest_item = false
-		skill_opt.add_item("– leer –")
+		skill_opt.add_item(Loc.t("ui.slot.empty"))
 		skill_opt.set_item_metadata(0, "")
 		var options: Array = usable.duplicate()
 		if slot.skill != "" and not options.has(slot.skill):
 			options.append(slot.skill)
 		for sid in options:
-			var label: String = LearningSystem.skill_data(sid).get("name", sid)
+			var label := Loc.name_of("skills", sid)
 			if not usable.has(sid):
-				label += " (gesperrt)"
+				label += Loc.t("ui.slot.locked")
 			skill_opt.add_item(label)
 			skill_opt.set_item_metadata(skill_opt.item_count - 1, sid)
 			if sid == slot.skill:
@@ -256,7 +258,7 @@ func _build_slots(c: CharacterData) -> void:
 		cond_opt.clip_text = true
 		cond_opt.fit_to_longest_item = false
 		for cd in BattleRules.CONDITIONS:
-			cond_opt.add_item(cd.label)
+			cond_opt.add_item(Loc.t("cond." + cd.id))
 			cond_opt.set_item_metadata(cond_opt.item_count - 1, cd.id)
 			if cd.id == slot.get("condition", "always"):
 				cond_opt.select(cond_opt.item_count - 1)
@@ -274,7 +276,7 @@ func _build_slots(c: CharacterData) -> void:
 		target_opt.clip_text = true
 		target_opt.fit_to_longest_item = false
 		for t in BattleRules.TARGETS:
-			target_opt.add_item(t.label)
+			target_opt.add_item(Loc.t("target." + t.id))
 			target_opt.set_item_metadata(target_opt.item_count - 1, t.id)
 			if t.id == slot.get("target", "nearest"):
 				target_opt.select(target_opt.item_count - 1)
@@ -290,21 +292,20 @@ func _build_slots(c: CharacterData) -> void:
 		cond_opt.item_selected.connect(commit)
 		target_opt.item_selected.connect(commit)
 		value.value_changed.connect(commit)
-	_label("Ohne passenden Skill greift die Figur mit der Waffe an. Waffen-Skills funktionieren schon vor dem Lernen.", 7, Color(0.7, 0.7, 0.7))
+	_label(Loc.t("ui.slot.note"), 7, Color(0.7, 0.7, 0.7))
 
 
 func _build_passives(c: CharacterData) -> void:
 	var usable := LearningSystem.usable_skills(c, "passive")
 	if usable.is_empty():
-		_label("Keine passiven Skills verfügbar.", 7)
+		_label(Loc.t("ui.passive.none"), 7)
 		return
 	var limit := int(DataRegistry.get_entry("classes", c.active_class_id).get("passive_slots", 5))
 	for sid in usable:
-		var s := LearningSystem.skill_data(sid)
 		var cb := CheckBox.new()
 		var lvl := LearningSystem.skill_level(c, sid) if c.is_learned(sid) else 1
-		var extra := "" if c.is_learned(sid) else " (von Waffe geliehen)"
-		cb.text = "%s Stufe %d – %s%s" % [s.name, lvl, s.get("description", ""), extra]
+		var extra := "" if c.is_learned(sid) else Loc.t("ui.passive.borrowed")
+		cb.text = Loc.t("ui.passive.entry", {"name": Loc.name_of("skills", sid), "level": lvl, "desc": Loc.desc_of("skills", sid), "extra": extra})
 		cb.button_pressed = c.passives.has(sid)
 		cb.disabled = not cb.button_pressed and LearningSystem.active_passives(c).size() >= limit
 		cb.toggled.connect(func(on): GameState.toggle_passive(c, sid, on))
@@ -347,7 +348,7 @@ func _show_message(text: String) -> void:
 	if text == "":
 		return
 	var d := AcceptDialog.new()
-	d.title = "Fusion"
+	d.title = Loc.t("ui.fusion.title")
 	d.dialog_text = text
 	add_child(d)
 	d.popup_centered()
@@ -356,8 +357,8 @@ func _show_message(text: String) -> void:
 
 func _confirm_reset() -> void:
 	var d := ConfirmationDialog.new()
-	d.title = "Neues Spiel"
-	d.dialog_text = "Spielstand löschen und neu beginnen?"
+	d.title = Loc.t("ui.reset.title")
+	d.dialog_text = Loc.t("ui.reset.text")
 	add_child(d)
 	d.popup_centered()
 	d.confirmed.connect(_reset)

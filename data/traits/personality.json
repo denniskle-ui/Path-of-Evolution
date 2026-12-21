@@ -1,4 +1,4 @@
 [
-	{ "id": "brave", "name": "Mutig", "effect": "TBD" },
-	{ "id": "cautious", "name": "Vorsichtig", "effect": "TBD" }
+	{ "id": "brave", "effect": "TBD" },
+	{ "id": "cautious", "effect": "TBD" }
 ]

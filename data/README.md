@@ -17,6 +17,7 @@ Neue Inhalte = neue Einträge oder neue Dateien, **kein Code nötig**. `DataRegi
 | `characters/` | Start-Team: Name, Klasse, Waffe, Affinität |
 | `sprite_layers/` | Grafik-Ebenen (vom Import-Skript erzeugt): id + Zeichenreihenfolge `z` |
 | `credits/` | Autoren und Lizenzen der Grafiken (vom Import-Skript erzeugt) |
+| `i18n/` | **Alle Texte** auf Englisch (`en`) und Deutsch (`de`), siehe unten |
 | `balance.json` | **eine** Datei (kein Array) mit allen Formeln und Kurven, Kommentare in `_info` |
 
 ## Die wichtigsten Stellschrauben
@@ -39,6 +40,19 @@ Flächen: `single`, `square_3x3`, `plus`. Bedingungen und Zielwahl der Slots ste
 Die Einträge sind Platzhalter für Stufe 1, Werte sind nicht balanciert.
 `tests/run_tests.gd` prüft, dass alle Verweise (Fusionen, `teaches`, Beute, Gegnergruppen, Start-Slots) auf existierende IDs zeigen.
 Ein Tippfehler in einer ID lässt also den CI-Lauf rot werden, statt still im Spiel zu fehlen.
+
+## Texte und Sprachen (i18n)
+
+Kein spielerseitiger Text steht im Code oder in den Datendateien, alles liegt in `i18n/*.json`:
+`{ "id": "<schlüssel>", "en": "...", "de": "..." }`. Englisch ist Standard, umschaltbar im Tab Einstellungen
+(wird im Spielstand gespeichert).
+
+- Namen von Inhalten folgen dem Schema `<ordner>.<id>`, z. B. `skills.slash`, Beschreibungen `<ordner>.<id>.desc`,
+  Monster-Angriffe `monsters.<id>.attack`. Neuer Skill = Eintrag in `skills/` **und** Name in `i18n/content.json`.
+- Oberfläche, Kampflog und Meldungen: `i18n/ui.json`, Hilfe-Tab: `i18n/help.json`.
+- Platzhalter in geschweiften Klammern (`{name}`, `{level}`) werden vom Code gefüllt und dürfen in der Übersetzung umgestellt werden.
+- Weitere Sprache: Spalte (z. B. `"fr"`) ergänzen und in `src/core/i18n/loc.gd` → `LANGUAGES` eintragen.
+- Die Tests prüfen, dass jeder Schlüssel beide Sprachen hat und jeder Inhalt einen Namen.
 
 ## Figuren-Grafik (Baukasten)
 

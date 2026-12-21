@@ -1,7 +1,6 @@
 [
 	{
 		"id": "slash",
-		"name": "Hieb",
 		"kind": "active",
 		"skill_tier": "base",
 		"damage_type": "physical",
@@ -17,7 +16,6 @@
 	},
 	{
 		"id": "fireball",
-		"name": "Feuerball",
 		"kind": "active",
 		"skill_tier": "base",
 		"damage_type": "magic",
@@ -34,7 +32,6 @@
 	},
 	{
 		"id": "power_shot",
-		"name": "Starker Schuss",
 		"kind": "active",
 		"skill_tier": "base",
 		"damage_type": "physical",
@@ -50,10 +47,8 @@
 	},
 	{
 		"id": "precision",
-		"name": "Präzision",
 		"kind": "passive",
 		"skill_tier": "base",
-		"description": "Mehr kritische Treffer.",
 		"requires_weapon": [],
 		"learn": { "type": "crit", "weapon_type": "bow", "count": 8 },
 		"effect": { "crit_chance": { "base": 0.05, "per_level": 0.01 } }

@@ -213,7 +213,7 @@ func apply_event(e: Dictionary) -> float:
 			return 0.12
 		"miss":
 			if not skip_fx:
-				_float(units[e.uid].pos, "Verfehlt", Color(0.85, 0.85, 0.85))
+				_float(units[e.uid].pos, Loc.t("battle.miss"), Color(0.85, 0.85, 0.85))
 			return 0.12
 		"defeat":
 			var u: Dictionary = units[e.uid]
