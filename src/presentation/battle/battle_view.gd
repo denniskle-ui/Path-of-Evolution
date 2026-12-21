@@ -86,7 +86,7 @@ func apply_event(e: Dictionary) -> float:
 		"damage":
 			var u: Dictionary = units[e.uid]
 			u.hp = e.hp
-			if not u.msprite.is_empty() and u.msprite.frames.has("hit") and u.alive:
+			if not u.msprite.is_empty() and _sheet_has(u.msprite, "hit") and u.alive:
 				u.anim = "hit"
 				u.anim_t0 = _clock
 				u.anim_hold = false
@@ -129,7 +129,7 @@ func _apply_action(e: Dictionary) -> float:
 	var hit_t: float = LayeredSprite.ANIM_HIT_FRAME.get(anim, 2) * FRAME_TIME
 	if not u.msprite.is_empty():
 		anim = _sheet_anim(u.msprite, anim)
-		frames = int(u.msprite.frames.get(anim, 1))
+		frames = _sheet_frames(u, anim)
 		hit_t = float(u.msprite.get("hit_frames", {}).get(anim, u.msprite.get("hit_frame", 2))) * FRAME_TIME
 	u.anim = anim
 	u.anim_t0 = _clock
@@ -164,7 +164,24 @@ func _apply_action(e: Dictionary) -> float:
 ## (spellcast -> cast), everything else falls back to "attack".
 func _sheet_anim(ms: Dictionary, anim: String) -> String:
 	var row: String = {"spellcast": "cast"}.get(anim, anim)
-	return row if ms.frames.has(row) else "attack"
+	return row if _sheet_has(ms, row) else "attack"
+
+
+## Isometric sheets have per-direction rows "<anim>_front" (facing down-right) and "<anim>_back"
+## (facing up-right), mirrored for the left-facing directions; plain "<anim>" rows serve all directions.
+func _sheet_has(ms: Dictionary, anim: String) -> bool:
+	return ms.frames.has(anim) or ms.frames.has(anim + "_front")
+
+
+func _sheet_row(u: Dictionary, anim: String) -> String:
+	var side := "back" if u.facing.x < 0 or u.facing.y < 0 else "front"
+	if u.msprite.frames.has(anim + "_" + side):
+		return anim + "_" + side
+	return anim if u.msprite.frames.has(anim) else anim + "_front"
+
+
+func _sheet_frames(u: Dictionary, anim: String) -> int:
+	return int(u.msprite.frames.get(_sheet_row(u, anim), 1))
 
 
 ## Facing on the grid (dominant axis) for iso sheets, plus the LPC/monster direction by where the
@@ -288,7 +305,7 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 	var anim_age: float = _clock - u.anim_t0
 	var frames: int = LayeredSprite.ANIM_FRAMES.get(u.anim, 5)
 	if not u.msprite.is_empty():
-		frames = int(u.msprite.frames.get(u.anim, u.msprite.frames.get("idle", 1)))
+		frames = _sheet_frames(u, u.anim if _sheet_has(u.msprite, u.anim) else "idle")
 	var anim_running: bool = u.anim != "" and (u.anim_hold or anim_age < frames * FRAME_TIME)
 	var shake := Vector2.ZERO
 	if _clock < u.shake_until:
@@ -336,31 +353,23 @@ func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: 
 	var scale := float(ms.get("scale", 0.75))
 	var row_names: Array = ms.get("rows", ["idle", "walk", "attack", "death"])
 	var anim := "idle"
-	var frame := 0
-	var has_death: bool = ms.frames.has("death")
+	var has_death := _sheet_has(ms, "death")
 	if not u.alive:
 		anim = "death" if has_death else "idle"
-		frame = mini(int(anim_age / FRAME_TIME), int(ms.frames.get(anim, 1)) - 1) if has_death else 0
-	elif anim_running and ms.frames.has(u.anim):
+	elif anim_running and _sheet_has(ms, u.anim):
 		anim = u.anim
-		frame = mini(int(anim_age / FRAME_TIME), frames - 1)
 	elif _clock - u.move_t0 < MOVE_TIME:
 		anim = "walk"
-		frame = int((_clock - u.move_t0) / MOVE_TIME * float(ms.frames.get("walk", 1))) % int(ms.frames.get("walk", 1))
+	var row_name := _sheet_row(u, anim)
+	var n := int(ms.frames.get(row_name, 1))
+	var frame := 0
+	if anim == "walk":
+		frame = int((_clock - u.move_t0) / MOVE_TIME * float(n)) % n
+	elif anim == "idle":
+		frame = int(_clock / float(ms.get("idle_time", 0.15))) % n
 	else:
-		frame = int(_clock / float(ms.get("idle_time", 0.15))) % int(ms.frames.get("idle", 1))
-	# Isometric rows: "<anim>_front" (facing down-right) / "<anim>_back" (facing up-right) for idle and
-	# walk, mirrored for the left-facing directions. Other animations use their plain row.
-	if u.alive and (anim == "idle" or anim == "walk"):
-		var side := "back" if u.facing.x < 0 or u.facing.y < 0 else "front"
-		if ms.frames.has(anim + "_" + side):
-			anim += "_" + side
-			var n := int(ms.frames[anim])
-			if anim.begins_with("walk"):
-				frame = int((_clock - u.move_t0) / MOVE_TIME * float(n)) % n
-			else:
-				frame = int(_clock / float(ms.get("idle_time", 0.15))) % n
-	var row := row_names.find(anim)
+		frame = mini(int(anim_age / FRAME_TIME), n - 1)
+	var row := row_names.find(row_name)
 	var size := cell * scale
 	var foot := float(ms.get("foot", cell.y)) * scale
 	var dest := Rect2(tile.get_center().x - size.x / 2 + shake.x, tile.end.y - 3 - foot, size.x, size.y)
