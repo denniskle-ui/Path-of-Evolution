@@ -1,40 +1,36 @@
 #!/usr/bin/env python3
-"""Turns an AI-generated sprite strip (frames side by side on a flat magenta background,
-upscaled "fake" pixel art) into clean native-resolution frames for an LPC-style sheet.
+"""Turns an AI-generated sprite sheet (figures on a flat magenta background, one animation per row,
+frames left to right, facing right) into a clean battle sheet for BattleView's sheet units.
 
 Usage:
-  python3 tools/ai_sheet_import.py <strip.png> <target sheet.png> [--stand <n>] [--debug <dir>]
+  python3 tools/ai_sheet_import.py <ai_sheet.png> <out.png> --rows idle:2,walk:4,attack:5,cast:4,hit:2,death:4
+                                   [--height 51] [--cell 96x64] [--debug <dir>]
 
-  --stand <n>  also use walk frame n (1-based) as the left/right standing pose (column 0), so idle
-               and walk come from the same drawing. Default 4 (the AI's "feet together" frame);
-               0 keeps the existing standing pose.
+  --rows    animation names and frame counts in the order of the rows in the image. The counts are
+            checked against what the script detects, so a broken AI sheet fails loudly.
+  --height  target height in pixels of the first frame (the standing pose); every frame gets the
+            same scale factor, so crouching or lying frames stay smaller. 51 matches the LPC figures.
+  --cell    output cell size; the figure is anchored at the cell's horizontal centre, feet on the
+            bottom pixel row.
 
 What it does:
-  1. Keys out the magenta background (#FF00FF and the slightly off shades AI images use).
-  2. Splits the strip into frames at fully transparent columns.
-  3. Finds the fake pixel grid (AI "pixels" are ~12 px, not an exact integer) and samples one
-     colour per grid cell (median of the cell centre), which gives the figure at native size.
-  4. Reduces all frames to one shared palette so colours do not flicker between frames.
-  5. Aligns every frame on a common baseline (feet) and on the head's horizontal centre,
-     using the standing pose already in the target sheet (row "right", column 0) as reference.
-  6. Writes the walk cycle into columns 1-8 of the "right" row (frames repeated in order)
-     and the mirrored frames into the "left" row. Up/down rows stay untouched.
-
-The target sheet uses the LPC layout of LayeredSprite: 9 columns x 4 rows of 64x64,
-rows = up, left, down, right.
+  1. Keys out magenta (#FF00FF and the off shades AI images use).
+  2. Finds the rows (horizontal background bands) and the frames inside each row (background
+     columns). Cell sizes in AI sheets are never exact, so frames are found by content, not by grid.
+  3. Downscales every frame with one common factor (area average, alpha-weighted), then thresholds
+     alpha so edges stay hard, and reduces all frames to one shared palette (no colour flicker).
+  4. Aligns frames: feet on one baseline, horizontally on the body's centre line (median of the
+     chest/belt band), so the figure does not jump between frames or animations.
+  5. Writes one row per animation and prints the "sprite" entry for data/ (sheet, cell, rows, frames, foot).
 """
+import json
 import os
 import sys
 
 import numpy as np
 from PIL import Image
 
-FRAME = 64
-ROW_LEFT = 1
-ROW_RIGHT = 3
-WALK_COLUMNS = 8
 PALETTE_COLORS = 32
-ALPHA_MIN_SHARE = 0.5  # a cell is opaque when at least half of its centre is not background
 
 
 def magenta_mask(rgb: np.ndarray) -> np.ndarray:
@@ -42,55 +38,34 @@ def magenta_mask(rgb: np.ndarray) -> np.ndarray:
     return (r > 150) & (b > 150) & (g < 120) & (np.abs(r - b) < 90)
 
 
-def split_frames(fg: np.ndarray) -> list:
-    cols = fg.sum(0) > 2
-    segs, start = [], None
-    for x, v in enumerate(cols):
+def runs(mask_1d: np.ndarray, min_len: int) -> list:
+    """Start/end pairs of True runs at least min_len long."""
+    out, start = [], None
+    for i, v in enumerate(mask_1d):
         if v and start is None:
-            start = x
+            start = i
         elif not v and start is not None:
-            if x - start > 20:
-                segs.append((start, x))
+            if i - start >= min_len:
+                out.append((start, i))
             start = None
-    if start is not None:
-        segs.append((start, len(cols)))
-    return segs
+    if start is not None and len(mask_1d) - start >= min_len:
+        out.append((start, len(mask_1d)))
+    return out
 
 
-def grid_fit(rgb: np.ndarray, axis: int) -> tuple:
-    """Returns (period, phase) of the fake pixel grid along one axis (edges line up on it)."""
-    d = np.abs(np.diff(rgb, axis=axis)).sum(2).sum(1 - axis).astype(float)
-    idx = np.arange(len(d)) + 0.5  # an edge sits between pixel i and i+1
-    best = (0.0, 12.0, 0.0)
-    for period in np.arange(8.0, 16.0, 0.05):
-        for phase in np.arange(0.0, period, 0.25):
-            off = (idx - phase) % period
-            on = (off < 0.75) | (off > period - 0.75)
-            score = d[on].mean() / (d.mean() + 1e-9)
-            if score > best[0]:
-                best = (score, period, phase)
-    return best[1], best[2]
-
-
-def sample_grid(rgb: np.ndarray, bg: np.ndarray, px: tuple, py: tuple) -> np.ndarray:
-    """Samples one RGBA pixel per grid cell (median of the inner half of the cell)."""
-    (per_x, ph_x), (per_y, ph_y) = px, py
-    h, w = bg.shape
-    nx = int((w - ph_x) // per_x)
-    ny = int((h - ph_y) // per_y)
-    out = np.zeros((ny, nx, 4), np.uint8)
-    for j in range(ny):
-        y0 = ph_y + j * per_y
-        ya, yb = int(round(y0 + per_y * 0.25)), int(round(y0 + per_y * 0.75))
-        for i in range(nx):
-            x0 = ph_x + i * per_x
-            xa, xb = int(round(x0 + per_x * 0.25)), int(round(x0 + per_x * 0.75))
-            cell_bg = bg[ya:yb, xa:xb]
-            if cell_bg.size == 0 or (~cell_bg).mean() < ALPHA_MIN_SHARE:
-                continue
-            px_ = rgb[ya:yb, xa:xb][~cell_bg]
-            out[j, i, :3] = np.median(px_, axis=0)
-            out[j, i, 3] = 255
+def downscale(rgb: np.ndarray, alpha: np.ndarray, factor: float) -> np.ndarray:
+    """Alpha-weighted area downscale with a hard alpha edge. Returns RGBA uint8."""
+    h, w = alpha.shape
+    nh, nw = max(1, round(h / factor)), max(1, round(w / factor))
+    a = alpha.astype(np.float32)
+    pre = rgb.astype(np.float32) * a[..., None]
+    a_s = np.array(Image.fromarray(a, "F").resize((nw, nh), Image.BOX))
+    col = np.dstack([np.array(Image.fromarray(np.ascontiguousarray(pre[..., c]), "F").resize((nw, nh), Image.BOX))
+                     for c in range(3)]) / np.maximum(a_s, 1e-6)[..., None]
+    out = np.zeros((nh, nw, 4), np.uint8)
+    on = a_s >= 0.5
+    out[on, :3] = np.clip(col[on], 0, 255).astype(np.uint8)
+    out[on, 3] = 255
     return out
 
 
@@ -99,96 +74,93 @@ def crop_alpha(a: np.ndarray) -> np.ndarray:
     return a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 
 
-def head_center_x(a: np.ndarray) -> float:
-    """Horizontal centre of the top 35% (head/hair): stable while legs and arms swing."""
-    ys, xs = np.where(a[..., 3] > 0)
-    top = ys.min() + (ys.max() - ys.min()) * 0.35
-    return float(xs[ys <= top].mean())
+def anchor_x(f: np.ndarray, height: int) -> float:
+    """Body centre line: median x of the chest/belt band (measured up from the feet)."""
+    h = f.shape[0]
+    lo, hi = max(0, h - int(height * 0.62)), max(1, h - int(height * 0.35))
+    ys, xs = np.where(f[lo:hi, :, 3] > 0)
+    if len(xs) == 0:
+        ys, xs = np.where(f[..., 3] > 0)
+    return float(np.median(xs))
 
 
 def shared_palette(frames: list) -> list:
-    strip = np.concatenate([f for f in frames], axis=1)
-    img = Image.fromarray(strip, "RGBA")
-    rgb = Image.fromarray(strip[..., :3], "RGB")
-    q = rgb.quantize(colors=PALETTE_COLORS, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-    qa = np.array(q.convert("RGB"))
-    out = np.dstack([qa, np.array(img)[..., 3]])
-    result, x = [], 0
+    hmax = max(f.shape[0] for f in frames)
+    padded = [np.pad(f, ((0, hmax - f.shape[0]), (0, 0), (0, 0))) for f in frames]
+    strip = np.concatenate(padded, axis=1)
+    q = Image.fromarray(np.ascontiguousarray(strip[..., :3]), "RGB").quantize(
+        colors=PALETTE_COLORS, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    qa = np.dstack([np.array(q.convert("RGB")), strip[..., 3]])
+    out, x = [], 0
     for f in frames:
-        result.append(out[:, x:x + f.shape[1]])
+        out.append(qa[:f.shape[0], x:x + f.shape[1]])
         x += f.shape[1]
-    return result
+    return out
 
 
 def main() -> None:
     args = sys.argv[1:]
-    debug = None
-    stand = 4
-    if "--stand" in args:
-        i = args.index("--stand")
-        stand = int(args[i + 1])
-        del args[i:i + 2]
-    if "--debug" in args:
-        i = args.index("--debug")
-        debug = args[i + 1]
-        del args[i:i + 2]
-    src_path, target_path = args
+    opts = {"--rows": None, "--height": "51", "--cell": "96x64", "--debug": None}
+    for k in list(opts):
+        if k in args:
+            i = args.index(k)
+            opts[k] = args[i + 1]
+            del args[i:i + 2]
+    src_path, out_path = args
+    rows_spec = [(n, int(c)) for n, c in (p.split(":") for p in opts["--rows"].split(","))]
+    target_h = int(opts["--height"])
+    cell_w, cell_h = (int(v) for v in opts["--cell"].split("x"))
 
     rgb = np.array(Image.open(src_path).convert("RGB")).astype(np.int16)
-    bg = magenta_mask(rgb)
-    segs = split_frames(~bg)
-    print(f"{len(segs)} frames found: {segs}")
+    fg = ~magenta_mask(rgb)
+    row_bands = runs(fg.sum(1) > 2, 20)
+    if len(row_bands) != len(rows_spec):
+        sys.exit(f"expected {len(rows_spec)} rows, found {len(row_bands)}: {row_bands}")
 
-    frames = []
-    for s, e in segs:
-        x0, x1 = max(0, s - 20), min(rgb.shape[1], e + 20)
-        sub, sub_bg = rgb[:, x0:x1], bg[:, x0:x1]
-        gx, gy = grid_fit(sub, 1), grid_fit(sub, 0)
-        a = crop_alpha(sample_grid(sub, sub_bg, gx, gy))
-        print(f"  frame x{s}-{e}: grid {gx[0]:.2f}x{gy[0]:.2f} px -> {a.shape[1]}x{a.shape[0]}")
-        frames.append(a)
+    # Cut frames (source resolution), tight to their content.
+    src_frames = []
+    for (y0, y1), (name, count) in zip(row_bands, rows_spec):
+        cols = runs(fg[y0:y1].sum(0) > 2, 20)
+        if len(cols) != count:
+            sys.exit(f"row '{name}': expected {count} frames, found {len(cols)}: {cols}")
+        for x0, x1 in cols:
+            m = fg[y0:y1, x0:x1]
+            ys = np.where(m.any(1))[0]
+            src_frames.append((rgb[y0 + ys.min():y0 + ys.max() + 1, x0:x1], m[ys.min():ys.max() + 1]))
 
-    # Common height for all frames (pad shorter ones at the top), then shared palette.
-    hmax = max(f.shape[0] for f in frames)
-    frames = [np.pad(f, ((hmax - f.shape[0], 0), (0, 0), (0, 0))) for f in frames]
-    frames = shared_palette(frames)
+    factor = src_frames[0][1].shape[0] / target_h
+    print(f"scale 1/{factor:.2f} (standing pose {src_frames[0][1].shape[0]} px -> {target_h} px)")
+    small = shared_palette([crop_alpha(downscale(r, m, factor)) for r, m in src_frames])
 
-    sheet = np.array(Image.open(target_path).convert("RGBA"))
-    ref = sheet[ROW_RIGHT * FRAME:(ROW_RIGHT + 1) * FRAME, 0:FRAME]
-    ref_bottom = int(np.where(ref[..., 3] > 0)[0].max())
-    ref_cx = head_center_x(ref)
+    sheet = np.zeros((cell_h * len(rows_spec), cell_w * max(c for _, c in rows_spec), 4), np.uint8)
+    i = 0
+    for row, (name, count) in enumerate(rows_spec):
+        for col in range(count):
+            f = small[i]
+            i += 1
+            fh, fw = f.shape[:2]
+            dx = int(round(cell_w / 2 - anchor_x(f, target_h)))
+            dy = cell_h - fh
+            if dx < 0 or dx + fw > cell_w or dy < 0:
+                print(f"  warning: {name} {col + 1} ({fw}x{fh}) is clipped by the {cell_w}x{cell_h} cell")
+            for y in range(fh):
+                for x in range(fw):
+                    ty, tx = y + dy, x + dx
+                    if f[y, x, 3] and 0 <= ty < cell_h and 0 <= tx < cell_w:
+                        sheet[row * cell_h + ty, col * cell_w + tx] = f[y, x]
+            print(f"  {name} {col + 1}: {fw}x{fh}")
+    Image.fromarray(sheet, "RGBA").save(out_path)
 
-    cells = []
-    for f in frames:
-        cell = np.zeros((FRAME, FRAME, 4), np.uint8)
-        ys, _ = np.where(f[..., 3] > 0)
-        dy = ref_bottom - ys.max()
-        dx = int(round(ref_cx - head_center_x(f)))
-        h, w = f.shape[:2]
-        for y in range(h):
-            for x in range(w):
-                ty, tx = y + dy, x + dx
-                if f[y, x, 3] and 0 <= ty < FRAME and 0 <= tx < FRAME:
-                    cell[ty, tx] = f[y, x]
-        cells.append(cell)
+    sprite = {"sheet": os.path.splitext(os.path.basename(out_path))[0], "cell": [cell_w, cell_h],
+              "rows": [n for n, _ in rows_spec], "frames": {n: c for n, c in rows_spec}, "foot": cell_h}
+    print("sprite entry:", json.dumps(sprite))
 
-    for col in range(WALK_COLUMNS):
-        c = cells[col % len(cells)]
-        x = (col + 1) * FRAME
-        sheet[ROW_RIGHT * FRAME:(ROW_RIGHT + 1) * FRAME, x:x + FRAME] = c
-        sheet[ROW_LEFT * FRAME:(ROW_LEFT + 1) * FRAME, x:x + FRAME] = c[:, ::-1]
-    if stand > 0:
-        c = cells[stand - 1]
-        sheet[ROW_RIGHT * FRAME:(ROW_RIGHT + 1) * FRAME, 0:FRAME] = c
-        sheet[ROW_LEFT * FRAME:(ROW_LEFT + 1) * FRAME, 0:FRAME] = c[:, ::-1]
-    Image.fromarray(sheet, "RGBA").save(target_path)
-    print(f"wrote walk cycle into {target_path}")
-
-    if debug:
-        os.makedirs(debug, exist_ok=True)
-        strip = np.concatenate([ref] + cells, axis=1)
-        Image.fromarray(strip, "RGBA").resize((strip.shape[1] * 6, FRAME * 6), Image.NEAREST).save(
-            os.path.join(debug, "walk_frames_x6.png"))
+    if opts["--debug"]:
+        os.makedirs(opts["--debug"], exist_ok=True)
+        bg = Image.new("RGBA", (sheet.shape[1], sheet.shape[0]), (68, 117, 65, 255))
+        bg.alpha_composite(Image.fromarray(sheet, "RGBA"))
+        bg.resize((sheet.shape[1] * 3, sheet.shape[0] * 3), Image.NEAREST).save(
+            os.path.join(opts["--debug"], "sheet_x3.png"))
 
 
 if __name__ == "__main__":

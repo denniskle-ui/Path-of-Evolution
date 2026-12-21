@@ -1,3 +1,8 @@
 [
-	{ "id": "ai_warrior_aron", "z": 0, "file": "res://assets/sprites/custom/ai_warrior_aron.png", "note": "KI-Vergleichsfigur (Den, 2026-12-20), ersetzt alle Ebenen. Links/rechts: KI-Laufzyklus (4 Frames, 2026-12-21, tools/ai_sheet_import.py), oben/unten nur Stand-Pose" }
+	{ "id": "ai_warrior_aron", "z": 0, "file": "res://assets/sprites/custom/ai_warrior_aron.png",
+		"note": "KI-Figur (Den, 2026-12-20), ersetzt alle Ebenen. Portrait/oben/unten: Stand-Pose. Kampf: battle_sheet (KI-Sheet 2026-12-21, tools/ai_sheet_import.py)",
+		"battle_sheet": { "file": "res://assets/sprites/custom/ai_warrior_aron_battle.png", "sheet": "ai_warrior_aron_battle",
+			"cell": [96, 64], "rows": ["idle", "walk", "attack", "cast", "hit", "death"],
+			"frames": { "idle": 2, "walk": 4, "attack": 5, "cast": 4, "hit": 2, "death": 4 },
+			"hit_frames": { "attack": 2, "cast": 2 }, "idle_time": 0.5, "scale": 0.75, "foot": 64 } }
 ]

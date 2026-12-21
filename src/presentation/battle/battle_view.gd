@@ -72,6 +72,10 @@ func apply_event(e: Dictionary) -> float:
 		"damage":
 			var u: Dictionary = units[e.uid]
 			u.hp = e.hp
+			if not u.msprite.is_empty() and u.msprite.frames.has("hit") and u.alive:
+				u.anim = "hit"
+				u.anim_t0 = _clock
+				u.anim_hold = false
 			if not skip_fx:
 				u.flash_until = _clock + 0.12
 				u.shake_until = _clock + 0.2
@@ -110,9 +114,9 @@ func _apply_action(e: Dictionary) -> float:
 	var frames: int = LayeredSprite.ANIM_FRAMES.get(anim, 5)
 	var hit_t: float = LayeredSprite.ANIM_HIT_FRAME.get(anim, 2) * FRAME_TIME
 	if not u.msprite.is_empty():
-		anim = "attack"
-		frames = int(u.msprite.frames.get("attack", 1))
-		hit_t = float(u.msprite.get("hit_frame", 2)) * FRAME_TIME
+		anim = _sheet_anim(u.msprite, anim)
+		frames = int(u.msprite.frames.get(anim, 1))
+		hit_t = float(u.msprite.get("hit_frames", {}).get(anim, u.msprite.get("hit_frame", 2))) * FRAME_TIME
 	u.anim = anim
 	u.anim_t0 = _clock
 	u.anim_hold = false
@@ -140,6 +144,13 @@ func _apply_action(e: Dictionary) -> float:
 		_float(u.pos, e.skill_name, Color.WHITE, 0.9)
 	var anim_rest := maxf(0.0, frames * FRAME_TIME - hit_t) * 0.3
 	return hit_t + travel + anim_rest + 0.04
+
+
+## Sheet row for an action animation: LPC names map to sheet rows where the sheet has them
+## (spellcast -> cast), everything else falls back to "attack".
+func _sheet_anim(ms: Dictionary, anim: String) -> String:
+	var row: String = {"spellcast": "cast"}.get(anim, anim)
+	return row if ms.frames.has(row) else "attack"
 
 
 func _face(u: Dictionary, d: Vector2i) -> void:
@@ -278,30 +289,31 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 		draw_rect(Rect2(tile.position.x + 3, tile.end.y - 2, (TILE - 6) * frac, 2), TEAM_COLORS[u.team])
 
 
-## Single-sheet monsters (data/monsters "sprite"): rows idle, walk, attack, death; drawn facing right,
-## mirrored when facing left. Without a death row they squash and fade.
+## Single-sheet units (data/monsters "sprite", or a character's "battle_sheet"): one row per animation,
+## by default idle, walk, attack, death ("rows" overrides the order and may add cast / hit);
+## drawn facing right, mirrored when facing left. Without a death row they squash and fade.
 func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: bool, anim_age: float, frames: int, modulate: Color) -> void:
 	var ms: Dictionary = u.msprite
-	var tex := _monster_texture(ms.sheet)
+	var tex := _monster_texture(ms.get("file", "res://assets/sprites/monsters/%s.png" % ms.sheet))
 	if tex == null:
 		return
 	var cell := Vector2(float(ms.cell[0]), float(ms.cell[1]))
 	var scale := float(ms.get("scale", 0.75))
-	var row_names := ["idle", "walk", "attack", "death"]
+	var row_names: Array = ms.get("rows", ["idle", "walk", "attack", "death"])
 	var anim := "idle"
 	var frame := 0
 	var has_death: bool = ms.frames.has("death")
 	if not u.alive:
 		anim = "death" if has_death else "idle"
 		frame = mini(int(anim_age / FRAME_TIME), int(ms.frames.get(anim, 1)) - 1) if has_death else 0
-	elif anim_running and u.anim == "attack":
-		anim = "attack"
+	elif anim_running and ms.frames.has(u.anim):
+		anim = u.anim
 		frame = mini(int(anim_age / FRAME_TIME), frames - 1)
 	elif _clock - u.move_t0 < MOVE_TIME:
 		anim = "walk"
 		frame = int((_clock - u.move_t0) / MOVE_TIME * float(ms.frames.get("walk", 1))) % int(ms.frames.get("walk", 1))
 	else:
-		frame = int(_clock / 0.15) % int(ms.frames.get("idle", 1))
+		frame = int(_clock / float(ms.get("idle_time", 0.15))) % int(ms.frames.get("idle", 1))
 	var row := row_names.find(anim)
 	var size := cell * scale
 	var foot := float(ms.get("foot", cell.y)) * scale
@@ -323,11 +335,10 @@ func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: 
 var _monster_tex := {}
 
 
-func _monster_texture(sheet: String) -> Texture2D:
-	if not _monster_tex.has(sheet):
-		var path := "res://assets/sprites/monsters/%s.png" % sheet
-		_monster_tex[sheet] = load(path) if ResourceLoader.exists(path) else null
-	return _monster_tex[sheet]
+func _monster_texture(path: String) -> Texture2D:
+	if not _monster_tex.has(path):
+		_monster_tex[path] = load(path) if ResourceLoader.exists(path) else null
+	return _monster_tex[path]
 
 
 ## Placeholder monsters: coloured square that lunges towards its target and squashes when defeated.

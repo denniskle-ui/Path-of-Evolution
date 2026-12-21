@@ -23,6 +23,15 @@ static func sort_layers(ids: Array) -> Array:
 	return ids
 
 
+## Single-sheet battle animations of the full-figure sprite (if its layer entry has "battle_sheet").
+## Same format as data/monsters "sprite"; empty when the character is drawn from layers.
+static func battle_sheet(c: CharacterData) -> Dictionary:
+	var alt := alt_sprite(c)
+	if not c.use_alt_sprite or alt == "":
+		return {}
+	return DB.get_entry("sprite_layers", alt).get("battle_sheet", {})
+
+
 ## Optional full-figure sprite for the active class (e.g. a hand-made/AI figure to compare styles).
 ## Set per character in data/characters: "alt_sprites": { class_id: sprite_layer_id }.
 static func alt_sprite(c: CharacterData) -> String:
