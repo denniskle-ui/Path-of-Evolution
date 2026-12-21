@@ -70,10 +70,11 @@ func to_dict() -> Dictionary:
 static func from_dict(d: Dictionary) -> CharacterData:
 	var c := CharacterData.new()
 	c.id = d.get("id", "")
-	c.display_name = d.get("name", c.id)
 	var template := DB.get_entry("characters", c.id)
-	c.body = d.get("body", template.get("body", "male"))
-	c.hair = d.get("hair", template.get("hair", [])).duplicate()
+	# Characters from data/characters take name and look from there, so renames reach old saves.
+	c.display_name = template.get("name", d.get("name", c.id))
+	c.body = template.get("body", d.get("body", "male"))
+	c.hair = template.get("hair", d.get("hair", [])).duplicate()
 	c.use_alt_sprite = bool(d.get("alt_sprite", false))
 	c.xp = int(d.get("xp", 0))
 	c.active_class_id = d.get("class", "")

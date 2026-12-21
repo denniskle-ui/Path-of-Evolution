@@ -4,7 +4,7 @@ extends Control
 
 const HELP := """[b]So testest du den Prototyp[/b]
 
-1. Tab [b]Jagd[/b]: „Kampf starten“. Dein Team (Aron, Mira, Lysa) kämpft automatisch auf dem Feld.
+1. Tab [b]Jagd[/b]: „Kampf starten“. Dein Team (Aron, Edrin, Fenn) kämpft automatisch auf dem Feld.
    „Auto“ startet den nächsten Kampf von selbst, „10 Kämpfe sofort“ überspringt die Animation (zum Grinden).
 2. Waffen lehren Skills: Mit [b]Altem Schwert[/b] lernt man Hieb, mit [b]Verbranntem Zauberstab[/b] Feuerball,
    mit [b]Normalem Bogen[/b] Starken Schuss (je 10 Einsätze), mit [b]Krummem Bogen[/b] die Passive Präzision (8 Krits mit Bogen).
