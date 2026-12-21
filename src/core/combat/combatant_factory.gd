@@ -47,7 +47,7 @@ static func from_character(c: CharacterData) -> Dictionary:
 	var attack_name := Loc.name_of("items", c.weapon_id) if not item.is_empty() else Loc.t("attack.default")
 	return {
 		"name": c.display_name, "char_id": c.id, "label": c.display_name.substr(0, 1),
-		"sprite": Appearance.layers_for(c), "msprite": Appearance.battle_sheet(c),
+		"sprite": Appearance.layers_for(c), "msprite": _with_weapon(Appearance.battle_sheet(c), item),
 		"color": cls.get("color", "#4a7bd0"), "element": "neutral",
 		"stats": stats, "hp": stats.hp, "max_hp": stats.hp,
 		"weapon_type": item.get("weapon_type", ""), "crit_bonus": crit_bonus,
@@ -85,3 +85,13 @@ static func _named_skill(skill_id: String) -> Dictionary:
 	var s := LearningSystem.skill_data(skill_id).duplicate()
 	s["name"] = Loc.name_of("skills", skill_id)
 	return s
+
+
+## A battle sheet drawn without weapon ("grips" per frame) carries the equipped item's art along,
+## so the view can draw that weapon in the hand.
+static func _with_weapon(sheet: Dictionary, item: Dictionary) -> Dictionary:
+	if not sheet.has("grips") or not item.has("art"):
+		return sheet
+	var out := sheet.duplicate()
+	out["weapon"] = item.art
+	return out

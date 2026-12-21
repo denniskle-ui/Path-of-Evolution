@@ -722,7 +722,11 @@ func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: 
 		var k := clampf(anim_age / 0.35, 0, 1)
 		dest = Rect2(dest.position.x - 2 * k, dest.end.y - dest.size.y * (1 - 0.6 * k), dest.size.x + 4 * k, dest.size.y * (1 - 0.6 * k))
 	var src := Rect2(frame * cell.x, row * cell.y, cell.x, cell.y)
-	if u.dir == LayeredSprite.DIR_LEFT:
+	var mirrored: bool = u.dir == LayeredSprite.DIR_LEFT
+	var grip := _weapon_grip(ms, row_name, frame)
+	if not grip.is_empty() and String(grip[3]) == "back":
+		_draw_weapon(ms.weapon, grip, dest, scale, mirrored, modulate)
+	if mirrored:
 		# Mirror around the sprite's centre line.
 		var cx := dest.get_center().x
 		_xf(_draw_offset + Vector2(2.0 * cx, 0), Vector2(-1, 1))
@@ -730,6 +734,41 @@ func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: 
 		_xf(_draw_offset)
 	else:
 		_draw_outlined(tex, dest, src, modulate)
+	if not grip.is_empty() and String(grip[3]) != "back":
+		_draw_weapon(ms.weapon, grip, dest, scale, mirrored, modulate)
+
+
+## Swappable weapons: a sheet drawn without weapon has "grips" { row: [[x, y, angle, layer] or null per
+## frame] } (hand position in cell pixels, rotation in degrees clockwise from the weapon image's own
+## 45 degree pose, "front"/"back" of the body). The equipped item's "art" arrives as msprite.weapon.
+## Returns [] when nothing is to be drawn (no weapon, no grip for this frame).
+func _weapon_grip(ms: Dictionary, row_name: String, frame: int) -> Array:
+	if not ms.has("weapon") or not ms.has("grips"):
+		return []
+	var frames: Array = ms.grips.get(row_name, [])
+	if frame >= frames.size() or frames[frame] == null:
+		return []
+	return frames[frame]
+
+
+func _draw_weapon(art: Dictionary, grip: Array, dest: Rect2, scale: float, mirrored: bool, modulate: Color) -> void:
+	var tex := _monster_texture(String(art.get("sprite", "")))
+	if tex == null:
+		return
+	var z := _zoom()
+	var unit := Transform2D(0.0, Vector2(z, z), 0.0, _draw_offset * z)
+	if mirrored:
+		var cx := dest.get_center().x
+		unit = unit * Transform2D(Vector2(-1, 0), Vector2(0, 1), Vector2(2.0 * cx, 0))
+	var hand := dest.position + Vector2(float(grip[0]), float(grip[1])) * scale
+	var wg: Array = art.get("grip", [0, 0])
+	var local := Transform2D(deg_to_rad(float(grip[2])), Vector2(scale, scale), 0.0, hand) \
+		* Transform2D(0.0, -Vector2(float(wg[0]) + 0.5, float(wg[1]) + 0.5))
+	draw_set_transform_matrix(unit * local)
+	for o in _outline_offsets():
+		draw_texture(tex, o, _outline_color(modulate))
+	draw_texture(tex, Vector2.ZERO, modulate)
+	_xf(_draw_offset)
 
 
 ## Unit outline (data/balance.json view/outline): the sprite's silhouette drawn in the outline colour

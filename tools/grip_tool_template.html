@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Griffpunkte setzen</title>
+<meta name="claude:search" content="Ein Werkzeug zum Setzen von Waffen-Griffpunkten auf einem Pixel-Art-Sprite-Sheet. Man tippt pro Animationsbild auf die Faust der Figur, dreht die Waffe und legt fest, ob sie vor oder hinter dem Körper liegt. Eine kleine Vorschau spielt die Animation mit der gewählten Waffe ab, und die Werte lassen sich als JSON kopieren.">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1ede4,#14161f);--panel:light-dark(#ffffff,#1e2230);--ink:light-dark(#1a1c24,#eceae4);--mute:light-dark(#5f6270,#9aa0b4);--acc:#e8a020;--field:#3c6b3a;--line:light-dark(#d8d2c4,#2e3446)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{padding:14px 16px 6px;max-width:1100px;margin:auto}
+h1{font:700 32px/1.05 "Pixelify Sans",Inter,sans-serif;margin:0}
+header p{margin:6px 0 0;color:var(--mute);font-size:14px}
+main{max-width:1100px;margin:auto;padding:8px 16px 32px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
+.stage{background:var(--field);border-radius:10px;overflow:hidden;touch-action:none;position:relative}
+#big{display:block;width:100%;image-rendering:pixelated;cursor:crosshair}
+.hint{position:absolute;left:10px;bottom:8px;color:#fff;font-size:13px;background:#0008;padding:2px 8px;border-radius:6px}
+.frames{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scroll-snap-type:x mandatory}
+.frames button{flex:none;scroll-snap-align:start;background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:4px;color:var(--ink);font-size:12px;min-height:44px;display:grid;justify-items:center;gap:2px}
+.frames button.on{border-color:var(--acc)}
+.frames button.done{box-shadow:inset 0 -3px 0 #4caf50}
+.frames button.none{box-shadow:inset 0 -3px 0 #888}
+.frames canvas{width:48px;height:32px;image-rendering:pixelated;background:var(--field);border-radius:4px}
+aside{display:grid;gap:12px;align-content:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.card h2{font:700 18px/1.2 "Pixelify Sans",Inter,sans-serif;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1a1300;font-weight:600}
+button.sel{outline:3px solid var(--acc)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--acc)}
+.val{font:700 20px "Pixelify Sans",Inter,sans-serif;min-width:5ch}
+#anim{width:100%;max-width:288px;image-rendering:pixelated;background:var(--field);border-radius:8px;display:block}
+textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.small{font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+<h1>Griffpunkte setzen</h1>
+<p>Bild wählen, auf die Faust tippen, Waffe drehen. Grün markierte Bilder sind fertig.</p>
+</header>
+<main>
+<section>
+<div class="frames" id="frames"></div>
+<div class="stage"><canvas id="big"></canvas><span class="hint" id="where"></span></div>
+</section>
+<aside>
+<div class="card">
+<h2>Waffe in diesem Bild</h2>
+<div class="row"><span class="small">Winkel</span><span class="val" id="angv">0°</span></div>
+<input type="range" id="ang" min="-180" max="180" step="5" value="0">
+<div class="row">
+<button id="m15">−15°</button><button id="p15">+15°</button>
+<button id="lf">Vor dem Körper</button><button id="lb">Hinter dem Körper</button>
+</div>
+<div class="row" style="margin-top:8px">
+<button id="prev">Wie vorheriges Bild</button><button id="none">Keine Waffe</button>
+</div>
+</div>
+<div class="card">
+<h2>Vorschau</h2>
+<div class="row" style="margin-bottom:8px"><select id="weapon" aria-label="Waffe"></select></div>
+<canvas id="anim"></canvas>
+</div>
+<div class="card">
+<h2>Ergebnis</h2>
+<div class="row" style="margin-bottom:8px"><button class="pri" id="copy">Kopieren</button><span class="small" id="copied"></span></div>
+<textarea id="out" readonly aria-label="Griffpunkte als JSON"></textarea>
+<p class="small">Den Text in den Chat einfügen, dann übernehme ich ihn ins Spiel.</p>
+</div>
+</aside>
+</main>
+<script>
+{
+const C = /*CONFIG*/null;
+const [CW, CH] = C.cell;
+const list = [];
+C.rows.forEach((r, ri) => { for (let f = 0; f < (C.frames[r] || 1); f++) list.push({ r, ri, f }); });
+let grips = JSON.parse(JSON.stringify(C.grips || {}));
+const KEY = "grips:" + C.layer;
+try { const s = localStorage.getItem(KEY); if (s) grips = JSON.parse(s); } catch (e) {}
+const hot = window.claude?.hot;
+if (hot?.data?.grips) grips = hot.data.grips;
+let cur = 0, wi = 0;
+const sheet = new Image(); sheet.src = C.sheet;
+const weps = C.weapons.map(w => { const i = new Image(); i.src = w.src; return { ...w, img: i }; });
+const $ = id => document.getElementById(id);
+const big = $("big"), bx = big.getContext("2d");
+const ZOOM = 6;
+// The big view shows only the middle of the cell, where the figure stands (larger on a phone).
+const VX = Math.round(CW * 0.125), VW = CW - 2 * VX;
+big.width = VW * ZOOM; big.height = CH * ZOOM;
+
+const get = (r, f) => (grips[r] || [])[f];
+function set(r, f, v) {
+  const n = C.frames[r] || 1;
+  grips[r] = grips[r] || [];
+  while (grips[r].length < n) grips[r].push(null);
+  grips[r][f] = v;
+  save();
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(grips)); } catch (e) {}
+  hot?.snapshot?.(() => ({ grips }));
+  $("out").value = JSON.stringify(grips);
+}
+
+function drawFrame(ctx, it, z, w, ox = 0) {
+  ctx.imageSmoothingEnabled = false;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.translate(-ox * z, 0);
+  const g = get(it.r, it.f);
+  const body = () => ctx.drawImage(sheet, it.f * CW, it.ri * CH, CW, CH, 0, 0, CW * z, CH * z);
+  const wep = () => {
+    if (!g || !w || !w.img.complete) return;
+    ctx.save();
+    ctx.scale(z, z);
+    ctx.translate(g[0], g[1]);
+    ctx.rotate(g[2] * Math.PI / 180);
+    ctx.translate(-(w.grip[0] + 0.5), -(w.grip[1] + 0.5));
+    ctx.drawImage(w.img, 0, 0);
+    ctx.restore();
+  };
+  if (g && g[3] === "back") { wep(); body(); } else { body(); wep(); }
+}
+
+function renderBig() {
+  const it = list[cur], g = get(it.r, it.f);
+  drawFrame(bx, it, ZOOM, weps[wi], VX);
+  if (g) {
+    bx.strokeStyle = "#ffd75e"; bx.lineWidth = 2;
+    bx.strokeRect((g[0] - 0.5) * ZOOM, (g[1] - 0.5) * ZOOM, ZOOM, ZOOM);
+  }
+  bx.setTransform(1, 0, 0, 1, 0, 0);
+  $("where").textContent = it.r + " · Bild " + (it.f + 1) + (g ? " · " + g[0] + "," + g[1] : " · keine Waffe");
+  $("ang").value = g ? g[2] : 0;
+  $("angv").textContent = (g ? g[2] : 0) + "°";
+  $("lf").classList.toggle("sel", !!g && g[3] !== "back");
+  $("lb").classList.toggle("sel", !!g && g[3] === "back");
+}
+
+function renderThumbs() {
+  $("frames").innerHTML = list.map((it, i) => {
+    const g = get(it.r, it.f);
+    return `<button data-i="${i}" class="${i === cur ? "on" : ""} ${g ? "done" : "none"}"><canvas width="${CW}" height="${CH}"></canvas>${it.r.replace("_", " ")} ${it.f + 1}</button>`;
+  }).join("");
+  $("frames").querySelectorAll("button").forEach((b, i) => {
+    const c = b.querySelector("canvas").getContext("2d");
+    drawFrame(c, list[i], 1, weps[wi]);
+    b.onclick = () => { cur = i; renderAll(); };
+  });
+}
+
+function renderAll() { renderBig(); renderThumbs(); }
+
+function point(e) {
+  const r = big.getBoundingClientRect();
+  return [VX + Math.floor((e.clientX - r.left) / r.width * VW), Math.floor((e.clientY - r.top) / r.height * CH)];
+}
+big.addEventListener("pointerdown", e => {
+  const it = list[cur], g = get(it.r, it.f), p = point(e);
+  set(it.r, it.f, [p[0], p[1], g ? g[2] : 90, g ? g[3] : "front"]);
+  renderAll();
+});
+function change(fn) {
+  const it = list[cur], g = get(it.r, it.f);
+  if (!g) return;
+  fn(g); set(it.r, it.f, g); renderAll();
+}
+$("ang").addEventListener("input", e => change(g => g[2] = +e.target.value));
+$("m15").onclick = () => change(g => g[2] = Math.max(-180, g[2] - 15));
+$("p15").onclick = () => change(g => g[2] = Math.min(180, g[2] + 15));
+$("lf").onclick = () => change(g => g[3] = "front");
+$("lb").onclick = () => change(g => g[3] = "back");
+$("none").onclick = () => { const it = list[cur]; set(it.r, it.f, null); renderAll(); };
+$("prev").onclick = () => {
+  if (cur === 0) return;
+  const a = list[cur - 1], it = list[cur], g = get(a.r, a.f);
+  set(it.r, it.f, g ? [...g] : null); renderAll();
+};
+$("weapon").innerHTML = weps.map((w, i) => `<option value="${i}">${w.id.replace(/_/g, " ")}</option>`).join("");
+$("weapon").onchange = e => { wi = +e.target.value; renderAll(); };
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("out").value); $("copied").textContent = "Kopiert."; }
+  catch (e) { $("out").select(); $("copied").textContent = "Text markiert, bitte selbst kopieren."; }
+};
+addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") { cur = Math.min(list.length - 1, cur + 1); renderAll(); }
+  if (e.key === "ArrowLeft") { cur = Math.max(0, cur - 1); renderAll(); }
+});
+
+const anim = $("anim"), ax = anim.getContext("2d");
+anim.width = CW * 3; anim.height = CH * 3;
+let t = 0;
+setInterval(() => {
+  const r = list[cur].r, n = C.frames[r] || 1;
+  t = (t + 1) % n;
+  drawFrame(ax, list.find(x => x.r === r && x.f === t), 3, weps[wi]);
+}, 220);
+
+sheet.onload = renderAll;
+weps.forEach(w => w.img.onload = renderAll);
+save();
+}
+</script>
+</body>
+</html>
