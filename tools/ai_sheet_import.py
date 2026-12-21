@@ -10,9 +10,10 @@ Usage:
   <rows>    animation names and frame counts in the order of the rows in that image. The counts are
             checked against what the script detects, so a broken AI sheet fails loudly. An optional
             third part keeps only some frames (1-based, dot-separated), e.g. drop a frame where the
-            AI swapped the weapon hand. Several source images go into one output sheet.
-  --height  target height in pixels of each source's first frame (its standing pose); all frames of
-            a source share that scale factor, so crouching or lying frames stay smaller.
+            AI swapped the weapon hand; "-" skips the row. Several source images (or the same image
+            twice, to split a row into e.g. idle + walk) go into one output sheet.
+  --height  target height in pixels of each source's first frame (top-left, its standing pose, even
+            when that frame is not kept); all frames of a source share that scale factor, so crouching or lying frames stay smaller.
             51 matches the LPC figures.
   --cell    output cell size; the figure is anchored at the cell's horizontal centre, feet on the
             bottom pixel row.
@@ -104,34 +105,39 @@ def shared_palette(frames: list) -> list:
     return out
 
 
-def cut_frames(src_path: str, rows_spec: list) -> list:
-    """Returns [(row name, [(rgb, mask), ...]), ...] at source resolution, tight to the content."""
+def cut_frames(src_path: str, rows_spec: list) -> tuple:
+    """Returns ([(row name, [(rgb, mask), ...]), ...], height of the first frame) at source
+    resolution, frames tight to their content."""
     rgb = np.array(Image.open(src_path).convert("RGB")).astype(np.int16)
     fg = ~magenta_mask(rgb)
     row_bands = runs(fg.sum(1) > 2, 20)
     if len(row_bands) != len(rows_spec):
         sys.exit(f"{src_path}: expected {len(rows_spec)} rows, found {len(row_bands)}: {row_bands}")
     out = []
+    first_h = 0
     for (y0, y1), (name, count, keep) in zip(row_bands, rows_spec):
         cols = runs(fg[y0:y1].sum(0) > 2, 20)
         if len(cols) != count:
             sys.exit(f"{src_path} row '{name}': expected {count} frames, found {len(cols)}: {cols}")
         frames = []
         for n, (x0, x1) in enumerate(cols, 1):
-            if keep and n not in keep:
-                continue
             m = fg[y0:y1, x0:x1]
             ys = np.where(m.any(1))[0]
+            first_h = first_h or int(ys.max() - ys.min() + 1)
+            if keep == "-" or (keep and n not in keep):
+                continue
             frames.append((rgb[y0 + ys.min():y0 + ys.max() + 1, x0:x1], m[ys.min():ys.max() + 1]))
-        out.append((name, frames))
-    return out
+        if keep != "-":
+            out.append((name, frames))
+    return out, first_h
 
 
 def parse_rows(spec: str) -> list:
     rows = []
     for part in spec.split(","):
         bits = part.split(":")
-        keep = [int(k) for k in bits[2].split(".")] if len(bits) > 2 else []
+        keep = bits[2] if len(bits) > 2 and bits[2] == "-" else (
+            [int(k) for k in bits[2].split(".")] if len(bits) > 2 else [])
         rows.append((bits[0], int(bits[1]), keep))
     return rows
 
@@ -152,8 +158,8 @@ def main() -> None:
 
     rows = []  # (name, [small RGBA frames])
     for src_path, spec in zip(pairs[0::2], pairs[1::2]):
-        cut = cut_frames(src_path, parse_rows(spec))
-        factor = cut[0][1][0][1].shape[0] / target_h
+        cut, first_h = cut_frames(src_path, parse_rows(spec))
+        factor = first_h / target_h
         print(f"{src_path}: scale 1/{factor:.2f}")
         for name, frames in cut:
             rows.append((name, [crop_alpha(downscale(r, m, factor)) for r, m in frames]))

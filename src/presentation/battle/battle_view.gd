@@ -348,18 +348,17 @@ func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: 
 		frame = int((_clock - u.move_t0) / MOVE_TIME * float(ms.frames.get("walk", 1))) % int(ms.frames.get("walk", 1))
 	else:
 		frame = int(_clock / float(ms.get("idle_time", 0.15))) % int(ms.frames.get("idle", 1))
-	# Isometric rows: "walk_front" (facing down-right) / "walk_back" (facing up-right), mirrored for the
-	# left-facing directions. "iso_idle" picks a still frame of those rows: {"front": [row, frame], ...}.
-	if u.alive:
+	# Isometric rows: "<anim>_front" (facing down-right) / "<anim>_back" (facing up-right) for idle and
+	# walk, mirrored for the left-facing directions. Other animations use their plain row.
+	if u.alive and (anim == "idle" or anim == "walk"):
 		var side := "back" if u.facing.x < 0 or u.facing.y < 0 else "front"
-		if anim == "walk" and ms.frames.has("walk_" + side):
-			anim = "walk_" + side
+		if ms.frames.has(anim + "_" + side):
+			anim += "_" + side
 			var n := int(ms.frames[anim])
-			frame = int((_clock - u.move_t0) / MOVE_TIME * float(n)) % n
-		elif anim == "idle" and ms.has("iso_idle"):
-			var pick: Array = ms.iso_idle.get(side, ms.iso_idle.get("front"))
-			anim = pick[0]
-			frame = int(pick[1])
+			if anim.begins_with("walk"):
+				frame = int((_clock - u.move_t0) / MOVE_TIME * float(n)) % n
+			else:
+				frame = int(_clock / float(ms.get("idle_time", 0.15))) % n
 	var row := row_names.find(anim)
 	var size := cell * scale
 	var foot := float(ms.get("foot", cell.y)) * scale
