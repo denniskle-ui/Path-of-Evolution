@@ -14,7 +14,9 @@
 					"mushrooms_small": {"index": 3, "scale": 0.5}, "flowers_glow_small": {"index": 17, "scale": 0.6}, "rock_mossy_small": {"index": 12, "scale": 0.45},
 					"grass_tuft": 24, "clover": 25, "fern_tiny": 26, "pebbles": 27, "twigs": 28, "leaves": 29, "mushrooms_tiny": 30, "wildflowers": 31,
 					"bush_leafy": 32, "fern_tall": 33, "rocks_mossy_pair": 34, "bramble": 35, "root_knot": 36, "bush_berry": 37, "log_end": 38, "sapling": 39,
-					"oak_huge": 40, "tree_ancient": 41, "tree_dead": 42, "log_fallen": 43, "log_hollow": 44, "boulder_mossy": 45, "stump_big": 46, "pine": 47 } },
+					"oak_huge": 40, "tree_ancient": 41, "tree_dead": 42, "log_fallen": 43, "log_hollow": 44, "boulder_mossy": 45, "stump_big": 46, "pine": 47,
+					"moss_patch": 48, "acorns": {"index": 49, "scale": 0.6}, "pinecones": {"index": 50, "scale": 0.6}, "flower_blue": 51, "toadstools": 52, "puddle": 53, "dandelion": 54, "feathers": 55, "grass_clump": 56, "heather": 57, "rock_small_moss": 58, "ivy_patch": 59, "cattails": 60, "molehill": 61, "bluebells": 62, "stump_small": 63, "rose_bush": 64, "pine_young": 65, "grass_tall": 66, "fence": 67, "signpost": 68, "birdbath": 69, "log_hollow_moss": 70, "fern_rock": 71,
+					"birch_big": 72, "willow": 73, "mushroom_huge": 74, "tree_lightning": 75, "tree_cave": 76, "tree_ivy": 77, "log_pile": 78, "pillar_ruin": 79, "wall_ruin": 80, "thicket": 81, "runestone": 82, "root_arch": 83 } },
 			"ground": [["grass_dark", 8], ["grass_leaves", 3], ["moss", 2], ["moss_mushrooms", 1]],
 			"patches": [
 				{"tiles": [["moss", 2], ["moss_mushrooms", 1], ["grass_fog", 1]], "count": [2, 3], "size": [3, 6]},
@@ -25,10 +27,10 @@
 			],
 			"path": {"tiles": [["soil", 4], ["soil_twigs", 2], ["roots", 1]], "wiggle": 0.35},
 			"obstacles": {"count": [3, 5], "free_columns": 2,
-				"items": [["oak_huge", 3], ["tree_ancient", 2], ["pine", 2], ["tree_dead", 1], ["birch", 1], ["tree_hole", 1], ["log_fallen", 2], ["log_hollow", 2], ["stump_big", 1], ["boulder_mossy", 1], ["rock_ivy", 1], ["bush_leafy", 1], ["bush_berry", 1], ["bramble", 1], ["rocks_mossy_pair", 1]]},
+				"items": [["oak_huge", 3], ["tree_ancient", 2], ["tree_cave", 2], ["tree_ivy", 2], ["willow", 2], ["birch_big", 2], ["pine", 2], ["pine_young", 1], ["tree_dead", 1], ["tree_lightning", 1], ["mushroom_huge", 1], ["log_fallen", 2], ["log_hollow", 1], ["log_hollow_moss", 1], ["log_pile", 1], ["stump_big", 1], ["stump_small", 1], ["boulder_mossy", 1], ["fern_rock", 1], ["runestone", 1], ["pillar_ruin", 1], ["wall_ruin", 1], ["root_arch", 1], ["thicket", 1], ["bramble", 1], ["bush_leafy", 1], ["bush_berry", 1], ["rose_bush", 1], ["fence", 1], ["signpost", 1], ["birdbath", 1]]},
 			"ground_deco": {"chance": 0.2, "path_factor": 0.2,
-				"items": [["grass_tuft", 4], ["clover", 3], ["fern_tiny", 3], ["pebbles", 2], ["twigs", 2], ["leaves", 2], ["mushrooms_tiny", 2], ["wildflowers", 2], ["fern_small", 2], ["flowers_glow_small", 1], ["sapling", 1]]},
-			"border": {"tiles": [["cliff_moss", 3], ["cliff_roots", 2]], "deco_chance": 0.85, "deco": [["oak_huge", 3], ["tree_ancient", 2], ["pine", 2], ["oak", 2], ["birch", 2], ["tree_old", 1], ["tree_dead", 1], ["fern_large", 1], ["fern_tall", 1], ["bush_leafy", 2], ["bush_berry", 1], ["bush_blue", 1], ["boulder_mossy", 1], ["rock_ivy", 1], ["stump_big", 1], ["log_hollow", 1]]}
+				"items": [["grass_tuft", 3], ["clover", 2], ["fern_tiny", 2], ["pebbles", 2], ["twigs", 2], ["leaves", 2], ["mushrooms_tiny", 2], ["wildflowers", 2], ["fern_small", 1], ["sapling", 1], ["moss_patch", 2], ["acorns", 1], ["pinecones", 1], ["flower_blue", 1], ["toadstools", 1], ["puddle", 1], ["dandelion", 1], ["feathers", 1], ["grass_clump", 2], ["heather", 1], ["rock_small_moss", 1], ["ivy_patch", 1], ["molehill", 1], ["bluebells", 1]]},
+			"border": {"tiles": [["cliff_moss", 3], ["cliff_roots", 2]], "deco_chance": 0.85, "deco": [["oak_huge", 3], ["tree_ancient", 2], ["pine", 2], ["oak", 2], ["birch", 2], ["tree_old", 1], ["tree_dead", 1], ["fern_large", 1], ["fern_tall", 1], ["bush_leafy", 2], ["bush_berry", 1], ["bush_blue", 1], ["boulder_mossy", 1], ["rock_ivy", 1], ["stump_big", 1], ["log_hollow", 1], ["willow", 2], ["tree_ivy", 2], ["tree_cave", 1], ["birch_big", 2], ["pine_young", 1], ["grass_tall", 2], ["cattails", 1], ["rose_bush", 1], ["thicket", 1], ["tree_lightning", 1], ["runestone", 1]]}
 		},
 		"encounters": [
 			{ "monsters": ["mushroom", "mushroom", "slime"], "weight": 3 },
