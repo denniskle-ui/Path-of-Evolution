@@ -3,13 +3,17 @@
 frames left to right, facing right) into a clean battle sheet for BattleView's sheet units.
 
 Usage:
-  python3 tools/ai_sheet_import.py <ai_sheet.png> <out.png> --rows idle:2,walk:4,attack:5,cast:4,hit:2,death:4
+  python3 tools/ai_sheet_import.py <out.png> <ai_sheet.png> <rows> [<ai_sheet2.png> <rows2> ...]
                                    [--height 51] [--cell 96x64] [--debug <dir>]
+  e.g. ... out.png side.png idle:2,walk:4,attack:5 iso.jpg walk_front:4,walk_back:4:2.3.4
 
-  --rows    animation names and frame counts in the order of the rows in the image. The counts are
-            checked against what the script detects, so a broken AI sheet fails loudly.
-  --height  target height in pixels of the first frame (the standing pose); every frame gets the
-            same scale factor, so crouching or lying frames stay smaller. 51 matches the LPC figures.
+  <rows>    animation names and frame counts in the order of the rows in that image. The counts are
+            checked against what the script detects, so a broken AI sheet fails loudly. An optional
+            third part keeps only some frames (1-based, dot-separated), e.g. drop a frame where the
+            AI swapped the weapon hand. Several source images go into one output sheet.
+  --height  target height in pixels of each source's first frame (its standing pose); all frames of
+            a source share that scale factor, so crouching or lying frames stay smaller.
+            51 matches the LPC figures.
   --cell    output cell size; the figure is anchored at the cell's horizontal centre, feet on the
             bottom pixel row.
 
@@ -34,8 +38,10 @@ PALETTE_COLORS = 32
 
 
 def magenta_mask(rgb: np.ndarray) -> np.ndarray:
+    """Magenta and magenta blends (JPEG noise, dark-outline-to-magenta edges): red and blue both well
+    above green and close to each other. No figure colour (skin, cloth, metal, hair) looks like that."""
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    return (r > 150) & (b > 150) & (g < 120) & (np.abs(r - b) < 90)
+    return (r - g > 55) & (b - g > 55) & (np.abs(r - b) < 70)
 
 
 def runs(mask_1d: np.ndarray, min_len: int) -> list:
@@ -98,46 +104,70 @@ def shared_palette(frames: list) -> list:
     return out
 
 
+def cut_frames(src_path: str, rows_spec: list) -> list:
+    """Returns [(row name, [(rgb, mask), ...]), ...] at source resolution, tight to the content."""
+    rgb = np.array(Image.open(src_path).convert("RGB")).astype(np.int16)
+    fg = ~magenta_mask(rgb)
+    row_bands = runs(fg.sum(1) > 2, 20)
+    if len(row_bands) != len(rows_spec):
+        sys.exit(f"{src_path}: expected {len(rows_spec)} rows, found {len(row_bands)}: {row_bands}")
+    out = []
+    for (y0, y1), (name, count, keep) in zip(row_bands, rows_spec):
+        cols = runs(fg[y0:y1].sum(0) > 2, 20)
+        if len(cols) != count:
+            sys.exit(f"{src_path} row '{name}': expected {count} frames, found {len(cols)}: {cols}")
+        frames = []
+        for n, (x0, x1) in enumerate(cols, 1):
+            if keep and n not in keep:
+                continue
+            m = fg[y0:y1, x0:x1]
+            ys = np.where(m.any(1))[0]
+            frames.append((rgb[y0 + ys.min():y0 + ys.max() + 1, x0:x1], m[ys.min():ys.max() + 1]))
+        out.append((name, frames))
+    return out
+
+
+def parse_rows(spec: str) -> list:
+    rows = []
+    for part in spec.split(","):
+        bits = part.split(":")
+        keep = [int(k) for k in bits[2].split(".")] if len(bits) > 2 else []
+        rows.append((bits[0], int(bits[1]), keep))
+    return rows
+
+
 def main() -> None:
     args = sys.argv[1:]
-    opts = {"--rows": None, "--height": "51", "--cell": "96x64", "--debug": None}
+    opts = {"--height": "51", "--cell": "96x64", "--debug": None}
     for k in list(opts):
         if k in args:
             i = args.index(k)
             opts[k] = args[i + 1]
             del args[i:i + 2]
-    src_path, out_path = args
-    rows_spec = [(n, int(c)) for n, c in (p.split(":") for p in opts["--rows"].split(","))]
+    out_path, pairs = args[0], args[1:]
+    if not pairs or len(pairs) % 2:
+        sys.exit(__doc__)
     target_h = int(opts["--height"])
     cell_w, cell_h = (int(v) for v in opts["--cell"].split("x"))
 
-    rgb = np.array(Image.open(src_path).convert("RGB")).astype(np.int16)
-    fg = ~magenta_mask(rgb)
-    row_bands = runs(fg.sum(1) > 2, 20)
-    if len(row_bands) != len(rows_spec):
-        sys.exit(f"expected {len(rows_spec)} rows, found {len(row_bands)}: {row_bands}")
+    rows = []  # (name, [small RGBA frames])
+    for src_path, spec in zip(pairs[0::2], pairs[1::2]):
+        cut = cut_frames(src_path, parse_rows(spec))
+        factor = cut[0][1][0][1].shape[0] / target_h
+        print(f"{src_path}: scale 1/{factor:.2f}")
+        for name, frames in cut:
+            rows.append((name, [crop_alpha(downscale(r, m, factor)) for r, m in frames]))
 
-    # Cut frames (source resolution), tight to their content.
-    src_frames = []
-    for (y0, y1), (name, count) in zip(row_bands, rows_spec):
-        cols = runs(fg[y0:y1].sum(0) > 2, 20)
-        if len(cols) != count:
-            sys.exit(f"row '{name}': expected {count} frames, found {len(cols)}: {cols}")
-        for x0, x1 in cols:
-            m = fg[y0:y1, x0:x1]
-            ys = np.where(m.any(1))[0]
-            src_frames.append((rgb[y0 + ys.min():y0 + ys.max() + 1, x0:x1], m[ys.min():ys.max() + 1]))
-
-    factor = src_frames[0][1].shape[0] / target_h
-    print(f"scale 1/{factor:.2f} (standing pose {src_frames[0][1].shape[0]} px -> {target_h} px)")
-    small = shared_palette([crop_alpha(downscale(r, m, factor)) for r, m in src_frames])
-
-    sheet = np.zeros((cell_h * len(rows_spec), cell_w * max(c for _, c in rows_spec), 4), np.uint8)
+    # One palette across every frame of every source, so colours match between animations.
+    flat = shared_palette([f for _, frames in rows for f in frames])
     i = 0
-    for row, (name, count) in enumerate(rows_spec):
-        for col in range(count):
-            f = small[i]
-            i += 1
+    for r, (name, frames) in enumerate(rows):
+        rows[r] = (name, flat[i:i + len(frames)])
+        i += len(frames)
+
+    sheet = np.zeros((cell_h * len(rows), cell_w * max(len(f) for _, f in rows), 4), np.uint8)
+    for row, (name, frames) in enumerate(rows):
+        for col, f in enumerate(frames):
             fh, fw = f.shape[:2]
             dx = int(round(cell_w / 2 - anchor_x(f, target_h)))
             dy = cell_h - fh
@@ -152,7 +182,7 @@ def main() -> None:
     Image.fromarray(sheet, "RGBA").save(out_path)
 
     sprite = {"sheet": os.path.splitext(os.path.basename(out_path))[0], "cell": [cell_w, cell_h],
-              "rows": [n for n, _ in rows_spec], "frames": {n: c for n, c in rows_spec}, "foot": cell_h}
+              "rows": [n for n, _ in rows], "frames": {n: len(f) for n, f in rows}, "foot": cell_h}
     print("sprite entry:", json.dumps(sprite))
 
     if opts["--debug"]:

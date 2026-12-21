@@ -1,8 +1,9 @@
 [
 	{ "id": "ai_warrior_aron", "z": 0, "file": "res://assets/sprites/custom/ai_warrior_aron.png",
-		"note": "KI-Figur (Den, 2026-12-20), ersetzt alle Ebenen. Portrait/oben/unten: Stand-Pose. Kampf: battle_sheet (KI-Sheet 2026-12-21, tools/ai_sheet_import.py)",
+		"note": "KI-Figur (Den), ersetzt alle Ebenen. Portrait: Stand-Pose. Kampf: battle_sheet aus zwei KI-Sheets (Seitenansicht 2026-12-21 für Aktionen, isometrischer Lauf 2026-12-21 für Laufen/Stehen; Lauf-hinten ohne Bild 1, Schwert in falscher Hand), tools/ai_sheet_import.py",
 		"battle_sheet": { "file": "res://assets/sprites/custom/ai_warrior_aron_battle.png", "sheet": "ai_warrior_aron_battle",
-			"cell": [96, 64], "rows": ["idle", "walk", "attack", "cast", "hit", "death"],
-			"frames": { "idle": 2, "walk": 4, "attack": 5, "cast": 4, "hit": 2, "death": 4 },
+			"cell": [96, 64], "rows": ["idle", "walk", "attack", "cast", "hit", "death", "walk_front", "walk_back"],
+			"frames": { "idle": 2, "walk": 4, "attack": 5, "cast": 4, "hit": 2, "death": 4, "walk_front": 4, "walk_back": 3 },
+			"iso_idle": { "front": ["walk_front", 1], "back": ["walk_back", 0] },
 			"hit_frames": { "attack": 2, "cast": 2 }, "idle_time": 0.5, "scale": 0.75, "foot": 64 } }
 ]
