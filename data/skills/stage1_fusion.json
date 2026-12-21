@@ -27,6 +27,7 @@
 		"area": "single",
 		"cooldown": 2,
 		"anim": "shoot",
+		"sheet_anim": "strong_shot",
 		"projectile": "fire_arrow",
 		"impact": "fire_burst"
 	}

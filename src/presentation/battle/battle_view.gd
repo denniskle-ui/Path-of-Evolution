@@ -241,7 +241,8 @@ func _apply_action(e: Dictionary) -> float:
 	var frames: int = LayeredSprite.ANIM_FRAMES.get(anim, 5)
 	var hit_t: float = LayeredSprite.ANIM_HIT_FRAME.get(anim, 2) * FRAME_TIME
 	if not u.msprite.is_empty():
-		anim = _sheet_anim(u.msprite, anim)
+		var special: String = e.get("sheet_anim", "")
+		anim = special if special != "" and _sheet_has(u.msprite, special) else _sheet_anim(u.msprite, anim)
 		frames = _sheet_frames(u, anim)
 		hit_t = float(u.msprite.get("hit_frames", {}).get(anim, u.msprite.get("hit_frame", 2))) * FRAME_TIME
 	u.anim = anim
@@ -274,7 +275,8 @@ func _apply_action(e: Dictionary) -> float:
 
 
 ## Sheet row for an action animation: LPC names map to sheet rows where the sheet has them
-## (spellcast -> cast), everything else falls back to "attack".
+## (spellcast -> cast), everything else falls back to "attack". A skill's optional "sheet_anim"
+## (data/skills) picks its own row first, e.g. "strong_shot" for Starker Schuss.
 func _sheet_anim(ms: Dictionary, anim: String) -> String:
 	var row: String = {"spellcast": "cast"}.get(anim, anim)
 	return row if _sheet_has(ms, row) else "attack"

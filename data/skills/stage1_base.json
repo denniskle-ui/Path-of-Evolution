@@ -42,6 +42,7 @@
 		"area": "single",
 		"cooldown": 2,
 		"anim": "shoot",
+		"sheet_anim": "strong_shot",
 		"projectile": "power_arrow",
 		"learn": { "type": "use", "count": 10 }
 	},
