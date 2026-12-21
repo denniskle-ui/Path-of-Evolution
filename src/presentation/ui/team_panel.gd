@@ -135,6 +135,19 @@ func _build_character(c: CharacterData) -> void:
 			weapon_opt.select(weapon_opt.item_count - 1)
 	weapon_opt.item_selected.connect(func(i): GameState.equip(c, weapon_opt.get_item_metadata(i)))
 	row.add_child(weapon_opt)
+	if not DataRegistry.get_entry("classes", c.active_class_id).get("armor_types", []).is_empty():
+		row = _row()
+		_small(row, Loc.t("ui.team.armor"))
+		var armor_opt := OptionButton.new()
+		armor_opt.add_item(Loc.t("ui.team.no_weapon"))
+		armor_opt.set_item_metadata(0, "")
+		for item_id in GameState.equippable_items(c, "armor"):
+			armor_opt.add_item(Loc.name_of("items", item_id))
+			armor_opt.set_item_metadata(armor_opt.item_count - 1, item_id)
+			if item_id == c.armor_id:
+				armor_opt.select(armor_opt.item_count - 1)
+		armor_opt.item_selected.connect(func(i): GameState.equip(c, armor_opt.get_item_metadata(i), "armor"))
+		row.add_child(armor_opt)
 	var teaches := []
 	for s in LearningSystem.granted_skill_ids(c):
 		teaches.append(Loc.name_of("skills", s))

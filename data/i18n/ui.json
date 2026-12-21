@@ -33,6 +33,7 @@
 	{"id": "ui.team.class_level", "en": "Class level {level} ({into}/{needed})  Scaling +{bonus} %", "de": "Klassenstufe {level} ({into}/{needed})  Skalierung +{bonus} %"},
 	{"id": "ui.team.weapon", "en": "Weapon:", "de": "Waffe:"},
 	{"id": "ui.team.no_weapon", "en": "– none –", "de": "– keine –"},
+	{"id": "ui.team.armor", "en": "Armor:", "de": "Rüstung:"},
 	{"id": "ui.team.teaches", "en": "teaches: {skills}", "de": "lehrt: {skills}"},
 	{"id": "ui.team.stats", "en": "{stats}    HP {hp}  DEF {def}  RES {res}  Crit {crit} %", "de": "{stats}    LP {hp}  VER {def}  RES {res}  Krit {crit} %"},
 	{"id": "ui.team.affinity", "en": "Affinity: {values}", "de": "Affinität: {values}"},

@@ -6,6 +6,7 @@
 		"color": "#c0503c",
 		"stat_scaling": { "str": 1.0, "int": 0.5, "dex": 0.7, "vit": 0.9, "agi": 0.7 },
 		"weapon_types": ["one_hand_sword", "two_hand_sword", "axe"],
+		"armor_types": ["heavy_armor", "light_armor"],
 		"active_slots": 5,
 		"passive_slots": 5,
 		"default_slots": [
@@ -20,6 +21,7 @@
 		"color": "#5a6fd6",
 		"stat_scaling": { "str": 0.5, "int": 1.0, "dex": 0.6, "vit": 0.6, "agi": 0.7 },
 		"weapon_types": ["staff", "rod"],
+		"armor_types": ["robe"],
 		"active_slots": 5,
 		"passive_slots": 5,
 		"default_slots": [
@@ -34,6 +36,7 @@
 		"color": "#4f9a4a",
 		"stat_scaling": { "str": 0.7, "int": 0.5, "dex": 1.0, "vit": 0.7, "agi": 0.9 },
 		"weapon_types": ["bow"],
+		"armor_types": ["light_armor"],
 		"active_slots": 5,
 		"passive_slots": 5,
 		"default_slots": [

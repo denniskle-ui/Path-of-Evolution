@@ -23,7 +23,7 @@
 		"attack": { "stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical" },
 		"xp": 5,
 		"class_xp": 4,
-		"loot": [{ "item": "old_sword", "chance": 0.1 }, { "item": "iron_sword", "chance": 0.05 }, { "item": "crystal_sword", "chance": 0.01 }]
+		"loot": [{ "item": "old_sword", "chance": 0.1 }, { "item": "iron_sword", "chance": 0.05 }, { "item": "crystal_sword", "chance": 0.01 }, { "item": "leather_armor", "chance": 0.04 }]
 	},
 	{
 		"id": "goblin_archer",
@@ -49,7 +49,7 @@
 		"attack": { "stat": "str", "power": 1.1, "range": [1, 1], "damage_type": "physical", "element": "physical" },
 		"xp": 6,
 		"class_xp": 5,
-		"loot": [{ "item": "old_sword", "chance": 0.08 }, { "item": "steel_sword", "chance": 0.05 }, { "item": "knight_sword", "chance": 0.02 }]
+		"loot": [{ "item": "old_sword", "chance": 0.08 }, { "item": "steel_sword", "chance": 0.05 }, { "item": "knight_sword", "chance": 0.02 }, { "item": "dark_plate", "chance": 0.02 }]
 	},
 	{
 		"id": "spider",
@@ -73,7 +73,7 @@
 		"attack": { "stat": "str", "power": 0.9, "range": [1, 1], "damage_type": "physical", "element": "earth" },
 		"xp": 3,
 		"class_xp": 3,
-		"loot": [{ "item": "burnt_wand", "chance": 0.08 }, { "item": "oak_wand", "chance": 0.05 }]
+		"loot": [{ "item": "burnt_wand", "chance": 0.08 }, { "item": "oak_wand", "chance": 0.05 }, { "item": "sand_robe", "chance": 0.03 }]
 	},
 	{
 		"id": "slime_teal",
@@ -97,7 +97,7 @@
 		"attack": { "stat": "int", "power": 1.0, "range": [1, 2], "damage_type": "magic", "element": "water", "anim": "spellcast", "projectile": "magic_bolt" },
 		"xp": 6,
 		"class_xp": 5,
-		"loot": [{ "item": "burnt_wand", "chance": 0.1 }, { "item": "ice_wand", "chance": 0.05 }]
+		"loot": [{ "item": "burnt_wand", "chance": 0.1 }, { "item": "ice_wand", "chance": 0.05 }, { "item": "black_robe", "chance": 0.02 }]
 	},
 	{
 		"id": "crow",
@@ -136,7 +136,7 @@
 		"attack": { "stat": "str", "power": 1.2, "range": [1, 1], "damage_type": "physical", "element": "physical" },
 		"xp": 9,
 		"class_xp": 7,
-		"loot": [{ "item": "old_sword", "chance": 0.12 }, { "item": "sabre", "chance": 0.04 }, { "item": "golden_sword", "chance": 0.02 }]
+		"loot": [{ "item": "old_sword", "chance": 0.12 }, { "item": "sabre", "chance": 0.04 }, { "item": "golden_sword", "chance": 0.02 }, { "item": "golden_plate", "chance": 0.01 }]
 	},
 	{
 		"id": "goblin_shaman",
@@ -148,6 +148,6 @@
 		"attack": { "stat": "int", "power": 0.9, "range": [2, 4], "damage_type": "magic", "element": "fire", "anim": "spellcast", "projectile": "fireball", "impact": "fire_burst" },
 		"xp": 8,
 		"class_xp": 6,
-		"loot": [{ "item": "burnt_wand", "chance": 0.12 }, { "item": "arcane_wand", "chance": 0.03 }]
+		"loot": [{ "item": "burnt_wand", "chance": 0.12 }, { "item": "arcane_wand", "chance": 0.03 }, { "item": "violet_robe", "chance": 0.01 }]
 	}
 ]

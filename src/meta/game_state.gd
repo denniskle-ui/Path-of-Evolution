@@ -32,6 +32,7 @@ func new_game(seed_value: int = -1) -> void:
 		c.active_class_id = d.get("class", "")
 		c.affinity = d.get("affinity", {}).duplicate()
 		c.weapon_id = d.get("weapon", "")
+		c.armor_id = d.get("armor", "")
 		c.personality_trait_id = d.get("trait", "")
 		roster.append(c)
 	inventory = {}
@@ -50,8 +51,8 @@ func new_game(seed_value: int = -1) -> void:
 func equipped_count(item_id: String, except: CharacterData = null) -> int:
 	var n := 0
 	for c in roster:
-		if c != except and c.weapon_id == item_id:
-			n += 1
+		if c != except:
+			n += int(c.weapon_id == item_id) + int(c.armor_id == item_id)
 	return n
 
 
@@ -59,10 +60,11 @@ func equipped_count(item_id: String, except: CharacterData = null) -> int:
 func equipped_map() -> Dictionary:
 	var result := {}
 	for c in roster:
-		if c.weapon_id != "":
-			if not result.has(c.weapon_id):
-				result[c.weapon_id] = []
-			result[c.weapon_id].append(c.display_name)
+		for item_id in [c.weapon_id, c.armor_id]:
+			if item_id != "":
+				if not result.has(item_id):
+					result[item_id] = []
+				result[item_id].append(c.display_name)
 	return result
 
 
@@ -107,20 +109,29 @@ func remove_sample_items() -> void:
 	_after_change()
 
 
-## Items this character could equip now (fits class, a free copy exists).
-func equippable_items(c: CharacterData) -> Array:
-	var types: Array = DataRegistry.get_entry("classes", c.active_class_id).get("weapon_types", [])
+## Equipment slots: "weapon" (class weapon_types, item weapon_type) and "armor" (class armor_types,
+## item item_type, e.g. heavy_armor / robe).
+const SLOT_KEYS := {"weapon": ["weapon_types", "weapon_type"], "armor": ["armor_types", "item_type"]}
+
+
+## Items this character could equip now in that slot (fits class, a free copy exists).
+func equippable_items(c: CharacterData, slot: String = "weapon") -> Array:
+	var keys: Array = SLOT_KEYS[slot]
+	var types: Array = DataRegistry.get_entry("classes", c.active_class_id).get(keys[0], [])
 	var result := []
 	for item_id in inventory:
 		var item := DataRegistry.get_entry("items", item_id)
-		if types.has(item.get("weapon_type", "")) and int(inventory[item_id]) - equipped_count(item_id, c) > 0:
+		if types.has(item.get(keys[1], "")) and int(inventory[item_id]) - equipped_count(item_id, c) > 0:
 			result.append(item_id)
 	return result
 
 
-func equip(c: CharacterData, item_id: String) -> void:
-	if item_id == "" or equippable_items(c).has(item_id):
-		c.weapon_id = item_id
+func equip(c: CharacterData, item_id: String, slot: String = "weapon") -> void:
+	if item_id == "" or equippable_items(c, slot).has(item_id):
+		if slot == "armor":
+			c.armor_id = item_id
+		else:
+			c.weapon_id = item_id
 		_after_change()
 
 
@@ -128,12 +139,17 @@ func switch_class(c: CharacterData, class_id: String) -> void:
 	if not DataRegistry.has_entry("classes", class_id):
 		return
 	c.active_class_id = class_id
-	var types: Array = DataRegistry.get_entry("classes", class_id).get("weapon_types", [])
-	if not types.has(DataRegistry.get_entry("items", c.weapon_id).get("weapon_type", "")):
+	var cls := DataRegistry.get_entry("classes", class_id)
+	if not cls.get("weapon_types", []).has(DataRegistry.get_entry("items", c.weapon_id).get("weapon_type", "")):
 		c.weapon_id = ""
 		var options := equippable_items(c)
 		if not options.is_empty():
 			c.weapon_id = options[0]
+	if not cls.get("armor_types", []).has(DataRegistry.get_entry("items", c.armor_id).get("item_type", "")):
+		c.armor_id = ""
+		var options := equippable_items(c, "armor")
+		if not options.is_empty():
+			c.armor_id = options[0]
 	_after_change()
 
 
@@ -280,6 +296,14 @@ func load_game() -> bool:
 	for item_id in data.get("inventory", {}):
 		if DataRegistry.has_entry("items", item_id):
 			inventory[item_id] = int(data.inventory[item_id])
+	# Saves from before body armour: the characters got their start armour (CharacterData.from_dict),
+	# the inventory gets the armour from the start inventory once.
+	var roster_data: Array = data.get("roster", [])
+	if not roster_data.is_empty() and not Dictionary(roster_data[0]).has("armor"):
+		var start_inv: Dictionary = DataRegistry.bal("new_game/inventory", {})
+		for item_id in start_inv:
+			if InventoryModel.path_of(item_id).has("body") and DataRegistry.has_entry("items", item_id):
+				inventory[item_id] = int(inventory.get(item_id, 0)) + int(start_inv[item_id])
 	area_id = data.get("area", "")
 	if not DataRegistry.has_entry("areas", area_id):
 		area_id = DataRegistry.bal("new_game/start_area", "")

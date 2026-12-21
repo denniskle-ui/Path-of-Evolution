@@ -72,3 +72,12 @@ Neue Ebenen kommen aus dem [LPC Character Generator](https://github.com/Liberate
 Eintrag in `tools/lpc_manifest.json` ergänzen, dann `python3 tools/lpc_import.py <Pfad zum LPC-Checkout>`.
 Das Skript schreibt die PNGs nach `assets/sprites/lpc/` und aktualisiert `sprite_layers/` und `credits/`.
 Lizenz: CC-BY-SA 3.0 / OGA-BY 3.0 / GPL 3.0, Autoren müssen genannt werden (passiert im Tab Hilfe).
+
+## Rüstungsfarben (KI-Figuren)
+
+Rüstungen (`item_type` heavy_armor / light_armor / robe, erlaubt über `armor_types` der Klasse) färben
+die KI-Figur um, statt eigene Sheets zu brauchen. Das Battle-Sheet in `data/sprite_layers` nennt seine
+Farbgruppen als HSV-Bereiche (`"color_groups": { "armor": { "hue": [von, bis], "sat": [..], "val": [..] } }`),
+das Item sagt, was damit passiert: `"art": { "recolor": { "armor": { "hue": 0.12, "sat": 1.0, "sat_add": 0.45, "val": 1.1 } } }`
+(hue = neuer Farbton 0-1, sat/val = Faktoren, sat_add = Sättigung dazu, nötig für graues Metall).
+Ohne `recolor` bleiben die gezeichneten Farben. Umsetzung: src/core/character/sprite_recolor.gd.

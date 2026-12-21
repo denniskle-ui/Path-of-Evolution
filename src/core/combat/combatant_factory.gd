@@ -22,7 +22,12 @@ static func _attack_from(data: Dictionary, attack_name: String) -> Dictionary:
 static func from_character(c: CharacterData) -> Dictionary:
 	var cls: Dictionary = DB.get_entry("classes", c.active_class_id)
 	var item: Dictionary = DB.get_entry("items", c.weapon_id)
-	var stats := StatCalculator.compute_stats(c.level(), c.affinity, cls.get("stat_scaling", {}), c.class_level(), item.get("stat_bonus", {}))
+	var armor: Dictionary = DB.get_entry("items", c.armor_id)
+	var bonus: Dictionary = item.get("stat_bonus", {}).duplicate()
+	var armor_bonus: Dictionary = armor.get("stat_bonus", {})
+	for stat in armor_bonus:
+		bonus[stat] = float(bonus.get(stat, 0)) + float(armor_bonus[stat])
+	var stats := StatCalculator.compute_stats(c.level(), c.affinity, cls.get("stat_scaling", {}), c.class_level(), bonus)
 	var crit_bonus := float(item.get("crit_chance", 0.0))
 	for p in LearningSystem.active_passives(c):
 		var eff: Dictionary = LearningSystem.skill_data(p).get("effect", {})
@@ -47,7 +52,7 @@ static func from_character(c: CharacterData) -> Dictionary:
 	var attack_name := Loc.name_of("items", c.weapon_id) if not item.is_empty() else Loc.t("attack.default")
 	return {
 		"name": c.display_name, "char_id": c.id, "label": c.display_name.substr(0, 1),
-		"sprite": Appearance.layers_for(c), "msprite": _with_weapon(Appearance.battle_sheet(c), item),
+		"sprite": Appearance.layers_for(c), "msprite": _with_gear(Appearance.battle_sheet(c), item, armor),
 		"color": cls.get("color", "#4a7bd0"), "element": "neutral",
 		"stats": stats, "hp": stats.hp, "max_hp": stats.hp,
 		"weapon_type": item.get("weapon_type", ""), "crit_bonus": crit_bonus,
@@ -88,10 +93,15 @@ static func _named_skill(skill_id: String) -> Dictionary:
 
 
 ## A battle sheet drawn without weapon ("grips" per frame) carries the equipped item's art along,
-## so the view can draw that weapon in the hand.
-static func _with_weapon(sheet: Dictionary, item: Dictionary) -> Dictionary:
-	if not sheet.has("grips") or not item.has("art"):
-		return sheet
-	var out := sheet.duplicate()
-	out["weapon"] = item.art
+## so the view can draw that weapon in the hand. A sheet with "color_groups" carries the armour's
+## art.recolor along, so the view can tint those colours (see SpriteRecolor).
+static func _with_gear(sheet: Dictionary, item: Dictionary, armor: Dictionary) -> Dictionary:
+	var out := sheet
+	if sheet.has("grips") and item.has("art"):
+		out = out.duplicate()
+		out["weapon"] = item.art
+	var recolor: Dictionary = armor.get("art", {}).get("recolor", {})
+	if sheet.has("color_groups") and not recolor.is_empty():
+		out = out.duplicate()
+		out["recolor"] = recolor
 	return out

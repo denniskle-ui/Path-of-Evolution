@@ -20,6 +20,8 @@ var affinity: Dictionary = {}
 ## so a relearned skill "remembers" its level).
 var skills: Dictionary = {}
 var weapon_id: String = ""
+## Body armour (item id, "" = none). Its art.recolor tints the AI battle sheet (data/sprite_layers color_groups).
+var armor_id: String = ""
 ## Active slots per class (templates): class_id -> Array of
 ## { "skill": id, "condition": id, "value": number, "target": id }
 var slots_by_class: Dictionary = {}
@@ -60,7 +62,7 @@ func active_slots() -> Array:
 func to_dict() -> Dictionary:
 	return {
 		"id": id, "name": display_name, "body": body, "hair": hair, "xp": xp, "class": active_class_id, "class_xp": class_xp,
-		"affinity": affinity, "skills": skills, "weapon": weapon_id, "slots_by_class": slots_by_class,
+		"affinity": affinity, "skills": skills, "weapon": weapon_id, "armor": armor_id, "slots_by_class": slots_by_class,
 		"passives": passives, "trait": personality_trait_id, "inherent": inherent_ids,
 	}
 
@@ -77,6 +79,8 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	c.active_class_id = d.get("class", "")
 	c.affinity = d.get("affinity", {}).duplicate()
 	c.weapon_id = d.get("weapon", "")
+	# Saves from before body armour existed: start with the armour from data/characters.
+	c.armor_id = d.get("armor", template.get("armor", ""))
 	c.slots_by_class = d.get("slots_by_class", {}).duplicate(true)
 	c.passives = d.get("passives", []).duplicate()
 	c.personality_trait_id = d.get("trait", "")

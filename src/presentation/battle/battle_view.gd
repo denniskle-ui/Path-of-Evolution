@@ -688,6 +688,8 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: bool, anim_age: float, frames: int, modulate: Color) -> void:
 	var ms: Dictionary = u.msprite
 	var tex := _monster_texture(ms.get("file", "res://assets/sprites/monsters/%s.png" % ms.sheet))
+	if ms.has("recolor") and tex != null:
+		tex = _recolored_texture(ms.get("file", ""), tex, ms.get("color_groups", {}), ms.recolor)
 	if tex == null:
 		return
 	var cell := Vector2(float(ms.cell[0]), float(ms.cell[1]))
@@ -798,6 +800,15 @@ func _draw_outlined(tex: Texture2D, dest: Rect2, src: Rect2, modulate: Color) ->
 
 
 var _monster_tex := {}
+var _recolor_tex := {}
+
+
+## Armour tint (SpriteRecolor), computed once per sheet and colour scheme.
+func _recolored_texture(path: String, tex: Texture2D, groups: Dictionary, recolor: Dictionary) -> Texture2D:
+	var key := path + JSON.stringify(recolor)
+	if not _recolor_tex.has(key):
+		_recolor_tex[key] = ImageTexture.create_from_image(SpriteRecolor.apply(tex.get_image(), groups, recolor))
+	return _recolor_tex[key]
 
 
 func _monster_texture(path: String) -> Texture2D:
