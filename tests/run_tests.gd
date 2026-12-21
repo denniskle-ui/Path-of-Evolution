@@ -17,6 +17,7 @@ func _run() -> void:
 	for category in registry.CATEGORIES:
 		_check(registry.count(category) > 0, "category '%s' has entries" % category)
 	_check_references(registry)
+	_check_i18n(registry)
 	_check_combat()
 	_check_stats()
 	_check_learning()
@@ -59,6 +60,50 @@ func _check_references(registry: Node) -> void:
 		_check(registry.has_entry("classes", d.get("class", "")), "character '%s': unknown class" % d.id)
 		_check(registry.has_entry("items", d.get("weapon", "")), "character '%s': unknown weapon" % d.id)
 		_check(int(registry.bal("new_game/inventory", {}).get(d.get("weapon", ""), 0)) > 0, "character '%s': start weapon missing in new_game/inventory" % d.id)
+
+
+## Every text key exists in English and German, and every named data entry has a name.
+func _check_i18n(registry: Node) -> void:
+	var keys := {}
+	for entry in registry.get_all("i18n"):
+		keys[entry.id] = true
+		for lang in Loc.LANGUAGES:
+			_check(String(entry.get(lang.code, "")) != "", "i18n '%s': missing %s text" % [entry.id, lang.code])
+	for category in ["classes", "skills", "items", "monsters", "areas", "traits", "inherent"]:
+		for entry in registry.get_all(category):
+			_check(keys.has("%s.%s" % [category, entry.id]), "i18n: no name for %s '%s'" % [category, entry.id])
+			_check(not entry.has("name"), "%s '%s': names belong in data/i18n, not in the data file" % [category, entry.id])
+	for m in registry.get_all("monsters"):
+		_check(keys.has("monsters.%s.attack" % m.id), "i18n: no attack name for monster '%s'" % m.id)
+	for r in registry.get_all("fusions"):
+		_check(r.get("hint", "") == "" or keys.has(r.hint), "fusion '%s': unknown hint key" % r.id)
+	for cd in BattleRules.CONDITIONS:
+		_check(keys.has("cond." + cd.id), "i18n: no label for condition '%s'" % cd.id)
+	for t in BattleRules.TARGETS:
+		_check(keys.has("target." + t.id), "i18n: no label for target '%s'" % t.id)
+	for s in StatCalculator.STATS:
+		_check(keys.has("stat." + s), "i18n: no label for stat '%s'" % s)
+	# Keys used in code: every Loc.t("...") / Loc.msg("...") literal must exist.
+	for path in _gd_files("res://src"):
+		var text := FileAccess.get_file_as_string(path)
+		var rx := RegEx.create_from_string("Loc\\.(?:t|msg)\\(\"([a-z0-9_.]+)\"\\s*[,)]")
+		for m in rx.search_all(text):
+			_check(keys.has(m.get_string(1)), "%s: unknown text key '%s'" % [path, m.get_string(1)])
+	Loc.set_language("de")
+	_check(Loc.name_of("classes", "warrior") == "Krieger", "German class name")
+	_check(Loc.t("msg.level_up", {"name": "Aron", "level": 3}) == "Aron erreicht Stufe 3", "placeholders are filled")
+	Loc.set_language("en")
+	_check(Loc.name_of("classes", "warrior") == "Warrior", "English class name")
+
+
+func _gd_files(dir: String) -> Array:
+	var result := []
+	for f in DirAccess.get_files_at(dir):
+		if f.ends_with(".gd"):
+			result.append(dir.path_join(f))
+	for d in DirAccess.get_directories_at(dir):
+		result.append_array(_gd_files(dir.path_join(d)))
+	return result
 
 
 func _make_char(class_id: String, weapon: String) -> CharacterData:
@@ -161,10 +206,15 @@ func _check_learning() -> void:
 func _check_game_state() -> void:
 	var gs: Node = root.get_node("GameState")
 	gs.new_game(7)
+	gs.set_language("de")
+	_check(String(JSON.parse_string(FileAccess.get_file_as_string(gs.SAVE_PATH)).get("language", "")) == "de", "language is stored in the save")
+	gs.set_language("en")
 	_check(gs.roster.size() == 3, "new game has 3 characters")
 	var r: Dictionary = gs.run_battle()
 	_check(r.log.winner != "", "a hunt produces a result")
 	_check(not r.messages.is_empty(), "a hunt produces messages")
+	for m in r.messages:
+		_check(Loc.format_msg(m) != m.key, "message '%s' is translated" % m.key)
 	var mira = gs.roster[1]
 	gs.switch_class(mira, "warrior")
 	_check(mira.weapon_id == "", "mage wand is unequipped when switching to Krieger (sword in use)")

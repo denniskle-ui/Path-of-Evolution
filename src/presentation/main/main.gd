@@ -1,33 +1,9 @@
 extends Control
-## Root of the prototype: tabs "Team", "Jagd" and "Hilfe". UI is built in code
-## (placeholder look), so the scene file stays tiny.
+## Root of the prototype: tabs Team, Hunt, Help and Settings. UI is built in code
+## (placeholder look), so the scene file stays tiny. All texts come from data/i18n via Loc;
+## switching the language rebuilds the whole UI.
 
-const HELP := """[b]So testest du den Prototyp[/b]
-
-1. Tab [b]Jagd[/b]: „Kampf starten“. Dein Team (Aron, Edrin, Fenn) kämpft automatisch auf dem Feld.
-   „Auto“ startet den nächsten Kampf von selbst, „10 Kämpfe sofort“ überspringt die Animation (zum Grinden).
-2. Waffen lehren Skills: Mit [b]Altem Schwert[/b] lernt man Hieb, mit [b]Verbranntem Zauberstab[/b] Feuerball,
-   mit [b]Normalem Bogen[/b] Starken Schuss (je 10 Einsätze), mit [b]Krummem Bogen[/b] die Passive Präzision (8 Krits mit Bogen).
-   Vor dem Lernen ist der Skill nur nutzbar, solange die Waffe ausgerüstet ist.
-3. Gelernte Skills steigen durch Einsatz im Level: höherer Prozentwert auf den Stat.
-4. [b]Fusion[/b]: Lerne mit einer Figur Feuerball (als Magier mit Zauberstab) und Hieb (als Krieger mit Schwert).
-   Dann als Krieger im Tab Team „Fusionieren“ → [b]Feuerhieb[/b]. Bogenschütze: Starker Schuss + Feuerball → Feuerschuss.
-   Die Grund-Skills werden verbraucht, merken sich aber ihre Stufe, wenn du sie neu lernst.
-5. Klassenwechsel ist jederzeit frei. Jede Klasse hat eigene Slot-Einstellungen und steigt mit Klassen-EP.
-6. Slots: oben = höchste Priorität. Jeder Slot hat eine Bedingung (z. B. „Gegner im Bereich ≥ 2“) und ein Ziel.
-7. Neue Waffen-Exemplare droppen Monster (Schleim, Wolf, Goblin-Schütze). „Steinhügel“ ist das schwerere Gebiet.
-
-[b]Zahlen ändern ohne Code[/b]: alles liegt im Repo unter [b]data/[/b]
-• data/balance.json: Stat-Zuwachs pro Stufe, EP-Kurven, Trefferchance, Krit, Elemente, Start-Inventar
-• data/skills/: Skill-%, Reichweite, Fläche, Abklingzeit, Anzahl Einsätze zum Lernen
-• data/classes/: Klassen-Skalierung, erlaubte Waffen, Start-Slots
-• data/items/, data/monsters/, data/areas/, data/characters/, data/fusions/
-
-Der Spielstand wird automatisch im Browser gespeichert. „Neues Spiel“ im Tab Team setzt ihn zurück.
-
-[b]Grafiken[/b]: Figuren aus dem Liberated Pixel Cup (LPC) Character Generator, Lizenzen CC-BY-SA 3.0 / OGA-BY 3.0 / GPL 3.0.
-Autoren: {AUTHORS}
-Details pro Datei: data/credits/lpc.json"""
+var _tabs: TabContainer
 
 
 func _ready() -> void:
@@ -36,21 +12,40 @@ func _ready() -> void:
 	bg.color = Color("#1d2b53")
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
-	var tabs := TabContainer.new()
-	tabs.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	tabs.offset_left = 4
-	tabs.offset_top = 2
-	tabs.offset_right = -4
-	tabs.offset_bottom = -4
-	add_child(tabs)
-	var team: Control = preload("res://src/presentation/ui/team_panel.gd").new()
-	team.name = "Team"
-	tabs.add_child(team)
-	var hunt: Control = preload("res://src/presentation/battle/hunt_panel.gd").new()
-	hunt.name = "Jagd"
-	tabs.add_child(hunt)
+	GameState.language_changed.connect(_rebuild.call_deferred)
+	_build_tabs(1)
+
+
+func _rebuild() -> void:
+	var current := _tabs.current_tab
+	_tabs.queue_free()
+	_build_tabs(current)
+
+
+func _build_tabs(current: int) -> void:
+	_tabs = TabContainer.new()
+	_tabs.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_tabs.offset_left = 4
+	_tabs.offset_top = 2
+	_tabs.offset_right = -4
+	_tabs.offset_bottom = -4
+	add_child(_tabs)
+	_add_tab(preload("res://src/presentation/ui/team_panel.gd").new(), "ui.tab.team")
+	_add_tab(preload("res://src/presentation/battle/hunt_panel.gd").new(), "ui.tab.hunt")
+	_add_tab(_make_help(), "ui.tab.help")
+	_add_tab(_make_settings(), "ui.tab.settings")
+	_tabs.current_tab = current
+
+
+func _add_tab(control: Control, title_key: String) -> void:
+	# Texts are translated by Loc already; Godot must not translate them a second time.
+	control.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_tabs.add_child(control)
+	_tabs.set_tab_title(_tabs.get_tab_count() - 1, Loc.t(title_key))
+
+
+func _make_help() -> Control:
 	var help := RichTextLabel.new()
-	help.name = "Hilfe"
 	help.bbcode_enabled = true
 	help.add_theme_font_size_override("normal_font_size", 7)
 	help.add_theme_font_size_override("bold_font_size", 7)
@@ -60,33 +55,49 @@ func _ready() -> void:
 			authors[a] = true
 	var names := authors.keys()
 	names.sort()
-	help.text = HELP.replace("{AUTHORS}", ", ".join(names))
-	tabs.add_child(help)
-	tabs.add_child(_make_settings())
-	tabs.current_tab = 1
+	help.text = Loc.t("help.body", {"authors": ", ".join(names)})
+	return help
 
 
-## Graphics switches for testing: AI sprites are the default, off shows the classic figures.
 func _make_settings() -> Control:
 	var box := VBoxContainer.new()
-	box.name = "Einstellungen"
 	box.add_theme_constant_override("separation", 4)
+	var row := HBoxContainer.new()
+	box.add_child(row)
+	var label := Label.new()
+	label.text = Loc.t("ui.settings.language")
+	row.add_child(label)
+	var opt := OptionButton.new()
+	for lang in Loc.LANGUAGES:
+		opt.add_item(lang.label)
+		opt.set_item_metadata(opt.item_count - 1, lang.code)
+		if lang.code == Loc.language():
+			opt.select(opt.item_count - 1)
+	opt.item_selected.connect(func(i): GameState.set_language(opt.get_item_metadata(i)))
+	row.add_child(opt)
+	var note := Label.new()
+	note.text = Loc.t("ui.settings.language_note")
+	note.add_theme_font_size_override("font_size", 7)
+	note.add_theme_color_override("font_color", Color(0.75, 0.75, 0.75))
+	box.add_child(note)
+	# Graphics switches for testing: AI sprites are the default, off shows the classic figures.
 	var chars := CheckBox.new()
-	chars.text = "KI-Figuren für Charaktere"
+	chars.text = Loc.t("ui.settings.ai_characters")
 	chars.button_pressed = Appearance.use_ai_sprites
 	box.add_child(chars)
 	var mons := CheckBox.new()
-	mons.text = "KI-Figuren für Monster"
+	mons.text = Loc.t("ui.settings.ai_monsters")
 	mons.button_pressed = CombatantFactory.use_ai_monsters
 	box.add_child(mons)
 	var apply := func(_on): GameState.set_ai_sprites(chars.button_pressed, mons.button_pressed)
 	chars.toggled.connect(apply)
 	mons.toggled.connect(apply)
-	var note := Label.new()
-	note.text = "Aus: klassische Figuren (LPC / OpenGameArt) zum Vergleichen. Monster ohne klassische Figur erscheinen als Farbfeld. Gilt ab dem nächsten Kampf."
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.add_theme_font_size_override("font_size", 7)
-	box.add_child(note)
+	var gfx_note := Label.new()
+	gfx_note.text = Loc.t("ui.settings.ai_note")
+	gfx_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	gfx_note.add_theme_font_size_override("font_size", 7)
+	gfx_note.add_theme_color_override("font_color", Color(0.75, 0.75, 0.75))
+	box.add_child(gfx_note)
 	return box
 
 

@@ -1,7 +1,6 @@
 [
 	{
 		"id": "fire_slash",
-		"name": "Feuerhieb",
 		"kind": "active",
 		"skill_tier": "fusion_1",
 		"class_bound": "warrior",
@@ -17,7 +16,6 @@
 	},
 	{
 		"id": "fire_shot",
-		"name": "Feuerschuss",
 		"kind": "active",
 		"skill_tier": "fusion_1",
 		"class_bound": "archer",

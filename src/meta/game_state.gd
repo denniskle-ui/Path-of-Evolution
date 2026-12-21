@@ -3,6 +3,7 @@ extends Node
 ## All rule decisions are delegated to core (StatCalculator, LearningSystem, CombatSimulator).
 
 signal changed
+signal language_changed
 
 const SAVE_VERSION := 2
 const SAVE_PATH := "user://save.json"
@@ -106,6 +107,13 @@ func toggle_passive(c: CharacterData, skill_id: String, on: bool) -> void:
 	_after_change()
 
 
+## Switches the UI language (see Loc / data/i18n) and stores it in the save.
+func set_language(code: String) -> void:
+	Loc.set_language(code)
+	save_game()
+	language_changed.emit()
+
+
 ## Settings tab: AI sprites are the default; off shows the classic figures (for comparison).
 func set_ai_sprites(characters: bool, monsters: bool) -> void:
 	Appearance.use_ai_sprites = characters
@@ -121,7 +129,7 @@ func _after_change() -> void:
 # --- Hunts -----------------------------------------------------------------------
 
 ## Runs one battle in the current area and applies all results.
-## Returns { "log": BattleLog, "messages": Array[String] }.
+## Returns { "log": BattleLog, "messages": Array of Loc.msg dictionaries }.
 func run_battle() -> Dictionary:
 	battle_counter += 1
 	var seed_value := hash([base_seed, battle_counter])
@@ -159,9 +167,9 @@ func _pick_encounter(area: Dictionary, rng: RandomNumberGenerator) -> Array:
 func _apply_results(battle_log: BattleLog, rng: RandomNumberGenerator) -> Array:
 	var messages := []
 	match battle_log.winner:
-		"a": messages.append("Sieg!")
-		"b": messages.append("Niederlage. Das Team zieht sich zurück.")
-		_: messages.append("Unentschieden (Zeit abgelaufen).")
+		"a": messages.append(Loc.msg("msg.victory"))
+		"b": messages.append(Loc.msg("msg.defeat"))
+		_: messages.append(Loc.msg("msg.draw"))
 	var xp := 0
 	var class_xp := 0
 	for d in battle_log.defeated:
@@ -171,18 +179,18 @@ func _apply_results(battle_log: BattleLog, rng: RandomNumberGenerator) -> Array:
 		for drop in m.get("loot", []):
 			if rng.randf() < float(drop.get("chance", 0)):
 				inventory[drop.item] = int(inventory.get(drop.item, 0)) + 1
-				messages.append("Beute: %s" % DataRegistry.get_entry("items", drop.item).get("name", drop.item))
+				messages.append(Loc.msg("msg.loot", {"item": Loc.name_of("items", drop.item)}))
 	if xp > 0:
-		messages.append("+%d EP, +%d Klassen-EP für alle" % [xp, class_xp])
+		messages.append(Loc.msg("msg.xp", {"xp": xp, "class_xp": class_xp}))
 	for c in roster:
 		var lvl_before := c.level()
 		var cl_before := c.class_level()
 		c.xp += xp
 		c.class_xp[c.active_class_id] = int(c.class_xp.get(c.active_class_id, 0)) + class_xp
 		if c.level() > lvl_before:
-			messages.append("%s erreicht Stufe %d" % [c.display_name, c.level()])
+			messages.append(Loc.msg("msg.level_up", {"name": c.display_name, "level": c.level()}))
 		if c.class_level() > cl_before:
-			messages.append("%s: %s-Stufe %d" % [c.display_name, DataRegistry.get_entry("classes", c.active_class_id).name, c.class_level()])
+			messages.append(Loc.msg("msg.class_level_up", {"name": c.display_name, "class": Loc.name_of("classes", c.active_class_id), "level": c.class_level()}))
 		messages.append_array(LearningSystem.apply_usage(c, battle_log.usage.get(c.id, {})))
 	return messages
 
@@ -194,7 +202,7 @@ func save_game() -> void:
 	for c in roster:
 		chars.append(c.to_dict())
 	var data := {"version": SAVE_VERSION, "roster": chars, "inventory": inventory, "area": area_id,
-		"battle_counter": battle_counter, "seed": base_seed,
+		"battle_counter": battle_counter, "seed": base_seed, "language": Loc.language(),
 		"settings": {"ai_characters": Appearance.use_ai_sprites, "ai_monsters": CombatantFactory.use_ai_monsters}}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
@@ -205,7 +213,11 @@ func load_game() -> bool:
 	if not FileAccess.file_exists(SAVE_PATH):
 		return false
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
-	if typeof(data) != TYPE_DICTIONARY or int(data.get("version", 0)) != SAVE_VERSION:
+	if typeof(data) != TYPE_DICTIONARY:
+		return false
+	# The language survives even an outdated save.
+	Loc.set_language(String(data.get("language", Loc.DEFAULT_LANGUAGE)))
+	if int(data.get("version", 0)) != SAVE_VERSION:
 		return false
 	roster.clear()
 	for d in data.get("roster", []):

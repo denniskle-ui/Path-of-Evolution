@@ -1,7 +1,6 @@
 {
 	"_info": "Alle Stellschrauben des Prototyps. Zahlen ändern, committen, fertig. Kein Code nötig.",
 	"stats": ["str", "int", "dex", "vit", "agi"],
-	"stat_names": { "str": "STR", "int": "INT", "dex": "GES", "vit": "VIT", "agi": "AGI" },
 
 	"character": {
 		"_info": "Grundwert jedes Stats = base_stat_start + base_stat_per_level x (Charakterstufe - 1). Danach x Affinität x Klassen-Skalierung.",
@@ -37,7 +36,7 @@
 		"crit_multiplier": 1.5,
 		"defense_constant": 100,
 		"damage_variance": 0.1,
-		"unarmed_attack": { "name": "Faustschlag", "stat": "str", "power": 0.6, "range": [1, 1], "damage_type": "physical", "element": "physical" }
+		"unarmed_attack": { "stat": "str", "power": 0.6, "range": [1, 1], "damage_type": "physical", "element": "physical" }
 	},
 	"learning": {
 		"_info": "Skill-Lernen: uses/count steht beim Skill. Hier: XP pro Einsatz und XP pro Skillstufe je Skill-Rang.",
