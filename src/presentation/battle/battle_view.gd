@@ -117,8 +117,11 @@ func _build_terrain() -> void:
 			cells.append(Vector2i(x, -1))
 		cells.sort_custom(func(a, b): return a.x + a.y < b.x + b.y)
 		for cell in cells:
-			var deco := _pick(rng, border.deco) if rng.randf() < float(border.get("deco_chance", 0)) else ""
-			_border.append([cell, _pick(rng, border.tiles), deco])
+			var tile := _pick(rng, border.tiles)
+			# "deco_tiles" limits scenery to some border tiles (no palm trees standing in the sea).
+			var allowed: bool = not border.has("deco_tiles") or border.deco_tiles.has(tile)
+			var deco := _pick(rng, border.deco) if allowed and rng.randf() < float(border.get("deco_chance", 0)) else ""
+			_border.append([cell, tile, deco])
 
 
 static func _pick(rng: RandomNumberGenerator, weighted: Array) -> String:

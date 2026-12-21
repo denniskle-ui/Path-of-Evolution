@@ -4,17 +4,19 @@ in rows, not touching) into game-ready sheets for BattleView's terrain.
 
 Usage:
   python3 tools/ai_tiles_import.py tiles <ai_tiles.jpg> <out.png> <names> [--tile 32] [--debug <dir>]
-  python3 tools/ai_tiles_import.py deco  <ai_deco.jpg>  <out.png> <names> [--factor 4] [--debug <dir>]
+  python3 tools/ai_tiles_import.py deco  <ai_deco.jpg>  <out.png> <names> [--factor F] [--debug <dir>]
 
   <names>  one name per object, rows separated by "/", objects by ","; "-" skips an object
-           (e.g. tiles that are not full blocks, like stairs). Counts are checked per row.
+           (e.g. tiles that are not full blocks, like stairs). If a row has fewer separate objects
+           than names (objects touching), the row is split evenly.
 
 tiles: every block is scaled so its top face is --tile pixels wide (2:1 diamond, so tile/2 high) and
        placed in a cell of tile x tile with the diamond centre at (tile/2, tile*3/8). The diamond is
        found by its left corner (widest point), so grass tufts sticking out on top do not shift it.
        Blocks with a taller side wall than the usual one (cliffs) get a "lift": the number of pixels
        the renderer raises them so the top face sits higher instead of the wall hanging lower.
-deco:  all objects share one scale factor (keeps trees taller than bushes), placed in 64x64 cells
+deco:  all objects share one scale factor (keeps trees taller than bushes; default 4 per 1248 px of
+       sheet width), placed in 64x64 cells
        with the bottom centre of the object at (32, 60).
 
 Prints the JSON for data/areas (terrain "tiles" / "deco": name -> [index, lift]).
@@ -40,7 +42,14 @@ def cut_objects(path: str, names: list) -> list:
     for (y0, y1), row in zip(bands, names):
         cols = runs(fg[y0:y1].sum(0) > 2, 10)
         if len(cols) != len(row):
-            sys.exit(f"row {row}: expected {len(row)} objects, found {len(cols)}: {cols}")
+            # Objects touching each other (AI ignored "not touching"): split the row evenly.
+            xs = np.where(fg[y0:y1].sum(0) > 2)[0]
+            edges = np.linspace(xs.min(), xs.max() + 1, len(row) + 1).round().astype(int)
+            cols = []
+            for a, b in zip(edges[:-1], edges[1:]):
+                inner = np.where(fg[y0:y1, a:b].sum(0) > 2)[0]
+                cols.append((a + inner.min(), a + inner.max() + 1))
+            print(f"  row {row[0]}...: objects touch, split evenly into {len(row)}", file=sys.stderr)
         for (x0, x1), name in zip(cols, row):
             if name == "-":
                 continue
@@ -59,7 +68,7 @@ def left_corner_y(m: np.ndarray) -> int:
 
 def main() -> None:
     args = sys.argv[1:]
-    opts = {"--tile": "32", "--factor": "4", "--debug": None, "--colors": "128"}
+    opts = {"--tile": "32", "--factor": "", "--debug": None, "--colors": "128"}
     for k in list(opts):
         if k in args:
             i = args.index(k)
@@ -84,7 +93,9 @@ def main() -> None:
         lifts = [int(round(w - usual)) if w - usual > 2.5 else 0 for w in walls]
         cell_w, cell_h, ax, ay = tile, tile, tile / 2, tile * 3 / 8
     else:
-        factor = float(opts["--factor"])
+        # Default: 4 for a 1248 px wide sheet, scaled with the sheet size (AI tools deliver 1x or 2x).
+        width = Image.open(src).size[0]
+        factor = float(opts["--factor"]) if opts["--factor"] else 4.0 * width / 1248
         for name, rgb, m in objs:
             img = downscale(rgb, m, factor)
             ys, xs = np.where(img[..., 3] > 0)
