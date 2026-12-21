@@ -7,16 +7,18 @@
 			"frames": { "idle_front": 1, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "cast_front": 2, "hit_front": 2, "death_front": 3, "attack_back": 3, "cast_back": 2, "hit_back": 2, "death_back": 3 },
 			"hit_frames": { "attack": 1, "cast": 1 }, "idle_time": 0.5, "scale": 1.0, "foot": 64,
 			"grips": {
-				"idle_front": [[38, 47, 90, "front"]],
-				"walk_front": [[37, 48, 90, "front"], [41, 49, 90, "front"], [42, 47, 90, "front"], [41, 48, 90, "front"]],
+				"idle_front": [[39, 47, 90, "front"]],
+				"walk_front": [[37, 48, 75, "front"], [41, 49, 90, "front"], [42, 47, 90, "front"], [41, 48, 90, "front"]],
 				"attack_front": [[33, 21, -60, "back"], [30, 37, -135, "front"], [64, 51, 90, "front"]],
-				"cast_front": [[64, 34, -30, "front"], [67, 38, 0, "front"]],
+				"cast_front": [[39, 44, -30, "front"], [67, 38, 0, "front"]],
 				"hit_front": [[36, 44, 110, "front"], [38, 47, 90, "front"]],
 				"idle_back": [[58, 49, 90, "front"]],
 				"walk_back": [[61, 48, 90, "front"], [61, 48, 90, "front"], [61, 47, 90, "front"], [61, 48, 90, "front"]],
 				"attack_back": [[63, 17, -60, "back"], [69, 26, 0, "front"], [65, 50, 90, "front"]],
 				"cast_back": [[65, 31, -20, "front"], [72, 33, 0, "front"]],
-				"hit_back": [[64, 37, 60, "front"], [59, 47, 90, "front"]]
+				"hit_back": [[64, 37, 60, "front"], [59, 47, 90, "front"]],
+				"death_front": [[40, 41, 5, "front"], [44, 63, 35, "back"], [39, 62, 20, "back"]],
+				"death_back": [[64, 34, -60, "back"], [53, 60, 30, "back"], [56, 53, -70, "back"]]
 			} } },
 	{ "id": "ai_warrior_aron", "z": 0, "file": "res://assets/sprites/custom/ai_warrior_aron.png",
 		"note": "KI-Figur (Den), ersetzt alle Ebenen. Portrait: Stand-Pose. Kampf: battle_sheet, isometrisch, aus drei KI-Sheets (2026-12-21: Lauf v2 Variante A, Kampf vorne, Kampf hinten; Hieb jeweils Variante A, vorne ohne Erholungsbild, Rücken-Zauber ohne Bild 3 wegen Schwerthand), siehe tools/ai_sheet_import.py",
