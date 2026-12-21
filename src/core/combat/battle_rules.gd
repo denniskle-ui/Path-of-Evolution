@@ -2,21 +2,22 @@ class_name BattleRules
 extends RefCounted
 ## Conditions and target patterns for the 5 active slots (Gambit-like).
 ## Each slot: { skill, condition, value, target }. Order of slots = priority.
+## Labels: data/i18n keys "cond.<id>" and "target.<id>".
 
 const CONDITIONS: Array[Dictionary] = [
-	{"id": "always", "label": "Immer", "has_value": false, "default": 0},
-	{"id": "self_hp_below", "label": "Eigene LP < %", "has_value": true, "default": 50},
-	{"id": "self_hp_above", "label": "Eigene LP > %", "has_value": true, "default": 90},
-	{"id": "target_hp_below", "label": "Ziel-LP < %", "has_value": true, "default": 50},
-	{"id": "target_hp_above", "label": "Ziel-LP > %", "has_value": true, "default": 50},
-	{"id": "enemies_in_area", "label": "Gegner im Bereich ≥", "has_value": true, "default": 2},
+	{"id": "always", "has_value": false, "default": 0},
+	{"id": "self_hp_below", "has_value": true, "default": 50},
+	{"id": "self_hp_above", "has_value": true, "default": 90},
+	{"id": "target_hp_below", "has_value": true, "default": 50},
+	{"id": "target_hp_above", "has_value": true, "default": 50},
+	{"id": "enemies_in_area", "has_value": true, "default": 2},
 ]
 
 const TARGETS: Array[Dictionary] = [
-	{"id": "nearest", "label": "Nächster"},
-	{"id": "lowest_hp", "label": "Wenigste LP"},
-	{"id": "highest_hp", "label": "Meiste LP"},
-	{"id": "most_in_area", "label": "Meiste im Bereich"},
+	{"id": "nearest"},
+	{"id": "lowest_hp"},
+	{"id": "highest_hp"},
+	{"id": "most_in_area"},
 ]
 
 

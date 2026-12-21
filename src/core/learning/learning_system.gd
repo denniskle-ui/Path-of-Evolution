@@ -65,7 +65,7 @@ static func active_passives(c: CharacterData) -> Array:
 
 ## Applies one battle's usage counters. efficiency < 1 for offline hunts (later).
 ## usage = { "uses": { skill_id: n }, "crits": { weapon_type: n } }
-## Returns human readable messages (German, for the UI).
+## Returns UI messages as Loc.msg dictionaries (translated when shown).
 static func apply_usage(c: CharacterData, usage: Dictionary, efficiency: float = 1.0) -> Array:
 	var messages := []
 	var xp_per_use := float(DB.bal("learning/xp_per_use", 1))
@@ -98,7 +98,7 @@ static func _progress(c: CharacterData, skill_id: String, count: int, xp_per_use
 		state.xp += maxi(1, roundi(count * xp_per_use * efficiency))
 		var after := skill_level(c, skill_id)
 		if after > before:
-			messages.append("%s: %s erreicht Stufe %d" % [c.display_name, s.name, after])
+			messages.append(Loc.msg("msg.skill_level_up", {"name": c.display_name, "skill": Loc.name_of("skills", skill_id), "level": after}))
 	elif granted_skill_ids(c).has(skill_id):
 		var needed := int(s.get("learn", {}).get("count", 10))
 		state.progress = mini(needed, int(state.progress) + maxi(1, roundi(count * efficiency)))
@@ -108,8 +108,8 @@ static func _progress(c: CharacterData, skill_id: String, count: int, xp_per_use
 			if s.get("kind", "") == "passive" and not c.passives.has(skill_id):
 				c.passives.append(skill_id)
 			var lvl := skill_level(c, skill_id)
-			var suffix := " (erinnert sich an Stufe %d)" % lvl if lvl > 1 else ""
-			messages.append("%s hat %s gelernt!%s" % [c.display_name, s.name, suffix])
+			var suffix := Loc.t("msg.learned_remembers", {"level": lvl}) if lvl > 1 else ""
+			messages.append(Loc.msg("msg.learned", {"name": c.display_name, "skill": Loc.name_of("skills", skill_id), "suffix": suffix}))
 	return messages
 
 
@@ -151,13 +151,11 @@ static func fuse(c: CharacterData, recipe_id: String) -> String:
 	var result_state := c.skill_state(r.result)
 	result_state.learned = true
 	result_state.xp = int(result_state.xp) + gained
-	var names := []
-	for input_id in r.inputs:
-		names.append(skill_data(input_id).name)
-	return "%s + %s → %s (Stufe %d)" % [names[0], names[1], skill_data(r.result).name, skill_level(c, r.result)]
+	return Loc.t("msg.fused", {"a": Loc.name_of("skills", r.inputs[0]), "b": Loc.name_of("skills", r.inputs[1]),
+		"result": Loc.name_of("skills", r.result), "level": skill_level(c, r.result)})
 
 
-## Discovery hints: recipes where the character knows (or once knew) at least one input.
+## Discovery hints (i18n keys): recipes where the character knows (or once knew) at least one input.
 static func fusion_hints(c: CharacterData) -> Array:
 	var result := []
 	for r in DB.get_all("fusions"):
