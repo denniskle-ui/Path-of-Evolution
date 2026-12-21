@@ -4,10 +4,14 @@ extends RefCounted
 ## body + head (character body type) + hair (character) + outfit (active class, per body type)
 ## + weapon (equipped item). Layer ids and draw order (z) come from data/sprite_layers/.
 
+## AI figures (alt_sprites) are the default look; GameState turns this off from the
+## Settings tab to compare with the classic LPC layers.
+static var use_ai_sprites := true
+
 
 static func layers_for(c: CharacterData) -> Array:
 	var alt := alt_sprite(c)
-	if c.use_alt_sprite and alt != "":
+	if use_ai_sprites and alt != "":
 		return [alt]
 	var ids: Array = ["body_" + c.body, "head_" + c.body]
 	ids.append_array(c.hair)
@@ -27,7 +31,7 @@ static func sort_layers(ids: Array) -> Array:
 ## Same format as data/monsters "sprite"; empty when the character is drawn from layers.
 static func battle_sheet(c: CharacterData) -> Dictionary:
 	var alt := alt_sprite(c)
-	if not c.use_alt_sprite or alt == "":
+	if not use_ai_sprites or alt == "":
 		return {}
 	return DB.get_entry("sprite_layers", alt).get("battle_sheet", {})
 

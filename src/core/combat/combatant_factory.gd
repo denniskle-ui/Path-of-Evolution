@@ -52,8 +52,15 @@ static func from_character(c: CharacterData) -> Dictionary:
 	}
 
 
+## AI monster sheets ("sprite") are the default; when off, monsters use their optional
+## "classic_sprite" / "classic_layers" (OpenGameArt / LPC) or plain coloured squares.
+static var use_ai_monsters := true
+
+
 static func from_monster(monster_id: String, level: int) -> Dictionary:
 	var m: Dictionary = DB.get_entry("monsters", monster_id)
+	var layers: Array = m.get("layers", []) if use_ai_monsters else m.get("classic_layers", [])
+	var msprite: Dictionary = m.get("sprite", {}) if use_ai_monsters else m.get("classic_sprite", {})
 	var stats := StatCalculator.compute_stats(level, {}, m.get("stat_scaling", {}), 1, {}, float(m.get("hp_multiplier", 1.0)))
 	var slots := []
 	for skill_id in m.get("skills", []):
@@ -61,8 +68,9 @@ static func from_monster(monster_id: String, level: int) -> Dictionary:
 	return {
 		"name": "%s Lv%d" % [m.get("name", monster_id), level], "monster_id": monster_id, "level": level,
 		"label": String(m.get("name", "?")).substr(0, 1), "color": m.get("color", "#c04040"),
-		"sprite": Appearance.sort_layers(m.get("layers", [])), "msprite": m.get("sprite", {}),
+		"sprite": Appearance.sort_layers(layers), "msprite": msprite,
 		"element": m.get("element", "neutral"), "stats": stats, "hp": stats.hp, "max_hp": stats.hp,
 		"weapon_type": "", "crit_bonus": 0.0,
 		"basic": _attack_from(m.get("attack", {}), "Angriff"), "slots": slots,
+		"flying": bool(m.get("flying", false)),
 	}
