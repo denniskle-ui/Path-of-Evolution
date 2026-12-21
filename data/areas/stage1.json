@@ -20,9 +20,9 @@
 			"border": {"tiles": [["cliff_moss", 3], ["cliff_roots", 2]], "deco_chance": 0.8, "deco": [["oak", 3], ["birch", 2], ["tree_old", 2], ["tree_hole", 1], ["fern_large", 2], ["bush_blue", 1], ["rock_mossy", 1], ["rock_ivy", 1], ["stump_mossy", 1], ["log_mossy", 1], ["mushroom_giant", 1]]}
 		},
 		"encounters": [
-			{ "monsters": ["slime", "slime", "wolf"], "weight": 3 },
-			{ "monsters": ["wolf", "wolf", "goblin_archer"], "weight": 2 },
-			{ "monsters": ["slime", "goblin_archer", "goblin_archer"], "weight": 1 }
+			{ "monsters": ["mushroom", "mushroom", "slime"], "weight": 3 },
+			{ "monsters": ["spider", "slime", "mushroom"], "weight": 2 },
+			{ "monsters": ["spider", "spider", "wolf"], "weight": 1 }
 		]
 	},
 	{
@@ -46,8 +46,9 @@
 				"deco": [["pine_tall", 3], ["pine_small", 2], ["oak", 2], ["bush_large", 2], ["bush_berries", 1], ["boulder", 1], ["boulder_mossy", 1], ["rocks", 1], ["standing_stone", 1], ["tree_dead", 1], ["stump", 1]] }
 		},
 		"encounters": [
-			{ "monsters": ["goblin_archer", "goblin_archer", "wolf", "wolf"], "weight": 2 },
-			{ "monsters": ["slime", "slime", "slime", "goblin_archer"], "weight": 1 }
+			{ "monsters": ["goblin", "goblin", "wolf", "wolf"], "weight": 2 },
+			{ "monsters": ["goblin", "spider", "spider", "slime"], "weight": 2 },
+			{ "monsters": ["goblin", "goblin", "goblin_archer", "slime"], "weight": 1 }
 		]
 	},
 	{

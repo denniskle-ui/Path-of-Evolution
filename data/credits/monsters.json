@@ -1,22 +1,5 @@
 [
 	{
-		"id": "monsters/slime",
-		"used_as": [
-			"slime"
-		],
-		"authors": [
-			"Charles Sanchez (CharlesGabriel)",
-			"bluecarrot16"
-		],
-		"licenses": [
-			"CC-BY-SA 3.0",
-			"GPL 3.0"
-		],
-		"urls": [
-			"https://opengameart.org/content/lpc-monsters"
-		]
-	},
-	{
 		"id": "monsters/wolf",
 		"used_as": [
 			"wolf"

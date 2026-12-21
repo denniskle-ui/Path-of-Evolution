@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://btqr5vvrw3g77"
-path="res://.godot/imported/slime.png-96ce727a1363ab17682b714b148ee24f.ctex"
+uid="uid://b3tjpx7wjxekk"
+path="res://.godot/imported/ai_spider.png-5bae6f69b23f0a709e75b4684677a2b1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/monsters/slime.png"
-dest_files=["res://.godot/imported/slime.png-96ce727a1363ab17682b714b148ee24f.ctex"]
+source_file="res://assets/sprites/monsters/ai_spider.png"
+dest_files=["res://.godot/imported/ai_spider.png-5bae6f69b23f0a709e75b4684677a2b1.ctex"]
 
 [params]
 

@@ -2,8 +2,8 @@
 	{
 		"id": "slime",
 		"name": "Schleim",
-		"color": "#3fa7c9",
-		"sprite": { "sheet": "slime", "cell": [64, 64], "frames": { "idle": 6, "walk": 6, "attack": 8 }, "hit_frame": 5, "scale": 0.75, "foot": 46 },
+		"color": "#5cc45a",
+		"sprite": { "sheet": "ai_slime", "file": "res://assets/sprites/monsters/ai_slime.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": { "idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2 }, "hit_frames": { "attack": 1 }, "idle_time": 0.3, "scale": 1.0, "foot": 64 },
 		"element": "water",
 		"stat_scaling": { "str": 0.6, "int": 0.3, "dex": 0.5, "vit": 0.8, "agi": 0.4 },
 		"hp_multiplier": 0.8,
@@ -37,5 +37,44 @@
 		"xp": 6,
 		"class_xp": 5,
 		"loot": [ { "item": "crooked_bow", "chance": 0.08 }, { "item": "normal_bow", "chance": 0.05 } ]
+	},
+	{
+		"id": "goblin",
+		"name": "Goblin",
+		"color": "#7a9a2a",
+		"sprite": { "sheet": "ai_goblin", "file": "res://assets/sprites/monsters/ai_goblin.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": { "idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2 }, "hit_frames": { "attack": 1 }, "idle_time": 0.3, "scale": 1.0, "foot": 64 },
+		"element": "earth",
+		"stat_scaling": { "str": 0.8, "int": 0.2, "dex": 0.6, "vit": 0.7, "agi": 0.6 },
+		"hp_multiplier": 0.9,
+		"attack": { "name": "Keulenhieb", "stat": "str", "power": 1.1, "range": [1, 1], "damage_type": "physical", "element": "physical" },
+		"xp": 6,
+		"class_xp": 5,
+		"loot": [ { "item": "old_sword", "chance": 0.08 } ]
+	},
+	{
+		"id": "spider",
+		"name": "Spinne",
+		"color": "#9a6a3a",
+		"sprite": { "sheet": "ai_spider", "file": "res://assets/sprites/monsters/ai_spider.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": { "idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2 }, "hit_frames": { "attack": 1 }, "idle_time": 0.3, "scale": 1.0, "foot": 64 },
+		"element": "earth",
+		"stat_scaling": { "str": 0.6, "int": 0.2, "dex": 0.7, "vit": 0.5, "agi": 0.9 },
+		"hp_multiplier": 0.6,
+		"attack": { "name": "Biss", "stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical" },
+		"xp": 4,
+		"class_xp": 3,
+		"loot": [ { "item": "crooked_bow", "chance": 0.08 } ]
+	},
+	{
+		"id": "mushroom",
+		"name": "Pilzling",
+		"color": "#d0443a",
+		"sprite": { "sheet": "ai_mushroom", "file": "res://assets/sprites/monsters/ai_mushroom.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": { "idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2 }, "hit_frames": { "attack": 1 }, "idle_time": 0.3, "scale": 1.0, "foot": 64 },
+		"element": "earth",
+		"stat_scaling": { "str": 0.6, "int": 0.4, "dex": 0.4, "vit": 0.9, "agi": 0.3 },
+		"hp_multiplier": 0.9,
+		"attack": { "name": "Kopfnuss", "stat": "str", "power": 0.9, "range": [1, 1], "damage_type": "physical", "element": "earth" },
+		"xp": 3,
+		"class_xp": 3,
+		"loot": [ { "item": "burnt_wand", "chance": 0.08 } ]
 	}
 ]
