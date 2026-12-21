@@ -104,14 +104,6 @@ func _build_character(c: CharacterData) -> void:
 	title.add_theme_color_override("font_color", Color("#ffd75e"))
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(title)
-	if Appearance.alt_sprite(c) != "":
-		var alt := CheckBox.new()
-		alt.text = Loc.t("ui.team.ai_sprite")
-		alt.tooltip_text = Loc.t("ui.team.ai_sprite_tooltip")
-		alt.button_pressed = c.use_alt_sprite
-		alt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		alt.toggled.connect(func(on): GameState.set_alt_sprite(c, on))
-		head.add_child(alt)
 
 	var row := _row()
 	_small(row, Loc.t("ui.team.class"))

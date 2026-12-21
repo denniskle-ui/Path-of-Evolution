@@ -134,6 +134,26 @@ func _check_combat() -> void:
 			wins += 1
 	print("Level-1 team vs 3 level-1 monsters: %d/20 wins" % wins)
 	_check(wins >= 10, "fresh team wins most starter fights (%d/20)" % wins)
+	_check_flying()
+	CombatantFactory.use_ai_monsters = false
+	_check(CombatantFactory.from_monster("slime", 1).msprite.get("sheet", "") == "slime", "classic monster look when AI monsters are off")
+	CombatantFactory.use_ai_monsters = true
+	_check(CombatantFactory.from_monster("slime", 1).msprite.get("sheet", "") == "ai_slime", "AI monster look by default")
+
+
+## Monsters with "flying" pass over other units when moving; walkers are blocked.
+func _check_flying() -> void:
+	for flying in [false, true]:
+		var sim := CombatSimulator.new()
+		sim._log = BattleLog.new()
+		sim._w = 8
+		sim._h = 1
+		var mover := {"uid": 0, "pos": Vector2i(0, 0), "alive": true, "stats": {"move": 3}, "flying": flying}
+		var blocker := {"uid": 1, "pos": Vector2i(1, 0), "alive": true}
+		sim._units = [mover, blocker]
+		sim._move_into_range(mover, Vector2i(6, 0), 1, 1)
+		var want := Vector2i(3, 0) if flying else Vector2i(0, 0)
+		_check(mover.pos == want, "flying=%s: unit moves to %s (got %s)" % [flying, want, mover.pos])
 
 
 func _check_stats() -> void:

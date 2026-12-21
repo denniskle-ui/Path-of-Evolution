@@ -80,6 +80,24 @@ func _make_settings() -> Control:
 	note.add_theme_font_size_override("font_size", 7)
 	note.add_theme_color_override("font_color", Color(0.75, 0.75, 0.75))
 	box.add_child(note)
+	# Graphics switches for testing: AI sprites are the default, off shows the classic figures.
+	var chars := CheckBox.new()
+	chars.text = Loc.t("ui.settings.ai_characters")
+	chars.button_pressed = Appearance.use_ai_sprites
+	box.add_child(chars)
+	var mons := CheckBox.new()
+	mons.text = Loc.t("ui.settings.ai_monsters")
+	mons.button_pressed = CombatantFactory.use_ai_monsters
+	box.add_child(mons)
+	var apply := func(_on): GameState.set_ai_sprites(chars.button_pressed, mons.button_pressed)
+	chars.toggled.connect(apply)
+	mons.toggled.connect(apply)
+	var gfx_note := Label.new()
+	gfx_note.text = Loc.t("ui.settings.ai_note")
+	gfx_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	gfx_note.add_theme_font_size_override("font_size", 7)
+	gfx_note.add_theme_color_override("font_color", Color(0.75, 0.75, 0.75))
+	box.add_child(gfx_note)
 	return box
 
 

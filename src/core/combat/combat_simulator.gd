@@ -178,7 +178,8 @@ static func _band_error(d: int, lo: int, hi: int) -> int:
 	return 0
 
 
-## Breadth-first search over tiles reachable within `move` steps (units block),
+## Breadth-first search over tiles reachable within `move` steps (units block; units with
+## "flying" in data/monsters pass over them but must end on a free tile),
 ## then picks the tile closest to the wanted range band; ties: shorter path, then
 ## same row as the target (looks tidier), then search order (deterministic).
 func _move_into_range(u: Dictionary, target: Vector2i, lo: int, hi: int) -> void:
@@ -196,10 +197,15 @@ func _move_into_range(u: Dictionary, target: Vector2i, lo: int, hi: int) -> void
 			continue
 		for dir in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
 			var n: Vector2i = p + dir
-			if dist.has(n) or n.x < 0 or n.y < 0 or n.x >= _w or n.y >= _h or _occupied(n):
+			if dist.has(n) or n.x < 0 or n.y < 0 or n.x >= _w or n.y >= _h:
+				continue
+			var blocked := _occupied(n)
+			if blocked and not u.get("flying", false):
 				continue
 			dist[n] = int(dist[p]) + 1
 			queue.append(n)
+			if blocked:
+				continue  # flying units pass over units (later also obstacles) but can't stop there
 			var key := Vector3i(_band_error(BattleRules.distance(n, target), lo, hi), dist[n], absi(n.y - target.y))
 			if key < best_key:
 				best_key = key
