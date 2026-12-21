@@ -15,6 +15,21 @@
 		"name": "Steinhügel",
 		"level_range": [4, 8],
 		"element": "earth",
+		"terrain": {
+			"_info": "Kampfkarte (nur Optik, Kampflogik unverändert). Gewichte [name, gewicht]. Tiles/Deko aus KI-Sheets via tools/ai_tiles_import.py.",
+			"tiles": { "file": "res://assets/terrain/stone_hills_tiles.png", "cell": [32, 32], "anchor": [16, 12], "columns": 8,
+				"items": { "grass": 0, "grass_flowers": 1, "grass_pebbles": 2, "grass_tall": 3, "grass_dry": 4, "grass_clover": 5, "dirt": 6, "dirt_path": 7, "dirt_stones": 8, "dirt_mud": 9, "stone_rough": 10, "stone_slabs": 11, "stone_cracked": 12, "stone_mossy": 13, "gravel": 14, "stone_puddle": 15, "water": 16, "cliff_grass": [17, 3], "cliff_stone": [18, 3] } },
+			"deco": { "file": "res://assets/terrain/stone_hills_deco.png", "cell": [64, 64], "anchor": [32, 60], "columns": 8,
+				"items": { "bush_small": 0, "bush_large": 1, "bush_berries": 2, "fern": 3, "grass_clump": 4, "flowers": 5, "pine_small": 6, "pine_tall": 7, "oak": 8, "tree_dead": 9, "stump": 10, "log": 11, "rock_small": 12, "boulder": 13, "boulder_mossy": 14, "rocks": 15, "standing_stone": 16, "crystal_rock": 17, "signpost": 18, "fence": 19, "barrel": 20, "crate": 21, "campfire": 22, "pillar": 23 } },
+			"ground": [["grass", 8], ["grass_clover", 2], ["grass_pebbles", 2], ["grass_flowers", 1], ["grass_dry", 1]],
+			"patches": [
+				{ "tiles": [["stone_rough", 3], ["stone_cracked", 2], ["stone_mossy", 2], ["gravel", 1], ["stone_slabs", 1]], "count": [1, 2], "size": [3, 7] },
+				{ "tiles": [["dirt", 3], ["dirt_stones", 2], ["dirt_path", 1]], "count": [1, 2], "size": [3, 6] }
+			],
+			"ground_deco": { "chance": 0.1, "items": [["flowers", 2], ["grass_clump", 2], ["fern", 1], ["rock_small", 1]] },
+			"border": { "tiles": [["cliff_grass", 3], ["cliff_stone", 1]], "deco_chance": 0.75,
+				"deco": [["pine_tall", 3], ["pine_small", 2], ["oak", 2], ["bush_large", 2], ["bush_berries", 1], ["boulder", 1], ["boulder_mossy", 1], ["rocks", 1], ["standing_stone", 1], ["tree_dead", 1], ["stump", 1]] }
+		},
 		"encounters": [
 			{ "monsters": ["goblin_archer", "goblin_archer", "wolf", "wolf"], "weight": 2 },
 			{ "monsters": ["slime", "slime", "slime", "goblin_archer"], "weight": 1 }

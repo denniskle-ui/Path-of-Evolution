@@ -84,6 +84,7 @@ func _start_battle() -> void:
 	var battle_log: BattleLog = result.log
 	_events = battle_log.events
 	_messages = result.messages
+	_view.area_id = GameState.area_id
 	_view.setup(_events[0])
 	_idx = 1
 	_pause = 0.3
@@ -159,6 +160,7 @@ func _run_instant() -> void:
 		for m in r.messages:
 			if not (m.begins_with("Sieg") or m.begins_with("+") or m.begins_with("Niederlage") or m.begins_with("Unentschieden")):
 				notable.append(m)
+	_view.area_id = GameState.area_id
 	_view.setup(last.events[0])
 	_view.skip_fx = true
 	for e in last.events:

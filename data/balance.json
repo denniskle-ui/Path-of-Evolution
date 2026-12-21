@@ -62,5 +62,10 @@
 		"_info": "Start-Inventar (Item-ID: Anzahl). Die Start-Waffen der Charaktere müssen hier enthalten sein.",
 		"inventory": { "old_sword": 1, "burnt_wand": 1, "normal_bow": 1 },
 		"start_area": "green_forest"
+	},
+
+	"view": {
+		"_info": "Darstellung im Kampf. outline = einheitliche Umrandung aller Figuren (KI und LPC), width in Spielpixeln (0 = aus), diagonal = auch Ecken füllen (dickerer, runderer Rand).",
+		"outline": { "color": "#000000", "alpha": 1.0, "width": 1, "diagonal": false }
 	}
 }

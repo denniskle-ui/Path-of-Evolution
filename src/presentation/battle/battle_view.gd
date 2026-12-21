@@ -9,10 +9,13 @@ extends Control
 ## only this view projects it (see _iso). Units are drawn back to front by x + y.
 
 ## Diamond tile size on screen (2:1).
-const TILE_W := 28
-const TILE_H := 14
-## Space above the top tile for the tallest sprites.
-const HEADROOM := 52
+const TILE_W := 32
+const TILE_H := 16
+## Space above the back border row for trees and the tallest sprites.
+const HEADROOM := 56
+## The map keeps one extra row of cells behind the grid (x = -1 and y = -1) for scenery:
+## raised border blocks with trees and rocks. Not part of the combat grid.
+const RING := 1
 ## Units are laid out in a virtual 24px box whose bottom (minus 3px) sits on the tile centre.
 const UNIT_BOX := 24
 const TEAM_COLORS := {"a": Color("#7fb2ff"), "b": Color("#ff7f7f")}
@@ -38,6 +41,13 @@ var _floaters: Array = []
 var _screen_shake_until := 0.0
 var _screen_shake_amp := 0.0
 var _draw_offset := Vector2.ZERO
+## Area whose "terrain" (data/areas) is drawn; set before setup(). Without terrain: plain diamonds.
+var area_id := ""
+var _terrain: Dictionary = {}
+var _ground: Dictionary = {}  # Vector2i -> tile name
+var _ground_deco: Array = []  # [Vector2i, deco name]
+var _border: Array = []  # [Vector2i, tile name, deco name or ""], back to front
+var _outline: Dictionary = {}
 
 
 func _ready() -> void:
@@ -45,7 +55,8 @@ func _ready() -> void:
 
 
 func _map_size() -> Vector2:
-	return Vector2((grid_w + grid_h) * TILE_W / 2.0, HEADROOM + (grid_w + grid_h) * TILE_H / 2.0 + 4)
+	var n := grid_w + grid_h + 2 * RING
+	return Vector2(n * TILE_W / 2.0, HEADROOM + n * TILE_H / 2.0 + 12)
 
 
 func setup(start_event: Dictionary) -> void:
@@ -65,7 +76,106 @@ func setup(start_event: Dictionary) -> void:
 	_floaters.clear()
 	_highlight = []
 	actor_uid = -1
+	_outline = DB.bal("view/outline", {})
+	_build_terrain()
 	queue_redraw()
+
+
+# --- Terrain ----------------------------------------------------------------------
+
+## Rolls a fresh map look for the area: weighted ground tiles, a few patches (stone, dirt),
+## low decoration on some ground tiles and the raised scenery border behind the grid.
+func _build_terrain() -> void:
+	_terrain = DB.get_entry("areas", area_id).get("terrain", {}) if area_id != "" else {}
+	_ground.clear()
+	_ground_deco.clear()
+	_border.clear()
+	if _terrain.is_empty():
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	for y in grid_h:
+		for x in grid_w:
+			_ground[Vector2i(x, y)] = _pick(rng, _terrain.get("ground", [["grass", 1]]))
+	for patch in _terrain.get("patches", []):
+		for i in rng.randi_range(int(patch.count[0]), int(patch.count[1])):
+			var cell := Vector2i(rng.randi_range(0, grid_w - 1), rng.randi_range(0, grid_h - 1))
+			for j in rng.randi_range(int(patch.size[0]), int(patch.size[1])):
+				_ground[cell] = _pick(rng, patch.tiles)
+				var step: Vector2i = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)][rng.randi() % 4]
+				cell = (cell + step).clamp(Vector2i.ZERO, Vector2i(grid_w - 1, grid_h - 1))
+	var gd: Dictionary = _terrain.get("ground_deco", {})
+	for cell in _ground:
+		if rng.randf() < float(gd.get("chance", 0)):
+			_ground_deco.append([cell, _pick(rng, gd.items)])
+	var border: Dictionary = _terrain.get("border", {})
+	if not border.is_empty():
+		var cells: Array = []
+		for y in range(-1, grid_h):
+			cells.append(Vector2i(-1, y))
+		for x in range(0, grid_w):
+			cells.append(Vector2i(x, -1))
+		cells.sort_custom(func(a, b): return a.x + a.y < b.x + b.y)
+		for cell in cells:
+			var deco := _pick(rng, border.deco) if rng.randf() < float(border.get("deco_chance", 0)) else ""
+			_border.append([cell, _pick(rng, border.tiles), deco])
+
+
+static func _pick(rng: RandomNumberGenerator, weighted: Array) -> String:
+	var total := 0.0
+	for w in weighted:
+		total += float(w[1])
+	var r := rng.randf() * total
+	for w in weighted:
+		r -= float(w[1])
+		if r <= 0.0:
+			return w[0]
+	return weighted[-1][0]
+
+
+var _terrain_tex := {}
+
+
+func _sheet_item(sheet: Dictionary, name: String) -> Array:
+	# Returns [texture, source rect, anchor, lift] for an item of a terrain sheet, or [] if unknown.
+	var item: Variant = sheet.get("items", {}).get(name)
+	if item == null:
+		return []
+	var index := int(item[0]) if item is Array else int(item)
+	var lift := int(item[1]) if item is Array else 0
+	var path: String = sheet.file
+	if not _terrain_tex.has(path):
+		_terrain_tex[path] = load(path) if ResourceLoader.exists(path) else null
+	if _terrain_tex[path] == null:
+		return []
+	var cell := Vector2(float(sheet.cell[0]), float(sheet.cell[1]))
+	var cols := int(sheet.get("columns", 8))
+	var src := Rect2(Vector2(index % cols, index / cols) * cell, cell)
+	return [_terrain_tex[path], src, Vector2(float(sheet.anchor[0]), float(sheet.anchor[1])), lift]
+
+
+## Draws a terrain sheet item with its anchor on the given point (tile centre or deco base).
+func _draw_item(sheet: Dictionary, name: String, at: Vector2, lift_extra: int = 0) -> int:
+	var it := _sheet_item(sheet, name)
+	if it.is_empty():
+		return 0
+	var lift: int = it[3] + lift_extra
+	draw_texture_rect_region(it[0], Rect2(at - it[2] - Vector2(0, lift), it[1].size), it[1])
+	return it[3]
+
+
+func _draw_terrain() -> void:
+	for b in _border:
+		var lift := _draw_item(_terrain.tiles, b[1], _iso(Vector2(b[0])))
+		if b[2] != "":
+			_draw_item(_terrain.deco, b[2], _iso(Vector2(b[0])) + Vector2(0, 3), lift)
+	var cells := _ground.keys()
+	cells.sort_custom(func(a, b): return a.x + a.y < b.x + b.y)
+	for cell in cells:
+		_draw_item(_terrain.tiles, _ground[cell], _iso(Vector2(cell)))
+	for d in _ground_deco:
+		# Low decoration sits on the back corner so it does not cover the unit's feet.
+		_draw_item(_terrain.deco, d[1], _iso(Vector2(d[0])) + Vector2(0, -3))
 
 
 # --- Events ---------------------------------------------------------------------
@@ -223,7 +333,8 @@ func _process(delta: float) -> void:
 
 ## Screen position of a tile's centre (fractional tiles allowed, for movement).
 func _iso(p: Vector2) -> Vector2:
-	return Vector2(grid_h * TILE_W / 2.0 + (p.x - p.y) * TILE_W / 2.0, HEADROOM + TILE_H / 2.0 + (p.x + p.y) * TILE_H / 2.0)
+	return Vector2((grid_h + RING) * TILE_W / 2.0 + (p.x - p.y) * TILE_W / 2.0,
+		HEADROOM + TILE_H / 2.0 + (p.x + p.y + 2 * RING) * TILE_H / 2.0)
 
 
 func _tile_center(p: Vector2) -> Vector2:
@@ -247,17 +358,10 @@ func _draw() -> void:
 		offset = Vector2(sin(_clock * 90.0), cos(_clock * 70.0)) * _screen_shake_amp
 	_draw_offset = offset
 	draw_set_transform(offset)
-	# Ground slab: darker sides under the two front edges give the map some depth.
-	var depth := Vector2(0, 5)
-	var left := _iso(Vector2(-0.5, grid_h - 0.5))
-	var front := _iso(Vector2(grid_w - 0.5, grid_h - 0.5))
-	var right := _iso(Vector2(grid_w - 0.5, -0.5))
-	draw_colored_polygon(PackedVector2Array([left, front, front + depth, left + depth]), Color("#2c4a2a"))
-	draw_colored_polygon(PackedVector2Array([front, right, right + depth, front + depth]), Color("#233d22"))
-	for y in grid_h:
-		for x in grid_w:
-			var c := Color("#3d6b3a") if (x + y) % 2 == 0 else Color("#447541")
-			draw_colored_polygon(_diamond(Vector2(x, y)), c)
+	if not _terrain.is_empty():
+		_draw_terrain()
+	else:
+		_draw_plain_ground()
 	if _clock < _highlight_until:
 		var pulse := 0.75 + 0.25 * sin(_clock * 20.0)
 		var col := _highlight_color
@@ -287,6 +391,20 @@ func _draw() -> void:
 		draw_string_outline(font, p, f.text, HORIZONTAL_ALIGNMENT_CENTER, 120, size, 3, Color(0, 0, 0, 0.8 * col.a))
 		draw_string(font, p, f.text, HORIZONTAL_ALIGNMENT_CENTER, 120, size, col)
 	draw_set_transform(Vector2.ZERO)
+
+
+## Ground without terrain data: a plain green slab with a checker pattern.
+func _draw_plain_ground() -> void:
+	var depth := Vector2(0, 5)
+	var left := _iso(Vector2(-0.5, grid_h - 0.5))
+	var front := _iso(Vector2(grid_w - 0.5, grid_h - 0.5))
+	var right := _iso(Vector2(grid_w - 0.5, -0.5))
+	draw_colored_polygon(PackedVector2Array([left, front, front + depth, left + depth]), Color("#2c4a2a"))
+	draw_colored_polygon(PackedVector2Array([front, right, right + depth, front + depth]), Color("#233d22"))
+	for y in grid_h:
+		for x in grid_w:
+			var c := Color("#3d6b3a") if (x + y) % 2 == 0 else Color("#447541")
+			draw_colored_polygon(_diamond(Vector2(x, y)), c)
 
 
 func _unit_order(a: int, b: int) -> bool:
@@ -329,11 +447,15 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 		var dest := Rect2(center.x - 32 * SPRITE_SCALE + shake.x, tile.end.y - 3 - 64 * SPRITE_SCALE, 64 * SPRITE_SCALE, 64 * SPRITE_SCALE)
 		if anim_running and LayeredSprite.ANIM_FRAMES.has(u.anim):
 			var frame := mini(int(anim_age / FRAME_TIME), frames - 1)
+			for o in _outline_offsets():
+				LayeredSprite.draw_layers_anim(self, u.sprite, Rect2(dest.position + o, dest.size), u.dir, u.anim, frame, _outline_color(modulate))
 			LayeredSprite.draw_layers_anim(self, u.sprite, dest, u.dir, u.anim, frame, modulate)
 		else:
 			var walk_frame := 0
 			if _clock - u.move_t0 < MOVE_TIME:
 				walk_frame = 1 + int((_clock - u.move_t0) / MOVE_TIME * 8.0) % 8
+			for o in _outline_offsets():
+				LayeredSprite.draw_layers(self, u.sprite, Rect2(dest.position + o, dest.size), u.dir, walk_frame, Rect2(0, 0, 64, 64), _outline_color(modulate))
 			LayeredSprite.draw_layers(self, u.sprite, dest, u.dir, walk_frame, Rect2(0, 0, 64, 64), modulate)
 	if u.alive:
 		var frac := clampf(float(u.hp) / u.max_hp, 0, 1)
@@ -381,10 +503,34 @@ func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: 
 		# Mirror around the sprite's centre line.
 		var cx := dest.get_center().x
 		draw_set_transform(_draw_offset + Vector2(2.0 * cx, 0), 0, Vector2(-1, 1))
-		draw_texture_rect_region(tex, dest, src, modulate)
+		_draw_outlined(tex, dest, src, modulate)
 		draw_set_transform(_draw_offset)
 	else:
-		draw_texture_rect_region(tex, dest, src, modulate)
+		_draw_outlined(tex, dest, src, modulate)
+
+
+## Unit outline (data/balance.json view/outline): the sprite's silhouette drawn in the outline colour
+## at 1..width pixel offsets before the sprite itself. Same look for AI sheets, LPC figures, monsters.
+func _outline_offsets() -> Array:
+	var w := int(_outline.get("width", 0))
+	var out: Array = []
+	for r in range(1, w + 1):
+		out.append_array([Vector2(r, 0), Vector2(-r, 0), Vector2(0, r), Vector2(0, -r)])
+		if _outline.get("diagonal", false):
+			out.append_array([Vector2(r, r), Vector2(-r, r), Vector2(r, -r), Vector2(-r, -r)])
+	return out
+
+
+func _outline_color(modulate: Color) -> Color:
+	var c := Color(_outline.get("color", "#000000"))
+	c.a = float(_outline.get("alpha", 1.0)) * clampf(modulate.a, 0.0, 1.0)
+	return c
+
+
+func _draw_outlined(tex: Texture2D, dest: Rect2, src: Rect2, modulate: Color) -> void:
+	for o in _outline_offsets():
+		draw_texture_rect_region(tex, Rect2(dest.position + o, dest.size), src, _outline_color(modulate))
+	draw_texture_rect_region(tex, dest, src, modulate)
 
 
 var _monster_tex := {}
