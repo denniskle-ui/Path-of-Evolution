@@ -65,4 +65,5 @@ static func from_monster(monster_id: String, level: int) -> Dictionary:
 		"element": m.get("element", "neutral"), "stats": stats, "hp": stats.hp, "max_hp": stats.hp,
 		"weapon_type": "", "crit_bonus": 0.0,
 		"basic": _attack_from(m.get("attack", {}), "Angriff"), "slots": slots,
+		"flying": bool(m.get("flying", false)),
 	}

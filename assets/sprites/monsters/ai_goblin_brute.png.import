@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bcstbb2u3ulka"
-path="res://.godot/imported/wolf.png-10aba56ea0e9275f372839c6e47fd0ac.ctex"
+uid="uid://bv1gbwjqxywnv"
+path="res://.godot/imported/ai_goblin_brute.png-b087ea5129231a81a1ff9e918dda8305.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/monsters/wolf.png"
-dest_files=["res://.godot/imported/wolf.png-10aba56ea0e9275f372839c6e47fd0ac.ctex"]
+source_file="res://assets/sprites/monsters/ai_goblin_brute.png"
+dest_files=["res://.godot/imported/ai_goblin_brute.png-b087ea5129231a81a1ff9e918dda8305.ctex"]
 
 [params]
 

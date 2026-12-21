@@ -500,6 +500,10 @@ func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: 
 	var size := cell * scale
 	var foot := float(ms.get("foot", cell.y)) * scale
 	var dest := Rect2(tile.get_center().x - size.x / 2 + shake.x, tile.end.y - 3 - foot, size.x, size.y)
+	var hover := float(ms.get("hover", 0))
+	if hover > 0 and u.alive:
+		# Flying monsters float above their shadow with a slow bob.
+		dest.position.y -= hover + roundf(sin(_clock * 4.0 + float(u.pos.x)) * 1.5)
 	if not u.alive and not has_death:
 		var k := clampf(anim_age / 0.35, 0, 1)
 		dest = Rect2(dest.position.x - 2 * k, dest.end.y - dest.size.y * (1 - 0.6 * k), dest.size.x + 4 * k, dest.size.y * (1 - 0.6 * k))
