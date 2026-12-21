@@ -42,7 +42,9 @@ func _ready() -> void:
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(row)
 	_view = BattleView.new()
-	_view.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_view.size_flags_stretch_ratio = 2.4
 	row.add_child(_view)
 	_log = RichTextLabel.new()
 	_log.size_flags_horizontal = Control.SIZE_EXPAND_FILL

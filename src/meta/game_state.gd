@@ -144,7 +144,7 @@ func run_battle() -> Dictionary:
 	var team_a := []
 	for c in roster:
 		team_a.append(CombatantFactory.from_character(c))
-	var battle_log := CombatSimulator.new().simulate(team_a, team_b, seed_value)
+	var battle_log := CombatSimulator.new().simulate(team_a, team_b, seed_value, area_id)
 	var messages := _apply_results(battle_log, rng)
 	save_game()
 	changed.emit()

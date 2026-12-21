@@ -4,19 +4,29 @@
 		"level_range": [1, 3],
 		"element": "wind",
 		"terrain": {
-			"_info": "Kampfkarte (nur Optik, Kampflogik unverändert). Gewichte [name, gewicht]. Tiles/Deko aus KI-Sheets via tools/ai_tiles_import.py.",
+			"_info": "Kampfkarte, jeder Kampf neu gewürfelt (BattleMap). grid = Größe [Breite, Tiefe]. path = garantierter Weg von Start zu Start (nie blockiert). obstacles = sperrige Objekte, die den Weg versperren (Fliegende fliegen drüber): count = Anzahl, free_columns = freie Startspalten je Seite; nie direkt nebeneinander, alle freien Felder bleiben erreichbar. ground_deco = kleine Objekte ohne Wirkung (path_factor = seltener auf dem Weg). Deko-Items: Zahl = Index im Sheet, {index, scale} = verkleinerte Variante. Alle Objekte werden zufällig gespiegelt.",
+			"grid": [14, 10],
 			"tiles": { "file": "res://assets/terrain/green_forest_tiles.png", "cell": [32, 32], "anchor": [16, 12], "columns": 8,
 				"items": { "grass_dark": 0, "grass_leaves": 1, "moss": 2, "moss_mushrooms": 3, "roots": 4, "leaf_litter": 5, "soil": 6, "path": 7, "soil_twigs": 8, "mud": 9, "soil_ferns": 10, "cobble_mossy": 11, "slabs_old": 12, "stream": 13, "stream_stones": 14, "swamp": 15, "lilypads": 16, "cliff_moss": 17, "cliff_roots": 18, "planks": 19, "fairy_ring": 20, "grass_fog": 21 } },
 			"deco": { "file": "res://assets/terrain/green_forest_deco.png", "cell": [64, 64], "anchor": [32, 60], "columns": 8,
-				"items": { "fern": 0, "fern_large": 1, "bush_blue": 2, "mushrooms": 3, "mushroom_giant": 4, "vines": 5, "oak": 6, "birch": 7, "tree_old": 8, "tree_hole": 9, "stump_mossy": 10, "log_mossy": 11, "rock_mossy": 12, "rock_ivy": 13, "beehive": 14, "web": 15, "pond": 16, "flowers_glow": 17, "tent": 18, "lantern": 19, "shrine": 20, "axe_stump": 21, "firewood": 22, "chest": 23 } },
-			"ground": [["grass_dark", 8], ["grass_leaves", 3], ["leaf_litter", 2], ["moss", 2], ["moss_mushrooms", 1]],
+				"items": { "fern": 0, "fern_large": 1, "bush_blue": 2, "mushrooms": 3, "mushroom_giant": 4, "vines": 5, "oak": 6, "birch": 7, "tree_old": 8, "tree_hole": 9, "stump_mossy": 10, "log_mossy": 11, "rock_mossy": 12, "rock_ivy": 13, "beehive": 14, "web": 15, "pond": 16, "flowers_glow": 17, "tent": 18, "lantern": 19, "shrine": 20, "axe_stump": 21, "firewood": 22, "chest": 23,
+					"fern_small": {"index": 0, "scale": 0.6}, "fern_large_small": {"index": 1, "scale": 0.55}, "bush_blue_small": {"index": 2, "scale": 0.6},
+					"mushrooms_small": {"index": 3, "scale": 0.5}, "flowers_glow_small": {"index": 17, "scale": 0.6}, "rock_mossy_small": {"index": 12, "scale": 0.45},
+					"stump_mossy_small": {"index": 10, "scale": 0.7} } },
+			"ground": [["grass_dark", 8], ["grass_leaves", 3], ["moss", 2], ["moss_mushrooms", 1]],
 			"patches": [
-				{"tiles": [["soil", 3], ["path", 2], ["soil_twigs", 2], ["roots", 1]], "count": [1, 2], "size": [3, 6]},
+				{"tiles": [["moss", 2], ["moss_mushrooms", 1], ["grass_fog", 1]], "count": [2, 3], "size": [3, 6]},
+				{"tiles": [["grass_leaves", 3], ["leaf_litter", 1], ["soil_ferns", 1]], "count": [1, 2], "size": [2, 4]},
 				{"tiles": [["cobble_mossy", 3], ["slabs_old", 2]], "count": [0, 1], "size": [3, 5]},
-				{"tiles": [["moss", 2], ["moss_mushrooms", 1], ["grass_fog", 1]], "count": [1, 2], "size": [2, 4]}
+				{"tiles": [["mud", 1]], "count": [0, 1], "size": [2, 3]},
+				{"tiles": [["fairy_ring", 1]], "count": [0, 1], "size": [1, 1]}
 			],
-			"ground_deco": {"chance": 0.08, "items": [["mushrooms", 2], ["fern", 2], ["flowers_glow", 1]]},
-			"border": {"tiles": [["cliff_moss", 3], ["cliff_roots", 2]], "deco_chance": 0.8, "deco": [["oak", 3], ["birch", 2], ["tree_old", 2], ["tree_hole", 1], ["fern_large", 2], ["bush_blue", 1], ["rock_mossy", 1], ["rock_ivy", 1], ["stump_mossy", 1], ["log_mossy", 1], ["mushroom_giant", 1]]}
+			"path": {"tiles": [["soil", 4], ["soil_twigs", 2], ["roots", 1]], "wiggle": 0.35},
+			"obstacles": {"count": [3, 5], "free_columns": 2,
+				"items": [["oak", 3], ["tree_old", 2], ["birch", 2], ["tree_hole", 1], ["log_mossy", 2], ["stump_mossy", 1], ["rock_mossy", 1], ["rock_ivy", 1]]},
+			"ground_deco": {"chance": 0.2, "path_factor": 0.2,
+				"items": [["fern_small", 4], ["fern", 1], ["fern_large_small", 1], ["mushrooms_small", 2], ["flowers_glow_small", 1], ["bush_blue_small", 1], ["rock_mossy_small", 1]]},
+			"border": {"tiles": [["cliff_moss", 3], ["cliff_roots", 2]], "deco_chance": 0.8, "deco": [["oak", 3], ["birch", 2], ["tree_old", 2], ["tree_hole", 1], ["fern_large", 2], ["bush_blue", 1], ["rock_mossy", 1], ["rock_ivy", 1], ["stump_mossy", 1], ["log_mossy", 1]]}
 		},
 		"encounters": [
 			{ "monsters": ["mushroom", "mushroom", "slime"], "weight": 3 },

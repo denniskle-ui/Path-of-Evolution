@@ -45,13 +45,20 @@ var _draw_offset := Vector2.ZERO
 var area_id := ""
 var _terrain: Dictionary = {}
 var _ground: Dictionary = {}  # Vector2i -> tile name
-var _ground_deco: Array = []  # [Vector2i, deco name]
-var _border: Array = []  # [Vector2i, tile name, deco name or ""], back to front
+var _ground_deco: Array = []  # [Vector2i, deco name, flip]
+var _border: Array = []  # [Vector2i, tile name, deco name or "", flip], back to front
+var _obstacles: Dictionary = {}  # Vector2i -> [deco name, flip]
+## Camera: top-left of the visible part of the map (map pixels). Follows the acting unit;
+## dragging pans by hand and pauses the follow for a moment.
+var _cam := Vector2.ZERO
+var _cam_manual_until := -1.0
 var _outline: Dictionary = {}
 
 
 func _ready() -> void:
-	custom_minimum_size = _map_size()
+	clip_contents = true
+	custom_minimum_size = Vector2(160, 120)
+	mouse_filter = Control.MOUSE_FILTER_STOP
 
 
 func _map_size() -> Vector2:
@@ -62,7 +69,6 @@ func _map_size() -> Vector2:
 func setup(start_event: Dictionary) -> void:
 	grid_w = int(start_event.get("width", 10))
 	grid_h = int(start_event.get("height", 7))
-	custom_minimum_size = _map_size()
 	units.clear()
 	for u in start_event.units:
 		units[u.uid] = {"name": u.name, "label": u.label, "color": Color(u.color), "team": u.team,
@@ -77,75 +83,48 @@ func setup(start_event: Dictionary) -> void:
 	_highlight = []
 	actor_uid = -1
 	_outline = DB.bal("view/outline", {})
-	_build_terrain()
+	_load_map(start_event)
+	_cam = _cam_target()
+	_cam_manual_until = -1.0
 	queue_redraw()
 
 
 # --- Terrain ----------------------------------------------------------------------
 
-## Rolls a fresh map look for the area: weighted ground tiles, a few patches (stone, dirt),
-## low decoration on some ground tiles and the raised scenery border behind the grid.
-func _build_terrain() -> void:
+## Takes the battle map from the battle_start event (BattleMap.to_dict()); the area's
+## "terrain" (data/areas) says which sheets and items to draw.
+func _load_map(start_event: Dictionary) -> void:
 	_terrain = DB.get_entry("areas", area_id).get("terrain", {}) if area_id != "" else {}
-	_ground.clear()
-	_ground_deco.clear()
-	_border.clear()
-	if _terrain.is_empty():
-		return
-	var rng := RandomNumberGenerator.new()
-	rng.randomize()
-	for y in grid_h:
-		for x in grid_w:
-			_ground[Vector2i(x, y)] = _pick(rng, _terrain.get("ground", [["grass", 1]]))
-	for patch in _terrain.get("patches", []):
-		for i in rng.randi_range(int(patch.count[0]), int(patch.count[1])):
-			var cell := Vector2i(rng.randi_range(0, grid_w - 1), rng.randi_range(0, grid_h - 1))
-			for j in rng.randi_range(int(patch.size[0]), int(patch.size[1])):
-				_ground[cell] = _pick(rng, patch.tiles)
-				var step: Vector2i = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)][rng.randi() % 4]
-				cell = (cell + step).clamp(Vector2i.ZERO, Vector2i(grid_w - 1, grid_h - 1))
-	var gd: Dictionary = _terrain.get("ground_deco", {})
-	for cell in _ground:
-		if rng.randf() < float(gd.get("chance", 0)):
-			_ground_deco.append([cell, _pick(rng, gd.items)])
-	var border: Dictionary = _terrain.get("border", {})
-	if not border.is_empty():
-		var cells: Array = []
-		for y in range(-1, grid_h):
-			cells.append(Vector2i(-1, y))
-		for x in range(0, grid_w):
-			cells.append(Vector2i(x, -1))
-		cells.sort_custom(func(a, b): return a.x + a.y < b.x + b.y)
-		for cell in cells:
-			var tile := _pick(rng, border.tiles)
-			# "deco_tiles" limits scenery to some border tiles (no palm trees standing in the sea).
-			var allowed: bool = not border.has("deco_tiles") or border.deco_tiles.has(tile)
-			var deco := _pick(rng, border.deco) if allowed and rng.randf() < float(border.get("deco_chance", 0)) else ""
-			_border.append([cell, tile, deco])
-
-
-static func _pick(rng: RandomNumberGenerator, weighted: Array) -> String:
-	var total := 0.0
-	for w in weighted:
-		total += float(w[1])
-	var r := rng.randf() * total
-	for w in weighted:
-		r -= float(w[1])
-		if r <= 0.0:
-			return w[0]
-	return weighted[-1][0]
+	var m: Dictionary = start_event.get("map", {})
+	_ground = m.get("ground", {})
+	_ground_deco = m.get("deco", [])
+	_obstacles = m.get("obstacles", {})
+	_border = m.get("border", [])
 
 
 var _terrain_tex := {}
+var _scaled_tex := {}
 
 
+## Returns [texture, source rect, anchor, lift] for an item of a terrain sheet, or [] if unknown.
+## Items are an index, [index, lift] or {"index", "lift", "scale"}; scaled items (smaller ferns,
+## mushrooms) are shrunk once with area filtering and cached, so they stay crisp.
 func _sheet_item(sheet: Dictionary, name: String) -> Array:
-	# Returns [texture, source rect, anchor, lift] for an item of a terrain sheet, or [] if unknown.
 	var item: Variant = sheet.get("items", {}).get(name)
 	if item == null:
 		return []
-	var index := int(item[0]) if item is Array else int(item)
-	var lift := int(item[1]) if item is Array else 0
+	var index := 0
+	var lift := 0
+	var scale := 1.0
+	if item is Dictionary:
+		index = int(item.index)
+		lift = int(item.get("lift", 0))
+		scale = float(item.get("scale", 1.0))
+	elif item is Array:
+		index = int(item[0])
+		lift = int(item[1])
+	else:
+		index = int(item)
 	var path: String = sheet.file
 	if not _terrain_tex.has(path):
 		_terrain_tex[path] = load(path) if ResourceLoader.exists(path) else null
@@ -154,16 +133,46 @@ func _sheet_item(sheet: Dictionary, name: String) -> Array:
 	var cell := Vector2(float(sheet.cell[0]), float(sheet.cell[1]))
 	var cols := int(sheet.get("columns", 8))
 	var src := Rect2(Vector2(index % cols, index / cols) * cell, cell)
-	return [_terrain_tex[path], src, Vector2(float(sheet.anchor[0]), float(sheet.anchor[1])), lift]
+	var anchor := Vector2(float(sheet.anchor[0]), float(sheet.anchor[1]))
+	if scale == 1.0:
+		return [_terrain_tex[path], src, anchor, lift]
+	var key := "%s:%d:%.2f" % [path, index, scale]
+	if not _scaled_tex.has(key):
+		_scaled_tex[key] = _shrink(_terrain_tex[path], src, scale)
+	var tex: Texture2D = _scaled_tex[key]
+	return [tex, Rect2(Vector2.ZERO, tex.get_size()), (anchor * scale).round(), lift]
 
 
-## Draws a terrain sheet item with its anchor on the given point (tile centre or deco base).
-func _draw_item(sheet: Dictionary, name: String, at: Vector2, lift_extra: int = 0) -> int:
+static func _shrink(tex: Texture2D, src: Rect2, scale: float) -> Texture2D:
+	var img := tex.get_image()
+	if img.is_compressed():
+		img.decompress()
+	img = img.get_region(Rect2i(src))
+	img.convert(Image.FORMAT_RGBA8)
+	var size := (src.size * scale).round()
+	img.resize(int(size.x), int(size.y), Image.INTERPOLATE_LANCZOS)
+	# Hard alpha edge again, like the original pixel art.
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			c.a = 1.0 if c.a >= 0.5 else 0.0
+			img.set_pixel(x, y, c)
+	return ImageTexture.create_from_image(img)
+
+
+## Draws a terrain sheet item with its anchor on the given point (tile centre or deco base),
+## optionally mirrored around the anchor. Returns the item's own lift.
+func _draw_item(sheet: Dictionary, name: String, at: Vector2, lift_extra: int = 0, flip := false, color := Color.WHITE) -> int:
 	var it := _sheet_item(sheet, name)
 	if it.is_empty():
 		return 0
 	var lift: int = it[3] + lift_extra
-	draw_texture_rect_region(it[0], Rect2(at - it[2] - Vector2(0, lift), it[1].size), it[1])
+	var anchor: Vector2 = it[2]
+	if flip:
+		draw_set_transform(_draw_offset + Vector2(2.0 * at.x, 0), 0, Vector2(-1, 1))
+	draw_texture_rect_region(it[0], Rect2(at - anchor - Vector2(0, lift), it[1].size), it[1], color)
+	if flip:
+		draw_set_transform(_draw_offset)
 	return it[3]
 
 
@@ -171,14 +180,28 @@ func _draw_terrain() -> void:
 	for b in _border:
 		var lift := _draw_item(_terrain.tiles, b[1], _iso(Vector2(b[0])))
 		if b[2] != "":
-			_draw_item(_terrain.deco, b[2], _iso(Vector2(b[0])) + Vector2(0, 3), lift)
+			_draw_item(_terrain.deco, b[2], _iso(Vector2(b[0])) + Vector2(0, 3), lift, b[3])
 	var cells := _ground.keys()
 	cells.sort_custom(func(a, b): return a.x + a.y < b.x + b.y)
 	for cell in cells:
 		_draw_item(_terrain.tiles, _ground[cell], _iso(Vector2(cell)))
 	for d in _ground_deco:
 		# Low decoration sits on the back corner so it does not cover the unit's feet.
-		_draw_item(_terrain.deco, d[1], _iso(Vector2(d[0])) + Vector2(0, -3))
+		_draw_item(_terrain.deco, d[1], _iso(Vector2(d[0])) + Vector2(0, -3), 0, d[2])
+
+
+## Obstacles are drawn between the units, back to front. One that hides a unit standing
+## just behind it turns see-through.
+func _draw_obstacle(cell: Vector2i) -> void:
+	var o: Array = _obstacles[cell]
+	var color := Color.WHITE
+	for uid in units:
+		var u: Dictionary = units[uid]
+		var d: Vector2i = cell - u.pos
+		if u.alive and d.x >= 0 and d.y >= 0 and d.x + d.y in [1, 2]:
+			color.a = 0.55
+			break
+	_draw_item(_terrain.deco, o[0], _iso(Vector2(cell)) + Vector2(0, 3), 0, o[1], color)
 
 
 # --- Events ---------------------------------------------------------------------
@@ -329,9 +352,54 @@ func clear_fx() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta * time_scale
+	if _clock >= _cam_manual_until:
+		_cam = _cam.lerp(_cam_target(), 1.0 - exp(-delta * 3.0 * time_scale))
 	_fx = _fx.filter(func(f): return _clock < f.t0 + f.dur + 0.05)
 	_floaters = _floaters.filter(func(f): return _clock - f.t0 < 0.8)
 	queue_redraw()
+
+
+# --- Camera -----------------------------------------------------------------------
+
+## Keeps all living units in view when they fit, otherwise centres on the acting unit.
+func _cam_target() -> Vector2:
+	var box := Rect2()
+	var first := true
+	for uid in units:
+		var u: Dictionary = units[uid]
+		if not u.alive:
+			continue
+		var p := _iso(Vector2(u.pos))
+		var r := Rect2(p - Vector2(16, 40), Vector2(32, 48))
+		box = r if first else box.merge(r)
+		first = false
+	var focus := box.get_center()
+	if (box.size.x > size.x or box.size.y > size.y) and units.has(actor_uid):
+		focus = _iso(Vector2(units[actor_uid].pos)) - Vector2(0, 12)
+	return _clamp_cam(focus - size / 2.0)
+
+
+func _clamp_cam(c: Vector2) -> Vector2:
+	var m := _map_size()
+	var out := c
+	for i in 2:
+		if m[i] <= size[i]:
+			out[i] = (m[i] - size[i]) / 2.0
+		else:
+			out[i] = clampf(c[i], 0.0, m[i] - size[i])
+	return out
+
+
+func _gui_input(event: InputEvent) -> void:
+	var rel := Vector2.ZERO
+	if event is InputEventScreenDrag:
+		rel = event.relative
+	elif event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		rel = event.relative
+	if rel != Vector2.ZERO:
+		_cam = _clamp_cam(_cam - rel)
+		_cam_manual_until = _clock + 3.0 * time_scale
+		accept_event()
 
 
 # --- Drawing ----------------------------------------------------------------------
@@ -358,9 +426,9 @@ func _unit_tile_pos(u: Dictionary) -> Vector2:
 
 
 func _draw() -> void:
-	var offset := Vector2.ZERO
+	var offset := -_cam.round()
 	if _clock < _screen_shake_until:
-		offset = Vector2(sin(_clock * 90.0), cos(_clock * 70.0)) * _screen_shake_amp
+		offset += (Vector2(sin(_clock * 90.0), cos(_clock * 70.0)) * _screen_shake_amp).round()
 	_draw_offset = offset
 	draw_set_transform(offset)
 	if not _terrain.is_empty():
@@ -376,10 +444,19 @@ func _draw() -> void:
 			draw_colored_polygon(poly, col)
 			poly.append(poly[0])
 			draw_polyline(poly, Color(col, 0.9), 1.0)
-	var order := units.keys()
-	order.sort_custom(_unit_order)
-	for uid in order:
-		_draw_unit(uid, units[uid], offset)
+	# Units and obstacles back to front (x + y); an obstacle on the same diagonal as a unit is drawn first.
+	var order: Array = []
+	for uid in units:
+		var p := _unit_tile_pos(units[uid])
+		order.append([p.x + p.y, 1, uid])
+	for cell in _obstacles:
+		order.append([float(cell.x + cell.y), 0, cell])
+	order.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and (a[1] < b[1] or (a[1] == b[1] and a[1] == 1 and a[2] < b[2]))))
+	for o in order:
+		if o[1] == 1:
+			_draw_unit(o[2], units[o[2]], offset)
+		elif not _terrain.is_empty():
+			_draw_obstacle(o[2])
 	for f in _fx:
 		if _clock >= f.t0:
 			if f.kind == "projectile":
@@ -410,14 +487,6 @@ func _draw_plain_ground() -> void:
 		for x in grid_w:
 			var c := Color("#3d6b3a") if (x + y) % 2 == 0 else Color("#447541")
 			draw_colored_polygon(_diamond(Vector2(x, y)), c)
-
-
-func _unit_order(a: int, b: int) -> bool:
-	var pa := _unit_tile_pos(units[a])
-	var pb := _unit_tile_pos(units[b])
-	if pa.x + pa.y != pb.x + pb.y:
-		return pa.x + pa.y < pb.x + pb.y
-	return a < b
 
 
 func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:

@@ -135,6 +135,7 @@ func _check_combat() -> void:
 	print("Level-1 team vs 3 level-1 monsters: %d/20 wins" % wins)
 	_check(wins >= 10, "fresh team wins most starter fights (%d/20)" % wins)
 	_check_flying()
+	_check_battle_map()
 	CombatantFactory.use_ai_monsters = false
 	_check(CombatantFactory.from_monster("slime", 1).msprite.get("sheet", "") == "slime", "classic monster look when AI monsters are off")
 	CombatantFactory.use_ai_monsters = true
@@ -154,6 +155,36 @@ func _check_flying() -> void:
 		sim._move_into_range(mover, Vector2i(6, 0), 1, 1)
 		var want := Vector2i(3, 0) if flying else Vector2i(0, 0)
 		_check(mover.pos == want, "flying=%s: unit moves to %s (got %s)" % [flying, want, mover.pos])
+
+
+## Rolled battle maps: same seed = same map, a free path from start to start, free start zones,
+## no sealed pockets, and no unit ever walks onto an obstacle.
+func _check_battle_map() -> void:
+	var a := BattleMap.for_area("green_forest", 7)
+	_check(str(a.to_dict()) == str(BattleMap.for_area("green_forest", 7).to_dict()), "battle map is deterministic per seed")
+	var ok := true
+	var count := 0
+	for s in 40:
+		var m := BattleMap.for_area("green_forest", 500 + s)
+		count += m.obstacles.size()
+		ok = ok and m.path[0].x == 0 and m.path[-1].x == m.width - 1 and m.obstacles.size() >= 1
+		for i in range(1, m.path.size()):
+			ok = ok and BattleRules.distance(m.path[i - 1], m.path[i]) == 1
+		for cell in m.obstacles:
+			ok = ok and not m.path.has(cell) and not m.start_zone(cell, 2)
+		ok = ok and m._free_tiles_connected()
+	_check(ok, "forest maps: connected path edge to edge, free start zones, no sealed pockets (avg %.1f obstacles)" % (count / 40.0))
+	var team_a := [CombatantFactory.from_character(_make_char("warrior", "old_sword")),
+		CombatantFactory.from_character(_make_char("archer", "normal_bow"))]
+	var team_b := [CombatantFactory.from_monster("spider", 1), CombatantFactory.from_monster("crow", 1)]
+	var clean := true
+	for s in 10:
+		var log := CombatSimulator.new().simulate(team_a, team_b, 900 + s, "green_forest").to_dict()
+		var obstacles: Dictionary = log.events[0].map.obstacles
+		for e in log.events:
+			if e.type == "move" and obstacles.has(e.to):
+				clean = false
+	_check(clean, "no unit ends a move on an obstacle")
 
 
 func _check_stats() -> void:
