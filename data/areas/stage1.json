@@ -158,17 +158,19 @@
 					["rose_bush", 1], ["thicket", 1], ["tree_lightning", 1], ["runestone", 1]
 				]
 			},
+			"deploy": [6, 6],
+			"deploy_gap": 8,
 			"free_columns": 2,
-			"size": [[18, 22], [13, 16]],
+			"size": [[26, 30], [14, 17]],
 			"shape": "blob",
 			"layouts": [
 				{
 					"id": "clearing",
 					"weight": 3,
 					"shape": "ellipse",
-					"size": [[18, 22], [15, 18]],
+					"size": [[26, 30], [16, 19]],
 					"obstacles": {
-						"count": [8, 12],
+						"count": [11, 16],
 						"items": [
 							["oak_huge", 3], ["tree_ancient", 2], ["tree_cave", 2], ["tree_ivy", 2], ["willow", 2], ["birch_big", 2],
 							["pine", 2], ["pine_young", 1], ["tree_dead", 1], ["tree_lightning", 1]
@@ -181,9 +183,9 @@
 					"id": "trail",
 					"weight": 3,
 					"shape": "blob",
-					"size": [[22, 26], [11, 13]],
+					"size": [[28, 32], [11, 13]],
 					"obstacles": {
-						"count": [7, 10],
+						"count": [9, 13],
 						"items": [
 							["oak_huge", 3], ["tree_ancient", 2], ["boulder_round", 1], ["rock_jagged", 1], ["rocks_stacked", 1],
 							["boulder_split", 1], ["boulder_ivy", 1], ["boulder_roots", 1], ["standing_stone", 1], ["boulders_three", 1],
@@ -200,12 +202,34 @@
 					"heights": {"hills": [1, 2], "size": [8, 16], "peak_chance": 0.5, "max": 2}
 				},
 				{
+					"id": "narrows",
+					"weight": 2,
+					"shape": "pass",
+					"size": [[28, 32], [15, 18]],
+					"obstacles": {
+						"count": [8, 12],
+						"items": [
+							["oak_huge", 3], ["tree_ancient", 2], ["boulder_round", 1], ["rock_jagged", 1], ["rocks_stacked", 1],
+							["boulder_split", 1], ["boulder_ivy", 1], ["boulder_roots", 1], ["standing_stone", 1], ["boulders_three", 1],
+							["rock_ledge", 1], ["rock_arch", 1], ["rock_cracked", 1], ["rock_moss_cap", 1], ["rock_fern", 1],
+							["tree_cave", 2], ["tree_ivy", 2], ["willow", 2], ["birch_big", 2], ["pine", 2], ["pine_young", 1],
+							["tree_dead", 1], ["tree_lightning", 1], ["mushroom_huge", 1], ["log_fallen", 2], ["log_hollow", 1],
+							["log_hollow_moss", 1], ["log_pile", 1], ["stump_big", 1], ["stump_small", 1], ["boulder_mossy", 1],
+							["fern_rock", 1], ["runestone", 1], ["pillar_ruin", 1], ["wall_ruin", 1], ["root_arch", 1], ["thicket", 1],
+							["bramble", 1], ["bush_leafy", 1], ["bush_berry", 1], ["rose_bush", 1], ["fence", 1], ["signpost", 1],
+							["birdbath", 1]
+						],
+						"rim": 0.6
+					},
+					"heights": {"hills": [1, 2], "size": [8, 16], "peak_chance": 0.5, "max": 2}
+				},
+				{
 					"id": "hilltop",
 					"weight": 2,
 					"shape": "blob",
-					"size": [[17, 20], [15, 18]],
+					"size": [[24, 28], [16, 19]],
 					"obstacles": {
-						"count": [5, 8],
+						"count": [7, 11],
 						"items": [
 							["oak_huge", 3], ["tree_ancient", 2], ["tree_cave", 2], ["tree_ivy", 2], ["willow", 2], ["birch_big", 2],
 							["pine", 2], ["pine_young", 1], ["tree_dead", 1], ["tree_lightning", 1], ["boulder_round", 2],
@@ -214,13 +238,13 @@
 						],
 						"rim": 0.3
 					},
-					"heights": {"hills": [2, 3], "size": [24, 50], "peak_chance": 1.0, "max": 3}
+					"heights": {"hills": [2, 3], "size": [30, 60], "peak_chance": 1.0, "max": 3}
 				},
 				{
 					"id": "ruins",
 					"weight": 2,
 					"shape": "l_shape",
-					"size": [[18, 22], [15, 18]],
+					"size": [[26, 30], [16, 19]],
 					"patches": [
 						{"tiles": [["f_moss", 3], ["f_moss_stones", 1], ["f_grass_moss_corner", 1]], "count": [1, 3], "size": [3, 7]},
 						{"tiles": [["f_leaves", 3], ["f_leaves_twigs", 2], ["f_grass_leaves_corner", 1]], "count": [1, 3], "size": [3, 7]},
@@ -229,7 +253,7 @@
 						{"tiles": [["cobble_mossy", 3], ["slabs_old", 2]], "count": [2, 4], "size": [4, 9]}
 					],
 					"obstacles": {
-						"count": [7, 11],
+						"count": [9, 14],
 						"items": [
 							["pillar_ruin", 3], ["wall_ruin", 3], ["runestone", 2], ["standing_stone", 2], ["rock_arch", 1],
 							["root_arch", 1], ["rock_wall", 1], ["tree_ivy", 2], ["thicket", 1], ["oak_huge", 1]

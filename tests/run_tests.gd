@@ -175,6 +175,8 @@ func _check_battle_map() -> void:
 	var hills := 0
 	var raised := 0
 	var layouts := {}
+	var pads_ok := true
+	var narrow := false
 	for s in 40:
 		var m := BattleMap.for_area("green_forest", 500 + s)
 		count += m.obstacles.size()
@@ -191,6 +193,22 @@ func _check_battle_map() -> void:
 		raised += 1 if (m.start_left + m.start_right).all(func(c): return m.level(c) == 0) else 0
 		hills += 1 if m.heights.keys().any(func(c): return m.inside(c) and m.level(c) > 0) else 0
 		layouts[m.layout] = true
+		# Deployment pads: full 6x6 rectangles, flat, free, far enough apart.
+		for pad in [m.pad_left, m.pad_right]:
+			pads_ok = pads_ok and pad.size == Vector2i(6, 6)
+			for y in range(pad.position.y, pad.end.y):
+				for x in range(pad.position.x, pad.end.x):
+					var c := Vector2i(x, y)
+					pads_ok = pads_ok and m.inside(c) and m.level(c) == 0 and not m.obstacles.has(c) and m.start_zone(c)
+		pads_ok = pads_ok and m.pad_right.position.x - m.pad_left.end.x >= 8
+		pads_ok = pads_ok and m.deploy_cell("a", 0, 0) == Vector2i(5, m.pad_left.position.y) and m.deploy_cell("b", 0, 5) == Vector2i(m.pad_right.position.x, m.pad_right.end.y - 1)
+		if m.layout == "narrows":
+			var cols := {}
+			for c in m.cells:
+				cols[c.x] = int(cols.get(c.x, 0)) + 1
+			narrow = narrow or cols.values().min() <= 5
+	_check(pads_ok, "forest maps: 6x6 deployment pads on both sides, flat, without obstacles, 8+ columns apart")
+	_check(narrow, "narrows layout has a pass of 5 rows or fewer")
 	_check(ok, "forest maps: connected path edge to edge (max 1 level per step), free start zones, no sealed pockets by height rules (avg %.1f obstacles)" % (count / 40.0))
 	_check(hills >= 15 and raised == 40, "forest maps have hills (%d/40) and flat start zones" % hills)
 	_check(layouts.size() >= 3, "several forest layouts appear (%s)" % ", ".join(layouts.keys()))

@@ -8,8 +8,12 @@ extends RefCounted
 ## by weight; each may override any of the terrain's default settings below.
 ## - "size": [[w min, w max], [h min, h max]] of the bounding grid; "shape": rect, ellipse,
 ##   blob (corners cut), l_shape. Cells outside the shape do not exist (no walking, not drawn).
-## - Teams start in the left and right start zones: the first `free_columns` cells of each
-##   row, counted from that row's edge (only rows long enough to fight in).
+## - "deploy": [depth, width] = the biggest formation the area allows (e.g. [6, 6]). Each side
+##   gets a fixed rectangle of that size at its map end (the deployment pad), laid out before
+##   the outline is shaped, so it is never cut. Pads are flat (level 0), never get obstacles or
+##   hills, and are at least "deploy_gap" columns apart. Small deco is allowed on them.
+##   Without "deploy" (older areas): the first `free_columns` cells of each row from its edge.
+## - "shape": also "pass" (wide ends, a narrow pass of a few rows in the middle).
 ## - "path": a winding route from the left to the right start zone, never blocked, rising at
 ##   most one level per step. Directional pieces from "pieces" ("UL+LR" etc.: which diamond
 ##   sides the path touches; UL = -x, UR = -y, LR = +x, LL = +y).
@@ -37,6 +41,10 @@ var walls: Dictionary = {}  # Vector2i -> [wall block, top edge block] for raise
 var stairs: Dictionary = {}  # Vector2i -> [stairs name, flip]
 var start_left: Array = []  # start zone cells, best first
 var start_right: Array = []
+var deploy := Vector2i.ZERO  # pad size: x = depth (columns), y = width (rows); zero = no pads
+var pad_left: Rect2i  # deployment pads (grid rectangles), empty without "deploy"
+var pad_right: Rect2i
+var _zone: Dictionary = {}  # Vector2i -> true for start zone cells
 var climb := 1
 var drop := 2
 var _margin := 2
@@ -62,9 +70,22 @@ static func for_area(area_id: String, seed_value: int) -> BattleMap:
 		size = [[cfg.grid[0], cfg.grid[0]], [cfg.grid[1], cfg.grid[1]]]
 	m.width = rng.randi_range(int(size[0][0]), int(size[0][1]))
 	m.height = rng.randi_range(int(size[1][0]), int(size[1][1]))
+	if cfg.has("deploy"):
+		m.deploy = Vector2i(int(cfg.deploy[0]), int(cfg.deploy[1]))
+		# The map grows if the pads and the space between them would not fit.
+		m.width = maxi(m.width, 2 * m.deploy.x + int(cfg.get("deploy_gap", 6)))
+		m.height = maxi(m.height, m.deploy.y + 2)
+		var y0 := (m.height - m.deploy.y) / 2
+		var y_left := clampi(y0 + rng.randi_range(-1, 1), 0, m.height - m.deploy.y)
+		var y_right := clampi(y0 + rng.randi_range(-1, 1), 0, m.height - m.deploy.y)
+		m.pad_left = Rect2i(0, y_left, m.deploy.x, m.deploy.y)
+		m.pad_right = Rect2i(m.width - m.deploy.x, y_right, m.deploy.x, m.deploy.y)
 	m._make_shape(cfg.get("shape", "rect"), rng)
 	m._margin = int(cfg.get("free_columns", 2))
-	m._make_start_zones()
+	if m.deploy != Vector2i.ZERO:
+		m._make_pad_zones()
+	else:
+		m._make_start_zones()
 	if not terrain.is_empty():
 		m._generate(cfg, rng)
 	return m
@@ -92,12 +113,27 @@ func can_step(a: Vector2i, b: Vector2i) -> bool:
 
 
 func start_zone(cell: Vector2i) -> bool:
-	return start_left.has(cell) or start_right.has(cell)
+	return _zone.has(cell)
+
+
+## Cell of a formation slot on a deployment pad: rank 0 = front row (facing the enemy),
+## file = row across the pad (0 .. deploy.y - 1). Returns (-1, -1) without pads.
+func deploy_cell(side: String, rank: int, file: int) -> Vector2i:
+	if deploy == Vector2i.ZERO:
+		return Vector2i(-1, -1)
+	if side == "a":
+		return Vector2i(pad_left.end.x - 1 - rank, pad_left.position.y + file)
+	return Vector2i(pad_right.position.x + rank, pad_right.position.y + file)
+
+
+func _pad(cell: Vector2i) -> bool:
+	return deploy != Vector2i.ZERO and (pad_left.has_point(cell) or pad_right.has_point(cell))
 
 
 func to_dict() -> Dictionary:
 	return {"width": width, "height": height, "layout": layout, "cells": cells, "ground": ground, "deco": deco,
-		"obstacles": obstacles, "border": border, "path": path, "heights": heights, "walls": walls, "stairs": stairs}
+		"obstacles": obstacles, "border": border, "path": path, "heights": heights, "walls": walls, "stairs": stairs,
+		"pads": [pad_left, pad_right] if deploy != Vector2i.ZERO else []}
 
 
 # --- Shape and start zones -------------------------------------------------------------
@@ -115,6 +151,19 @@ func _make_shape(shape: String, rng: RandomNumberGenerator) -> void:
 					for dy in ch:
 						for dx in cw:
 							cut[Vector2i(absi(corner.x - dx), absi(corner.y - dy))] = true
+		"pass":
+			# Wide ends, a pass of 3-5 rows in the middle third that may drift up or down.
+			var mid := (width - 1) / 2.0
+			var reach := maxf(width * 0.22, 2.0)
+			var half_min := rng.randi_range(1, 2)
+			var centre := c.y + rng.randi_range(-height / 6, height / 6)
+			for x in width:
+				var t := clampf(absf(x - mid) / reach, 0.0, 1.0)
+				var half := lerpf(half_min, height, t * t)
+				var cy := lerpf(centre, c.y, t)
+				for y in height:
+					if absf(y - cy) > half + 0.01:
+						cut[Vector2i(x, y)] = true
 		"l_shape":
 			# One big notch in a corner; the middle rows (start zones) stay whole.
 			var cw := rng.randi_range(width / 3, width / 2)
@@ -127,6 +176,9 @@ func _make_shape(shape: String, rng: RandomNumberGenerator) -> void:
 	for y in height:
 		for x in width:
 			var cell := Vector2i(x, y)
+			if _pad(cell):
+				cells[cell] = true
+				continue
 			if cut.has(cell):
 				continue
 			if shape == "ellipse":
@@ -140,9 +192,39 @@ func _make_shape(shape: String, rng: RandomNumberGenerator) -> void:
 		keys.sort()
 		for cell in keys:
 			var edge := DIRS.any(func(d): return not cells.has(cell + d))
-			if edge and rng.randf() < 0.15:
+			if edge and not _pad(cell) and rng.randf() < 0.15:
 				cells.erase(cell)
+	_link_pads()
 	_keep_largest_part()
+
+
+## Both pads must belong to one piece of land: if the shape split them apart (narrow pass,
+## nibbled edge), a corridor two rows wide is dug from the right pad towards the left part.
+func _link_pads() -> void:
+	if deploy == Vector2i.ZERO:
+		return
+	var left := _part_of(pad_left.position)
+	if left.has(pad_right.position):
+		return
+	var y: int = pad_right.position.y + pad_right.size.y / 2 - 1
+	var x: int = pad_right.position.x - 1
+	while x >= 0 and not (left.has(Vector2i(x, y)) or left.has(Vector2i(x, y + 1))):
+		cells[Vector2i(x, y)] = true
+		cells[Vector2i(x, y + 1)] = true
+		x -= 1
+
+
+func _part_of(start: Vector2i) -> Dictionary:
+	var part := {start: true}
+	var queue: Array = [start]
+	while not queue.is_empty():
+		var p: Vector2i = queue.pop_back()
+		for d in DIRS:
+			var n: Vector2i = p + d
+			if cells.has(n) and not part.has(n):
+				part[n] = true
+				queue.append(n)
+	return part
 
 
 func _keep_largest_part() -> void:
@@ -163,9 +245,32 @@ func _keep_largest_part() -> void:
 					part[n] = true
 					queue.append(n)
 		seen.merge(part)
-		if part.size() > best.size():
+		if part.size() > best.size() or (deploy != Vector2i.ZERO and part.has(pad_left.position)):
 			best = part
+			if deploy != Vector2i.ZERO and part.has(pad_left.position):
+				break
 	cells = best
+
+
+## Start zones on the pads, best cells first: front rank, then close to the pad's middle row.
+func _make_pad_zones() -> void:
+	for side in ["a", "b"]:
+		var list: Array = []
+		for rank in deploy.x:
+			for file in deploy.y:
+				list.append(deploy_cell(side, rank, file))
+		var mid := (deploy.y - 1) / 2.0
+		var key := func(cell: Vector2i) -> float:
+			var pad: Rect2i = pad_left if side == "a" else pad_right
+			var rank: int = pad.end.x - 1 - cell.x if side == "a" else cell.x - pad.position.x
+			return rank * 100.0 + absf(cell.y - pad.position.y - mid) + cell.y * 0.001
+		list.sort_custom(func(p, q): return key.call(p) < key.call(q))
+		if side == "a":
+			start_left = list
+		else:
+			start_right = list
+	for c in start_left + start_right:
+		_zone[c] = true
 
 
 ## Start zones: the first `_margin` cells of each row from the left / right end, only in rows
@@ -199,6 +304,8 @@ func _make_start_zones() -> void:
 		return absf(cell.y - mid) + (0.0 if rank == 1 else 0.6) + cell.y * 0.001
 	start_left.sort_custom(func(a, b): return key.call(a, -1) < key.call(b, -1))
 	start_right.sort_custom(func(a, b): return key.call(a, 1) < key.call(b, 1))
+	for c in start_left + start_right:
+		_zone[c] = true
 
 
 # --- Generation ----------------------------------------------------------------------
