@@ -42,6 +42,13 @@ Die Einträge sind Platzhalter für Stufe 1, Werte sind nicht balanciert.
 `tests/run_tests.gd` prüft, dass alle Verweise (Fusionen, `teaches`, Beute, Gegnergruppen, Start-Slots) auf existierende IDs zeigen.
 Ein Tippfehler in einer ID lässt also den CI-Lauf rot werden, statt still im Spiel zu fehlen.
 
+## Waffen-Bilder (KI)
+
+Waffen haben ein eigenes Bild, getrennt von der Figur (`items` → `art`): `sprite` = Bild in der Hand (1:1, diagonal,
+Griff unten links), `icon` = Inventar-Symbol, `size`, `grip` = erster Schätzwert des Griffpunkts in Pixeln,
+Bögen zusätzlich `drawn` (gespannte Sehne). Import aus einem KI-Sheet (Magenta-Hintergrund, Items in Reihen):
+`python3 tools/ai_weapon_import.py <sheet.jpg> <namen> --size 22 [--grip bow]`, Quellbilder in `assets/sprites/weapons/source/`.
+
 ## Texte und Sprachen (i18n)
 
 Kein spielerseitiger Text steht im Code oder in den Datendateien, alles liegt in `i18n/*.json`:

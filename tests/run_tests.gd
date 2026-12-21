@@ -51,6 +51,13 @@ func _check_references(registry: Node) -> void:
 	for cat in registry.get_all("item_categories"):
 		var parent := String(cat.get("parent", ""))
 		_check(parent == "" or registry.has_entry("item_categories", parent), "item category '%s': unknown parent" % cat.id)
+	for item in registry.get_all("items"):
+		var art: Dictionary = item.get("art", {})
+		for key in ["sprite", "icon"]:
+			if art.has(key):
+				_check(ResourceLoader.exists(art[key]), "item '%s': art %s missing: %s" % [item.id, key, art[key]])
+		if art.has("drawn"):
+			_check(ResourceLoader.exists(art.drawn.sprite), "item '%s': drawn bow image missing" % item.id)
 	for m in registry.get_all("monsters"):
 		for drop in m.get("loot", []):
 			_check(registry.has_entry("items", drop.get("item", "")), "monster '%s': unknown loot item" % m.id)

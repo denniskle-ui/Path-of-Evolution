@@ -3,33 +3,183 @@
 		"id": "old_sword",
 		"sprite": ["sword_bg", "sword_fg"],
 		"weapon_type": "one_hand_sword",
-		"stat_bonus": { "str": 2 },
-		"attack": { "stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical", "anim": "slash", "impact": "slash_spark" },
-		"teaches": ["slash"]
+		"stat_bonus": {"str": 2},
+		"attack": {"stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical", "anim": "slash", "impact": "slash_spark"},
+		"teaches": ["slash"],
+		"art": {"sprite": "res://assets/sprites/weapons/old_sword.png", "icon": "res://assets/sprites/weapons/icons/old_sword.png", "size": [21, 21], "grip": [4, 16]}
 	},
 	{
 		"id": "burnt_wand",
 		"sprite": ["wand_bg", "wand_fg"],
 		"weapon_type": "rod",
-		"stat_bonus": { "int": 2 },
-		"attack": { "stat": "int", "power": 0.8, "range": [1, 3], "damage_type": "magic", "element": "physical", "anim": "spellcast", "projectile": "magic_bolt", "impact": "magic_spark" },
-		"teaches": ["fireball"]
+		"stat_bonus": {"int": 2},
+		"attack": {"stat": "int", "power": 0.8, "range": [1, 3], "damage_type": "magic", "element": "physical", "anim": "spellcast", "projectile": "magic_bolt", "impact": "magic_spark"},
+		"teaches": ["fireball"],
+		"art": {"sprite": "res://assets/sprites/weapons/burnt_wand.png", "icon": "res://assets/sprites/weapons/icons/burnt_wand.png", "size": [17, 18], "grip": [3, 13]}
 	},
 	{
 		"id": "crooked_bow",
 		"sprite": ["recurve_bg", "recurve_fg"],
 		"weapon_type": "bow",
-		"stat_bonus": { "dex": 1 },
+		"stat_bonus": {"dex": 1},
 		"crit_chance": 0.05,
-		"attack": { "stat": "dex", "power": 0.9, "range": [2, 5], "damage_type": "physical", "element": "physical", "anim": "shoot", "projectile": "arrow" },
-		"teaches": ["precision"]
+		"attack": {"stat": "dex", "power": 0.9, "range": [2, 5], "damage_type": "physical", "element": "physical", "anim": "shoot", "projectile": "arrow"},
+		"teaches": ["precision"],
+		"art": {"sprite": "res://assets/sprites/weapons/crooked_bow.png", "icon": "res://assets/sprites/weapons/icons/crooked_bow.png", "size": [7, 29], "grip": [3, 14], "drawn": {"sprite": "res://assets/sprites/weapons/crooked_bow_drawn.png", "size": [13, 30], "grip": [9, 15]}}
 	},
 	{
 		"id": "normal_bow",
 		"sprite": ["bow_bg", "bow_fg"],
 		"weapon_type": "bow",
-		"stat_bonus": { "dex": 2 },
-		"attack": { "stat": "dex", "power": 1.0, "range": [2, 5], "damage_type": "physical", "element": "physical", "anim": "shoot", "projectile": "arrow" },
+		"stat_bonus": {"dex": 2},
+		"attack": {"stat": "dex", "power": 1.0, "range": [2, 5], "damage_type": "physical", "element": "physical", "anim": "shoot", "projectile": "arrow"},
+		"teaches": ["power_shot"],
+		"art": {"sprite": "res://assets/sprites/weapons/normal_bow.png", "icon": "res://assets/sprites/weapons/icons/normal_bow.png", "size": [7, 29], "grip": [5, 14], "drawn": {"sprite": "res://assets/sprites/weapons/normal_bow_drawn.png", "size": [13, 29], "grip": [11, 14]}}
+	},
+	{
+		"id": "iron_sword",
+		"sprite": ["sword_bg", "sword_fg"],
+		"art": {"sprite": "res://assets/sprites/weapons/iron_sword.png", "icon": "res://assets/sprites/weapons/icons/iron_sword.png", "size": [22, 22], "grip": [4, 16]},
+		"weapon_type": "one_hand_sword",
+		"stat_bonus": {"str": 4},
+		"attack": {"stat": "str", "power": 1.05, "range": [1, 1], "damage_type": "physical", "element": "physical", "anim": "slash", "impact": "slash_spark"},
+		"teaches": ["slash"]
+	},
+	{
+		"id": "short_sword",
+		"sprite": ["sword_bg", "sword_fg"],
+		"art": {"sprite": "res://assets/sprites/weapons/short_sword.png", "icon": "res://assets/sprites/weapons/icons/short_sword.png", "size": [20, 20], "grip": [3, 15]},
+		"weapon_type": "one_hand_sword",
+		"stat_bonus": {"str": 3, "agi": 2},
+		"attack": {"stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical", "anim": "slash", "impact": "slash_spark"},
+		"teaches": ["slash"]
+	},
+	{
+		"id": "steel_sword",
+		"sprite": ["sword_bg", "sword_fg"],
+		"art": {"sprite": "res://assets/sprites/weapons/steel_sword.png", "icon": "res://assets/sprites/weapons/icons/steel_sword.png", "size": [22, 22], "grip": [4, 16]},
+		"weapon_type": "one_hand_sword",
+		"stat_bonus": {"str": 6},
+		"attack": {"stat": "str", "power": 1.1, "range": [1, 1], "damage_type": "physical", "element": "physical", "anim": "slash", "impact": "slash_spark"},
+		"teaches": ["slash"]
+	},
+	{
+		"id": "sabre",
+		"sprite": ["sword_bg", "sword_fg"],
+		"art": {"sprite": "res://assets/sprites/weapons/sabre.png", "icon": "res://assets/sprites/weapons/icons/sabre.png", "size": [20, 21], "grip": [3, 16]},
+		"weapon_type": "one_hand_sword",
+		"stat_bonus": {"str": 5, "dex": 2},
+		"crit_chance": 0.05,
+		"attack": {"stat": "str", "power": 1.05, "range": [1, 1], "damage_type": "physical", "element": "physical", "anim": "slash", "impact": "slash_spark"},
+		"teaches": ["slash"]
+	},
+	{
+		"id": "knight_sword",
+		"sprite": ["sword_bg", "sword_fg"],
+		"art": {"sprite": "res://assets/sprites/weapons/knight_sword.png", "icon": "res://assets/sprites/weapons/icons/knight_sword.png", "size": [22, 22], "grip": [4, 16]},
+		"weapon_type": "one_hand_sword",
+		"stat_bonus": {"str": 8, "vit": 2},
+		"attack": {"stat": "str", "power": 1.15, "range": [1, 1], "damage_type": "physical", "element": "physical", "anim": "slash", "impact": "slash_spark"},
+		"teaches": ["slash"]
+	},
+	{
+		"id": "crystal_sword",
+		"sprite": ["sword_bg", "sword_fg"],
+		"art": {"sprite": "res://assets/sprites/weapons/crystal_sword.png", "icon": "res://assets/sprites/weapons/icons/crystal_sword.png", "size": [22, 22], "grip": [4, 17]},
+		"weapon_type": "one_hand_sword",
+		"stat_bonus": {"str": 9, "int": 3},
+		"attack": {"stat": "str", "power": 1.2, "range": [1, 1], "damage_type": "physical", "element": "water", "anim": "slash", "impact": "slash_spark"},
+		"teaches": ["slash"]
+	},
+	{
+		"id": "golden_sword",
+		"sprite": ["sword_bg", "sword_fg"],
+		"art": {"sprite": "res://assets/sprites/weapons/golden_sword.png", "icon": "res://assets/sprites/weapons/icons/golden_sword.png", "size": [22, 22], "grip": [4, 17]},
+		"weapon_type": "one_hand_sword",
+		"stat_bonus": {"str": 12},
+		"attack": {"stat": "str", "power": 1.25, "range": [1, 1], "damage_type": "physical", "element": "physical", "anim": "slash", "impact": "slash_spark"},
+		"teaches": ["slash"]
+	},
+	{
+		"id": "oak_wand",
+		"sprite": ["wand_bg", "wand_fg"],
+		"art": {"sprite": "res://assets/sprites/weapons/oak_wand.png", "icon": "res://assets/sprites/weapons/icons/oak_wand.png", "size": [18, 18], "grip": [3, 14]},
+		"weapon_type": "rod",
+		"stat_bonus": {"int": 4},
+		"attack": {"stat": "int", "power": 0.85, "range": [1, 3], "damage_type": "magic", "element": "physical", "anim": "spellcast", "projectile": "magic_bolt", "impact": "magic_spark"},
+		"teaches": ["fireball"]
+	},
+	{
+		"id": "bone_wand",
+		"sprite": ["wand_bg", "wand_fg"],
+		"art": {"sprite": "res://assets/sprites/weapons/bone_wand.png", "icon": "res://assets/sprites/weapons/icons/bone_wand.png", "size": [18, 18], "grip": [3, 13]},
+		"weapon_type": "rod",
+		"stat_bonus": {"int": 4, "vit": 1},
+		"attack": {"stat": "int", "power": 0.85, "range": [1, 3], "damage_type": "magic", "element": "dark", "anim": "spellcast", "projectile": "magic_bolt", "impact": "magic_spark"},
+		"teaches": ["fireball"]
+	},
+	{
+		"id": "fire_wand",
+		"sprite": ["wand_bg", "wand_fg"],
+		"art": {"sprite": "res://assets/sprites/weapons/fire_wand.png", "icon": "res://assets/sprites/weapons/icons/fire_wand.png", "size": [18, 18], "grip": [3, 14]},
+		"weapon_type": "rod",
+		"stat_bonus": {"int": 6},
+		"attack": {"stat": "int", "power": 0.95, "range": [1, 3], "damage_type": "magic", "element": "fire", "anim": "spellcast", "projectile": "magic_bolt", "impact": "magic_spark"},
+		"teaches": ["fireball"]
+	},
+	{
+		"id": "ice_wand",
+		"sprite": ["wand_bg", "wand_fg"],
+		"art": {"sprite": "res://assets/sprites/weapons/ice_wand.png", "icon": "res://assets/sprites/weapons/icons/ice_wand.png", "size": [18, 18], "grip": [3, 14]},
+		"weapon_type": "rod",
+		"stat_bonus": {"int": 8},
+		"attack": {"stat": "int", "power": 1.0, "range": [1, 3], "damage_type": "magic", "element": "water", "anim": "spellcast", "projectile": "magic_bolt", "impact": "magic_spark"},
+		"teaches": ["fireball"]
+	},
+	{
+		"id": "wind_wand",
+		"sprite": ["wand_bg", "wand_fg"],
+		"art": {"sprite": "res://assets/sprites/weapons/wind_wand.png", "icon": "res://assets/sprites/weapons/icons/wind_wand.png", "size": [18, 18], "grip": [3, 14]},
+		"weapon_type": "rod",
+		"stat_bonus": {"int": 8, "agi": 2},
+		"attack": {"stat": "int", "power": 1.0, "range": [1, 3], "damage_type": "magic", "element": "wind", "anim": "spellcast", "projectile": "magic_bolt", "impact": "magic_spark"},
+		"teaches": ["fireball"]
+	},
+	{
+		"id": "moon_wand",
+		"sprite": ["wand_bg", "wand_fg"],
+		"art": {"sprite": "res://assets/sprites/weapons/moon_wand.png", "icon": "res://assets/sprites/weapons/icons/moon_wand.png", "size": [18, 18], "grip": [3, 14]},
+		"weapon_type": "rod",
+		"stat_bonus": {"int": 10},
+		"attack": {"stat": "int", "power": 1.1, "range": [1, 3], "damage_type": "magic", "element": "light", "anim": "spellcast", "projectile": "magic_bolt", "impact": "magic_spark"},
+		"teaches": ["fireball"]
+	},
+	{
+		"id": "arcane_wand",
+		"sprite": ["wand_bg", "wand_fg"],
+		"art": {"sprite": "res://assets/sprites/weapons/arcane_wand.png", "icon": "res://assets/sprites/weapons/icons/arcane_wand.png", "size": [18, 18], "grip": [3, 14]},
+		"weapon_type": "rod",
+		"stat_bonus": {"int": 12},
+		"attack": {"stat": "int", "power": 1.15, "range": [1, 3], "damage_type": "magic", "element": "physical", "anim": "spellcast", "projectile": "magic_bolt", "impact": "magic_spark"},
+		"teaches": ["fireball"]
+	},
+	{
+		"id": "longbow",
+		"sprite": ["bow_bg", "bow_fg"],
+		"art": {"sprite": "res://assets/sprites/weapons/longbow.png", "icon": "res://assets/sprites/weapons/icons/longbow.png", "size": [7, 32], "grip": [5, 16], "drawn": {"sprite": "res://assets/sprites/weapons/longbow_drawn.png", "size": [13, 32], "grip": [11, 16]}},
+		"weapon_type": "bow",
+		"stat_bonus": {"dex": 6},
+		"attack": {"stat": "dex", "power": 1.1, "range": [3, 6], "damage_type": "physical", "element": "physical", "anim": "shoot", "projectile": "arrow"},
+		"teaches": ["power_shot"]
+	},
+	{
+		"id": "elven_bow",
+		"sprite": ["recurve_bg", "recurve_fg"],
+		"art": {"sprite": "res://assets/sprites/weapons/elven_bow.png", "icon": "res://assets/sprites/weapons/icons/elven_bow.png", "size": [9, 31], "grip": [5, 15], "drawn": {"sprite": "res://assets/sprites/weapons/elven_bow_drawn.png", "size": [15, 31], "grip": [11, 15]}},
+		"weapon_type": "bow",
+		"stat_bonus": {"dex": 10, "agi": 2},
+		"crit_chance": 0.05,
+		"attack": {"stat": "dex", "power": 1.2, "range": [2, 5], "damage_type": "physical", "element": "physical", "anim": "shoot", "projectile": "arrow"},
 		"teaches": ["power_shot"]
 	}
 ]

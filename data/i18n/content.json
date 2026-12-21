@@ -104,5 +104,21 @@
 	{"id": "monsters.goblin_brute", "en": "Goblin Brute", "de": "Goblin-Schläger"},
 	{"id": "monsters.goblin_brute.attack", "en": "Heavy Blow", "de": "Wuchtschlag"},
 	{"id": "monsters.goblin_shaman", "en": "Goblin Shaman", "de": "Goblin-Schamane"},
-	{"id": "monsters.goblin_shaman.attack", "en": "Fire Spark", "de": "Feuerfunke"}
+	{"id": "monsters.goblin_shaman.attack", "en": "Fire Spark", "de": "Feuerfunke"},
+	{"id": "items.iron_sword", "en": "Iron Sword", "de": "Eisenschwert"},
+	{"id": "items.short_sword", "en": "Short Sword", "de": "Kurzschwert"},
+	{"id": "items.steel_sword", "en": "Steel Sword", "de": "Stahlschwert"},
+	{"id": "items.sabre", "en": "Sabre", "de": "Säbel"},
+	{"id": "items.knight_sword", "en": "Knight Sword", "de": "Ritterschwert"},
+	{"id": "items.crystal_sword", "en": "Crystal Sword", "de": "Kristallschwert"},
+	{"id": "items.golden_sword", "en": "Golden Rune Sword", "de": "Goldenes Runenschwert"},
+	{"id": "items.oak_wand", "en": "Oak Wand", "de": "Eichenstab"},
+	{"id": "items.bone_wand", "en": "Bone Wand", "de": "Knochenstab"},
+	{"id": "items.fire_wand", "en": "Fire Crystal Wand", "de": "Feuerkristallstab"},
+	{"id": "items.ice_wand", "en": "Ice Crystal Wand", "de": "Eiskristallstab"},
+	{"id": "items.wind_wand", "en": "Wind Crystal Wand", "de": "Windkristallstab"},
+	{"id": "items.moon_wand", "en": "Moon Wand", "de": "Mondstab"},
+	{"id": "items.arcane_wand", "en": "Arcane Wand", "de": "Arkaner Stab"},
+	{"id": "items.longbow", "en": "Hunter's Longbow", "de": "Jäger-Langbogen"},
+	{"id": "items.elven_bow", "en": "Elven Bow", "de": "Elfenbogen"}
 ]

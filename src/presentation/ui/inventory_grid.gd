@@ -1,7 +1,7 @@
 extends Control
 ## The inventory raster: cells of CELL px, as many columns as fit the width, rows grow
 ## downwards inside a ScrollContainer. Only the visible rows are drawn, so 9999 slots stay cheap.
-## Icons are simple shapes per item type (data/item_categories "icon"), tinted by subgroup color.
+## Items with "art.icon" show that image; others simple shapes per item type (data/item_categories "icon"), tinted by subgroup color.
 
 signal slot_selected(index: int)
 
@@ -90,7 +90,14 @@ func _draw() -> void:
 			var tint := Color(String(InventoryModel.category_value(s.item, "color", "#888888")))
 			draw_rect(r, Color("#2f3f73"))
 			draw_rect(r, tint.darkened(0.35), false, 1.0)
-			_draw_icon(String(InventoryModel.category_value(s.item, "icon", "")), r.get_center(), tint.lightened(0.35), font, s.item)
+			var tex := _art_icon(s.item)
+			if tex:
+				# Real item art (data/items "art.icon"), drawn 1:1 when it fits, otherwise halved.
+				var scale := 1.0 if maxf(tex.get_width(), tex.get_height()) <= r.size.x else 0.5
+				var sz := tex.get_size() * scale
+				draw_texture_rect(tex, Rect2((r.get_center() - sz / 2).floor(), sz), false)
+			else:
+				_draw_icon(String(InventoryModel.category_value(s.item, "icon", "")), r.get_center(), tint.lightened(0.35), font, s.item)
 			if int(s.count) > 1:
 				draw_string(font, Vector2(r.position.x, r.end.y - 1), str(s.count), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 1, 6, Color.WHITE)
 			if String(s.equipped_by) != "":
@@ -101,7 +108,18 @@ func _draw() -> void:
 				draw_rect(r.grow(0.5), Color("#ffd75e"), false, 1.0)
 
 
-## Tiny item glyphs, about 16x16 around c.
+static var _icon_cache := {}
+
+
+## Inventory icon from the item's "art" (AI weapon images), null if it has none.
+static func _art_icon(item_id: String) -> Texture2D:
+	if not _icon_cache.has(item_id):
+		var path := String(DB.get_entry("items", item_id).get("art", {}).get("icon", ""))
+		_icon_cache[item_id] = load(path) if path != "" and ResourceLoader.exists(path) else null
+	return _icon_cache[item_id]
+
+
+## Tiny item glyphs, about 16x16 around c (items without art).
 func _draw_icon(icon: String, c: Vector2, col: Color, font: Font, item_id: String) -> void:
 	var dark := col.darkened(0.5)
 	var metal := Color("#d8dde8")

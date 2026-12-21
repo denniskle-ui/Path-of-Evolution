@@ -10,7 +10,7 @@
 		"attack": { "stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "water" },
 		"xp": 4,
 		"class_xp": 3,
-		"loot": [ { "item": "burnt_wand", "chance": 0.1 } ]
+		"loot": [{ "item": "burnt_wand", "chance": 0.1 }, { "item": "bone_wand", "chance": 0.04 }]
 	},
 	{
 		"id": "wolf",
@@ -23,7 +23,7 @@
 		"attack": { "stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical" },
 		"xp": 5,
 		"class_xp": 4,
-		"loot": [ { "item": "old_sword", "chance": 0.1 } ]
+		"loot": [{ "item": "old_sword", "chance": 0.1 }, { "item": "iron_sword", "chance": 0.05 }, { "item": "crystal_sword", "chance": 0.01 }]
 	},
 	{
 		"id": "goblin_archer",
@@ -36,7 +36,7 @@
 		"attack": { "stat": "dex", "power": 0.9, "range": [2, 4], "damage_type": "physical", "element": "physical", "anim": "shoot", "projectile": "arrow" },
 		"xp": 6,
 		"class_xp": 5,
-		"loot": [ { "item": "crooked_bow", "chance": 0.08 }, { "item": "normal_bow", "chance": 0.05 } ]
+		"loot": [{ "item": "crooked_bow", "chance": 0.08 }, { "item": "normal_bow", "chance": 0.05 }, { "item": "longbow", "chance": 0.04 }]
 	},
 	{
 		"id": "goblin",
@@ -49,7 +49,7 @@
 		"attack": { "stat": "str", "power": 1.1, "range": [1, 1], "damage_type": "physical", "element": "physical" },
 		"xp": 6,
 		"class_xp": 5,
-		"loot": [ { "item": "old_sword", "chance": 0.08 } ]
+		"loot": [{ "item": "old_sword", "chance": 0.08 }, { "item": "steel_sword", "chance": 0.05 }, { "item": "knight_sword", "chance": 0.02 }]
 	},
 	{
 		"id": "spider",
@@ -61,7 +61,7 @@
 		"attack": { "stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical" },
 		"xp": 4,
 		"class_xp": 3,
-		"loot": [ { "item": "crooked_bow", "chance": 0.08 } ]
+		"loot": [{ "item": "crooked_bow", "chance": 0.08 }, { "item": "short_sword", "chance": 0.05 }]
 	},
 	{
 		"id": "mushroom",
@@ -73,7 +73,7 @@
 		"attack": { "stat": "str", "power": 0.9, "range": [1, 1], "damage_type": "physical", "element": "earth" },
 		"xp": 3,
 		"class_xp": 3,
-		"loot": [ { "item": "burnt_wand", "chance": 0.08 } ]
+		"loot": [{ "item": "burnt_wand", "chance": 0.08 }, { "item": "oak_wand", "chance": 0.05 }]
 	},
 	{
 		"id": "slime_teal",
@@ -85,7 +85,7 @@
 		"attack": { "stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "earth" },
 		"xp": 5,
 		"class_xp": 4,
-		"loot": [ { "item": "burnt_wand", "chance": 0.08 } ]
+		"loot": [{ "item": "burnt_wand", "chance": 0.08 }, { "item": "fire_wand", "chance": 0.04 }]
 	},
 	{
 		"id": "slime_blue",
@@ -97,7 +97,7 @@
 		"attack": { "stat": "int", "power": 1.0, "range": [1, 2], "damage_type": "magic", "element": "water", "anim": "spellcast", "projectile": "magic_bolt" },
 		"xp": 6,
 		"class_xp": 5,
-		"loot": [ { "item": "burnt_wand", "chance": 0.1 } ]
+		"loot": [{ "item": "burnt_wand", "chance": 0.1 }, { "item": "ice_wand", "chance": 0.05 }]
 	},
 	{
 		"id": "crow",
@@ -110,7 +110,7 @@
 		"attack": { "stat": "dex", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "wind" },
 		"xp": 5,
 		"class_xp": 4,
-		"loot": [ { "item": "crooked_bow", "chance": 0.08 } ]
+		"loot": [{ "item": "crooked_bow", "chance": 0.08 }, { "item": "wind_wand", "chance": 0.03 }]
 	},
 	{
 		"id": "bat",
@@ -123,7 +123,7 @@
 		"attack": { "stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "dark" },
 		"xp": 6,
 		"class_xp": 5,
-		"loot": [ { "item": "normal_bow", "chance": 0.06 } ]
+		"loot": [{ "item": "normal_bow", "chance": 0.06 }, { "item": "elven_bow", "chance": 0.03 }, { "item": "moon_wand", "chance": 0.02 }]
 	},
 	{
 		"id": "goblin_brute",
@@ -136,7 +136,7 @@
 		"attack": { "stat": "str", "power": 1.2, "range": [1, 1], "damage_type": "physical", "element": "physical" },
 		"xp": 9,
 		"class_xp": 7,
-		"loot": [ { "item": "old_sword", "chance": 0.12 } ]
+		"loot": [{ "item": "old_sword", "chance": 0.12 }, { "item": "sabre", "chance": 0.04 }, { "item": "golden_sword", "chance": 0.02 }]
 	},
 	{
 		"id": "goblin_shaman",
@@ -148,6 +148,6 @@
 		"attack": { "stat": "int", "power": 0.9, "range": [2, 4], "damage_type": "magic", "element": "fire", "anim": "spellcast", "projectile": "fireball", "impact": "fire_burst" },
 		"xp": 8,
 		"class_xp": 6,
-		"loot": [ { "item": "burnt_wand", "chance": 0.12 } ]
+		"loot": [{ "item": "burnt_wand", "chance": 0.12 }, { "item": "arcane_wand", "chance": 0.03 }]
 	}
 ]

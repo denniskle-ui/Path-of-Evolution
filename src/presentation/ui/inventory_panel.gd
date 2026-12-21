@@ -147,6 +147,16 @@ func _show_details(index: int) -> void:
 	var path := InventoryModel.path_of(s.item)
 	var tint := Color(String(InventoryModel.category_value(s.item, "color", "#cccccc"))).lightened(0.35)
 	_add_line(Loc.name_of("items", s.item), tint)
+	var art_path := String(item.get("art", {}).get("sprite", ""))
+	if art_path != "" and ResourceLoader.exists(art_path):
+		# The in-hand image at 2x (integer scale keeps the pixels square).
+		var pic := TextureRect.new()
+		pic.texture = load(art_path)
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.custom_minimum_size = pic.texture.get_size() * 2
+		pic.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		_details.add_child(pic)
 	_add_line(" › ".join(path.map(func(id): return Loc.name_of("item_categories", id))), Color(0.75, 0.75, 0.8))
 	if int(s.count) > 1:
 		_add_line(Loc.t("ui.inv.stack", {"n": s.count, "max": InventoryModel.stack_max()}))
@@ -159,7 +169,7 @@ func _show_details(index: int) -> void:
 	var attack: Dictionary = item.get("attack", {})
 	if not attack.is_empty():
 		var rng: Array = attack.get("range", [1, 1])
-		_add_line(Loc.t("ui.inv.attack", {"power": roundi(float(attack.get("power", 1.0)) * 100), "stat": Loc.t("stat." + String(attack.get("stat", "str"))), "min": rng[0], "max": rng[1]}))
+		_add_line(Loc.t("ui.inv.attack", {"power": roundi(float(attack.get("power", 1.0)) * 100), "stat": Loc.t("stat." + String(attack.get("stat", "str"))), "min": int(rng[0]), "max": int(rng[1])}))
 	if item.has("crit_chance"):
 		_add_line(Loc.t("ui.inv.crit", {"crit": roundi(float(item.crit_chance) * 100)}))
 	var teaches: Array = item.get("teaches", [])
