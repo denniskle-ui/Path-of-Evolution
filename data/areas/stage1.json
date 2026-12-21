@@ -5,47 +5,230 @@
 		"element": "wind",
 		"terrain": {
 			"_info": "Kampfkarte, jeder Kampf neu gewürfelt (BattleMap). grid = Größe [Breite, Tiefe]. path = garantierter Weg von Start zu Start (nie blockiert). obstacles = sperrige Objekte, die den Weg versperren (Fliegende fliegen drüber): count = Anzahl, free_columns = freie Startspalten je Seite; nie direkt nebeneinander, alle freien Felder bleiben erreichbar. ground_deco = kleine Objekte ohne Wirkung (path_factor = seltener auf dem Weg). Deko-Items: Zahl = Index im Sheet, {index, scale} = verkleinerte Variante. Alle Objekte werden zufällig gespiegelt.",
-			"grid": [14, 10],
-			"tiles": { "file": "res://assets/terrain/green_forest_tiles.png", "cell": [32, 32], "anchor": [16, 12], "columns": 8,
-				"items": { "grass_dark": 0, "grass_leaves": 1, "moss": 2, "moss_mushrooms": 3, "roots": 4, "leaf_litter": 5, "soil": 6, "path": 7, "soil_twigs": 8, "mud": 9, "soil_ferns": 10, "cobble_mossy": 11, "slabs_old": 12, "stream": 13, "stream_stones": 14, "swamp": 15, "lilypads": 16, "cliff_moss": 17, "cliff_roots": 18, "planks": 19, "fairy_ring": 20, "grass_fog": 21 } },
-			"deco": { "file": "res://assets/terrain/green_forest_deco.png", "cell": [64, 64], "anchor": [32, 60], "columns": 8,
-				"items": { "fern": 0, "fern_large": 1, "bush_blue": 2, "mushrooms": 3, "mushroom_giant": 4, "vines": 5, "oak": 6, "birch": 7, "tree_old": 8, "tree_hole": 9, "stump_mossy": 10, "log_mossy": 11, "rock_mossy": 12, "rock_ivy": 13, "beehive": 14, "web": 15, "pond": 16, "flowers_glow": 17, "tent": 18, "lantern": 19, "shrine": 20, "axe_stump": 21, "firewood": 22, "chest": 23,
-					"fern_small": {"index": 0, "scale": 0.6}, "fern_large_small": {"index": 1, "scale": 0.55}, "bush_blue_small": {"index": 2, "scale": 0.6},
-					"mushrooms_small": {"index": 3, "scale": 0.5}, "flowers_glow_small": {"index": 17, "scale": 0.6}, "rock_mossy_small": {"index": 12, "scale": 0.45},
-					"grass_tuft": 24, "clover": 25, "fern_tiny": 26, "pebbles": 27, "twigs": 28, "leaves": 29, "mushrooms_tiny": 30, "wildflowers": 31,
-					"bush_leafy": 32, "fern_tall": 33, "rocks_mossy_pair": 34, "bramble": 35, "root_knot": 36, "bush_berry": 37, "log_end": 38, "sapling": 39,
-					"oak_huge": 40, "tree_ancient": 41, "tree_dead": 42, "log_fallen": 43, "log_hollow": 44, "boulder_mossy": 45, "stump_big": 46, "pine": 47,
-					"moss_patch": 48, "acorns": {"index": 49, "scale": 0.6}, "pinecones": {"index": 50, "scale": 0.6}, "flower_blue": 51, "toadstools": {"index": 52, "scale": 0.7}, "puddle": 53, "dandelion": 54, "feathers": 55, "grass_clump": 56, "heather": 57, "rock_small_moss": 58, "ivy_patch": 59, "cattails": 60, "molehill": 61, "bluebells": 62, "stump_small": 63, "rose_bush": 64, "pine_young": 65, "grass_tall": 66, "fence": 67, "signpost": 68, "birdbath": 69, "log_hollow_moss": 70, "fern_rock": 71,
-					"birch_big": 72, "willow": 73, "mushroom_huge": 74, "tree_lightning": 75, "tree_cave": 76, "tree_ivy": 77, "log_pile": 78, "pillar_ruin": 79, "wall_ruin": 80, "thicket": 81, "runestone": 82, "root_arch": 83,
-					"pebble_pile": 88, "stepping_stone": 89, "rocks_three": 90, "rock_cracked": 91, "rock_moss_cap": 92, "rock_fern": 93, "slate_shards": 94, "river_stone": 95, "boulder_round": 96, "rock_jagged": 97, "rocks_stacked": 98, "boulder_split": 99, "boulder_ivy": 100, "boulder_roots": 101, "standing_stone": 102, "boulders_three": 103, "stairs_right": 104, "stairs_left": 105, "rock_ledge": 106, "rock_wall": 107, "rock_arch": 108 } },
-			"cliffs": { "file": "res://assets/terrain/green_forest_cliffs.png", "cell": [32, 48], "anchor": [16, 12], "columns": 8,
-				"items": { "cliff_grass": 0, "cliff_moss": 1, "cliff_earth": 2,
-					"stairs_stone": 8, "ramp_earth": 10, "stairs_moss": 12, "stairs_wood": 14,
-					"edge_a": 16, "edge_b": 17, "edge_c": 18, "edge_moss": 21, "edge_roots": 22, "edge_stones": 23,
-					"path_x": 24, "path_y": 25, "path_x2": {"index": 25, "flip": true}, "path_y2": {"index": 24, "flip": true}, "path_cross": 29, "path_wide": 31 },
-				"walls": [["cliff_moss", 3], ["cliff_earth", 1], ["cliff_grass", 1]],
-				"edges": [["edge_a", 3], ["edge_b", 2], ["edge_c", 2], ["edge_moss", 1], ["edge_roots", 1], ["edge_stones", 1]],
-				"stairs": [["stairs_stone", 2], ["stairs_moss", 2], ["ramp_earth", 1], ["stairs_wood", 1]] },
-			"heights": {"hills": [1, 3], "size": [8, 16], "peak_chance": 0.7, "peak_size": [3, 7], "max": 3, "free_columns": 2},
-			"ground": [["grass_dark", 8], ["grass_leaves", 3], ["moss", 2], ["moss_mushrooms", 1]],
-			"patches": [
-				{"tiles": [["moss", 2], ["moss_mushrooms", 1], ["grass_fog", 1]], "count": [2, 3], "size": [3, 6]},
-				{"tiles": [["grass_leaves", 3], ["leaf_litter", 1], ["soil_ferns", 1]], "count": [1, 2], "size": [2, 4]},
-				{"tiles": [["cobble_mossy", 3], ["slabs_old", 2]], "count": [0, 1], "size": [3, 5]},
-				{"tiles": [["mud", 1]], "count": [0, 1], "size": [2, 3]},
-				{"tiles": [["fairy_ring", 1]], "count": [0, 1], "size": [1, 1]}
+			"tiles": {
+				"file": "res://assets/terrain/green_forest_tiles.png",
+				"cell": [32, 32],
+				"anchor": [16, 12],
+				"columns": 8,
+				"items": {
+					"grass_dark": 0, "grass_leaves": 1, "moss": 2, "moss_mushrooms": 3, "roots": 4, "leaf_litter": 5, "soil": 6, "path": 7,
+					"soil_twigs": 8, "mud": 9, "soil_ferns": 10, "cobble_mossy": 11, "slabs_old": 12, "stream": 13, "stream_stones": 14,
+					"swamp": 15, "lilypads": 16, "cliff_moss": 17, "cliff_roots": 18, "planks": 19, "fairy_ring": 20, "grass_fog": 21
+				}
+			},
+			"deco": {
+				"file": "res://assets/terrain/green_forest_deco.png",
+				"cell": [64, 64],
+				"anchor": [32, 60],
+				"columns": 8,
+				"items": {
+					"fern": 0, "fern_large": 1, "bush_blue": 2, "mushrooms": 3, "mushroom_giant": 4, "vines": 5, "oak": 6, "birch": 7,
+					"tree_old": 8, "tree_hole": 9, "stump_mossy": 10, "log_mossy": 11, "rock_mossy": 12, "rock_ivy": 13, "beehive": 14,
+					"web": 15, "pond": 16, "flowers_glow": 17, "tent": 18, "lantern": 19, "shrine": 20, "axe_stump": 21, "firewood": 22,
+					"chest": 23, "fern_small": {"index": 0, "scale": 0.6}, "fern_large_small": {"index": 1, "scale": 0.55},
+					"bush_blue_small": {"index": 2, "scale": 0.6}, "mushrooms_small": {"index": 3, "scale": 0.5},
+					"flowers_glow_small": {"index": 17, "scale": 0.6}, "rock_mossy_small": {"index": 12, "scale": 0.45}, "grass_tuft": 24,
+					"clover": 25, "fern_tiny": 26, "pebbles": 27, "twigs": 28, "leaves": 29, "mushrooms_tiny": 30, "wildflowers": 31,
+					"bush_leafy": 32, "fern_tall": 33, "rocks_mossy_pair": 34, "bramble": 35, "root_knot": 36, "bush_berry": 37, "log_end": 38,
+					"sapling": 39, "oak_huge": 40, "tree_ancient": 41, "tree_dead": 42, "log_fallen": 43, "log_hollow": 44,
+					"boulder_mossy": 45, "stump_big": 46, "pine": 47, "moss_patch": 48, "acorns": {"index": 49, "scale": 0.6},
+					"pinecones": {"index": 50, "scale": 0.6}, "flower_blue": 51, "toadstools": {"index": 52, "scale": 0.7}, "puddle": 53,
+					"dandelion": 54, "feathers": 55, "grass_clump": 56, "heather": 57, "rock_small_moss": 58, "ivy_patch": 59, "cattails": 60,
+					"molehill": 61, "bluebells": 62, "stump_small": 63, "rose_bush": 64, "pine_young": 65, "grass_tall": 66, "fence": 67,
+					"signpost": 68, "birdbath": 69, "log_hollow_moss": 70, "fern_rock": 71, "birch_big": 72, "willow": 73, "mushroom_huge": 74,
+					"tree_lightning": 75, "tree_cave": 76, "tree_ivy": 77, "log_pile": 78, "pillar_ruin": 79, "wall_ruin": 80, "thicket": 81,
+					"runestone": 82, "root_arch": 83, "pebble_pile": 88, "stepping_stone": 89, "rocks_three": 90, "rock_cracked": 91,
+					"rock_moss_cap": 92, "rock_fern": 93, "slate_shards": 94, "river_stone": 95, "boulder_round": 96, "rock_jagged": 97,
+					"rocks_stacked": 98, "boulder_split": 99, "boulder_ivy": 100, "boulder_roots": 101, "standing_stone": 102,
+					"boulders_three": 103, "stairs_right": 104, "stairs_left": 105, "rock_ledge": 106, "rock_wall": 107, "rock_arch": 108
+				}
+			},
+			"cliffs": {
+				"file": "res://assets/terrain/green_forest_cliffs.png",
+				"cell": [32, 48],
+				"anchor": [16, 12],
+				"columns": 8,
+				"items": {
+					"cliff_grass": 0, "cliff_moss": 1, "cliff_earth": 2, "stairs_stone": 8, "ramp_earth": 10, "stairs_moss": 12,
+					"stairs_wood": 14, "edge_a": 16, "edge_b": 17, "edge_c": 18, "edge_moss": 21, "edge_roots": 22, "edge_stones": 23,
+					"path_x": 24, "path_y": 25, "path_x2": {"index": 25, "flip": true}, "path_y2": {"index": 24, "flip": true},
+					"path_cross": 29, "path_wide": 31, "wall_rock": 32, "wall_moss": 33, "wall_roots": 34, "wall_earth_stones": 35,
+					"wall_earth_roots": 36, "wall_layered": 37, "wall_ivy": 38, "wall_cracked": 39, "top_rock": 40, "top_mossrock": 41,
+					"top_earth_roots": 42, "top_ferns": 43, "top_flowers": 44, "top_short": 45, "top_vines": 46, "top_root": 47, "p0": 48,
+					"p1": 49, "p2": 50, "p3": 51, "p4": 52, "p5": 53, "p6": 54, "p7": 55, "p8": 56, "p9": 57, "p10": 58, "p11": 59, "p12": 60,
+					"p13": 61, "p14": 62, "p15": 63, "f_grass": 64, "f_grass_leaves": 65, "f_grass_clover": 66, "f_grass_flowers": 67,
+					"f_grass_mushrooms": 68, "f_grass_shade": 69, "f_grass_sun": 70, "f_grass_pebbles": 71, "f_moss": 72, "f_moss_stones": 73,
+					"f_leaves": 74, "f_leaves_twigs": 75, "f_roots": 76, "f_mud_puddle": 77, "f_soil": 78, "f_soil_ferns": 79,
+					"f_t_grass_moss": 80, "f_t_moss_grass": 81, "f_t_grass_leaves": 82, "f_t_leaves_grass": 83, "f_t_grass_soil": 84,
+					"f_t_soil_grass": 85, "f_grass_moss_corner": 86, "f_grass_leaves_corner": 87, "p0m": {"index": 48, "flip": true},
+					"p1m": {"index": 49, "flip": true}, "p2m": {"index": 50, "flip": true}, "p3m": {"index": 51, "flip": true},
+					"p4m": {"index": 52, "flip": true}, "p5m": {"index": 53, "flip": true}, "p6m": {"index": 54, "flip": true},
+					"p7m": {"index": 55, "flip": true}, "p8m": {"index": 56, "flip": true}, "p9m": {"index": 57, "flip": true},
+					"p10m": {"index": 58, "flip": true}, "p11m": {"index": 59, "flip": true}
+				},
+				"walls": [
+					["wall_rock", 3], ["wall_moss", 3], ["wall_roots", 2], ["wall_earth_stones", 2], ["wall_earth_roots", 2],
+					["wall_layered", 1], ["wall_ivy", 1], ["wall_cracked", 1]
+				],
+				"edges": [
+					["top_rock", 3], ["top_mossrock", 2], ["top_earth_roots", 3], ["top_ferns", 1], ["top_flowers", 1],
+					["top_short", 2], ["top_vines", 1], ["top_root", 1]
+				],
+				"stairs": [["stairs_stone", 2], ["stairs_moss", 2], ["ramp_earth", 1], ["stairs_wood", 1]]
+			},
+			"heights": {"hills": [1, 3], "size": [10, 24], "peak_chance": 0.6, "max": 3},
+			"ground": [
+				["f_grass", 16], ["f_grass_leaves", 2], ["f_grass_clover", 2], ["f_grass_flowers", 1], ["f_grass_mushrooms", 1],
+				["f_grass_shade", 1], ["f_grass_pebbles", 1]
 			],
-			"path": {"tiles_x": [["path_x", 2], ["path_x2", 1]], "tiles_y": [["path_y", 2], ["path_y2", 1]], "tiles_turn": [["path_wide", 1]], "wiggle": 0.35},
-			"obstacles": {"count": [3, 5], "free_columns": 2,
-				"items": [["oak_huge", 3], ["tree_ancient", 2], ["boulder_round", 1], ["rock_jagged", 1], ["rocks_stacked", 1], ["boulder_split", 1], ["boulder_ivy", 1], ["boulder_roots", 1], ["standing_stone", 1], ["boulders_three", 1], ["rock_ledge", 1], ["rock_arch", 1], ["rock_cracked", 1], ["rock_moss_cap", 1], ["rock_fern", 1], ["tree_cave", 2], ["tree_ivy", 2], ["willow", 2], ["birch_big", 2], ["pine", 2], ["pine_young", 1], ["tree_dead", 1], ["tree_lightning", 1], ["mushroom_huge", 1], ["log_fallen", 2], ["log_hollow", 1], ["log_hollow_moss", 1], ["log_pile", 1], ["stump_big", 1], ["stump_small", 1], ["boulder_mossy", 1], ["fern_rock", 1], ["runestone", 1], ["pillar_ruin", 1], ["wall_ruin", 1], ["root_arch", 1], ["thicket", 1], ["bramble", 1], ["bush_leafy", 1], ["bush_berry", 1], ["rose_bush", 1], ["fence", 1], ["signpost", 1], ["birdbath", 1]]},
-			"ground_deco": {"chance": 0.2, "path_factor": 0.2,
-				"items": [["grass_tuft", 3], ["clover", 2], ["fern_tiny", 2], ["pebbles", 2], ["twigs", 2], ["leaves", 2], ["mushrooms_tiny", 2], ["wildflowers", 2], ["fern_small", 1], ["sapling", 1], ["moss_patch", 2], ["acorns", 1], ["pinecones", 1], ["flower_blue", 1], ["toadstools", 1], ["puddle", 1], ["dandelion", 1], ["feathers", 1], ["grass_clump", 2], ["heather", 1], ["rock_small_moss", 1], ["ivy_patch", 1], ["molehill", 1], ["bluebells", 1], ["pebble_pile", 1], ["stepping_stone", 1], ["rocks_three", 1], ["slate_shards", 1], ["river_stone", 1]]},
-			"border": {"tiles": [["cliff_moss", 3], ["cliff_roots", 2]], "raise": 1, "deco_chance": 0.85, "deco": [["boulder_round", 1], ["rock_jagged", 1], ["boulders_three", 1], ["boulder_ivy", 1], ["rock_wall", 1], ["standing_stone", 1], ["oak_huge", 3], ["tree_ancient", 2], ["pine", 2], ["oak", 2], ["birch", 2], ["tree_old", 1], ["tree_dead", 1], ["fern_large", 1], ["fern_tall", 1], ["bush_leafy", 2], ["bush_berry", 1], ["bush_blue", 1], ["boulder_mossy", 1], ["rock_ivy", 1], ["stump_big", 1], ["log_hollow", 1], ["willow", 2], ["tree_ivy", 2], ["tree_cave", 1], ["birch_big", 2], ["pine_young", 1], ["grass_tall", 2], ["cattails", 1], ["rose_bush", 1], ["thicket", 1], ["tree_lightning", 1], ["runestone", 1]]}
+			"patches": [
+				{"tiles": [["f_moss", 3], ["f_moss_stones", 1], ["f_grass_moss_corner", 1]], "count": [1, 3], "size": [3, 7]},
+				{"tiles": [["f_leaves", 3], ["f_leaves_twigs", 2], ["f_grass_leaves_corner", 1]], "count": [1, 3], "size": [3, 7]},
+				{"tiles": [["f_soil", 2], ["f_roots", 2], ["f_soil_ferns", 2], ["f_mud_puddle", 1]], "count": [0, 2], "size": [2, 5]},
+				{"tiles": [["f_grass_sun", 2], ["f_grass_flowers", 1]], "count": [0, 2], "size": [2, 5]},
+				{"tiles": [["f_grass_shade", 1]], "count": [1, 3], "size": [4, 9]}
+			],
+			"path": {
+				"pieces": {
+					"UL+LR": [["p0", 4], ["p6", 1], ["p7", 1], ["p5m", 2]],
+					"UR+LL": [["p5", 2], ["p0m", 4], ["p6m", 1], ["p7m", 1]],
+					"UR+LR": [["p1", 2], ["p3m", 1], ["p4m", 1]],
+					"UL+LL": [["p3", 1], ["p4", 1], ["p1m", 2]],
+					"LR+LL": [["p2", 1], ["p2m", 1]],
+					"UL+UR": [["path_wide", 1]],
+					"UL": [["p8", 1], ["p10m", 1]],
+					"LR": [["p9", 1], ["p11m", 1]],
+					"UR": [["p10", 1], ["p8m", 1]],
+					"LL": [["p11", 1], ["p9m", 1]]
+				},
+				"tiles": [["path_wide", 1]],
+				"wiggle": 2.0
+			},
+			"obstacles": {
+				"count": [5, 8],
+				"items": [
+					["oak_huge", 3], ["tree_ancient", 2], ["boulder_round", 1], ["rock_jagged", 1], ["rocks_stacked", 1],
+					["boulder_split", 1], ["boulder_ivy", 1], ["boulder_roots", 1], ["standing_stone", 1], ["boulders_three", 1],
+					["rock_ledge", 1], ["rock_arch", 1], ["rock_cracked", 1], ["rock_moss_cap", 1], ["rock_fern", 1],
+					["tree_cave", 2], ["tree_ivy", 2], ["willow", 2], ["birch_big", 2], ["pine", 2], ["pine_young", 1],
+					["tree_dead", 1], ["tree_lightning", 1], ["mushroom_huge", 1], ["log_fallen", 2], ["log_hollow", 1],
+					["log_hollow_moss", 1], ["log_pile", 1], ["stump_big", 1], ["stump_small", 1], ["boulder_mossy", 1],
+					["fern_rock", 1], ["runestone", 1], ["pillar_ruin", 1], ["wall_ruin", 1], ["root_arch", 1], ["thicket", 1],
+					["bramble", 1], ["bush_leafy", 1], ["bush_berry", 1], ["rose_bush", 1], ["fence", 1], ["signpost", 1],
+					["birdbath", 1]
+				],
+				"rim": 0.3
+			},
+			"ground_deco": {
+				"chance": 0.2,
+				"path_factor": 0.2,
+				"items": [
+					["grass_tuft", 3], ["clover", 2], ["fern_tiny", 2], ["pebbles", 2], ["twigs", 2], ["leaves", 2],
+					["mushrooms_tiny", 2], ["wildflowers", 2], ["fern_small", 1], ["sapling", 1], ["moss_patch", 2], ["acorns", 1],
+					["pinecones", 1], ["flower_blue", 1], ["toadstools", 1], ["puddle", 1], ["dandelion", 1], ["feathers", 1],
+					["grass_clump", 2], ["heather", 1], ["rock_small_moss", 1], ["ivy_patch", 1], ["molehill", 1], ["bluebells", 1],
+					["pebble_pile", 1], ["stepping_stone", 1], ["rocks_three", 1], ["slate_shards", 1], ["river_stone", 1]
+				]
+			},
+			"border": {
+				"tiles": [["f_grass_shade", 3], ["f_grass", 2], ["f_moss", 1], ["f_leaves", 1]],
+				"raise": 1,
+				"deco_chance": 0.85,
+				"deco": [
+					["boulder_round", 1], ["rock_jagged", 1], ["boulders_three", 1], ["boulder_ivy", 1], ["rock_wall", 1],
+					["standing_stone", 1], ["oak_huge", 3], ["tree_ancient", 2], ["pine", 2], ["oak", 2], ["birch", 2],
+					["tree_old", 1], ["tree_dead", 1], ["fern_large", 1], ["fern_tall", 1], ["bush_leafy", 2], ["bush_berry", 1],
+					["bush_blue", 1], ["boulder_mossy", 1], ["rock_ivy", 1], ["stump_big", 1], ["log_hollow", 1], ["willow", 2],
+					["tree_ivy", 2], ["tree_cave", 1], ["birch_big", 2], ["pine_young", 1], ["grass_tall", 2], ["cattails", 1],
+					["rose_bush", 1], ["thicket", 1], ["tree_lightning", 1], ["runestone", 1]
+				]
+			},
+			"free_columns": 2,
+			"size": [[18, 22], [13, 16]],
+			"shape": "blob",
+			"layouts": [
+				{
+					"id": "clearing",
+					"weight": 3,
+					"shape": "ellipse",
+					"size": [[18, 22], [15, 18]],
+					"obstacles": {
+						"count": [8, 12],
+						"items": [
+							["oak_huge", 3], ["tree_ancient", 2], ["tree_cave", 2], ["tree_ivy", 2], ["willow", 2], ["birch_big", 2],
+							["pine", 2], ["pine_young", 1], ["tree_dead", 1], ["tree_lightning", 1]
+						],
+						"rim": 0.75
+					},
+					"heights": {"hills": [0, 1], "size": [8, 14], "peak_chance": 0.3, "max": 2}
+				},
+				{
+					"id": "trail",
+					"weight": 3,
+					"shape": "blob",
+					"size": [[22, 26], [11, 13]],
+					"obstacles": {
+						"count": [7, 10],
+						"items": [
+							["oak_huge", 3], ["tree_ancient", 2], ["boulder_round", 1], ["rock_jagged", 1], ["rocks_stacked", 1],
+							["boulder_split", 1], ["boulder_ivy", 1], ["boulder_roots", 1], ["standing_stone", 1], ["boulders_three", 1],
+							["rock_ledge", 1], ["rock_arch", 1], ["rock_cracked", 1], ["rock_moss_cap", 1], ["rock_fern", 1],
+							["tree_cave", 2], ["tree_ivy", 2], ["willow", 2], ["birch_big", 2], ["pine", 2], ["pine_young", 1],
+							["tree_dead", 1], ["tree_lightning", 1], ["mushroom_huge", 1], ["log_fallen", 2], ["log_hollow", 1],
+							["log_hollow_moss", 1], ["log_pile", 1], ["stump_big", 1], ["stump_small", 1], ["boulder_mossy", 1],
+							["fern_rock", 1], ["runestone", 1], ["pillar_ruin", 1], ["wall_ruin", 1], ["root_arch", 1], ["thicket", 1],
+							["bramble", 1], ["bush_leafy", 1], ["bush_berry", 1], ["rose_bush", 1], ["fence", 1], ["signpost", 1],
+							["birdbath", 1]
+						],
+						"rim": 0.4
+					},
+					"heights": {"hills": [1, 2], "size": [8, 16], "peak_chance": 0.5, "max": 2}
+				},
+				{
+					"id": "hilltop",
+					"weight": 2,
+					"shape": "blob",
+					"size": [[17, 20], [15, 18]],
+					"obstacles": {
+						"count": [5, 8],
+						"items": [
+							["oak_huge", 3], ["tree_ancient", 2], ["tree_cave", 2], ["tree_ivy", 2], ["willow", 2], ["birch_big", 2],
+							["pine", 2], ["pine_young", 1], ["tree_dead", 1], ["tree_lightning", 1], ["boulder_round", 2],
+							["rock_jagged", 2], ["rocks_stacked", 1], ["boulder_split", 2], ["boulder_ivy", 1], ["boulders_three", 2],
+							["rock_ledge", 1], ["boulder_mossy", 1], ["rock_cracked", 1], ["rock_moss_cap", 1]
+						],
+						"rim": 0.3
+					},
+					"heights": {"hills": [2, 3], "size": [24, 50], "peak_chance": 1.0, "max": 3}
+				},
+				{
+					"id": "ruins",
+					"weight": 2,
+					"shape": "l_shape",
+					"size": [[18, 22], [15, 18]],
+					"patches": [
+						{"tiles": [["f_moss", 3], ["f_moss_stones", 1], ["f_grass_moss_corner", 1]], "count": [1, 3], "size": [3, 7]},
+						{"tiles": [["f_leaves", 3], ["f_leaves_twigs", 2], ["f_grass_leaves_corner", 1]], "count": [1, 3], "size": [3, 7]},
+						{"tiles": [["f_soil", 2], ["f_roots", 2], ["f_soil_ferns", 2], ["f_mud_puddle", 1]], "count": [0, 2], "size": [2, 5]},
+						{"tiles": [["f_grass_sun", 2], ["f_grass_flowers", 1]], "count": [0, 2], "size": [2, 5]},
+						{"tiles": [["cobble_mossy", 3], ["slabs_old", 2]], "count": [2, 4], "size": [4, 9]}
+					],
+					"obstacles": {
+						"count": [7, 11],
+						"items": [
+							["pillar_ruin", 3], ["wall_ruin", 3], ["runestone", 2], ["standing_stone", 2], ["rock_arch", 1],
+							["root_arch", 1], ["rock_wall", 1], ["tree_ivy", 2], ["thicket", 1], ["oak_huge", 1]
+						],
+						"rim": 0.2
+					},
+					"heights": {"hills": [1, 2], "size": [8, 16], "peak_chance": 0.5, "max": 2}
+				}
+			]
 		},
 		"encounters": [
-			{ "monsters": ["mushroom", "mushroom", "slime"], "weight": 3 },
-			{ "monsters": ["spider", "slime", "crow"], "weight": 2 },
-			{ "monsters": ["spider", "crow", "wolf"], "weight": 1 }
+			{"monsters": ["mushroom", "mushroom", "slime"], "weight": 3},
+			{"monsters": ["spider", "slime", "crow"], "weight": 2},
+			{"monsters": ["spider", "crow", "wolf"], "weight": 1}
 		]
 	},
 	{
@@ -54,23 +237,68 @@
 		"element": "earth",
 		"terrain": {
 			"_info": "Kampfkarte (nur Optik, Kampflogik unverändert). Gewichte [name, gewicht]. Tiles/Deko aus KI-Sheets via tools/ai_tiles_import.py.",
-			"tiles": { "file": "res://assets/terrain/stone_hills_tiles.png", "cell": [32, 32], "anchor": [16, 12], "columns": 8,
-				"items": { "grass": 0, "grass_flowers": 1, "grass_pebbles": 2, "grass_tall": 3, "grass_dry": 4, "grass_clover": 5, "dirt": 6, "dirt_path": 7, "dirt_stones": 8, "dirt_mud": 9, "stone_rough": 10, "stone_slabs": 11, "stone_cracked": 12, "stone_mossy": 13, "gravel": 14, "stone_puddle": 15, "water": 16, "cliff_grass": [17, 3], "cliff_stone": [18, 3] } },
-			"deco": { "file": "res://assets/terrain/stone_hills_deco.png", "cell": [64, 64], "anchor": [32, 60], "columns": 8,
-				"items": { "bush_small": 0, "bush_large": 1, "bush_berries": 2, "fern": 3, "grass_clump": 4, "flowers": 5, "pine_small": 6, "pine_tall": 7, "oak": 8, "tree_dead": 9, "stump": 10, "log": 11, "rock_small": 12, "boulder": 13, "boulder_mossy": 14, "rocks": 15, "standing_stone": 16, "crystal_rock": 17, "signpost": 18, "fence": 19, "barrel": 20, "crate": 21, "campfire": 22, "pillar": 23 } },
+			"tiles": {
+				"file": "res://assets/terrain/stone_hills_tiles.png",
+				"cell": [32, 32],
+				"anchor": [16, 12],
+				"columns": 8,
+				"items": {
+					"grass": 0,
+					"grass_flowers": 1,
+					"grass_pebbles": 2,
+					"grass_tall": 3,
+					"grass_dry": 4,
+					"grass_clover": 5,
+					"dirt": 6,
+					"dirt_path": 7,
+					"dirt_stones": 8,
+					"dirt_mud": 9,
+					"stone_rough": 10,
+					"stone_slabs": 11,
+					"stone_cracked": 12,
+					"stone_mossy": 13,
+					"gravel": 14,
+					"stone_puddle": 15,
+					"water": 16,
+					"cliff_grass": [17, 3],
+					"cliff_stone": [18, 3]
+				}
+			},
+			"deco": {
+				"file": "res://assets/terrain/stone_hills_deco.png",
+				"cell": [64, 64],
+				"anchor": [32, 60],
+				"columns": 8,
+				"items": {
+					"bush_small": 0, "bush_large": 1, "bush_berries": 2, "fern": 3, "grass_clump": 4, "flowers": 5, "pine_small": 6,
+					"pine_tall": 7, "oak": 8, "tree_dead": 9, "stump": 10, "log": 11, "rock_small": 12, "boulder": 13, "boulder_mossy": 14,
+					"rocks": 15, "standing_stone": 16, "crystal_rock": 17, "signpost": 18, "fence": 19, "barrel": 20, "crate": 21,
+					"campfire": 22, "pillar": 23
+				}
+			},
 			"ground": [["grass", 8], ["grass_clover", 2], ["grass_pebbles", 2], ["grass_flowers", 1], ["grass_dry", 1]],
 			"patches": [
-				{ "tiles": [["stone_rough", 3], ["stone_cracked", 2], ["stone_mossy", 2], ["gravel", 1], ["stone_slabs", 1]], "count": [1, 2], "size": [3, 7] },
-				{ "tiles": [["dirt", 3], ["dirt_stones", 2], ["dirt_path", 1]], "count": [1, 2], "size": [3, 6] }
+				{
+					"tiles": [["stone_rough", 3], ["stone_cracked", 2], ["stone_mossy", 2], ["gravel", 1], ["stone_slabs", 1]],
+					"count": [1, 2],
+					"size": [3, 7]
+				},
+				{"tiles": [["dirt", 3], ["dirt_stones", 2], ["dirt_path", 1]], "count": [1, 2], "size": [3, 6]}
 			],
-			"ground_deco": { "chance": 0.1, "items": [["flowers", 2], ["grass_clump", 2], ["fern", 1], ["rock_small", 1]] },
-			"border": { "tiles": [["cliff_grass", 3], ["cliff_stone", 1]], "deco_chance": 0.75,
-				"deco": [["pine_tall", 3], ["pine_small", 2], ["oak", 2], ["bush_large", 2], ["bush_berries", 1], ["boulder", 1], ["boulder_mossy", 1], ["rocks", 1], ["standing_stone", 1], ["tree_dead", 1], ["stump", 1]] }
+			"ground_deco": {"chance": 0.1, "items": [["flowers", 2], ["grass_clump", 2], ["fern", 1], ["rock_small", 1]]},
+			"border": {
+				"tiles": [["cliff_grass", 3], ["cliff_stone", 1]],
+				"deco_chance": 0.75,
+				"deco": [
+					["pine_tall", 3], ["pine_small", 2], ["oak", 2], ["bush_large", 2], ["bush_berries", 1], ["boulder", 1],
+					["boulder_mossy", 1], ["rocks", 1], ["standing_stone", 1], ["tree_dead", 1], ["stump", 1]
+				]
+			}
 		},
 		"encounters": [
-			{ "monsters": ["goblin", "goblin", "wolf", "wolf"], "weight": 2 },
-			{ "monsters": ["goblin", "goblin_archer", "slime_teal", "crow"], "weight": 2 },
-			{ "monsters": ["goblin_brute", "goblin", "goblin_archer", "spider"], "weight": 1 }
+			{"monsters": ["goblin", "goblin", "wolf", "wolf"], "weight": 2},
+			{"monsters": ["goblin", "goblin_archer", "slime_teal", "crow"], "weight": 2},
+			{"monsters": ["goblin_brute", "goblin", "goblin_archer", "spider"], "weight": 1}
 		]
 	},
 	{
@@ -79,22 +307,50 @@
 		"element": "water",
 		"terrain": {
 			"_info": "Kampfkarte (nur Optik, Kampflogik unverändert). Gewichte [name, gewicht]. Tiles/Deko aus KI-Sheets via tools/ai_tiles_import.py.",
-			"tiles": { "file": "res://assets/terrain/beach_tiles.png", "cell": [32, 32], "anchor": [16, 12], "columns": 8,
-				"items": { "sand": 0, "sand_shells": 1, "sand_prints": 2, "sand_wet": 3, "sand_pebbles": 4, "sand_seaweed": 5, "water_shallow": 6, "water_foam": 7, "water_deep": 8, "coral_water": 9, "tidepool": 10, "rock_wet": 11, "rock_barnacle": 12, "stone_flat": 13, "slabs_sand": 14, "rock_seaweed": 15, "sandstone": 16, "cliff_dune": 17, "cliff_rock": 18, "sand_starfish": 19, "quicksand": 20 } },
-			"deco": { "file": "res://assets/terrain/beach_deco.png", "cell": [64, 64], "anchor": [32, 60], "columns": 8,
-				"items": { "palm": 0, "palm_small": 1, "beach_grass": 2, "bush_tropical": 3, "cactus": 4, "seaweed_pile": 5, "shell": 6, "crab": 7, "anchor": 8, "wreck_plank": 9, "bottle": 10, "driftwood": 11, "rock_small": 12, "rock_barnacle": 13, "rock_arch": 14, "tide_rocks": 15, "coral": 16, "sandcastle": 17, "rowboat": 18, "net": 19, "hut": 20, "barrel": 21, "chest": 22, "torch": 23 } },
+			"tiles": {
+				"file": "res://assets/terrain/beach_tiles.png",
+				"cell": [32, 32],
+				"anchor": [16, 12],
+				"columns": 8,
+				"items": {
+					"sand": 0, "sand_shells": 1, "sand_prints": 2, "sand_wet": 3, "sand_pebbles": 4, "sand_seaweed": 5, "water_shallow": 6,
+					"water_foam": 7, "water_deep": 8, "coral_water": 9, "tidepool": 10, "rock_wet": 11, "rock_barnacle": 12, "stone_flat": 13,
+					"slabs_sand": 14, "rock_seaweed": 15, "sandstone": 16, "cliff_dune": 17, "cliff_rock": 18, "sand_starfish": 19,
+					"quicksand": 20
+				}
+			},
+			"deco": {
+				"file": "res://assets/terrain/beach_deco.png",
+				"cell": [64, 64],
+				"anchor": [32, 60],
+				"columns": 8,
+				"items": {
+					"palm": 0, "palm_small": 1, "beach_grass": 2, "bush_tropical": 3, "cactus": 4, "seaweed_pile": 5, "shell": 6, "crab": 7,
+					"anchor": 8, "wreck_plank": 9, "bottle": 10, "driftwood": 11, "rock_small": 12, "rock_barnacle": 13, "rock_arch": 14,
+					"tide_rocks": 15, "coral": 16, "sandcastle": 17, "rowboat": 18, "net": 19, "hut": 20, "barrel": 21, "chest": 22,
+					"torch": 23
+				}
+			},
 			"ground": [["sand", 8], ["sand_shells", 2], ["sand_prints", 2], ["sand_pebbles", 1], ["sand_seaweed", 1], ["sand_starfish", 1]],
 			"patches": [
 				{"tiles": [["sand_wet", 3], ["sand_prints", 1]], "count": [1, 2], "size": [3, 6]},
 				{"tiles": [["rock_wet", 2], ["rock_barnacle", 1], ["stone_flat", 2], ["rock_seaweed", 1]], "count": [1, 2], "size": [2, 5]}
 			],
 			"ground_deco": {"chance": 0.06, "items": [["crab", 1], ["beach_grass", 2], ["rock_small", 1]]},
-			"border": {"tiles": [["water_shallow", 3], ["water_foam", 2], ["cliff_rock", 1], ["cliff_dune", 1]], "deco_chance": 0.75, "deco_tiles": ["cliff_rock", "cliff_dune", "water_shallow"], "deco": [["palm", 3], ["palm_small", 2], ["rock_barnacle", 2], ["tide_rocks", 2], ["rock_arch", 1], ["bush_tropical", 1], ["driftwood", 1], ["rowboat", 1]]}
+			"border": {
+				"tiles": [["water_shallow", 3], ["water_foam", 2], ["cliff_rock", 1], ["cliff_dune", 1]],
+				"deco_chance": 0.75,
+				"deco_tiles": ["cliff_rock", "cliff_dune", "water_shallow"],
+				"deco": [
+					["palm", 3], ["palm_small", 2], ["rock_barnacle", 2], ["tide_rocks", 2], ["rock_arch", 1], ["bush_tropical", 1],
+					["driftwood", 1], ["rowboat", 1]
+				]
+			}
 		},
 		"encounters": [
-			{ "monsters": ["slime_blue", "slime_blue", "slime_blue", "crow"], "weight": 3 },
-			{ "monsters": ["slime_blue", "slime_teal", "goblin_archer", "goblin"], "weight": 2 },
-			{ "monsters": ["goblin_archer", "goblin_archer", "crow", "crow"], "weight": 1 }
+			{"monsters": ["slime_blue", "slime_blue", "slime_blue", "crow"], "weight": 3},
+			{"monsters": ["slime_blue", "slime_teal", "goblin_archer", "goblin"], "weight": 2},
+			{"monsters": ["goblin_archer", "goblin_archer", "crow", "crow"], "weight": 1}
 		]
 	},
 	{
@@ -103,22 +359,53 @@
 		"element": "fire",
 		"terrain": {
 			"_info": "Kampfkarte (nur Optik, Kampflogik unverändert). Gewichte [name, gewicht]. Tiles/Deko aus KI-Sheets via tools/ai_tiles_import.py.",
-			"tiles": { "file": "res://assets/terrain/volcano_tiles.png", "cell": [32, 32], "anchor": [16, 12], "columns": 8,
-				"items": { "ash": 0, "basalt": 1, "ash_embers": 2, "scorched": 3, "black_sand": 4, "ash_rocks": 5, "lava": 6, "lava_cooling": 7, "cracked_glow": 8, "obsidian": 9, "magma": 10, "rock_red": 11, "rock_layered": 12, "rock_sulfur": 13, "basalt_hex": 14, "crystal_floor": 15, "vent": 16, "cliff_basalt": 17, "cliff_lava": 18, "grate": 19, "rune": 20 } },
-			"deco": { "file": "res://assets/terrain/volcano_deco.png", "cell": [64, 64], "anchor": [32, 60], "columns": 8,
-				"items": { "tree_burnt": 0, "stump_charred": 1, "fire_flower": 2, "crystal_red": 3, "geyser": 4, "flame": 5, "obsidian": 6, "boulder": 7, "basalt_column": 8, "rock_smoking": 9, "rock_veins": 10, "ash_pile": 11, "skull": 12, "lava_bubble": 13, "bush_burning": 14, "dragon_egg": 15, "beast_bones": 16, "sign": 17, "minecart": 18, "pickaxe": 19, "brazier": 20, "altar": 21, "gate_post": 22, "forge": 23 } },
+			"tiles": {
+				"file": "res://assets/terrain/volcano_tiles.png",
+				"cell": [32, 32],
+				"anchor": [16, 12],
+				"columns": 8,
+				"items": {
+					"ash": 0, "basalt": 1, "ash_embers": 2, "scorched": 3, "black_sand": 4, "ash_rocks": 5, "lava": 6, "lava_cooling": 7,
+					"cracked_glow": 8, "obsidian": 9, "magma": 10, "rock_red": 11, "rock_layered": 12, "rock_sulfur": 13, "basalt_hex": 14,
+					"crystal_floor": 15, "vent": 16, "cliff_basalt": 17, "cliff_lava": 18, "grate": 19, "rune": 20
+				}
+			},
+			"deco": {
+				"file": "res://assets/terrain/volcano_deco.png",
+				"cell": [64, 64],
+				"anchor": [32, 60],
+				"columns": 8,
+				"items": {
+					"tree_burnt": 0, "stump_charred": 1, "fire_flower": 2, "crystal_red": 3, "geyser": 4, "flame": 5, "obsidian": 6,
+					"boulder": 7, "basalt_column": 8, "rock_smoking": 9, "rock_veins": 10, "ash_pile": 11, "skull": 12, "lava_bubble": 13,
+					"bush_burning": 14, "dragon_egg": 15, "beast_bones": 16, "sign": 17, "minecart": 18, "pickaxe": 19, "brazier": 20,
+					"altar": 21, "gate_post": 22, "forge": 23
+				}
+			},
 			"ground": [["ash", 6], ["basalt", 3], ["scorched", 3], ["ash_rocks", 2], ["black_sand", 2], ["ash_embers", 1]],
 			"patches": [
 				{"tiles": [["lava_cooling", 3], ["cracked_glow", 3], ["magma", 1]], "count": [1, 2], "size": [3, 6]},
-				{"tiles": [["rock_red", 2], ["rock_layered", 2], ["basalt_hex", 2], ["obsidian", 1], ["rock_sulfur", 1]], "count": [1, 2], "size": [3, 5]}
+				{
+					"tiles": [["rock_red", 2], ["rock_layered", 2], ["basalt_hex", 2], ["obsidian", 1], ["rock_sulfur", 1]],
+					"count": [1, 2],
+					"size": [3, 5]
+				}
 			],
 			"ground_deco": {"chance": 0.07, "items": [["skull", 1], ["ash_pile", 2], ["flame", 1], ["obsidian", 1]]},
-			"border": {"tiles": [["cliff_basalt", 3], ["cliff_lava", 1], ["lava", 1]], "deco_chance": 0.75, "deco_tiles": ["cliff_basalt", "cliff_lava"], "deco": [["tree_burnt", 3], ["basalt_column", 2], ["boulder", 2], ["rock_veins", 2], ["crystal_red", 1], ["geyser", 1], ["rock_smoking", 1], ["stump_charred", 1], ["beast_bones", 1]]}
+			"border": {
+				"tiles": [["cliff_basalt", 3], ["cliff_lava", 1], ["lava", 1]],
+				"deco_chance": 0.75,
+				"deco_tiles": ["cliff_basalt", "cliff_lava"],
+				"deco": [
+					["tree_burnt", 3], ["basalt_column", 2], ["boulder", 2], ["rock_veins", 2], ["crystal_red", 1], ["geyser", 1],
+					["rock_smoking", 1], ["stump_charred", 1], ["beast_bones", 1]
+				]
+			}
 		},
 		"encounters": [
-			{ "monsters": ["bat", "bat", "goblin_shaman", "goblin_brute"], "weight": 3 },
-			{ "monsters": ["goblin_brute", "goblin_brute", "goblin_shaman", "wolf"], "weight": 2 },
-			{ "monsters": ["bat", "bat", "bat", "goblin_shaman"], "weight": 1 }
+			{"monsters": ["bat", "bat", "goblin_shaman", "goblin_brute"], "weight": 3},
+			{"monsters": ["goblin_brute", "goblin_brute", "goblin_shaman", "wolf"], "weight": 2},
+			{"monsters": ["bat", "bat", "bat", "goblin_shaman"], "weight": 1}
 		]
 	}
 ]

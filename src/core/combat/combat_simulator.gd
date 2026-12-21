@@ -31,8 +31,8 @@ func simulate(team_a: Array, team_b: Array, seed_value: int, area_id: String = "
 	_w = _map.width
 	_h = _map.height
 	_units = []
-	_place(team_a, "a", 1)
-	_place(team_b, "b", _w - 2)
+	_place(team_a, "a")
+	_place(team_b, "b")
 	var start_units := []
 	for u in _units:
 		start_units.append({"uid": u.uid, "name": u.name, "label": u.label, "color": u.color, "team": u.team,
@@ -56,24 +56,23 @@ func simulate(team_a: Array, team_b: Array, seed_value: int, area_id: String = "
 	return _log
 
 
-func _place(team: Array, side: String, column: int) -> void:
-	var rows := _spread_rows(team.size())
+## Units start in their side's start zone (BattleMap), spread over the rows: first every
+## other row, then the gaps.
+func _place(team: Array, side: String) -> void:
+	var zone: Array = _map.start_left if side == "a" else _map.start_right
+	var chosen: Array = []
+	for gap in [2, 1, 0]:
+		for c in zone:
+			if chosen.size() < team.size() and not chosen.has(c) and chosen.all(func(o): return absi(o.y - c.y) >= gap and o != c):
+				chosen.append(c)
 	for i in team.size():
 		var u: Dictionary = team[i].duplicate(true)
 		u.uid = _units.size()
 		u.team = side
 		u.alive = true
 		u.cooldowns = {}
-		u.pos = Vector2i(column if i < _h else column + (1 if side == "a" else -1), rows[i % rows.size()])
+		u.pos = chosen[i] if i < chosen.size() else Vector2i(0 if side == "a" else _w - 1, i)
 		_units.append(u)
-
-
-func _spread_rows(n: int) -> Array:
-	var rows := []
-	var count := mini(n, _h)
-	for i in n:
-		rows.append(int(round((i % count + 0.5) * _h / float(maxi(count, 1)) - 0.5)))
-	return rows
 
 
 func _alive(team: String = "") -> Array:
@@ -229,7 +228,7 @@ func _move_into_range(u: Dictionary, target: Vector2i, lo: int, hi: int) -> void
 			continue
 		for dir in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
 			var n: Vector2i = p + dir
-			if dist.has(n) or n.x < 0 or n.y < 0 or n.x >= _w or n.y >= _h:
+			if dist.has(n) or not _map.inside(n):
 				continue
 			var flying: bool = u.get("flying", false)
 			if not flying and not _map.can_step(p, n):
