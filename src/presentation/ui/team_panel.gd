@@ -26,6 +26,20 @@ func _ready() -> void:
 		left.add_child(b)
 		_char_buttons.append(b)
 	_char_buttons[0].button_pressed = true
+	# Team formation: start positions in battle; member 1 takes place 1, and so on.
+	var f_title := Label.new()
+	f_title.text = Loc.t("ui.team.formation")
+	f_title.add_theme_color_override("font_color", Color("#ffd75e"))
+	left.add_child(f_title)
+	var formation := OptionButton.new()
+	formation.tooltip_text = Loc.t("ui.team.formation_tooltip")
+	for id in Formation.ids_for("team"):
+		formation.add_item(Loc.name_of("formations", id))
+		formation.set_item_metadata(formation.item_count - 1, id)
+		if id == GameState.formation_id:
+			formation.select(formation.item_count - 1)
+	formation.item_selected.connect(func(i): GameState.set_formation(formation.get_item_metadata(i)))
+	left.add_child(formation)
 	var inv_title := Label.new()
 	inv_title.text = Loc.t("ui.team.inventory")
 	inv_title.add_theme_color_override("font_color", Color("#ffd75e"))

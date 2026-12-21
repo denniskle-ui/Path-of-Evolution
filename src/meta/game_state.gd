@@ -14,6 +14,9 @@ var inventory: Dictionary = {}
 var area_id: String = ""
 var battle_counter: int = 0
 var base_seed: int = 0
+## Formation of the player team (data/formations); kept per team, changeable any time.
+var formation_id := "diamond"
+var _last_encounter_formation := ""
 
 
 func _ready() -> void:
@@ -41,6 +44,7 @@ func new_game(seed_value: int = -1) -> void:
 	area_id = DataRegistry.bal("new_game/start_area", "")
 	battle_counter = 0
 	base_seed = seed_value if seed_value >= 0 else randi()
+	formation_id = "diamond"
 	save_game()
 	changed.emit()
 
@@ -173,6 +177,11 @@ func set_ai_sprites(characters: bool, monsters: bool) -> void:
 	_after_change()
 
 
+func set_formation(id: String) -> void:
+	formation_id = id
+	_after_change()
+
+
 func _after_change() -> void:
 	save_game()
 	changed.emit()
@@ -189,6 +198,7 @@ func run_battle() -> Dictionary:
 	rng.seed = seed_value
 	var area := DataRegistry.get_entry("areas", area_id)
 	var encounter := _pick_encounter(area, rng)
+	var encounter_formation := _last_encounter_formation
 	var lr: Array = area.get("level_range", [1, 1])
 	var team_b := []
 	for monster_id in encounter:
@@ -196,7 +206,10 @@ func run_battle() -> Dictionary:
 	var team_a := []
 	for c in roster:
 		team_a.append(CombatantFactory.from_character(c))
-	var battle_log := CombatSimulator.new().simulate(team_a, team_b, seed_value, area_id)
+	# Monsters stand in a formation too (no bonuses): the encounter's own or a random one.
+	var monster_formations := Formation.ids_for("monsters")
+	var formation_b: String = encounter_formation if encounter_formation != "" else (monster_formations[rng.randi() % monster_formations.size()] if not monster_formations.is_empty() else "")
+	var battle_log := CombatSimulator.new().simulate(team_a, team_b, seed_value, area_id, formation_id, formation_b)
 	var messages := _apply_results(battle_log, rng)
 	save_game()
 	changed.emit()
@@ -209,9 +222,11 @@ func _pick_encounter(area: Dictionary, rng: RandomNumberGenerator) -> Array:
 	for e in encounters:
 		total += float(e.get("weight", 1))
 	var roll := rng.randf() * total
+	_last_encounter_formation = ""
 	for e in encounters:
 		roll -= float(e.get("weight", 1))
 		if roll <= 0.0:
+			_last_encounter_formation = e.get("formation", "")
 			return e.monsters
 	return encounters[0].monsters if not encounters.is_empty() else []
 
@@ -256,7 +271,7 @@ func save_game() -> void:
 	for c in roster:
 		chars.append(c.to_dict())
 	var data := {"version": SAVE_VERSION, "roster": chars, "inventory": inventory, "area": area_id,
-		"battle_counter": battle_counter, "seed": base_seed, "language": Loc.language(),
+		"battle_counter": battle_counter, "seed": base_seed, "formation": formation_id, "language": Loc.language(),
 		"settings": {"ai_characters": Appearance.use_ai_sprites, "ai_monsters": CombatantFactory.use_ai_monsters}}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
@@ -285,6 +300,9 @@ func load_game() -> bool:
 		area_id = DataRegistry.bal("new_game/start_area", "")
 	battle_counter = int(data.get("battle_counter", 0))
 	base_seed = int(data.get("seed", 0))
+	formation_id = String(data.get("formation", "diamond"))
+	if not DataRegistry.has_entry("formations", formation_id):
+		formation_id = "diamond"
 	var settings: Dictionary = data.get("settings", {})
 	Appearance.use_ai_sprites = bool(settings.get("ai_characters", true))
 	CombatantFactory.use_ai_monsters = bool(settings.get("ai_monsters", true))
