@@ -5,6 +5,8 @@ in rows, not touching) into game-ready sheets for BattleView's terrain.
 Usage:
   python3 tools/ai_tiles_import.py tiles <ai_tiles.jpg> <out.png> <names> [--tile 32] [--debug <dir>]
   python3 tools/ai_tiles_import.py deco  <ai_deco.jpg>  <out.png> <names> [--factor F] [--debug <dir>]
+  extra options: --rows a-b (only rows a..b of the sheet), --cell-h H (tiles: taller cells for cube blocks),
+                 --cube 1 (tiles are tall cubes: diamond corner = top of the vertical left edge)
 
   <names>  one name per object, rows separated by "/", objects by ","; "-" skips an object
            (e.g. tiles that are not full blocks, like stairs). If a row has fewer separate objects
@@ -32,10 +34,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ai_sheet_import import downscale, magenta_mask, runs, shared_palette  # noqa: E402
 
 
-def cut_objects(path: str, names: list) -> list:
+def cut_objects(path: str, names: list, rows: str = "") -> list:
     rgb = np.array(Image.open(path).convert("RGB")).astype(np.int16)
     fg = ~magenta_mask(rgb)
     bands = runs(fg.sum(1) > 2, 20)
+    if rows:
+        # --rows a-b: only use rows a..b (1-based) of the sheet, e.g. to import one row as tiles.
+        a, b = (int(v) for v in rows.split("-"))
+        bands = bands[a - 1:b]
     if len(bands) != len(names):
         sys.exit(f"expected {len(names)} rows, found {len(bands)}")
     out = []
@@ -59,16 +65,17 @@ def cut_objects(path: str, names: list) -> list:
     return out
 
 
-def left_corner_y(m: np.ndarray) -> int:
-    """Row of the leftmost opaque pixel: the diamond's left corner (middle of the leftmost run)."""
+def left_corner_y(m: np.ndarray, cube: bool = False) -> int:
+    """Row of the leftmost opaque pixel: the diamond's left corner (middle of the leftmost run).
+    For cubes (--cube) the left edge is a vertical wall line; its top row is the corner."""
     lefts = np.array([np.where(r)[0].min() if r.any() else 10 ** 6 for r in m])
     rows = np.where(lefts <= lefts.min() + 1)[0]
-    return int(rows.mean())
+    return int(rows.min()) if cube else int(rows.mean())
 
 
 def main() -> None:
     args = sys.argv[1:]
-    opts = {"--tile": "32", "--factor": "", "--debug": None, "--colors": "128"}
+    opts = {"--tile": "32", "--factor": "", "--debug": None, "--colors": "128", "--cell-h": "", "--rows": "", "--cube": ""}
     for k in list(opts):
         if k in args:
             i = args.index(k)
@@ -76,7 +83,7 @@ def main() -> None:
             del args[i:i + 2]
     kind, src, out_path, names_spec = args
     names = [r.split(",") for r in names_spec.split("/")]
-    objs = cut_objects(src, names)
+    objs = cut_objects(src, names, opts["--rows"])
 
     small, anchors = [], []
     if kind == "tiles":
@@ -84,14 +91,15 @@ def main() -> None:
         walls = []
         for name, rgb, m in objs:
             factor = m.shape[1] / tile
-            cy = left_corner_y(m)
+            cy = left_corner_y(m, opts["--cube"] != "")
             walls.append((m.shape[0] - cy) / factor)
             img = downscale(rgb, m, factor)
             small.append(img)
             anchors.append((img.shape[1] / 2, cy / factor))
         usual = float(np.median(walls))
         lifts = [int(round(w - usual)) if w - usual > 2.5 else 0 for w in walls]
-        cell_w, cell_h, ax, ay = tile, tile, tile / 2, tile * 3 / 8
+        # --cell-h: taller cells for cube blocks (cliff walls) whose wall would not fit a square cell.
+        cell_w, cell_h, ax, ay = tile, int(opts["--cell-h"] or tile), tile / 2, tile * 3 / 8
     else:
         # Default: 4 for a 1248 px wide sheet, scaled with the sheet size (AI tools deliver 1x or 2x).
         width = Image.open(src).size[0]

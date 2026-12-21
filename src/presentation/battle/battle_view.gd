@@ -12,7 +12,11 @@ extends Control
 const TILE_W := 32
 const TILE_H := 16
 ## Space above the back border row for trees and the tallest sprites.
-const HEADROOM := 56
+const HEADROOM := 72
+## Screen pixels per height level (half a tile, like FFTA).
+const LEVEL_PX := 8
+## Extra brightness of a tile per height level.
+const HEIGHT_LIGHT := 0.07
 ## The map keeps one extra row of cells behind the grid (x = -1 and y = -1) for scenery:
 ## raised border blocks with trees and rocks. Not part of the combat grid.
 const RING := 1
@@ -48,6 +52,11 @@ var _ground: Dictionary = {}  # Vector2i -> tile name
 var _ground_deco: Array = []  # [Vector2i, deco name, flip]
 var _border: Array = []  # [Vector2i, tile name, deco name or "", flip], back to front
 var _obstacles: Dictionary = {}  # Vector2i -> [deco name, flip]
+var _heights: Dictionary = {}  # Vector2i -> level
+var _walls: Dictionary = {}  # Vector2i -> wall block name (terrain "cliffs" sheet)
+var _deco_at: Dictionary = {}  # Vector2i -> [deco name, flip], built from _ground_deco
+## While > 0, _draw_unit draws a see-through copy (units hidden behind higher ground).
+var _ghost := 0.0
 ## Camera: top-left of the visible part of the map (map pixels). Follows the acting unit;
 ## dragging pans by hand and pauses the follow for a moment.
 var _cam := Vector2.ZERO
@@ -100,6 +109,11 @@ func _load_map(start_event: Dictionary) -> void:
 	_ground_deco = m.get("deco", [])
 	_obstacles = m.get("obstacles", {})
 	_border = m.get("border", [])
+	_heights = m.get("heights", {})
+	_walls = m.get("walls", {})
+	_deco_at.clear()
+	for d in _ground_deco:
+		_deco_at[d[0]] = [d[1], d[2]]
 
 
 var _terrain_tex := {}
@@ -176,18 +190,41 @@ func _draw_item(sheet: Dictionary, name: String, at: Vector2, lift_extra: int = 
 	return it[3]
 
 
-func _draw_terrain() -> void:
-	for b in _border:
-		var lift := _draw_item(_terrain.tiles, b[1], _iso(Vector2(b[0])))
-		if b[2] != "":
-			_draw_item(_terrain.deco, b[2], _iso(Vector2(b[0])) + Vector2(0, 3), lift, b[3])
-	var cells := _ground.keys()
-	cells.sort_custom(func(a, b): return a.x + a.y < b.x + b.y)
-	for cell in cells:
-		_draw_item(_terrain.tiles, _ground[cell], _iso(Vector2(cell)))
-	for d in _ground_deco:
+func _level(cell: Vector2i) -> int:
+	return int(_heights.get(cell, 0))
+
+
+## Screen point of a cell's top surface (its height included).
+func _top(cell: Vector2i) -> Vector2:
+	return _iso(Vector2(cell)) - Vector2(0, LEVEL_PX * _level(cell))
+
+
+## One ground cell: wall blocks for each level it is raised (terrain "cliffs"), then its top tile,
+## its small decoration and the action highlight.
+func _draw_cell(cell: Vector2i, tile: String) -> int:
+	var base := _iso(Vector2(cell))
+	var h := _level(cell)
+	if h > 0 and _terrain.has("cliffs"):
+		var wall: String = _walls.get(cell, "")
+		for j in range(1, h + 1):
+			# Lower wall blocks a bit darker, so cliffs read as depth.
+			var shade := 0.78 + 0.07 * j
+			_draw_item(_terrain.cliffs, wall, base - Vector2(0, LEVEL_PX * j), 0, false, Color(shade, shade, shade))
+	# Higher ground slightly brighter (like FFTA's light from above).
+	var light := 1.0 + HEIGHT_LIGHT * h
+	var lift := _draw_item(_terrain.tiles, tile, base - Vector2(0, LEVEL_PX * h), 0, false, Color(light, light, light))
+	if _deco_at.has(cell):
 		# Low decoration sits on the back corner so it does not cover the unit's feet.
-		_draw_item(_terrain.deco, d[1], _iso(Vector2(d[0])) + Vector2(0, -3), 0, d[2])
+		var d: Array = _deco_at[cell]
+		_draw_item(_terrain.deco, d[0], _top(cell) + Vector2(0, -3), 0, d[1])
+	if _clock < _highlight_until and _highlight.has(cell):
+		var col := _highlight_color
+		col.a *= 0.75 + 0.25 * sin(_clock * 20.0)
+		var poly := _diamond(Vector2(cell))
+		draw_colored_polygon(poly, col)
+		poly.append(poly[0])
+		draw_polyline(poly, Color(col, 0.9), 1.0)
+	return lift
 
 
 ## Obstacles are drawn between the units, back to front. One that hides a unit standing
@@ -201,7 +238,56 @@ func _draw_obstacle(cell: Vector2i) -> void:
 		if u.alive and d.x >= 0 and d.y >= 0 and d.x + d.y in [1, 2]:
 			color.a = 0.55
 			break
-	_draw_item(_terrain.deco, o[0], _iso(Vector2(cell)) + Vector2(0, 3), 0, o[1], color)
+	_draw_item(_terrain.deco, o[0], _top(cell) + Vector2(0, 3), 0, o[1], color)
+
+
+## Back-to-front list of everything that can overlap: [depth, kind, id]; kind 0 = border cell,
+## 1 = ground cell, 2 = obstacle, 3 = unit (later kinds win on the same diagonal).
+func _draw_world(offset: Vector2) -> void:
+	var order: Array = []
+	if not _terrain.is_empty():
+		for i in _border.size():
+			var c: Vector2i = _border[i][0]
+			order.append([c.x + c.y, 0, i])
+		for cell in _ground:
+			order.append([cell.x + cell.y, 1, cell])
+		for cell in _obstacles:
+			order.append([cell.x + cell.y, 2, cell])
+	for uid in units:
+		var p := _unit_tile_pos(units[uid])
+		order.append([int(ceil(p.x + p.y - 0.001)), 3, uid])
+	order.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and (a[1] < b[1] or (a[1] == b[1] and a[1] == 3 and a[2] < b[2]))))
+	for o in order:
+		match o[1]:
+			0:
+				var b: Array = _border[o[2]]
+				var lift := _draw_cell(b[0], b[1])
+				if b[2] != "":
+					_draw_item(_terrain.deco, b[2], _top(b[0]) + Vector2(0, 3), lift, b[3])
+			1:
+				_draw_cell(o[2], _ground[o[2]])
+			2:
+				_draw_obstacle(o[2])
+			3:
+				_draw_unit(o[2], units[o[2]], offset)
+	# Units hidden behind higher ground show through as a faint silhouette.
+	for uid in units:
+		var u: Dictionary = units[uid]
+		if u.alive and _hidden_by_ground(u.pos):
+			_ghost = 0.4
+			_draw_unit(uid, u, offset)
+			_ghost = 0.0
+
+
+func _hidden_by_ground(cell: Vector2i) -> bool:
+	var h := _level(cell)
+	for d in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+		if _level(cell + d) > h:
+			return true
+	for d in [Vector2i(2, 1), Vector2i(1, 2), Vector2i(2, 2)]:
+		if _level(cell + d) > h + 1:
+			return true
+	return false
 
 
 # --- Events ---------------------------------------------------------------------
@@ -271,7 +357,7 @@ func _apply_action(e: Dictionary) -> float:
 	u.anim = anim
 	u.anim_t0 = _clock
 	u.anim_hold = false
-	u.lunge_to = (_iso(Vector2(target)) - _iso(Vector2(u.pos))).normalized() if target != u.pos else Vector2.ZERO
+	u.lunge_to = (_tile_center(Vector2(target)) - _tile_center(Vector2(u.pos))).normalized() if target != u.pos else Vector2.ZERO
 	var travel := 0.0
 	var proj := DataRegistry.get_entry("effects", e.get("projectile", ""))
 	var from_px := _tile_center(u.pos) + Vector2(0, -10)
@@ -369,13 +455,13 @@ func _cam_target() -> Vector2:
 		var u: Dictionary = units[uid]
 		if not u.alive:
 			continue
-		var p := _iso(Vector2(u.pos))
+		var p := _tile_center(Vector2(u.pos))
 		var r := Rect2(p - Vector2(16, 40), Vector2(32, 48))
 		box = r if first else box.merge(r)
 		first = false
 	var focus := box.get_center()
 	if (box.size.x > size.x or box.size.y > size.y) and units.has(actor_uid):
-		focus = _iso(Vector2(units[actor_uid].pos)) - Vector2(0, 12)
+		focus = _tile_center(Vector2(units[actor_uid].pos)) - Vector2(0, 12)
 	return _clamp_cam(focus - size / 2.0)
 
 
@@ -411,11 +497,11 @@ func _iso(p: Vector2) -> Vector2:
 
 
 func _tile_center(p: Vector2) -> Vector2:
-	return _iso(p)
+	return _iso(p) - Vector2(0, LEVEL_PX * _level(Vector2i(p.round())))
 
 
 func _diamond(p: Vector2) -> PackedVector2Array:
-	var c := _iso(p)
+	var c := _tile_center(p)
 	return PackedVector2Array([c + Vector2(0, -TILE_H / 2.0), c + Vector2(TILE_W / 2.0, 0),
 		c + Vector2(0, TILE_H / 2.0), c + Vector2(-TILE_W / 2.0, 0)])
 
@@ -431,32 +517,17 @@ func _draw() -> void:
 		offset += (Vector2(sin(_clock * 90.0), cos(_clock * 70.0)) * _screen_shake_amp).round()
 	_draw_offset = offset
 	draw_set_transform(offset)
-	if not _terrain.is_empty():
-		_draw_terrain()
-	else:
+	if _terrain.is_empty():
 		_draw_plain_ground()
-	if _clock < _highlight_until:
-		var pulse := 0.75 + 0.25 * sin(_clock * 20.0)
-		var col := _highlight_color
-		col.a *= pulse
-		for t in _highlight:
-			var poly := _diamond(Vector2(t))
-			draw_colored_polygon(poly, col)
-			poly.append(poly[0])
-			draw_polyline(poly, Color(col, 0.9), 1.0)
-	# Units and obstacles back to front (x + y); an obstacle on the same diagonal as a unit is drawn first.
-	var order: Array = []
-	for uid in units:
-		var p := _unit_tile_pos(units[uid])
-		order.append([p.x + p.y, 1, uid])
-	for cell in _obstacles:
-		order.append([float(cell.x + cell.y), 0, cell])
-	order.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and (a[1] < b[1] or (a[1] == b[1] and a[1] == 1 and a[2] < b[2]))))
-	for o in order:
-		if o[1] == 1:
-			_draw_unit(o[2], units[o[2]], offset)
-		elif not _terrain.is_empty():
-			_draw_obstacle(o[2])
+		if _clock < _highlight_until:
+			var col := _highlight_color
+			col.a *= 0.75 + 0.25 * sin(_clock * 20.0)
+			for t in _highlight:
+				var poly := _diamond(Vector2(t))
+				draw_colored_polygon(poly, col)
+				poly.append(poly[0])
+				draw_polyline(poly, Color(col, 0.9), 1.0)
+	_draw_world(offset)
 	for f in _fx:
 		if _clock >= f.t0:
 			if f.kind == "projectile":
@@ -466,7 +537,7 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	for f in _floaters:
 		var age: float = _clock - f.t0
-		var p := _iso(Vector2(f.pos)) + Vector2(-60, -22 - 14 * age)
+		var p := _tile_center(Vector2(f.pos)) + Vector2(-60, -22 - 14 * age)
 		var size := int(round(8 * f.size))
 		var col: Color = f.color
 		col.a = clampf(1.6 - age * 2.0, 0, 1)
@@ -491,7 +562,8 @@ func _draw_plain_ground() -> void:
 
 func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 	var tp := _unit_tile_pos(u)
-	var foot := _iso(tp)
+	var walk := clampf((_clock - u.move_t0) / MOVE_TIME, 0.0, 1.0)
+	var foot := _iso(tp) - Vector2(0, LEVEL_PX * lerpf(_level(Vector2i(u.from.round())), _level(u.pos), walk))
 	var tile := Rect2(foot.x - UNIT_BOX / 2.0, foot.y + 3 - UNIT_BOX, UNIT_BOX, UNIT_BOX)
 	var center := tile.get_center()
 	var anim_age: float = _clock - u.anim_t0
@@ -504,10 +576,12 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 		shake.x = sin(_clock * 120.0) * 1.5
 	var flash: bool = _clock < u.flash_until
 	var modulate := Color(4, 4, 4, 1) if flash else Color.WHITE
+	if _ghost > 0.0:
+		modulate.a = _ghost
 	if not u.alive and anim_age > frames * FRAME_TIME:
 		modulate.a = clampf(1.0 - (anim_age - frames * FRAME_TIME) * 0.8, 0.35, 1.0)
 
-	if u.alive:
+	if u.alive and _ghost == 0.0:
 		var shadow := Color(1, 1, 0.5, 0.8) if uid == actor_uid else Color(0, 0, 0, 0.35)
 		draw_set_transform(offset + Vector2(center.x, tile.end.y - 4), 0, Vector2(1, 0.45))
 		draw_circle(Vector2.ZERO, 8, shadow)
@@ -590,6 +664,8 @@ func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: 
 ## Unit outline (data/balance.json view/outline): the sprite's silhouette drawn in the outline colour
 ## at 1..width pixel offsets before the sprite itself. Same look for AI sheets, LPC figures, monsters.
 func _outline_offsets() -> Array:
+	if _ghost > 0.0:
+		return []  # the see-through copy has no outline (it would darken the whole figure)
 	var w := int(_outline.get("width", 0))
 	var out: Array = []
 	for r in range(1, w + 1):

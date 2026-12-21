@@ -139,8 +139,20 @@ func _valid_targets(u: Dictionary, slot: Dictionary, enemies: Array, need_range:
 
 
 func _in_range(from: Vector2i, to: Vector2i, skill: Dictionary) -> bool:
-	var d := BattleRules.distance(from, to)
-	return d >= int(skill.range[0]) and d <= int(skill.range[1])
+	return _range_error(from, to, int(skill.range[0]), int(skill.range[1])) == 0
+
+
+## How far `from` is from being able to hit `to` with a range band [lo, hi]; 0 = can hit.
+## Heights: melee (hi 1) only reaches one level up or down; ranged attacks gain
+## +1 maximum range per `range_per_levels` levels of high ground (balance combat).
+func _range_error(from: Vector2i, to: Vector2i, lo: int, hi: int) -> int:
+	var dh := _map.level(from) - _map.level(to)
+	var err := 0
+	if hi <= 1:
+		err = maxi(0, absi(dh) - 1)
+	else:
+		hi += maxi(0, dh) / int(DB.bal("combat/range_per_levels", 2))
+	return _band_error(BattleRules.distance(from, to), lo, hi) + err
 
 
 func _hits(u: Dictionary, skill: Dictionary, center: Vector2i) -> Array:
@@ -181,7 +193,8 @@ static func _band_error(d: int, lo: int, hi: int) -> int:
 	return 0
 
 
-## Walking distance from every free tile to `target`, around obstacles (units ignored).
+## Walking distance from every free tile to `target`, around obstacles and by the height
+## rules (units ignored).
 func _goal_distances(target: Vector2i) -> Dictionary:
 	var dist := {target: 0}
 	var queue: Array[Vector2i] = [target]
@@ -189,7 +202,7 @@ func _goal_distances(target: Vector2i) -> Dictionary:
 		var p: Vector2i = queue.pop_front()
 		for dir in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
 			var n: Vector2i = p + dir
-			if not dist.has(n) and not _map.blocked(n):
+			if not dist.has(n) and _map.can_step(n, p):
 				dist[n] = int(dist[p]) + 1
 				queue.append(n)
 	return dist
@@ -201,7 +214,7 @@ func _goal_distances(target: Vector2i) -> Dictionary:
 ## around obstacles, shorter path, same row as the target (looks tidier), search order.
 func _move_into_range(u: Dictionary, target: Vector2i, lo: int, hi: int) -> void:
 	var start: Vector2i = u.pos
-	if _band_error(BattleRules.distance(start, target), lo, hi) == 0:
+	if _range_error(start, target, lo, hi) == 0:
 		return
 	var steps := int(u.stats.move)
 	var dist := {start: 0}
@@ -209,7 +222,7 @@ func _move_into_range(u: Dictionary, target: Vector2i, lo: int, hi: int) -> void
 	var best := start
 	var goal := _goal_distances(target)
 	var far := _w * _h
-	var best_key := Vector4i(_band_error(BattleRules.distance(start, target), lo, hi), int(goal.get(start, far)), 0, absi(start.y - target.y))
+	var best_key := Vector4i(_range_error(start, target, lo, hi), int(goal.get(start, far)), 0, absi(start.y - target.y))
 	while not queue.is_empty():
 		var p: Vector2i = queue.pop_front()
 		if int(dist[p]) >= steps:
@@ -218,14 +231,17 @@ func _move_into_range(u: Dictionary, target: Vector2i, lo: int, hi: int) -> void
 			var n: Vector2i = p + dir
 			if dist.has(n) or n.x < 0 or n.y < 0 or n.x >= _w or n.y >= _h:
 				continue
+			var flying: bool = u.get("flying", false)
+			if not flying and not _map.can_step(p, n):
+				continue
 			var blocked := _occupied(n) or _map.obstacles.has(n)
-			if blocked and not u.get("flying", false):
+			if blocked and not flying:
 				continue
 			dist[n] = int(dist[p]) + 1
 			queue.append(n)
 			if blocked:
 				continue  # flying units pass over units and obstacles but can't stop there
-			var key := Vector4i(_band_error(BattleRules.distance(n, target), lo, hi), int(goal.get(n, far)), dist[n], absi(n.y - target.y))
+			var key := Vector4i(_range_error(n, target, lo, hi), int(goal.get(n, far)), dist[n], absi(n.y - target.y))
 			if key < best_key:
 				best_key = key
 				best = n
@@ -246,7 +262,7 @@ func _execute(u: Dictionary, skill: Dictionary, level: int, target: Dictionary) 
 		_log.count_use(u.char_id, skill.id)
 	var magic: bool = skill.get("damage_type", "physical") == "magic"
 	for t in _hits(u, skill, target.pos):
-		if not magic and _rng.randf() > StatCalculator.hit_chance(u.stats.dex, t.stats.agi):
+		if not magic and _rng.randf() > StatCalculator.hit_chance(u.stats.dex, t.stats.agi, _map.level(u.pos) - _map.level(t.pos)):
 			_log.add(_round, "miss", {"uid": t.uid})
 			continue
 		var dmg := StatCalculator.raw_damage(skill.scaling, level, u.stats)

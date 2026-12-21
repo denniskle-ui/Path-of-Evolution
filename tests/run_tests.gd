@@ -164,6 +164,8 @@ func _check_battle_map() -> void:
 	_check(str(a.to_dict()) == str(BattleMap.for_area("green_forest", 7).to_dict()), "battle map is deterministic per seed")
 	var ok := true
 	var count := 0
+	var hills := 0
+	var raised := 0
 	for s in 40:
 		var m := BattleMap.for_area("green_forest", 500 + s)
 		count += m.obstacles.size()
@@ -173,7 +175,13 @@ func _check_battle_map() -> void:
 		for cell in m.obstacles:
 			ok = ok and not m.path.has(cell) and not m.start_zone(cell, 2)
 		ok = ok and m._free_tiles_connected()
-	_check(ok, "forest maps: connected path edge to edge, free start zones, no sealed pockets (avg %.1f obstacles)" % (count / 40.0))
+		for i in range(1, m.path.size()):
+			ok = ok and absi(m.level(m.path[i]) - m.level(m.path[i - 1])) <= 1
+		for y in m.height:
+			raised += 1 if m.level(Vector2i(0, y)) == 0 and m.level(Vector2i(m.width - 1, y)) == 0 else 0
+		hills += 1 if m.heights.keys().any(func(c): return m.inside(c) and m.level(c) > 0) else 0
+	_check(ok, "forest maps: connected path edge to edge (max 1 level per step), free start zones, no sealed pockets by height rules (avg %.1f obstacles)" % (count / 40.0))
+	_check(hills >= 30 and raised == 40 * 10, "forest maps have hills (%d/40) and flat start columns" % hills)
 	var team_a := [CombatantFactory.from_character(_make_char("warrior", "old_sword")),
 		CombatantFactory.from_character(_make_char("archer", "normal_bow"))]
 	var team_b := [CombatantFactory.from_monster("spider", 1), CombatantFactory.from_monster("crow", 1)]
