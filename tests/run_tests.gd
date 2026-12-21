@@ -46,6 +46,11 @@ func _check_references(registry: Node) -> void:
 	for item in registry.get_all("items"):
 		for skill_id in item.get("teaches", []):
 			_check(registry.has_entry("skills", skill_id), "item '%s': unknown skill '%s'" % [item.id, skill_id])
+	for item in registry.get_all("items"):
+		_check(InventoryModel.path_of(item.id).size() == 3, "item '%s': type must sit under group > subgroup > type in data/item_categories" % item.id)
+	for cat in registry.get_all("item_categories"):
+		var parent := String(cat.get("parent", ""))
+		_check(parent == "" or registry.has_entry("item_categories", parent), "item category '%s': unknown parent" % cat.id)
 	for m in registry.get_all("monsters"):
 		for drop in m.get("loot", []):
 			_check(registry.has_entry("items", drop.get("item", "")), "monster '%s': unknown loot item" % m.id)
@@ -69,7 +74,7 @@ func _check_i18n(registry: Node) -> void:
 		keys[entry.id] = true
 		for lang in Loc.LANGUAGES:
 			_check(String(entry.get(lang.code, "")) != "", "i18n '%s': missing %s text" % [entry.id, lang.code])
-	for category in ["classes", "skills", "items", "monsters", "areas", "traits", "inherent"]:
+	for category in ["classes", "skills", "items", "monsters", "areas", "traits", "inherent", "item_categories"]:
 		for entry in registry.get_all(category):
 			_check(keys.has("%s.%s" % [category, entry.id]), "i18n: no name for %s '%s'" % [category, entry.id])
 			_check(not entry.has("name"), "%s '%s': names belong in data/i18n, not in the data file" % [category, entry.id])
@@ -249,8 +254,33 @@ func _check_learning() -> void:
 	_check(a.is_learned("precision") and a.passives.has("precision"), "Präzision learned via 8 bow crits and auto-equipped")
 
 
+func _check_inventory(gs: Node) -> void:
+	var slots: Array = InventoryModel.build_slots(gs.inventory, gs.equipped_map())
+	_check(slots.size() == 3, "start inventory fills 3 slots")
+	_check(slots.all(func(s): return s.equipped_by != ""), "start weapons are marked as equipped")
+	_check(InventoryModel.filter_slots(slots, "bow").size() == 1, "type filter finds the bow")
+	_check(InventoryModel.filter_slots(slots, "items").is_empty(), "group filter Items is empty at start")
+	_check(gs.add_item("sample_potion", 150) == 150, "potions are added")
+	_check(InventoryModel.slots_for("sample_potion", 150) == 2, "150 potions stack into 2 slots")
+	_check(gs.add_item("sample_iron_sword", 2) == 2, "swords are added")
+	slots = InventoryModel.build_slots(gs.inventory, gs.equipped_map())
+	_check(slots.size() == 7, "3 weapons + 2 potion stacks + 2 swords = 7 slots (got %d)" % slots.size())
+	var order := slots.map(func(sl): return InventoryModel.type_of(sl.item))
+	_check(order == ["one_hand_sword", "one_hand_sword", "one_hand_sword", "rod", "bow", "potion", "potion"], "grid is sorted by category: %s" % [order])
+	_check(InventoryModel.filter_slots(slots, "consumable").size() == 2, "subgroup filter")
+	_check(InventoryModel.count_by_category(slots).get("equipment", 0) == 5, "category counts")
+	var free: int = InventoryModel.capacity() - InventoryModel.slots_used(gs.inventory)
+	_check(gs.add_item("sample_ring", free + 5) == free, "inventory stops at its slot capacity")
+	_check(gs.add_item("sample_potion", 1) == 1, "a stack with room still takes one more")
+	gs.remove_sample_items()
+	_check(gs.inventory.size() == 3, "test items are removed again")
+	_check(gs.add_sample_items() > 0, "test items can be added")
+
+
 func _check_game_state() -> void:
 	var gs: Node = root.get_node("GameState")
+	gs.new_game(7)
+	_check_inventory(gs)
 	gs.new_game(7)
 	gs.set_language("de")
 	_check(String(JSON.parse_string(FileAccess.get_file_as_string(gs.SAVE_PATH)).get("language", "")) == "de", "language is stored in the save")

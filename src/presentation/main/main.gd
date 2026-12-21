@@ -1,5 +1,5 @@
 extends Control
-## Root of the prototype: tabs Team, Hunt, Help and Settings. UI is built in code
+## Root of the prototype: tabs Team, Inventory, Hunt, Help and Settings. UI is built in code
 ## (placeholder look), so the scene file stays tiny. All texts come from data/i18n via Loc;
 ## switching the language rebuilds the whole UI.
 
@@ -13,7 +13,7 @@ func _ready() -> void:
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	GameState.language_changed.connect(_rebuild.call_deferred)
-	_build_tabs(1)
+	_build_tabs(2)
 
 
 func _rebuild() -> void:
@@ -31,6 +31,7 @@ func _build_tabs(current: int) -> void:
 	_tabs.offset_bottom = -4
 	add_child(_tabs)
 	_add_tab(preload("res://src/presentation/ui/team_panel.gd").new(), "ui.tab.team")
+	_add_tab(preload("res://src/presentation/ui/inventory_panel.gd").new(), "ui.tab.inventory")
 	_add_tab(preload("res://src/presentation/battle/hunt_panel.gd").new(), "ui.tab.hunt")
 	_add_tab(_make_help(), "ui.tab.help")
 	_add_tab(_make_settings(), "ui.tab.settings")
@@ -98,6 +99,23 @@ func _make_settings() -> Control:
 	gfx_note.add_theme_font_size_override("font_size", 7)
 	gfx_note.add_theme_color_override("font_color", Color(0.75, 0.75, 0.75))
 	box.add_child(gfx_note)
+	# Test items for the inventory grid (data/items/samples.json).
+	var samples := HBoxContainer.new()
+	box.add_child(samples)
+	var add_btn := Button.new()
+	add_btn.text = Loc.t("ui.settings.sample_add")
+	add_btn.pressed.connect(func(): GameState.add_sample_items())
+	samples.add_child(add_btn)
+	var remove_btn := Button.new()
+	remove_btn.text = Loc.t("ui.settings.sample_remove")
+	remove_btn.pressed.connect(func(): GameState.remove_sample_items())
+	samples.add_child(remove_btn)
+	var sample_note := Label.new()
+	sample_note.text = Loc.t("ui.settings.sample_note")
+	sample_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sample_note.add_theme_font_size_override("font_size", 7)
+	sample_note.add_theme_color_override("font_color", Color(0.75, 0.75, 0.75))
+	box.add_child(sample_note)
 	return box
 
 

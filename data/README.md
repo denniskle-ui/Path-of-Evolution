@@ -9,7 +9,8 @@ Neue Inhalte = neue Einträge oder neue Dateien, **kein Code nötig**. `DataRegi
 | `classes/` | Klassen inkl. Stat-Skalierung, Waffentypen, Slots |
 | `skills/` | Basis-Skills (aktiv/passiv), Skalierung, Reichweite, Fläche |
 | `fusions/` | Fusionsrezepte (2 Skills → klassengebundener Fusions-Skill) |
-| `items/` | Ausrüstung; `teaches` = Skills, die man darüber lernt |
+| `items/` | Ausrüstung und Items; `teaches` = Skills, die man darüber lernt. `samples.json` = Test-Items (nur über Einstellungen) |
+| `item_categories/` | Filterbaum des Inventars: Gruppe → Untergruppe (`parent`) → Typ. Items zeigen per `weapon_type` / `item_type` auf einen Typ. `stack`, `color`, `icon` werden vererbt |
 | `traits/` | Persönlichkeits-Traits (1 pro Charakter) |
 | `inherent/` | Inherent-Effekte (3 Slots, via Vererbung/Mutation/Events), noch ohne Wirkung |
 | `monsters/` | Gegner: Stat-Skalierung, Element, Angriff, EP, Beute-Tabelle |

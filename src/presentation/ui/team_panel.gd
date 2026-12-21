@@ -77,8 +77,13 @@ func _rebuild() -> void:
 	for i in _char_buttons.size():
 		var c: CharacterData = GameState.roster[i]
 		_char_buttons[i].text = Loc.t("ui.team.char_button", {"name": c.display_name, "level": c.level(), "class": Loc.name_of("classes", c.active_class_id)})
-	var inv := []
+	# Only the weapons the selected character's class can use; the full list is the Inventory tab.
+	var c_sel := _char()
+	var types: Array = DataRegistry.get_entry("classes", c_sel.active_class_id).get("weapon_types", [])
+	var inv := [Loc.t("ui.team.weapons_for", {"class": Loc.name_of("classes", c_sel.active_class_id)})]
 	for item_id in GameState.inventory:
+		if not types.has(DataRegistry.get_entry("items", item_id).get("weapon_type", "")):
+			continue
 		var total := int(GameState.inventory[item_id])
 		inv.append("%s %d/%d" % [Loc.name_of("items", item_id), total - GameState.equipped_count(item_id), total])
 	_inventory_label.text = "\n".join(inv) + "\n" + Loc.t("ui.team.free_total")

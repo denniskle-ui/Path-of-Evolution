@@ -7,6 +7,7 @@ const DATA_ROOT := "res://data"
 const CATEGORIES: PackedStringArray = [
 	"classes", "skills", "fusions", "items", "traits", "inherent",
 	"monsters", "areas", "characters", "sprite_layers", "credits", "effects", "i18n",
+	"item_categories",
 ]
 const BALANCE_PATH := "res://data/balance.json"
 

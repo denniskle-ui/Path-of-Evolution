@@ -55,6 +55,58 @@ func equipped_count(item_id: String, except: CharacterData = null) -> int:
 	return n
 
 
+## item_id -> names of the characters wearing a copy (for the inventory grid).
+func equipped_map() -> Dictionary:
+	var result := {}
+	for c in roster:
+		if c.weapon_id != "":
+			if not result.has(c.weapon_id):
+				result[c.weapon_id] = []
+			result[c.weapon_id].append(c.display_name)
+	return result
+
+
+## Puts count copies of an item into the inventory as far as the grid has room.
+## Returns how many fit.
+func add_item(item_id: String, count: int = 1, notify: bool = true) -> int:
+	var have := int(inventory.get(item_id, 0))
+	var free := InventoryModel.capacity() - InventoryModel.slots_used(inventory)
+	var added := 0
+	while added < count:
+		var extra := InventoryModel.slots_for(item_id, have + added + 1) - InventoryModel.slots_for(item_id, have + added)
+		if extra > free:
+			break
+		free -= extra
+		added += 1
+	if added > 0:
+		inventory[item_id] = have + added
+		if notify:
+			_after_change()
+	return added
+
+
+## Settings tab: fills the inventory with random test items (data/items/samples.json).
+func add_sample_items() -> int:
+	var samples := DataRegistry.get_all("items").filter(func(i): return i.get("sample", false))
+	if samples.is_empty():
+		return 0
+	var rng := RandomNumberGenerator.new()
+	var added := 0
+	for k in int(DataRegistry.bal("inventory/sample_fill", 300)):
+		var item: Dictionary = samples[rng.randi_range(0, samples.size() - 1)]
+		var n := rng.randi_range(1, 12) if InventoryModel.stackable(item.id) else 1
+		added += add_item(item.id, n, false)
+	_after_change()
+	return added
+
+
+func remove_sample_items() -> void:
+	for item_id in inventory.keys():
+		if DataRegistry.get_entry("items", item_id).get("sample", false):
+			inventory.erase(item_id)
+	_after_change()
+
+
 ## Items this character could equip now (fits class, a free copy exists).
 func equippable_items(c: CharacterData) -> Array:
 	var types: Array = DataRegistry.get_entry("classes", c.active_class_id).get("weapon_types", [])
@@ -178,8 +230,10 @@ func _apply_results(battle_log: BattleLog, rng: RandomNumberGenerator) -> Array:
 		class_xp += int(m.get("class_xp", 0)) * int(d.level)
 		for drop in m.get("loot", []):
 			if rng.randf() < float(drop.get("chance", 0)):
-				inventory[drop.item] = int(inventory.get(drop.item, 0)) + 1
-				messages.append(Loc.msg("msg.loot", {"item": Loc.name_of("items", drop.item)}))
+				if add_item(drop.item, 1, false) > 0:
+					messages.append(Loc.msg("msg.loot", {"item": Loc.name_of("items", drop.item)}))
+				else:
+					messages.append(Loc.msg("msg.inventory_full", {"item": Loc.name_of("items", drop.item)}))
 	if xp > 0:
 		messages.append(Loc.msg("msg.xp", {"xp": xp, "class_xp": class_xp}))
 	for c in roster:
