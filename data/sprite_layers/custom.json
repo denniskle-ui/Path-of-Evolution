@@ -12,5 +12,12 @@
 			"cell": [96, 64],
 			"rows": ["idle_front", "idle_back", "walk_front", "walk_back", "cast_front", "attack_front", "hit_front", "death_front", "cast_back", "attack_back", "hit_back", "death_back"],
 			"frames": { "idle_front": 1, "idle_back": 1, "walk_front": 4, "walk_back": 4, "cast_front": 4, "attack_front": 3, "hit_front": 2, "death_front": 3, "cast_back": 4, "attack_back": 3, "hit_back": 2, "death_back": 3 },
-			"hit_frames": { "attack": 1, "cast": 1 }, "idle_time": 0.5, "scale": 1.0, "foot": 64 } }
+			"hit_frames": { "attack": 1, "cast": 1 }, "idle_time": 0.5, "scale": 1.0, "foot": 64 } },
+	{ "id": "ai_archer_lysa", "z": 0, "file": "res://assets/sprites/custom/ai_archer_lysa.png",
+		"note": "KI-Figur Bogenschütze (Den), ersetzt alle Ebenen. Portrait: Stand-Pose. Kampf: battle_sheet, isometrisch, aus drei KI-Sheets (2026-12-21: Lauf Variante A, Schuss Variante A; Rücken-Kampfsheet zielte nach oben links, daher jedes Bild gespiegelt). strong_shot = Starker Schuss (sheet_anim in data/skills)",
+		"battle_sheet": { "file": "res://assets/sprites/custom/ai_archer_lysa_battle.png", "sheet": "ai_archer_lysa_battle",
+			"cell": [96, 64],
+			"rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "strong_shot_front", "hit_front", "death_front", "attack_back", "strong_shot_back", "hit_back", "death_back"],
+			"frames": { "idle_front": 1, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 4, "strong_shot_front": 3, "hit_front": 2, "death_front": 3, "attack_back": 4, "strong_shot_back": 3, "hit_back": 2, "death_back": 3 },
+			"hit_frames": { "attack": 3, "strong_shot": 2 }, "idle_time": 0.5, "scale": 1.0, "foot": 64 } }
 ]
