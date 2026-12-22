@@ -30,6 +30,7 @@ func new_game(seed_value: int = -1) -> void:
 		var c := CharacterData.new()
 		c.id = d.id
 		c.display_name = d.get("name", d.id)
+		c.race_id = d.get("race", CharacterData.DEFAULT_RACE)
 		c.body = d.get("body", "male")
 		c.hair = d.get("hair", []).duplicate()
 		c.active_class_id = d.get("class", "")
@@ -186,6 +187,10 @@ func switch_class(c: CharacterData, class_id: String) -> void:
 	if not cls.get("offhand_types", []).has(DataRegistry.get_entry("items", c.offhand_id).get("item_type", "")) \
 			or not _offhand_fits(c.weapon_id, c.offhand_id):
 		c.offhand_id = ""
+		if cls.get("auto_offhand", false):  # the class needs its off-hand item (shield bearer)
+			var options := equippable_items(c, "offhand")
+			if not options.is_empty():
+				c.offhand_id = options[0]
 	if not cls.get("head_types", []).has(DataRegistry.get_entry("items", c.head_id).get("item_type", "")):
 		c.head_id = ""
 	for slot in ["hands", "feet"]:
@@ -309,6 +314,10 @@ func _apply_results(battle_log: BattleLog, rng: RandomNumberGenerator) -> Array:
 					messages.append(Loc.msg("msg.loot", {"item": Loc.name_of("items", drop.item)}))
 				else:
 					messages.append(Loc.msg("msg.inventory_full", {"item": Loc.name_of("items", drop.item)}))
+	for s in battle_log.stolen:
+		var item_id := _pick_loot(DataRegistry.get_entry("monsters", s.monster_id).get("loot", []), rng)
+		if item_id != "" and add_item(item_id, 1, false) > 0:
+			messages.append(Loc.msg("msg.stolen", {"item": Loc.name_of("items", item_id)}))
 	if xp > 0:
 		messages.append(Loc.msg("msg.xp", {"xp": xp, "class_xp": class_xp}))
 	for c in roster:
@@ -322,6 +331,19 @@ func _apply_results(battle_log: BattleLog, rng: RandomNumberGenerator) -> Array:
 			messages.append(Loc.msg("msg.class_level_up", {"name": c.display_name, "class": Loc.name_of("classes", c.active_class_id), "level": c.class_level()}))
 		messages.append_array(LearningSystem.apply_usage(c, battle_log.usage.get(c.id, {})))
 	return messages
+
+
+## One item from a loot table, weighted by drop chance (a theft always yields something).
+func _pick_loot(loot: Array, rng: RandomNumberGenerator) -> String:
+	var total := 0.0
+	for drop in loot:
+		total += float(drop.get("chance", 0))
+	var roll := rng.randf() * total
+	for drop in loot:
+		roll -= float(drop.get("chance", 0))
+		if roll <= 0.0:
+			return drop.item
+	return ""
 
 
 # --- Save / load -----------------------------------------------------------------

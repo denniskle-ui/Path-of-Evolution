@@ -10,6 +10,8 @@ var winner: String = "" # "a", "b" or "draw"
 var usage: Dictionary = {}
 ## Defeated monsters: [{ monster_id, level }]  (input for XP and loot)
 var defeated: Array = []
+## Monsters robbed by a "steal" skill: [{ monster_id, level }]  (one item each from their loot table)
+var stolen: Array = []
 
 
 func add(turn: int, type: String, data: Dictionary = {}) -> void:
@@ -35,4 +37,4 @@ func count_crit(char_id: String, weapon_type: String) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"seed": seed_value, "winner": winner, "events": events, "usage": usage, "defeated": defeated}
+	return {"seed": seed_value, "winner": winner, "events": events, "usage": usage, "defeated": defeated, "stolen": stolen}

@@ -11,7 +11,7 @@
 		"skills": ["sticky_goo"],
 		"xp": 4,
 		"class_xp": 3,
-		"loot": [{ "item": "burnt_wand", "chance": 0.1 }, { "item": "bone_wand", "chance": 0.04 }, { "item": "cloth_wraps", "chance": 0.05 }]
+		"loot": [{ "item": "burnt_wand", "chance": 0.1 }, { "item": "bone_wand", "chance": 0.04 }, { "item": "cloth_wraps", "chance": 0.05 }, { "item": "glass_vial", "chance": 0.05 }, { "item": "old_staff", "chance": 0.04 }, { "item": "old_sling", "chance": 0.04 }]
 	},
 	{
 		"id": "wolf",
@@ -25,7 +25,7 @@
 		"skills": ["pounce"],
 		"xp": 5,
 		"class_xp": 4,
-		"loot": [{ "item": "old_sword", "chance": 0.1 }, { "item": "iron_sword", "chance": 0.05 }, { "item": "round_shield", "chance": 0.04 }, { "item": "crystal_sword", "chance": 0.01 }, { "item": "leather_armor", "chance": 0.04 }, { "item": "cloth_shoes", "chance": 0.05 }]
+		"loot": [{ "item": "old_sword", "chance": 0.1 }, { "item": "iron_sword", "chance": 0.05 }, { "item": "round_shield", "chance": 0.04 }, { "item": "crystal_sword", "chance": 0.01 }, { "item": "leather_armor", "chance": 0.04 }, { "item": "cloth_shoes", "chance": 0.05 }, { "item": "worn_knuckles", "chance": 0.05 }, { "item": "old_spear", "chance": 0.04 }, { "item": "wood_axe", "chance": 0.04 }]
 	},
 	{
 		"id": "goblin_archer",
@@ -39,7 +39,7 @@
 		"skills": [{ "skill": "arrow_rain", "target": "most_in_area" }],
 		"xp": 6,
 		"class_xp": 5,
-		"loot": [{ "item": "crooked_bow", "chance": 0.08 }, { "item": "normal_bow", "chance": 0.05 }, { "item": "longbow", "chance": 0.04 }, { "item": "hunter_quiver", "chance": 0.04 }, { "item": "poison_quiver", "chance": 0.02 }, { "item": "copper_studs", "chance": 0.05 }, { "item": "leather_gloves", "chance": 0.03 }]
+		"loot": [{ "item": "crooked_bow", "chance": 0.08 }, { "item": "normal_bow", "chance": 0.05 }, { "item": "longbow", "chance": 0.04 }, { "item": "hunter_quiver", "chance": 0.04 }, { "item": "poison_quiver", "chance": 0.02 }, { "item": "copper_studs", "chance": 0.05 }, { "item": "leather_gloves", "chance": 0.03 }, { "item": "rusty_dagger", "chance": 0.05 }, { "item": "old_sling", "chance": 0.05 }, { "item": "hunter_sling", "chance": 0.03 }]
 	},
 	{
 		"id": "goblin",
@@ -53,7 +53,7 @@
 		"skills": ["double_smash"],
 		"xp": 6,
 		"class_xp": 5,
-		"loot": [{ "item": "old_sword", "chance": 0.08 }, { "item": "steel_sword", "chance": 0.05 }, { "item": "kite_shield", "chance": 0.03 }, { "item": "knight_sword", "chance": 0.02 }, { "item": "dark_plate", "chance": 0.02 }, { "item": "bead_necklace", "chance": 0.05 }, { "item": "leather_boots", "chance": 0.03 }]
+		"loot": [{ "item": "old_sword", "chance": 0.08 }, { "item": "steel_sword", "chance": 0.05 }, { "item": "kite_shield", "chance": 0.03 }, { "item": "knight_sword", "chance": 0.02 }, { "item": "dark_plate", "chance": 0.02 }, { "item": "bead_necklace", "chance": 0.05 }, { "item": "leather_boots", "chance": 0.03 }, { "item": "old_spear", "chance": 0.05 }, { "item": "iron_spear", "chance": 0.04 }, { "item": "iron_knuckles", "chance": 0.03 }, { "item": "old_mace", "chance": 0.04 }, { "item": "iron_mace", "chance": 0.03 }]
 	},
 	{
 		"id": "spider",
@@ -66,7 +66,7 @@
 		"skills": ["venom_bite"],
 		"xp": 4,
 		"class_xp": 3,
-		"loot": [{ "item": "crooked_bow", "chance": 0.08 }, { "item": "short_sword", "chance": 0.05 }, { "item": "poison_quiver", "chance": 0.03 }, { "item": "iron_cap", "chance": 0.05 }, { "item": "silver_hoops", "chance": 0.03 }, { "item": "steel_gauntlets", "chance": 0.02 }, { "item": "silver_circlet", "chance": 0.02 }]
+		"loot": [{ "item": "crooked_bow", "chance": 0.08 }, { "item": "short_sword", "chance": 0.05 }, { "item": "poison_quiver", "chance": 0.03 }, { "item": "iron_cap", "chance": 0.05 }, { "item": "silver_hoops", "chance": 0.03 }, { "item": "steel_gauntlets", "chance": 0.02 }, { "item": "silver_circlet", "chance": 0.02 }, { "item": "rusty_dagger", "chance": 0.05 }, { "item": "steel_dagger", "chance": 0.04 }, { "item": "steel_rapier", "chance": 0.03 }, { "item": "hunter_sling", "chance": 0.03 }]
 	},
 	{
 		"id": "mushroom",
@@ -79,7 +79,7 @@
 		"skills": ["spore_cloud"],
 		"xp": 3,
 		"class_xp": 3,
-		"loot": [{ "item": "burnt_wand", "chance": 0.08 }, { "item": "oak_wand", "chance": 0.05 }, { "item": "sand_robe", "chance": 0.03 }, { "item": "leather_belt", "chance": 0.05 }, { "item": "silver_pendant", "chance": 0.03 }, { "item": "steel_greaves", "chance": 0.02 }, { "item": "archer_gloves", "chance": 0.02 }]
+		"loot": [{ "item": "burnt_wand", "chance": 0.08 }, { "item": "oak_wand", "chance": 0.05 }, { "item": "sand_robe", "chance": 0.03 }, { "item": "leather_belt", "chance": 0.05 }, { "item": "silver_pendant", "chance": 0.03 }, { "item": "steel_greaves", "chance": 0.02 }, { "item": "archer_gloves", "chance": 0.02 }, { "item": "old_staff", "chance": 0.05 }, { "item": "acid_bottle", "chance": 0.04 }, { "item": "wood_axe", "chance": 0.04 }]
 	},
 	{
 		"id": "slime_teal",
@@ -92,7 +92,7 @@
 		"skills": ["acid_spit"],
 		"xp": 5,
 		"class_xp": 4,
-		"loot": [{ "item": "burnt_wand", "chance": 0.08 }, { "item": "fire_wand", "chance": 0.04 }, { "item": "iron_ring", "chance": 0.03 }, { "item": "mage_sandals", "chance": 0.02 }]
+		"loot": [{ "item": "burnt_wand", "chance": 0.08 }, { "item": "fire_wand", "chance": 0.04 }, { "item": "iron_ring", "chance": 0.03 }, { "item": "mage_sandals", "chance": 0.02 }, { "item": "acid_bottle", "chance": 0.05 }, { "item": "silver_staff", "chance": 0.04 }, { "item": "iron_mace", "chance": 0.03 }]
 	},
 	{
 		"id": "slime_blue",
@@ -105,7 +105,7 @@
 		"skills": [{ "skill": "water_burst", "target": "most_in_area" }],
 		"xp": 6,
 		"class_xp": 5,
-		"loot": [{ "item": "burnt_wand", "chance": 0.1 }, { "item": "ice_wand", "chance": 0.05 }, { "item": "black_robe", "chance": 0.02 }, { "item": "hunter_cap", "chance": 0.03 }, { "item": "emerald_earrings", "chance": 0.02 }]
+		"loot": [{ "item": "burnt_wand", "chance": 0.1 }, { "item": "ice_wand", "chance": 0.05 }, { "item": "black_robe", "chance": 0.02 }, { "item": "hunter_cap", "chance": 0.03 }, { "item": "emerald_earrings", "chance": 0.02 }, { "item": "silver_staff", "chance": 0.04 }, { "item": "old_rapier", "chance": 0.04 }, { "item": "battle_axe", "chance": 0.03 }]
 	},
 	{
 		"id": "crow",
@@ -119,7 +119,7 @@
 		"skills": ["dive"],
 		"xp": 5,
 		"class_xp": 4,
-		"loot": [{ "item": "crooked_bow", "chance": 0.08 }, { "item": "wind_wand", "chance": 0.03 }, { "item": "ice_quiver", "chance": 0.03 }, { "item": "ranger_bandana", "chance": 0.03 }, { "item": "ruby_earrings", "chance": 0.02 }, { "item": "arcane_amulet", "chance": 0.01 }]
+		"loot": [{ "item": "crooked_bow", "chance": 0.08 }, { "item": "wind_wand", "chance": 0.03 }, { "item": "ice_quiver", "chance": 0.03 }, { "item": "ranger_bandana", "chance": 0.03 }, { "item": "ruby_earrings", "chance": 0.02 }, { "item": "arcane_amulet", "chance": 0.01 }, { "item": "steel_dagger", "chance": 0.04 }, { "item": "steel_rapier", "chance": 0.04 }, { "item": "winged_spear", "chance": 0.02 }, { "item": "viper_sling", "chance": 0.02 }]
 	},
 	{
 		"id": "bat",
@@ -133,7 +133,7 @@
 		"skills": [{ "skill": "blood_drain", "condition": "self_hp_below", "value": 80 }],
 		"xp": 6,
 		"class_xp": 5,
-		"loot": [{ "item": "normal_bow", "chance": 0.06 }, { "item": "elven_bow", "chance": 0.03 }, { "item": "elven_quiver", "chance": 0.01 }, { "item": "moon_wand", "chance": 0.02 }, { "item": "studded_bracers", "chance": 0.03 }, { "item": "ruby_ring", "chance": 0.02 }, { "item": "starlight_earrings", "chance": 0.01 }]
+		"loot": [{ "item": "normal_bow", "chance": 0.06 }, { "item": "elven_bow", "chance": 0.03 }, { "item": "elven_quiver", "chance": 0.01 }, { "item": "moon_wand", "chance": 0.02 }, { "item": "studded_bracers", "chance": 0.03 }, { "item": "ruby_ring", "chance": 0.02 }, { "item": "starlight_earrings", "chance": 0.01 }, { "item": "shadow_dagger", "chance": 0.02 }, { "item": "tiger_claws", "chance": 0.02 }, { "item": "duelist_rapier", "chance": 0.02 }, { "item": "viper_sling", "chance": 0.02 }]
 	},
 	{
 		"id": "goblin_brute",
@@ -147,7 +147,7 @@
 		"skills": ["ground_slam"],
 		"xp": 9,
 		"class_xp": 7,
-		"loot": [{ "item": "old_sword", "chance": 0.12 }, { "item": "sabre", "chance": 0.04 }, { "item": "tower_shield", "chance": 0.02 }, { "item": "sun_shield", "chance": 0.01 }, { "item": "golden_sword", "chance": 0.02 }, { "item": "golden_plate", "chance": 0.01 }, { "item": "ranger_boots", "chance": 0.03 }, { "item": "horned_helm", "chance": 0.02 }, { "item": "winged_boots", "chance": 0.01 }]
+		"loot": [{ "item": "old_sword", "chance": 0.12 }, { "item": "sabre", "chance": 0.04 }, { "item": "tower_shield", "chance": 0.02 }, { "item": "sun_shield", "chance": 0.01 }, { "item": "golden_sword", "chance": 0.02 }, { "item": "golden_plate", "chance": 0.01 }, { "item": "ranger_boots", "chance": 0.03 }, { "item": "horned_helm", "chance": 0.02 }, { "item": "winged_boots", "chance": 0.01 }, { "item": "long_pike", "chance": 0.02 }, { "item": "iron_knuckles", "chance": 0.05 }, { "item": "winged_spear", "chance": 0.02 }, { "item": "tiger_claws", "chance": 0.02 }, { "item": "battle_axe", "chance": 0.04 }, { "item": "berserker_axe", "chance": 0.02 }, { "item": "guardian_mace", "chance": 0.02 }]
 	},
 	{
 		"id": "goblin_shaman",
@@ -160,6 +160,6 @@
 		"skills": [{ "skill": "flame_burst", "target": "most_in_area" }],
 		"xp": 8,
 		"class_xp": 6,
-		"loot": [{ "item": "burnt_wand", "chance": 0.12 }, { "item": "arcane_wand", "chance": 0.03 }, { "item": "violet_robe", "chance": 0.01 }, { "item": "pearl_earrings", "chance": 0.03 }, { "item": "wizard_hat", "chance": 0.02 }, { "item": "golden_gauntlets", "chance": 0.01 }]
+		"loot": [{ "item": "burnt_wand", "chance": 0.12 }, { "item": "arcane_wand", "chance": 0.03 }, { "item": "violet_robe", "chance": 0.01 }, { "item": "pearl_earrings", "chance": 0.03 }, { "item": "wizard_hat", "chance": 0.02 }, { "item": "golden_gauntlets", "chance": 0.01 }, { "item": "sun_staff", "chance": 0.02 }, { "item": "brass_flask", "chance": 0.03 }, { "item": "shadow_dagger", "chance": 0.02 }, { "item": "guardian_mace", "chance": 0.02 }]
 	}
 ]

@@ -1,0 +1,231 @@
+[
+	{
+		"id": "old_staff",
+		"weapon_type": "staff",
+		"stat_bonus": {"int": 2},
+		"attack": {"stat": "int", "power": 1.0, "range": [1, 3], "damage_type": "magic", "element": "physical"},
+		"teaches": ["heal"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/old_staff.png", "icon": "res://assets/sprites/weapons/icons/old_staff.png", "size": [28, 28], "grip": [11, 16]}
+	},
+	{
+		"id": "silver_staff",
+		"weapon_type": "staff",
+		"stat_bonus": {"int": 5, "vit": 1},
+		"attack": {"stat": "int", "power": 1.05, "range": [1, 3], "damage_type": "magic", "element": "light"},
+		"teaches": ["heal", "holy_light"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/silver_staff.png", "icon": "res://assets/sprites/weapons/icons/silver_staff.png", "size": [29, 29], "grip": [12, 16]}
+	},
+	{
+		"id": "sun_staff",
+		"weapon_type": "staff",
+		"stat_bonus": {"int": 9, "vit": 2},
+		"attack": {"stat": "int", "power": 1.15, "range": [1, 3], "damage_type": "magic", "element": "light"},
+		"teaches": ["heal", "blessing"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/sun_staff.png", "icon": "res://assets/sprites/weapons/icons/sun_staff.png", "size": [30, 30], "grip": [12, 17]}
+	},
+	{
+		"id": "old_spear",
+		"weapon_type": "spear",
+		"stat_bonus": {"str": 2},
+		"attack": {"stat": "str", "power": 1.0, "range": [1, 2], "damage_type": "physical", "element": "physical"},
+		"teaches": ["spear_thrust"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/old_spear.png", "icon": "res://assets/sprites/weapons/icons/old_spear.png", "size": [32, 32], "grip": [10, 21]}
+	},
+	{
+		"id": "iron_spear",
+		"weapon_type": "spear",
+		"stat_bonus": {"str": 4, "dex": 1},
+		"attack": {"stat": "str", "power": 1.05, "range": [1, 2], "damage_type": "physical", "element": "physical"},
+		"teaches": ["spear_thrust", "pierce"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/iron_spear.png", "icon": "res://assets/sprites/weapons/icons/iron_spear.png", "size": [34, 34], "grip": [11, 22]}
+	},
+	{
+		"id": "winged_spear",
+		"weapon_type": "spear",
+		"stat_bonus": {"str": 6, "agi": 2},
+		"attack": {"stat": "str", "power": 1.1, "range": [1, 2], "damage_type": "physical", "element": "wind"},
+		"teaches": ["spear_thrust", "sky_lance"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/winged_spear.png", "icon": "res://assets/sprites/weapons/icons/winged_spear.png", "size": [35, 35], "grip": [11, 23]}
+	},
+	{
+		"id": "long_pike",
+		"weapon_type": "spear",
+		"stat_bonus": {"str": 8, "agi": -2},
+		"attack": {"stat": "str", "power": 1.1, "range": [1, 3], "damage_type": "physical", "element": "physical"},
+		"teaches": ["spear_thrust", "pierce"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/long_pike.png", "icon": "res://assets/sprites/weapons/icons/long_pike.png", "size": [42, 42], "grip": [14, 27]}
+	},
+	{
+		"id": "worn_knuckles",
+		"weapon_type": "fist",
+		"stat_bonus": {"str": 2},
+		"attack": {"stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical"},
+		"teaches": ["combo"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/worn_knuckles.png", "icon": "res://assets/sprites/weapons/icons/worn_knuckles.png", "size": [6, 6], "grip": [3, 3]}
+	},
+	{
+		"id": "iron_knuckles",
+		"weapon_type": "fist",
+		"stat_bonus": {"str": 4, "vit": 1},
+		"attack": {"stat": "str", "power": 1.05, "range": [1, 1], "damage_type": "physical", "element": "physical"},
+		"teaches": ["combo", "spin_kick"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/iron_knuckles.png", "icon": "res://assets/sprites/weapons/icons/iron_knuckles.png", "size": [6, 6], "grip": [3, 3]}
+	},
+	{
+		"id": "tiger_claws",
+		"weapon_type": "fist",
+		"stat_bonus": {"str": 7, "agi": 3},
+		"crit_chance": 0.05,
+		"attack": {"stat": "str", "power": 1.15, "range": [1, 1], "damage_type": "physical", "element": "physical"},
+		"teaches": ["combo", "inner_calm"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/tiger_claws.png", "icon": "res://assets/sprites/weapons/icons/tiger_claws.png", "size": [11, 12], "grip": [3, 9]}
+	},
+	{
+		"id": "rusty_dagger",
+		"weapon_type": "dagger",
+		"stat_bonus": {"dex": 2},
+		"attack": {"stat": "dex", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical"},
+		"teaches": ["steal"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/rusty_dagger.png", "icon": "res://assets/sprites/weapons/icons/rusty_dagger.png", "size": [14, 14], "grip": [2, 11]}
+	},
+	{
+		"id": "steel_dagger",
+		"weapon_type": "dagger",
+		"stat_bonus": {"dex": 4, "agi": 1},
+		"crit_chance": 0.05,
+		"attack": {"stat": "dex", "power": 1.05, "range": [1, 1], "damage_type": "physical", "element": "physical"},
+		"teaches": ["steal", "ambush"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/steel_dagger.png", "icon": "res://assets/sprites/weapons/icons/steel_dagger.png", "size": [14, 14], "grip": [2, 11]}
+	},
+	{
+		"id": "shadow_dagger",
+		"weapon_type": "dagger",
+		"stat_bonus": {"dex": 7, "agi": 3},
+		"crit_chance": 0.05,
+		"attack": {"stat": "dex", "power": 1.15, "range": [1, 1], "damage_type": "physical", "element": "dark"},
+		"teaches": ["steal", "poison_blade"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/shadow_dagger.png", "icon": "res://assets/sprites/weapons/icons/shadow_dagger.png", "size": [14, 14], "grip": [2, 11]}
+	},
+	{
+		"id": "glass_vial",
+		"weapon_type": "flask",
+		"stat_bonus": {"int": 2},
+		"attack": {"stat": "int", "power": 1.0, "range": [1, 3], "damage_type": "magic", "element": "physical"},
+		"teaches": ["healing_draught"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/glass_vial.png", "icon": "res://assets/sprites/weapons/icons/glass_vial.png", "size": [5, 12], "grip": [2, 6]}
+	},
+	{
+		"id": "acid_bottle",
+		"weapon_type": "flask",
+		"stat_bonus": {"int": 4, "dex": 1},
+		"attack": {"stat": "int", "power": 1.05, "range": [1, 3], "damage_type": "magic", "element": "physical"},
+		"teaches": ["healing_draught", "acid_vial"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/acid_bottle.png", "icon": "res://assets/sprites/weapons/icons/acid_bottle.png", "size": [9, 12], "grip": [4, 6]}
+	},
+	{
+		"id": "brass_flask",
+		"weapon_type": "flask",
+		"stat_bonus": {"int": 7, "vit": 2},
+		"attack": {"stat": "int", "power": 1.15, "range": [1, 3], "damage_type": "magic", "element": "physical"},
+		"teaches": ["healing_draught", "poison_cloud"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/brass_flask.png", "icon": "res://assets/sprites/weapons/icons/brass_flask.png", "size": [9, 12], "grip": [4, 6]}
+	},
+	{
+		"id": "old_rapier",
+		"weapon_type": "rapier",
+		"stat_bonus": {"dex": 2},
+		"attack": {"stat": "dex", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical"},
+		"teaches": ["precise_stab"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/old_rapier.png", "icon": "res://assets/sprites/weapons/icons/old_rapier.png", "size": [24, 24], "grip": [3, 20]}
+	},
+	{
+		"id": "steel_rapier",
+		"weapon_type": "rapier",
+		"stat_bonus": {"dex": 4, "agi": 1},
+		"attack": {"stat": "dex", "power": 1.05, "range": [1, 1], "damage_type": "physical", "element": "physical"},
+		"teaches": ["precise_stab", "lunge"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/steel_rapier.png", "icon": "res://assets/sprites/weapons/icons/steel_rapier.png", "size": [24, 24], "grip": [3, 20]}
+	},
+	{
+		"id": "duelist_rapier",
+		"weapon_type": "rapier",
+		"stat_bonus": {"dex": 7, "agi": 2},
+		"crit_chance": 0.05,
+		"attack": {"stat": "dex", "power": 1.15, "range": [1, 1], "damage_type": "physical", "element": "physical"},
+		"teaches": ["precise_stab", "riposte"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/duelist_rapier.png", "icon": "res://assets/sprites/weapons/icons/duelist_rapier.png", "size": [24, 24], "grip": [3, 20]}
+	},
+	{
+		"id": "old_mace",
+		"weapon_type": "mace",
+		"stat_bonus": {"str": 1, "vit": 1},
+		"attack": {"stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical"},
+		"teaches": ["taunt"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/old_mace.png", "icon": "res://assets/sprites/weapons/icons/old_mace.png", "size": [20, 20], "grip": [4, 15]}
+	},
+	{
+		"id": "iron_mace",
+		"weapon_type": "mace",
+		"stat_bonus": {"str": 2, "vit": 3},
+		"attack": {"stat": "str", "power": 1.05, "range": [1, 1], "damage_type": "physical", "element": "physical"},
+		"teaches": ["taunt", "shield_bash"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/iron_mace.png", "icon": "res://assets/sprites/weapons/icons/iron_mace.png", "size": [21, 21], "grip": [4, 16]}
+	},
+	{
+		"id": "guardian_mace",
+		"weapon_type": "mace",
+		"stat_bonus": {"str": 4, "vit": 6},
+		"attack": {"stat": "str", "power": 1.15, "range": [1, 1], "damage_type": "physical", "element": "light"},
+		"teaches": ["taunt", "cover"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/guardian_mace.png", "icon": "res://assets/sprites/weapons/icons/guardian_mace.png", "size": [22, 22], "grip": [4, 17]}
+	},
+	{
+		"id": "wood_axe",
+		"weapon_type": "axe",
+		"stat_bonus": {"str": 3},
+		"attack": {"stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical"},
+		"teaches": ["heavy_chop"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/wood_axe.png", "icon": "res://assets/sprites/weapons/icons/wood_axe.png", "size": [22, 20], "grip": [4, 15]}
+	},
+	{
+		"id": "battle_axe",
+		"weapon_type": "axe",
+		"stat_bonus": {"str": 6, "agi": -1},
+		"attack": {"stat": "str", "power": 1.1, "range": [1, 1], "damage_type": "physical", "element": "physical"},
+		"teaches": ["heavy_chop", "armor_split"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/battle_axe.png", "icon": "res://assets/sprites/weapons/icons/battle_axe.png", "size": [24, 22], "grip": [4, 17]}
+	},
+	{
+		"id": "berserker_axe",
+		"weapon_type": "axe",
+		"stat_bonus": {"str": 11, "agi": -2},
+		"crit_chance": 0.05,
+		"attack": {"stat": "str", "power": 1.2, "range": [1, 1], "damage_type": "physical", "element": "physical"},
+		"teaches": ["heavy_chop", "rage"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/berserker_axe.png", "icon": "res://assets/sprites/weapons/icons/berserker_axe.png", "size": [26, 26], "grip": [4, 21]}
+	},
+	{
+		"id": "old_sling",
+		"weapon_type": "sling",
+		"stat_bonus": {"dex": 2},
+		"attack": {"stat": "dex", "power": 1.0, "range": [2, 4], "damage_type": "physical", "element": "physical"},
+		"teaches": ["spike_trap"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/old_sling.png", "icon": "res://assets/sprites/weapons/icons/old_sling.png", "size": [7, 13], "grip": [3, 10]}
+	},
+	{
+		"id": "hunter_sling",
+		"weapon_type": "sling",
+		"stat_bonus": {"dex": 4, "agi": 1},
+		"attack": {"stat": "dex", "power": 1.05, "range": [2, 4], "damage_type": "physical", "element": "physical"},
+		"teaches": ["spike_trap", "snare_trap"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/hunter_sling.png", "icon": "res://assets/sprites/weapons/icons/hunter_sling.png", "size": [7, 13], "grip": [3, 10]}
+	},
+	{
+		"id": "viper_sling",
+		"weapon_type": "sling",
+		"stat_bonus": {"dex": 8, "agi": 2},
+		"attack": {"stat": "dex", "power": 1.15, "range": [2, 5], "damage_type": "physical", "element": "physical"},
+		"teaches": ["spike_trap", "poison_trap"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/viper_sling.png", "icon": "res://assets/sprites/weapons/icons/viper_sling.png", "size": [7, 13], "grip": [3, 10]}
+	}
+]

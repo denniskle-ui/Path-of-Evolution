@@ -39,7 +39,8 @@ static func self_condition_ok(condition: String, value: float, unit: Dictionary)
 	return true
 
 
-## Conditions that look at a candidate target (and the area it would hit).
+## Conditions that look at a candidate target (and the area it would hit). For support skills the
+## targets are allies, so "target_hp_below" means a wounded ally.
 static func target_condition_ok(condition: String, value: float, target: Dictionary, hits_in_area: int) -> bool:
 	var pct: float = 100.0 * target.hp / target.max_hp
 	match condition:
@@ -61,8 +62,26 @@ static func area_tiles(area: String, center: Vector2i) -> Array[Vector2i]:
 			for dy in range(-1, 2):
 				for dx in range(-1, 2):
 					tiles.append(center + Vector2i(dx, dy))
+		"diamond_3":
+			tiles.clear()
+			for dy in range(-3, 4):
+				for dx in range(-3, 4):
+					if absi(dx) + absi(dy) <= 3:
+						tiles.append(center + Vector2i(dx, dy))
 		"plus":
 			tiles.append_array([center + Vector2i.LEFT, center + Vector2i.RIGHT, center + Vector2i.UP, center + Vector2i.DOWN])
+	return tiles
+
+
+## Straight line of `length` tiles from the user through `target` (spear thrusts). Only the target's
+## tile while the two are not in one row or column.
+static func line_tiles(from: Vector2i, target: Vector2i, length: int) -> Array[Vector2i]:
+	var d := target - from
+	if d == Vector2i.ZERO or (d.x != 0 and d.y != 0):
+		return [target]
+	var tiles: Array[Vector2i] = []
+	for i in range(1, maxi(length, distance(from, target)) + 1):
+		tiles.append(from + d.sign() * i)
 	return tiles
 
 

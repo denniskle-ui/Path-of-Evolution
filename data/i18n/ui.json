@@ -84,7 +84,7 @@
 	{"id": "cond.self_hp_above", "en": "Own HP > %", "de": "Eigene LP > %"},
 	{"id": "cond.target_hp_below", "en": "Target HP < %", "de": "Ziel-LP < %"},
 	{"id": "cond.target_hp_above", "en": "Target HP > %", "de": "Ziel-LP > %"},
-	{"id": "cond.enemies_in_area", "en": "Enemies in area ≥", "de": "Gegner im Bereich ≥"},
+	{"id": "cond.enemies_in_area", "en": "Targets in area ≥", "de": "Ziele im Bereich ≥"},
 	{"id": "target.nearest", "en": "Nearest", "de": "Nächster"},
 	{"id": "target.lowest_hp", "en": "Lowest HP", "de": "Wenigste LP"},
 	{"id": "target.highest_hp", "en": "Highest HP", "de": "Meiste LP"},
@@ -126,5 +126,17 @@
 	{"id": "msg.fused", "en": "{a} + {b} » {result} (level {level})", "de": "{a} + {b} » {result} (Stufe {level})"},
 	{"id": "log.status", "en": "   » {unit}: {status}", "de": "   » {unit}: {status}"},
 	{"id": "log.poison", "en": "{unit} −{amount} HP (poison)", "de": "{unit} −{amount} LP (Gift)"},
-	{"id": "log.heal", "en": "   » {unit} +{amount} HP", "de": "   » {unit} +{amount} LP"}
+	{"id": "log.heal", "en": "   » {unit} +{amount} HP", "de": "   » {unit} +{amount} LP"},
+	{"id": "weapon_types.spear", "en": "spear", "de": "Speer"},
+	{"id": "weapon_types.dagger", "en": "dagger", "de": "Dolch"},
+	{"id": "weapon_types.rapier", "en": "rapier", "de": "Rapier"},
+	{"id": "weapon_types.fist", "en": "fist weapon", "de": "Faustwaffe"},
+	{"id": "weapon_types.flask", "en": "flask", "de": "Phiole"},
+	{"id": "battle.steal", "en": "Stolen!", "de": "Gestohlen!"},
+	{"id": "log.steal", "en": "   » {unit} steals from {target}", "de": "   » {unit} bestiehlt {target}"},
+	{"id": "msg.stolen", "en": "Stolen: {item}", "de": "Gestohlen: {item}"},
+	{"id": "weapon_types.mace", "en": "mace", "de": "Streitkolben"},
+	{"id": "weapon_types.sling", "en": "sling", "de": "Schleuder"},
+	{"id": "ui.skill.needs_shield", "en": "needs a shield", "de": "braucht einen Schild"},
+	{"id": "log.trap", "en": "{unit} steps into {skill}", "de": "{unit} tritt in {skill}"}
 ]

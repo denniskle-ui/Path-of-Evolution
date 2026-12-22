@@ -25,12 +25,14 @@ static func _attack_from(data: Dictionary, attack_name: String) -> Dictionary:
 ## The active class's basic skill: weak, no cooldown, outside the 5 slots (class "basic_skill").
 ## Items modify it: weapon attack.power multiplies the skill %, attack.range replaces the range,
 ## an elemental weapon or quiver ("arrow_element", bows) changes the element.
-## Without a weapon it is the punch from balance combat/unarmed_attack.
+## Without a weapon it is the punch from balance combat/unarmed_attack, except for classes with
+## "unarmed": true (brawler), who keep their own basic skill.
 static func basic_skill_for(c: CharacterData) -> Dictionary:
 	var skill_id: String = DB.get_entry("classes", c.active_class_id).get("basic_skill", "")
 	var item: Dictionary = DB.get_entry("items", c.weapon_id)
 	var attack: Dictionary = item.get("attack", {})
-	if skill_id == "" or attack.is_empty():
+	var unarmed_ok: bool = c.weapon_id == "" and DB.get_entry("classes", c.active_class_id).get("unarmed", false)
+	if skill_id == "" or (attack.is_empty() and not unarmed_ok):
 		return _attack_from(attack, Loc.name_of("items", c.weapon_id))
 	var s := _named_skill(skill_id)
 	s["id"] = BASIC_ID
@@ -75,7 +77,7 @@ static func from_character(c: CharacterData) -> Dictionary:
 		if skill_id == "" or not LearningSystem.can_use(c, skill_id):
 			continue
 		slots.append({
-			"skill": _named_skill(skill_id),
+			"skill": _with_weapon_reach(_named_skill(skill_id), item),
 			"level": LearningSystem.skill_level(c, skill_id) if c.is_learned(skill_id) else 1,
 			"condition": slot.get("condition", "always"),
 			"value": float(slot.get("value", 0)),
@@ -120,6 +122,13 @@ static func from_monster(monster_id: String, level: int) -> Dictionary:
 		"basic": _attack_from(m.get("attack", {}), Loc.t("monsters.%s.attack" % monster_id)), "slots": slots,
 		"flying": bool(m.get("flying", false)),
 	}
+
+
+## "reach" skills (spears) go as far as the weapon: a pike with range 3 thrusts 3 tiles.
+static func _with_weapon_reach(skill: Dictionary, item: Dictionary) -> Dictionary:
+	if skill.get("reach", false):
+		skill["range"] = [skill.range[0], maxi(int(skill.range[1]), int(item.get("attack", {}).get("range", [1, 1])[1]))]
+	return skill
 
 
 ## Skill data plus its display name in the current language (the combat log shows it).

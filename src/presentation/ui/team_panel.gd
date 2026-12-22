@@ -243,6 +243,8 @@ func _why_unusable(c: CharacterData, s: Dictionary) -> String:
 	var bound: String = s.get("class_bound", "")
 	if bound != "" and bound != c.active_class_id:
 		return Loc.t("ui.skill.only_class", {"class": Loc.name_of("classes", bound)})
+	if s.has("requires_offhand") and not s.requires_offhand.has(DataRegistry.get_entry("items", c.offhand_id).get("item_type", "")):
+		return Loc.t("ui.skill.needs_shield")
 	return Loc.t("ui.skill.needs_weapon")
 
 

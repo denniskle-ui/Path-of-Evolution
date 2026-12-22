@@ -11,6 +11,7 @@ Neue Inhalte = neue Einträge oder neue Dateien, **kein Code nötig**. `DataRegi
 | `fusions/` | Fusionsrezepte (2 Skills → klassengebundener Fusions-Skill) |
 | `items/` | Ausrüstung und Items; `teaches` = Skills, die man darüber lernt. `samples.json` = Test-Items (nur über Einstellungen) |
 | `item_categories/` | Filterbaum des Inventars: Gruppe → Untergruppe (`parent`) → Typ. Items zeigen per `weapon_type` / `item_type` auf einen Typ. `stack`, `color`, `icon` werden vererbt |
+| `races/` | Rassen: `figures` / `figure` = Figur je Klasse / für alle übrigen Klassen. Noch ohne Regeln |
 | `traits/` | Persönlichkeits-Traits (1 pro Charakter) |
 | `inherent/` | Inherent-Effekte (3 Slots, via Vererbung/Mutation/Events), noch ohne Wirkung |
 | `monsters/` | Gegner: Stat-Skalierung, Element, Angriff, eigener Skill, EP, Beute-Tabelle |
@@ -56,7 +57,28 @@ Klassen-Skills stehen in `skills/stage1_class.json`; `teaches` wirkt bei Waffen 
 
 Projektile (`effects/`) mit `per_tile: true` fliegen auf jedes Feld der Fläche (Pfeilregen).
 
-Flächen: `single`, `square_3x3`, `plus`. Bedingungen und Zielwahl der Slots stehen in `src/core/combat/battle_rules.gd`.
+Unterstützung und Sonderfälle (`skills/stage1_class2.json`):
+
+| Feld | Wirkung |
+|---|---|
+| `targets: "allies"` / `"self"` | Ziel sind Verbündete (inkl. sich selbst) bzw. nur der Anwender statt Gegner. Bedingungen und Zielwahl der Slots gelten dann für sie |
+| `heal: true` | heilt um Skill-% × Stat statt Schaden; nur, wenn das Ziel verletzt ist |
+| `reach: true` | Stangenwaffe: Nahkampf über mehrere Felder. Reichweite = die größere von Skill und Waffe (`items` → `attack.range`, Speer `[1, 2]`, Pike `[1, 3]`) |
+| `area: "line"` | trifft alle Felder in gerader Linie bis zur Reichweite, Ziel muss in derselben Reihe oder Spalte stehen |
+| `crit_bonus: 0.25` | zusätzliche Krit-Chance |
+| `steal: 0.35` | Chance pro Treffer, einem Monster ein Item seiner Beute-Tabelle zu stehlen (einmal pro Monster) |
+| `status.counter: 1.0` | Riposte: schlägt nach jedem körperlichen Angriff in Reichweite mit 100 % zurück |
+| `hit_bonus: -0.15` | zusätzliche Trefferchance (negativ = trifft seltener) |
+| `status.taunt` | Provozieren: das Ziel darf nur noch den Anwender angreifen (Flächen treffen weiter alle) |
+| `status.cover: 0.4` | Deckung: der Anwender übernimmt 40 % des Schadens, solange er direkt neben dem Geschützten steht |
+| `trap: true`, `trap_range: 3` | legt eine Falle auf den Laufweg des Ziels, höchstens 3 Felder entfernt. Wer hineinläuft, bleibt stehen und wird getroffen. Flieger und Verbündete nicht |
+| `requires_offhand: ["shield"]` | nur mit passender Zweithand nutzbar. Klassen mit `auto_offhand` legen sie beim Wechsel selbst an |
+| `status.per_level` | Zuwachs von `counter`, `cover` bzw. `pct` pro Skillstufe |
+
+Klassen-Felder: `figure` = Figur (`sprite_layers`) für alle ohne eigenes `alt_sprites`-Bild dieser Klasse;
+`unarmed: true` = kämpft auch ohne Waffe voll (Faustkämpfer). Platzhalter-Figuren und -Waffen erzeugt `tools/standin_art.py`.
+
+Flächen: `single`, `square_3x3`, `plus`, `line`, `diamond_3` (3 Felder Umkreis). Bedingungen und Zielwahl der Slots stehen in `src/core/combat/battle_rules.gd`.
 
 Die Einträge sind Platzhalter für Stufe 1, Werte sind nicht balanciert.
 `tests/run_tests.gd` prüft, dass alle Verweise (Fusionen, `teaches`, Beute, Gegnergruppen, Start-Slots) auf existierende IDs zeigen.
