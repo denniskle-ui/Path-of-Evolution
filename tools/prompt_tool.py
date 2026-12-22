@@ -195,7 +195,7 @@ def race_figure(race: dict, template: dict, human: dict) -> dict:
             s["text"] = insert_before(s["text"], STYLE_START, race["frames"] + "\n" + (design + "\n" if design else ""))
         if "body" in race:
             s["text"] = other_body(s["text"], race["body"], i == 0)
-    if delivered.get("fix") and exists(design_image):
+    if delivered.get("fix") and exists(design_image) and not exists(c["sources"][0]):
         for ref in [r for s in c["steps"] for r in s["refs"] if r.get("from") == c["id"] + "/0" and "file" not in r]:
             ref["name"] = "korrigierter Entwurf (Schritt Korrektur)"
         c["steps"].append(correction_step(c, delivered["fix"], design_image))
@@ -262,7 +262,7 @@ def female_figure(male: dict) -> dict:
 
 def other_body(text: str, body: dict, design: bool) -> str:
     """Small or tall races: replaces the size and proportions of the human figures."""
-    changes = [(HEADS, body["heads"])]
+    changes = [(HEADS, body["heads"] if design else body.get("sheet", body["heads"]))]
     if design:
         changes += [(SAME_BODY[0], " and pixel size (NOT for body size and proportions),"), (SAME_BODY[1], ", " + body["height"] + ".")]
     for old, new in changes:

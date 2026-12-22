@@ -2425,7 +2425,7 @@
   ]
  },
  "races": {
-  "_info": "Every race gets the figure prompts of all classes: the class steps of the human figure plus the race texts. 'design' goes into step 1, 'frames' into all other steps. New race = one more entry in 'list' (own short code). 'stage': 'design' = idea: only step 1 and its alternative are offered; remove it and add 'frames' once the race is chosen. 'body' changes size and proportions. 'designs' = delivered images per class entry (assets/sprites/custom/source/ai_<race>_<class>_m_design.jpg): 'note' = what the check found, 'fix' = list for the correction prompt, 'frames' = extra line for the sheets. A design without errors is saved as ..._reference.jpg and is attached to steps 2 to 4 by itself. 'reference' = class entry whose finished reference shows the race to all other classes. 'builds' = choice of age and build in step 1. 'templates' are the class prompts for classes whose human figure was made in another way.",
+  "_info": "Every race gets the figure prompts of all classes: the class steps of the human figure plus the race texts. 'design' goes into step 1, 'frames' into all other steps. New race = one more entry in 'list' (own short code). 'stage': 'design' = idea: only step 1 and its alternative are offered; remove it and add 'frames' once the race is chosen. 'body' changes the proportions ('heads', 'height' in step 1, 'sheet' in the sheets); small races are drawn as large as humans and get their size at the import (ai_sheet_import.py --height, humans 51, small races about 44). 'designs' = delivered images per class entry (assets/sprites/custom/source/ai_<race>_<class>_m_design.jpg): 'note' = what the check found, 'fix' = list for the correction prompt, 'frames' = extra line for the sheets. A design without errors is saved as ..._reference.jpg and is attached to steps 2 to 4 by itself. 'reference' = class entry whose finished reference shows the race to all other classes. 'builds' = choice of age and build in step 1. 'templates' are the class prompts for classes whose human figure was made in another way.",
   "list": [
    {
     "id": "fluffling",
@@ -2434,21 +2434,14 @@
     "design": "RACE: he is one of the FLUFFLINGS, a small, round people of clever craftsmen.\nRace features: short round body with a big head, thick cream-colored fluff that grows directly from head, cheeks and neck like the coat of a lamb, with a soft uneven edge around the face (it is NOT a hood, no seam, no straight border), a small friendly face with big dark eyes and a tiny nose, two very large soft rounded cream-colored ears hanging to the sides, one single thin curved antenna on the forehead with a leaf-shaped teal shining tip, a small colored fringe on the forehead only. From behind the whole head is cream-colored fluff. Small but clear hands with fingers, short legs with boots. No round pompom on the antenna, no bat wings. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
     "body": {
      "heads": "About 2 heads tall",
-     "height": "much smaller than the attached character: next to him he would only reach up to his chest. Keep the same pixel size and use FEWER pixels (the attached character is about 82 pixels tall, he is only about 55 pixels tall without ears and antenna), do not zoom in on him, leave the extra space empty"
+     "height": "drawn as large as the attached character (he is made smaller later). His small size shows ONLY in the proportions: very big head, short round body, short arms and legs. Big clear shapes, no tiny details",
+     "sheet": "Proportions exactly as in the attached reference"
     },
     "reference": "herbalist_m",
-    "frames": "He is a FLUFFLING, small and round: in EVERY frame the same large hanging cream-colored ears, the same single thin antenna with the teal leaf tip, the same cream-colored fluff on the head and as a collar, same size and color as in the reference. Seen from behind the head is cream-colored fluff, the colored fringe is only on the forehead. Ears and antenna only sway a little with the motion and never cover a hand or touch the next cell.",
+    "frames": "He is a FLUFFLING: in EVERY frame the same large hanging cream-colored ears, the same single thin antenna with the teal leaf tip, the same cream-colored fluff on the head and as a collar, same size and color as in the reference. Seen from behind the head is cream-colored fluff, the colored fringe is only on the forehead. Ears and antenna only sway a little with the motion and never cover a hand or touch the next cell.",
     "designs": {
      "herbalist_m": {
-      "frames": "The bag hangs on his RIGHT hip in every frame: LEFT side of the image when he faces down-right, RIGHT side of the image when seen from behind. The strap runs over his left shoulder.",
-      "note": "Gefunden: von hinten rotes Haar statt Flausch (im angehängten Bild schon umgefärbt), Tasche und Gurt wechseln hinten die Seite, der Flausch wirkt wie eine Kapuze, viel zu groß für die Rasse.",
-      "fix": [
-       "SIZE: he is much smaller than the character in the SECOND attached image: next to him he would only reach up to his chest. Keep the same pixel size and use FEWER pixels (that character is about 82 pixels tall, he is only about 55 pixels tall without ears and antenna), do not zoom in on him, leave the extra space empty. About 2 heads tall: big head, short round body, short legs.",
-       "BAG IN THE BACK VIEW: the bag hangs on his RIGHT hip. In the front view that is the left side of the image (already right), in the back view it must be on the RIGHT side of the image, below his right hand. The strap runs over his LEFT shoulder, in the back view from the upper left to the lower right. No bag on the left side of the back view.",
-       "FLUFF, NOT A HOOD: the cream-colored fluff grows directly from his head and cheeks. Soft uneven edge between face and fluff with small tufts, no seam, no border line like on a hood.",
-       "HEAD: red hair ONLY as a small fringe on the forehead below the goggles. The back of the head is cream-colored fluff with the dark goggle strap, no red hair there.",
-       "EARS: both ears start at the same height on the upper side of the head in both views."
-      ]
+      "frames": "The bag hangs on his RIGHT hip in every frame: LEFT side of the image when he faces down-right, RIGHT side of the image when seen from behind. The strap runs over his left shoulder."
      }
     }
    },
@@ -2459,22 +2452,14 @@
     "design": "RACE: he is one of the LANTERNLINGS, a small, gentle people of night wanderers. He is an adult, just small.\nRace features: small body with a rather big head, large warm eyes that catch the light, long pointed ears hanging slightly outward, thick upswept hair in dark blue-grey like a flame: along the whole upper edge the many hair tips fade softly from blue-grey over amber to bright warm yellow, as if they were lit from inside (NOT single yellow spikes, they must never look like horns), on each cheek one round softly shining spot with a light yellow center and an amber edge. Same hair tips from the front and from behind. No insect parts, no wings, no lantern in the hands. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
     "body": {
      "heads": "About 2.5 heads tall",
-     "height": "much smaller than the attached character: next to him he would only reach up to his shoulders. Keep the same pixel size and use FEWER pixels (the attached character is about 82 pixels tall, he is only about 62 pixels tall), do not zoom in on him, leave the extra space empty"
+     "height": "drawn as large as the attached character (he is made smaller later). His small size shows ONLY in the proportions: rather big head, short body, short legs. Big clear shapes, no tiny details",
+     "sheet": "Proportions exactly as in the attached reference"
     },
     "reference": "spirit_seer_m",
-    "frames": "He is a LANTERNLING, small with a rather big head: in EVERY frame the same upswept dark blue-grey hair whose many tips fade softly to warm yellow (never like horns), the same pointed ears and one round shining spot on each cheek, same size and color as in the reference. The light of the hair tips stays the same in all frames, no glow around the figure.",
+    "frames": "He is a LANTERNLING: in EVERY frame the same upswept dark blue-grey hair whose many tips fade softly to warm yellow (never like horns), the same pointed ears and one round shining spot on each cheek, same size and color as in the reference. The light of the hair tips stays the same in all frames, no glow around the figure.",
     "designs": {
      "spirit_seer_m": {
-      "frames": "The paper charms hang on a cord at his RIGHT hip in every frame: LEFT side of the image when he faces down-right, RIGHT side of the image when seen from behind. The shawl has no hanging end.",
-      "note": "Gefunden: leuchtende Haarspitzen sehen wie vier Hörner aus, Wangen wie gelbe Flecken, so groß wie ein Mensch, Gürtel liegt hinten über dem Mantel und vorne darunter, Schalende wechselt die Seite, rechter Arm vorne angewinkelt und hinten ausgestreckt.",
-      "fix": [
-       "SIZE: he is much smaller than the character in the SECOND attached image: next to him he would only reach up to his shoulders. Keep the same pixel size and use FEWER pixels (that character is about 82 pixels tall, he is only about 62 pixels tall), do not zoom in on him, leave the extra space empty. About 2.5 heads tall: rather big head, short legs.",
-       "HAIR: remove the four single yellow spikes, they look like horns. Instead the whole upper edge of the hair ends in many small tips that fade softly from dark blue-grey over amber to bright warm yellow, as if lit from inside, the same in both views.",
-       "CHEEKS: one round spot on each cheek, light yellow center, amber edge, clearly a small light and not a stain.",
-       "BELT: the belt is UNDER the open coat. The back view shows no belt on the coat, only the cord with the paper charms at his RIGHT hip (right side of the image in the back view).",
-       "SHAWL: wrapped around the neck, both ends tucked in, no hanging end in either view.",
-       "RIGHT ARM: the same pose in both views: upper arm at the body, forearm held forward at waist height, fist clearly visible."
-      ]
+      "frames": "The paper charms hang on a cord at his RIGHT hip in every frame: LEFT side of the image when he faces down-right, RIGHT side of the image when seen from behind. The shawl has no hanging end."
      }
     }
    },
