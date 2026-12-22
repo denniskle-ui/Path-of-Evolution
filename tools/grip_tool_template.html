@@ -60,6 +60,14 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;backgr
 <button id="m15">−15°</button><button id="p15">+15°</button>
 <button id="lf">Vor dem Körper</button><button id="lb">Hinter dem Körper</button>
 </div>
+<div class="row" style="margin-top:8px" id="faces">
+<span class="small">Seite</span><button id="fo">Vorderseite</button><button id="fi">Innenseite</button>
+</div>
+<div class="row" style="margin-top:8px"><span class="small">Breite (um senkrechte Achse drehen)</span><span class="val" id="wv">100%</span></div>
+<input type="range" id="w" min="-100" max="100" step="10" value="100" aria-label="Breite">
+<div class="row"><span class="small">Höhe (nach vorne/hinten kippen)</span><span class="val" id="hv">100%</span></div>
+<input type="range" id="h" min="-100" max="100" step="10" value="100" aria-label="Höhe">
+<p class="small" style="margin:0">Unter 0 % wird gespiegelt. Gestauchte Pixel wirken bei kleinen Gegenständen leicht unruhig, 100 % und −100 % bleiben pixelgenau.</p>
 <div class="row" style="margin-top:8px">
 <button id="prev">Wie vorheriges Bild</button><button id="none">Nichts in dieser Hand</button>
 </div>
@@ -105,6 +113,10 @@ const VX = Math.round(CW * 0.125), VW = CW - 2 * VX;
 big.width = VW * ZOOM; big.height = CH * ZOOM;
 
 const get = (r, f, key = hand) => (data[key][r] || [])[f];
+// Extra entries: [x, y, angle, layer, face ("out"/"in"), width %, height %].
+const faceOf = (g, r) => (g && g[4]) || (r.endsWith("_back") ? "in" : "out");
+const pct = (g, i) => { const v = g && g.length > i ? +g[i] : 100; return v === 0 ? 10 : Math.sign(v) * Math.max(Math.abs(v), 10) / 100; };
+function full(g, r) { while (g.length < 4) g.push("front"); if (g.length < 5) g.push(faceOf(g, r)); while (g.length < 7) g.push(100); return g; }
 function set(r, f, v) {
   const n = C.frames[r] || 1, g = data[hand];
   g[r] = g[r] || [];
@@ -128,8 +140,8 @@ function drawFrame(ctx, it, z, w, ox = 0) {
   if (g && w) held.push([g, w.img, w.grip]);
   const o = get(it.r, it.f, "offgrips"), sh = shields[si];
   if (o && sh) {
-    const back = it.r.endsWith("_back");
-    held.push([o, back ? sh.bimg : sh.img, back ? sh.back_grip || sh.grip : sh.grip]);
+    const inner = faceOf(o, it.r) === "in";
+    held.push([o, inner ? sh.bimg : sh.img, inner ? sh.back_grip || sh.grip : sh.grip]);
   }
   const body = () => ctx.drawImage(sheet, it.f * CW, it.ri * CH, CW, CH, 0, 0, CW * z, CH * z);
   const item = ([p, im, grip]) => {
@@ -138,6 +150,7 @@ function drawFrame(ctx, it, z, w, ox = 0) {
     ctx.scale(z, z);
     ctx.translate(p[0], p[1]);
     ctx.rotate(p[2] * Math.PI / 180);
+    ctx.scale(pct(p, 5), pct(p, 6));
     ctx.translate(-(grip[0] + 0.5), -(grip[1] + 0.5));
     ctx.drawImage(im, 0, 0);
     ctx.restore();
@@ -156,6 +169,12 @@ function renderBig() {
   }
   bx.setTransform(1, 0, 0, 1, 0, 0);
   $("where").textContent = (hand === "grips" ? "Rechts" : "Links") + " · " + it.r + " · Bild " + (it.f + 1) + (g ? " · " + g[0] + "," + g[1] : " · leer");
+  $("fo").classList.toggle("sel", !!g && faceOf(g, it.r) === "out");
+  $("fi").classList.toggle("sel", !!g && faceOf(g, it.r) === "in");
+  $("faces").style.display = hand === "offgrips" ? "" : "none";
+  const wv = g && g.length > 5 ? +g[5] : 100, hv = g && g.length > 6 ? +g[6] : 100;
+  $("w").value = wv; $("wv").textContent = wv + "%";
+  $("h").value = hv; $("hv").textContent = hv + "%";
   $("hr").classList.toggle("sel", hand === "grips");
   $("hl").classList.toggle("sel", hand === "offgrips");
   $("ang").value = g ? g[2] : 0;
@@ -184,7 +203,9 @@ function point(e) {
 }
 big.addEventListener("pointerdown", e => {
   const it = list[cur], g = get(it.r, it.f), p = point(e);
-  set(it.r, it.f, [p[0], p[1], g ? g[2] : (hand === "grips" ? 90 : 0), g ? g[3] : "front"]);
+  const n = g ? [...g] : [0, 0, hand === "grips" ? 90 : 0, "front"];
+  n[0] = p[0]; n[1] = p[1];
+  set(it.r, it.f, n);
   renderAll();
 });
 function change(fn) {
@@ -197,6 +218,10 @@ $("m15").onclick = () => change(g => g[2] = Math.max(-180, g[2] - 15));
 $("p15").onclick = () => change(g => g[2] = Math.min(180, g[2] + 15));
 $("lf").onclick = () => change(g => g[3] = "front");
 $("lb").onclick = () => change(g => g[3] = "back");
+$("fo").onclick = () => change(g => { full(g, list[cur].r); g[4] = "out"; });
+$("fi").onclick = () => change(g => { full(g, list[cur].r); g[4] = "in"; });
+$("w").addEventListener("input", e => change(g => { full(g, list[cur].r); g[5] = +e.target.value || 10; }));
+$("h").addEventListener("input", e => change(g => { full(g, list[cur].r); g[6] = +e.target.value || 10; }));
 $("none").onclick = () => { const it = list[cur]; set(it.r, it.f, null); renderAll(); };
 $("prev").onclick = () => {
   if (cur === 0) return;

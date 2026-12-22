@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Writes grip points copied from the grip tool into data/sprite_layers.
+
+Usage: python3 tools/apply_grips.py <sprite_layer_id> <grips.json>
+The JSON is what the tool copies: either { row: [...] } (right hand only) or
+{ "grips": {...}, "offgrips": {...} }. Each block replaces the one in the sheet's entry,
+one row per line, so the data file stays readable.
+"""
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def block(name: str, rows: dict) -> str:
+    body = ",\n".join('\t\t\t\t"%s": %s' % (k, json.dumps(v)) for k, v in rows.items())
+    return '"%s": {\n%s\n\t\t\t}' % (name, body)
+
+
+def find_block_end(s: str, start: int) -> int:
+    depth = 0
+    for i in range(s.index("{", start), len(s)):
+        depth += {"{": 1, "}": -1}.get(s[i], 0)
+        if depth == 0:
+            return i + 1
+    raise ValueError("unbalanced")
+
+
+def main() -> None:
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
+    layer, src = sys.argv[1], json.load(open(sys.argv[2], encoding="utf-8"))
+    blocks = src if ("grips" in src or "offgrips" in src) else {"grips": src}
+    path = os.path.join(ROOT, "data", "sprite_layers", "custom.json")
+    s = open(path, encoding="utf-8").read()
+    entry = s.index('"id": "%s"' % layer)
+    entry_end = s.find('\n\t{ "id"', entry)
+    entry_end = len(s) if entry_end < 0 else entry_end
+    for name, rows in blocks.items():
+        key = s.find('"%s": {' % name, entry, entry_end)
+        if key >= 0:
+            end = find_block_end(s, key)
+            s = s[:key] + block(name, rows) + s[end:]
+        else:  # new block after the last one in the battle sheet
+            close = s.rindex("} } }", entry, entry_end)
+            s = s[:close].rstrip() + ",\n\t\t\t" + block(name, rows) + " } } }" + s[close + 5:]
+        entry_end = s.find('\n\t{ "id"', entry)
+        entry_end = len(s) if entry_end < 0 else entry_end
+    json.loads(s)
+    open(path, "w", encoding="utf-8").write(s)
+    print("updated", layer, ", ".join(blocks))
+
+
+if __name__ == "__main__":
+    main()

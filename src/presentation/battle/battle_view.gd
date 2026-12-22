@@ -734,7 +734,8 @@ func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: 
 	var off := _weapon_grip(ms, row_name, frame, "offhand", "offgrips")
 	if not off.is_empty():
 		var art: Dictionary = ms.offhand
-		if row_name.ends_with("_back") and art.has("back"):
+		var face := String(off[4]) if off.size() > 4 else ("in" if row_name.ends_with("_back") else "out")
+		if face == "in" and art.has("back"):
 			art = art.duplicate()
 			art["sprite"] = art.back
 			art["grip"] = art.get("back_grip", art.get("grip", [0, 0]))
@@ -759,7 +760,9 @@ func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: 
 ## frame] } (hand position in cell pixels, rotation in degrees clockwise from the weapon image's own
 ## 45 degree pose, "front"/"back" of the body). The equipped item's "art" arrives as msprite.weapon.
 ## "offgrips" (same format) is the left hand for the off-hand item (msprite.offhand, e.g. a shield,
-## angle 0 = upright as drawn).
+## angle 0 = upright as drawn). Optional extra entries per frame: [.., face, width, height]:
+## face "out"/"in" = which side of a shield shows (default: inner side in rows seen from behind),
+## width / height in percent = item turned around its upright / cross axis (negative = mirrored).
 ## Returns [] when nothing is to be drawn (no weapon, no grip for this frame).
 func _weapon_grip(ms: Dictionary, row_name: String, frame: int, art_key := "weapon", grips_key := "grips") -> Array:
 	if not ms.has(art_key) or not ms.has(grips_key):
@@ -781,13 +784,24 @@ func _draw_weapon(art: Dictionary, grip: Array, dest: Rect2, scale: float, mirro
 		unit = unit * Transform2D(Vector2(-1, 0), Vector2(0, 1), Vector2(2.0 * cx, 0))
 	var hand := dest.position + Vector2(float(grip[0]), float(grip[1])) * scale
 	var wg: Array = art.get("grip", [0, 0])
+	# Optional turn around the item's own axes: width / height in percent (negative = mirrored).
+	var sx := _squash(grip, 5)
+	var sy := _squash(grip, 6)
 	var local := Transform2D(deg_to_rad(float(grip[2])), Vector2(scale, scale), 0.0, hand) \
+		* Transform2D(0.0, Vector2(sx, sy), 0.0, Vector2.ZERO) \
 		* Transform2D(0.0, -Vector2(float(wg[0]) + 0.5, float(wg[1]) + 0.5))
 	draw_set_transform_matrix(unit * local)
 	for o in _outline_offsets():
 		draw_texture(tex, o, _outline_color(modulate))
 	draw_texture(tex, Vector2.ZERO, modulate)
 	_xf(_draw_offset)
+
+
+func _squash(grip: Array, i: int) -> float:
+	if grip.size() <= i:
+		return 1.0
+	var v := float(grip[i]) / 100.0
+	return signf(v) * maxf(absf(v), 0.1) if v != 0.0 else 1.0
 
 
 ## Unit outline (data/balance.json view/outline): the sprite's silhouette drawn in the outline colour
