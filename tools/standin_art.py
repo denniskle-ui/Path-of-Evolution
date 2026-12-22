@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the stand-in art of the six second-wave base classes until Den's AI images replace it:
+"""Draws the stand-in art of the second-wave base classes until Den's AI images replace it:
 simple weapon images (data/items "art") and recoloured copies of the existing bare figures.
 
 Usage: python3 tools/standin_art.py
@@ -38,6 +38,9 @@ FIGURES = {
     "brawler": ("ai_warrior_aron.png", "ai_warrior_aron_bare_battle.png", PLATE, dict(hue=0.08, sat_add=0.5, val=1.0)),
     "thief": ("ai_archer_lysa.png", "ai_archer_fenn_bare_battle.png", CLOTH, dict(hue=0.75, sat=0.55, val=0.75)),
     "herbalist": ("ai_mage_mira.png", "ai_mage_edrin_m_battle.png", CLOTH, dict(hue=0.1, sat=0.9, val=1.25)),
+    "shieldbearer": ("ai_warrior_aron.png", "ai_warrior_aron_bare_battle.png", PLATE, dict(hue=0.62, sat_add=0.3, val=0.8)),
+    "axeman": ("ai_warrior_aron.png", "ai_warrior_aron_bare_battle.png", PLATE, dict(hue=0.0, sat_add=0.4, val=0.7)),
+    "trapper": ("ai_archer_lysa.png", "ai_archer_fenn_bare_battle.png", CLOTH, dict(hue=0.14, sat=0.8, val=1.3)),
     "fencer": ("ai_archer_lysa.png", "ai_archer_fenn_bare_battle.png", CLOTH, dict(hue=0.61, sat=1.0, val=1.25)),
 }
 
@@ -142,6 +145,37 @@ def dagger(blade, guard):
     return c.img, (2, 11)
 
 
+def mace(n, shaft, head):
+    c = Canvas(n)
+    c.bar(0, n - 6, shaft)
+    c.orb(n - 5, 4, head)
+    for t, o in ((n - 9, 0), (n - 1, 0), (n - 5, -9), (n - 5, 9)):
+        x, y = c.at(t, o)
+        c.put(round(x), round(y), head[2])
+    return c.img, (4, n - 5)
+
+
+def axe(n, shaft, blade, double=False):
+    c = Canvas(n)
+    top = n - 4
+    for side in (1, -1) if double else (1,):
+        c.d.polygon([c.at(top - 6, side), c.at(top - 9, side * 10), c.at(top + 1, side * 12), c.at(top + 1, side)], fill=blade[1], outline=blade[0])
+        c.d.line([c.at(top - 9, side * 10), c.at(top + 1, side * 12)], fill=blade[2])
+    c.bar(0, n - 3, shaft)
+    return c.img, (4, n - 5)
+
+
+def sling(band, pouch):
+    img = Image.new("RGBA", (9, 14), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.line([(4, 13), (4, 7)], fill=band[1], width=2)
+    d.line([(4, 7), (1, 2)], fill=band[1])
+    d.line([(4, 7), (7, 2)], fill=band[2])
+    d.line([(1, 2), (7, 2)], fill=pouch[1])
+    d.rectangle([3, 1, 5, 3], fill=pouch[2], outline=pouch[0])
+    return img, (4, 11)
+
+
 def knuckles(ramp, claws=False):
     n = 13 if claws else 9
     img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
@@ -197,6 +231,15 @@ ITEMS = {
     "worn_knuckles": lambda: knuckles(LEATHER),
     "iron_knuckles": lambda: knuckles(IRON),
     "tiger_claws": lambda: knuckles(GOLD, True),
+    "old_mace": lambda: mace(20, WOOD, RUST),
+    "iron_mace": lambda: mace(21, WOOD, IRON),
+    "guardian_mace": lambda: mace(22, DARKWOOD, GOLD),
+    "wood_axe": lambda: axe(22, WOOD, RUST),
+    "battle_axe": lambda: axe(24, WOOD, IRON),
+    "berserker_axe": lambda: axe(26, DARKWOOD, STEEL, True),
+    "old_sling": lambda: sling(WOOD, LEATHER),
+    "hunter_sling": lambda: sling(DARKWOOD, IRON),
+    "viper_sling": lambda: sling(ACID, VIOLET),
     "glass_vial": lambda: flask(GLASS, GREEN, WOOD, False),
     "acid_bottle": lambda: flask(GLASS, ACID, WOOD),
     "brass_flask": lambda: flask(GOLD, VIOLET, WOOD),

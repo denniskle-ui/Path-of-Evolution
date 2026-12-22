@@ -63,6 +63,9 @@ static func can_use(c: CharacterData, skill_id: String) -> bool:
 	var bound: String = s.get("class_bound", "")
 	if bound != "" and bound != c.active_class_id:
 		return false
+	var off: Array = s.get("requires_offhand", [])
+	if not off.is_empty() and not off.has(DB.get_entry("items", c.offhand_id).get("item_type", "")):
+		return false
 	var req: Array = s.get("requires_weapon", [])
 	return req.is_empty() or req.has(weapon_type(c))
 

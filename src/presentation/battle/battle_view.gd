@@ -30,7 +30,8 @@ const MOVE_TIME := 0.22
 ## Height of a leap's arc (skills with "leap") in pixels.
 const LEAP_PX := 16.0
 const STATUS_COLORS := {"poison": Color("#c070f0"), "slow": Color("#7ddc6a"), "corroded": Color("#4ad0b0"),
-	"blessed": Color("#ffe27a"), "riposte": Color("#8fc8ff")}
+	"blessed": Color("#ffe27a"), "riposte": Color("#8fc8ff"),
+	"taunted": Color("#ff7050"), "covered": Color("#d8dde8"), "snared": Color("#b08850"), "enraged": Color("#ff3030")}
 
 var grid_w := 10
 var grid_h := 7
@@ -44,6 +45,7 @@ var _clock := 0.0
 var _highlight: Array = []
 var _highlight_color := Color(1, 1, 0.6, 0.4)
 var _highlight_until := 0.0
+var _traps := {}  # Vector2i -> true
 var _fx: Array = []
 var _floaters: Array = []
 var _screen_shake_until := 0.0
@@ -104,6 +106,7 @@ func setup(start_event: Dictionary) -> void:
 	_fx.clear()
 	_floaters.clear()
 	_highlight = []
+	_traps.clear()
 	actor_uid = -1
 	_outline = DB.bal("view/outline", {})
 	_load_map(start_event)
@@ -254,6 +257,8 @@ func _draw_cell(cell: Vector2i, tile: String) -> int:
 		# Low decoration sits on the back corner so it does not cover the unit's feet.
 		var d: Array = _deco_at[cell]
 		_draw_item(_terrain.deco, d[0], _top(cell) + Vector2(0, -3), 0, d[1])
+	if _traps.has(cell):
+		_draw_trap(cell)
 	if _clock < _highlight_until and _highlight.has(cell):
 		var col := _highlight_color
 		col.a *= 0.75 + 0.25 * sin(_clock * 20.0)
@@ -262,6 +267,18 @@ func _draw_cell(cell: Vector2i, tile: String) -> int:
 		poly.append(poly[0])
 		draw_polyline(poly, Color(col, 0.9), 1.0)
 	return lift
+
+
+## Laid trap: open steel jaws flat on the ground.
+func _draw_trap(cell: Vector2i) -> void:
+	var c := _tile_center(Vector2(cell))
+	var ring := PackedVector2Array()
+	for i in 13:
+		ring.append(c + Vector2(cos(TAU * i / 12.0) * 8.0, sin(TAU * i / 12.0) * 4.0))
+	draw_polyline(ring, Color("#20202a"), 3.0)
+	draw_polyline(ring, Color("#a0a8b8"), 1.0)
+	for i in 12:
+		draw_line(ring[i], ring[i] + Vector2(0, -3), Color("#e0e6f0"), 1.0)
 
 
 ## Obstacles are drawn between the units, back to front. One that hides a unit standing
@@ -389,6 +406,18 @@ func apply_event(e: Dictionary) -> float:
 		"status_end":
 			units[e.uid].statuses.erase(e.status)
 			return 0.0
+		"trap_set":
+			_traps[e.pos] = true
+			return 0.1
+		"trap":
+			_traps.erase(e.pos)
+			if not skip_fx:
+				_float(e.pos, e.skill_name, Color("#ffd75e"), 0.9)
+				var impact := DataRegistry.get_entry("effects", e.get("impact", ""))
+				if not impact.is_empty():
+					_fx.append({"kind": "burst", "def": impact, "t0": _clock, "dur": float(impact.get("duration", 0.4)),
+						"pos": _tile_center(e.pos) + Vector2(0, -6), "radius_mult": 1.0, "seed": int(_clock * 100)})
+			return 0.25
 		"steal":
 			if not skip_fx:
 				_float(units[e.uid].pos, Loc.t("battle.steal"), Color("#ffd75e"))

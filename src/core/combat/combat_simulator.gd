@@ -15,6 +15,8 @@ extends RefCounted
 ## "drain" (heals the user by that share of the damage), "center": "self" (area around the user),
 ## "status" (see _add_status), "reach" (spears: melee over several tiles), "area": "line" (needs a
 ## target in a straight line), "crit_bonus" (added crit chance), "steal" (chance to rob a monster once).
+## "hit_bonus" (added hit chance), "trap" (lays a trap on the enemy's way, see _set_trap).
+## A "taunted" unit may only target the taunter; "cover" sends part of the damage to the protector.
 ## Support skills have "targets": "allies" or "self"; "heal": true restores HP instead of damage.
 ## Statuses tick on the affected unit's own turns.
 ## No friendly fire. Units are Dictionaries from CombatantFactory.
@@ -26,6 +28,8 @@ var _w := 10
 var _h := 7
 var _round := 0
 var _map := BattleMap.new()
+## Vector2i -> { "owner": unit, "skill", "level" }
+var _traps: Dictionary = {}
 
 
 ## team_a = player units, team_b = enemies. Returns the full log incl. usage counters.
@@ -40,6 +44,7 @@ func simulate(team_a: Array, team_b: Array, seed_value: int, area_id: String = "
 	_w = _map.width
 	_h = _map.height
 	_units = []
+	_traps = {}
 	_place(team_a, "a", formation_a)
 	_place(team_b, "b", formation_b)
 	var start_units := []
@@ -138,9 +143,10 @@ func _stats(u: Dictionary) -> Dictionary:
 ## The same status does not stack: a new one replaces the old one.
 func _add_status(u: Dictionary, skill: Dictionary, target: Dictionary, level: int = 1) -> void:
 	var s: Dictionary = skill.status.duplicate()
+	s["source"] = u.uid
 	s["left"] = int(s.rounds) + (1 if target.uid == u.uid else 0)  # own casts: the current turn doesn't count
 	if s.has("per_level"):
-		var key := "counter" if s.has("counter") else "pct"
+		var key := "counter" if s.has("counter") else ("cover" if s.has("cover") else "pct")
 		s[key] = float(s[key]) + float(s.per_level) * (level - 1)
 	if s.has("damage"):
 		s["per_turn"] = maxi(1, roundi(float(s.damage) * float(_stats(u)[skill.scaling.stat])))
@@ -175,7 +181,7 @@ func _lose_hp(t: Dictionary, amount: int, info: Dictionary) -> void:
 
 
 func _act(u: Dictionary) -> void:
-	var enemies := _enemies_of(u)
+	var enemies := _allowed(u, _enemies_of(u))
 	if enemies.is_empty():
 		return
 	# 1. plan (ignoring range)
@@ -194,6 +200,8 @@ func _act(u: Dictionary) -> void:
 		lo = int(plan_skill.range[1])  # stop at jumping distance instead of walking up to the target
 	if plan_target.uid != u.uid:
 		_move_into_range(u, plan_target.pos, lo, int(plan_skill.range[1]), plan_skill)
+	if not u.alive:
+		return  # walked into a trap
 	# 3. act
 	for slot in options:
 		var cands := _valid_targets(u, slot, true)
@@ -220,6 +228,16 @@ func _pool(u: Dictionary, skill: Dictionary) -> Array:
 	return _enemies_of(u)
 
 
+## A living taunter is the only enemy a taunted unit may pick (areas still hit everyone in them).
+func _allowed(u: Dictionary, pool: Array) -> Array:
+	for s in u.get("statuses", {}).values():
+		if s.get("taunt", false):
+			var only := pool.filter(func(e): return e.uid == s.source)
+			if not only.is_empty():
+				return only
+	return pool
+
+
 ## Support skills are not wasted: heals need a wounded target, buffs one without that buff.
 static func _has_use(skill: Dictionary, target: Dictionary) -> bool:
 	if skill.get("targets", "enemies") == "enemies":
@@ -235,12 +253,14 @@ func _valid_targets(u: Dictionary, slot: Dictionary, need_range: bool) -> Array:
 		return []
 	if not BattleRules.self_condition_ok(slot.condition, slot.value, u):
 		return []
-	return _pool(u, skill).filter(func(e):
+	return _allowed(u, _pool(u, skill)).filter(func(e):
 		if not _has_use(skill, e):
 			return false
 		if need_range and not _in_range(u.pos, e.pos, skill):
 			return false
 		if skill.get("leap", false) and _landing(u, e.pos) == NO_CELL:
+			return false
+		if need_range and skill.get("trap", false) and _trap_spot(u, e, skill) == NO_CELL:
 			return false
 		return BattleRules.target_condition_ok(slot.condition, slot.value, e, _hits(u, skill, e.pos).size()))
 
@@ -354,6 +374,7 @@ func _move_into_range(u: Dictionary, target: Vector2i, lo: int, hi: int, skill: 
 		return
 	var steps := int(_stats(u).move)
 	var dist := {start: 0}
+	var prev := {}
 	var queue: Array[Vector2i] = [start]
 	var best := start
 	var goal := _goal_distances(target)
@@ -374,6 +395,7 @@ func _move_into_range(u: Dictionary, target: Vector2i, lo: int, hi: int, skill: 
 			if blocked and not flying:
 				continue
 			dist[n] = int(dist[p]) + 1
+			prev[n] = p
 			queue.append(n)
 			if blocked:
 				continue  # flying units pass over units and obstacles but can't stop there
@@ -384,8 +406,52 @@ func _move_into_range(u: Dictionary, target: Vector2i, lo: int, hi: int, skill: 
 				best_key = key
 				best = n
 	if best != start:
+		# The first enemy trap on the way ends the walk. Flying units pass over traps.
+		var step := best
+		while not _traps.is_empty() and step != start:
+			if _trap_hits(u, step):
+				best = step
+			step = prev[step]
 		u.pos = best
 		_log.add(_round, "move", {"uid": u.uid, "from": start, "to": best})
+		_trigger_trap(u)
+
+
+func _trap_hits(u: Dictionary, cell: Vector2i) -> bool:
+	return _traps.has(cell) and _traps[cell].owner.team != u.team and not u.get("flying", false)
+
+
+func _trigger_trap(u: Dictionary) -> void:
+	if not _trap_hits(u, u.pos):
+		return
+	var trap: Dictionary = _traps[u.pos]
+	_traps.erase(u.pos)
+	_log.add(_round, "trap", {"uid": u.uid, "pos": u.pos, "skill_name": trap.skill.name, "impact": trap.skill.get("impact", "")})
+	_strike(trap.owner, trap.skill, int(trap.level), u.pos)
+
+
+## Traps go on the enemy's walking route towards the trapper: the free tile nearest to the enemy
+## that is in range. NO_CELL if there is none (enemy already adjacent, no route).
+func _trap_spot(u: Dictionary, enemy: Dictionary, skill: Dictionary) -> Vector2i:
+	var goal := _goal_distances(u.pos)
+	var at: Vector2i = enemy.pos
+	while int(goal.get(at, 0)) > 1:
+		for dir in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+			if int(goal.get(at + dir, -1)) == int(goal[at]) - 1:
+				at += dir
+				break
+		if BattleRules.distance(u.pos, at) <= int(skill.trap_range) and not _traps.has(at) and not _occupied(at) and not _map.blocked(at):
+			return at
+	return NO_CELL
+
+
+## Lays the trap; it stays until an enemy walks into it, then acts like a normal strike
+## with magic-style certainty (damage_type of the skill decides), stats taken at that moment.
+func _set_trap(u: Dictionary, skill: Dictionary, level: int, enemy: Dictionary) -> void:
+	var spot := _trap_spot(u, enemy, skill)
+	_log_action(u, skill, spot, spot, false)
+	_traps[spot] = {"owner": u, "skill": skill, "level": level}
+	_log.add(_round, "trap_set", {"uid": u.uid, "pos": spot})
 
 
 func _execute(u: Dictionary, skill: Dictionary, level: int, target: Dictionary) -> void:
@@ -394,11 +460,17 @@ func _execute(u: Dictionary, skill: Dictionary, level: int, target: Dictionary) 
 		if land != u.pos:
 			_log.add(_round, "leap", {"uid": u.uid, "from": u.pos, "to": land})
 			u.pos = land
+			_trigger_trap(u)
+			if not u.alive:
+				return
 	if int(skill.get("cooldown", 0)) > 0:
 		# +1 because the unit's own next turn start ticks once before it may act again.
 		u.cooldowns[skill.id] = int(skill.cooldown) + 1
 	if u.has("char_id") and skill.id != CombatantFactory.BASIC_ID:
 		_log.count_use(u.char_id, skill.id)
+	if skill.get("trap", false):
+		_set_trap(u, skill, level, target)
+		return
 	var center: Vector2i = u.pos if skill.get("center", "") == "self" else target.pos
 	for i in int(skill.get("hits", 1)):
 		if not u.alive or _hits(u, skill, target.pos).is_empty():
@@ -432,6 +504,20 @@ func _heal(t: Dictionary, amount: int) -> void:
 	_log.add(_round, "heal", {"uid": t.uid, "amount": healed, "hp": t.hp})
 
 
+## "cover" status: its caster takes that share of the damage while next to the protected unit
+## (diagonals count). Returns what is left for the unit itself.
+func _cover(t: Dictionary, amount: int) -> int:
+	for s in t.statuses.values():
+		if s.has("cover") and s.source != t.uid:
+			var guard: Dictionary = _units[s.source]
+			var d: Vector2i = (guard.pos - t.pos).abs()
+			var part := floori(amount * float(s.cover))
+			if guard.alive and maxi(d.x, d.y) <= 1 and part > 0 and amount > part:
+				_lose_hp(guard, part, {"crit": false, "element_mult": 1.0})
+				return amount - part
+	return amount
+
+
 ## Riposte: a unit with a "counter" status strikes back once at whoever attacked it physically
 ## from within its basic skill's range. Counters are never countered.
 func _counter(t: Dictionary, attacker: Dictionary) -> void:
@@ -452,8 +538,13 @@ func _strike(u: Dictionary, skill: Dictionary, level: int, at: Vector2i) -> void
 	var stats := _stats(u)
 	var targets := _hits(u, skill, at)
 	for t in targets:
+		if not skill.has("scaling"):  # pure effects (taunt) always work
+			_add_status(u, skill, t, level)
+			continue
+		if not t.alive:
+			continue  # fell while covering a neighbour hit by the same strike
 		var t_stats := _stats(t)
-		if not magic and _rng.randf() > StatCalculator.hit_chance(stats.dex, t_stats.agi, _map.level(u.pos) - _map.level(t.pos)):
+		if not magic and _rng.randf() > StatCalculator.hit_chance(stats.dex, t_stats.agi, _map.level(u.pos) - _map.level(t.pos)) + float(skill.get("hit_bonus", 0.0)):
 			_log.add(_round, "miss", {"uid": t.uid})
 			continue
 		var dmg := StatCalculator.raw_damage(skill.scaling, level, stats)
@@ -468,6 +559,7 @@ func _strike(u: Dictionary, skill: Dictionary, level: int, at: Vector2i) -> void
 		var v := float(DB.bal("combat/damage_variance", 0.1))
 		dmg *= _rng.randf_range(1.0 - v, 1.0 + v)
 		var amount := maxi(1, roundi(dmg))
+		amount = _cover(t, amount)
 		var dealt := mini(amount, t.hp)
 		_lose_hp(t, amount, {"crit": crit, "element_mult": elem})
 		if skill.has("drain") and u.hp < u.max_hp:

@@ -134,5 +134,9 @@
 	{"id": "weapon_types.flask", "en": "flask", "de": "Phiole"},
 	{"id": "battle.steal", "en": "Stolen!", "de": "Gestohlen!"},
 	{"id": "log.steal", "en": "   » {unit} steals from {target}", "de": "   » {unit} bestiehlt {target}"},
-	{"id": "msg.stolen", "en": "Stolen: {item}", "de": "Gestohlen: {item}"}
+	{"id": "msg.stolen", "en": "Stolen: {item}", "de": "Gestohlen: {item}"},
+	{"id": "weapon_types.mace", "en": "mace", "de": "Streitkolben"},
+	{"id": "weapon_types.sling", "en": "sling", "de": "Schleuder"},
+	{"id": "ui.skill.needs_shield", "en": "needs a shield", "de": "braucht einen Schild"},
+	{"id": "log.trap", "en": "{unit} steps into {skill}", "de": "{unit} tritt in {skill}"}
 ]

@@ -172,6 +172,8 @@ func _log_event(e: Dictionary) -> void:
 			_log.append_text(Loc.t("log.damage", {"unit": _name(e.uid), "amount": e.amount, "extra": extra}) + "\n")
 		"miss":
 			_log.append_text(Loc.t("log.miss", {"unit": _name(e.uid)}) + "\n")
+		"trap":
+			_log.append_text(Loc.t("log.trap", {"unit": _name(e.uid), "skill": e.skill_name}) + "\n")
 		"steal":
 			_log.append_text(Loc.t("log.steal", {"unit": _name(e.uid), "target": _name(e.from)}) + "\n")
 		"defeat":

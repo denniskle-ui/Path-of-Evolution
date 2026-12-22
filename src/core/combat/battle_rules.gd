@@ -62,6 +62,12 @@ static func area_tiles(area: String, center: Vector2i) -> Array[Vector2i]:
 			for dy in range(-1, 2):
 				for dx in range(-1, 2):
 					tiles.append(center + Vector2i(dx, dy))
+		"diamond_3":
+			tiles.clear()
+			for dy in range(-3, 4):
+				for dx in range(-3, 4):
+					if absi(dx) + absi(dy) <= 3:
+						tiles.append(center + Vector2i(dx, dy))
 		"plus":
 			tiles.append_array([center + Vector2i.LEFT, center + Vector2i.RIGHT, center + Vector2i.UP, center + Vector2i.DOWN])
 	return tiles

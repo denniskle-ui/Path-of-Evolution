@@ -186,6 +186,10 @@ func switch_class(c: CharacterData, class_id: String) -> void:
 	if not cls.get("offhand_types", []).has(DataRegistry.get_entry("items", c.offhand_id).get("item_type", "")) \
 			or not _offhand_fits(c.weapon_id, c.offhand_id):
 		c.offhand_id = ""
+		if cls.get("auto_offhand", false):  # the class needs its off-hand item (shield bearer)
+			var options := equippable_items(c, "offhand")
+			if not options.is_empty():
+				c.offhand_id = options[0]
 	if not cls.get("head_types", []).has(DataRegistry.get_entry("items", c.head_id).get("item_type", "")):
 		c.head_id = ""
 	for slot in ["hands", "feet"]:

@@ -23,6 +23,8 @@
 	{ "id": "rapier", "parent": "weapon", "icon": "sword" },
 	{ "id": "fist", "parent": "weapon", "icon": "ring", "hands": 2 },
 	{ "id": "flask", "parent": "weapon", "icon": "potion" },
+	{ "id": "mace", "parent": "weapon", "icon": "axe" },
+	{ "id": "sling", "parent": "weapon", "icon": "bow" },
 
 	{ "id": "shield", "parent": "offhand", "icon": "shield" },
 	{ "id": "tome", "parent": "offhand", "icon": "book" },

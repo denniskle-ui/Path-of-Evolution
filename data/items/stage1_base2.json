@@ -154,5 +154,78 @@
 		"attack": {"stat": "dex", "power": 1.15, "range": [1, 1], "damage_type": "physical", "element": "physical"},
 		"teaches": ["precise_stab", "riposte"],
 		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/duelist_rapier.png", "icon": "res://assets/sprites/weapons/icons/duelist_rapier.png", "size": [24, 24], "grip": [3, 20]}
+	},
+	{
+		"id": "old_mace",
+		"weapon_type": "mace",
+		"stat_bonus": {"str": 1, "vit": 1},
+		"attack": {"stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical"},
+		"teaches": ["taunt"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/old_mace.png", "icon": "res://assets/sprites/weapons/icons/old_mace.png", "size": [20, 20], "grip": [4, 15]}
+	},
+	{
+		"id": "iron_mace",
+		"weapon_type": "mace",
+		"stat_bonus": {"str": 2, "vit": 3},
+		"attack": {"stat": "str", "power": 1.05, "range": [1, 1], "damage_type": "physical", "element": "physical"},
+		"teaches": ["taunt", "shield_bash"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/iron_mace.png", "icon": "res://assets/sprites/weapons/icons/iron_mace.png", "size": [21, 21], "grip": [4, 16]}
+	},
+	{
+		"id": "guardian_mace",
+		"weapon_type": "mace",
+		"stat_bonus": {"str": 4, "vit": 6},
+		"attack": {"stat": "str", "power": 1.15, "range": [1, 1], "damage_type": "physical", "element": "light"},
+		"teaches": ["taunt", "cover"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/guardian_mace.png", "icon": "res://assets/sprites/weapons/icons/guardian_mace.png", "size": [22, 22], "grip": [4, 17]}
+	},
+	{
+		"id": "wood_axe",
+		"weapon_type": "axe",
+		"stat_bonus": {"str": 3},
+		"attack": {"stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical"},
+		"teaches": ["heavy_chop"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/wood_axe.png", "icon": "res://assets/sprites/weapons/icons/wood_axe.png", "size": [22, 20], "grip": [4, 15]}
+	},
+	{
+		"id": "battle_axe",
+		"weapon_type": "axe",
+		"stat_bonus": {"str": 6, "agi": -1},
+		"attack": {"stat": "str", "power": 1.1, "range": [1, 1], "damage_type": "physical", "element": "physical"},
+		"teaches": ["heavy_chop", "armor_split"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/battle_axe.png", "icon": "res://assets/sprites/weapons/icons/battle_axe.png", "size": [24, 22], "grip": [4, 17]}
+	},
+	{
+		"id": "berserker_axe",
+		"weapon_type": "axe",
+		"stat_bonus": {"str": 11, "agi": -2},
+		"crit_chance": 0.05,
+		"attack": {"stat": "str", "power": 1.2, "range": [1, 1], "damage_type": "physical", "element": "physical"},
+		"teaches": ["heavy_chop", "rage"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/berserker_axe.png", "icon": "res://assets/sprites/weapons/icons/berserker_axe.png", "size": [26, 26], "grip": [4, 21]}
+	},
+	{
+		"id": "old_sling",
+		"weapon_type": "sling",
+		"stat_bonus": {"dex": 2},
+		"attack": {"stat": "dex", "power": 1.0, "range": [2, 4], "damage_type": "physical", "element": "physical"},
+		"teaches": ["spike_trap"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/old_sling.png", "icon": "res://assets/sprites/weapons/icons/old_sling.png", "size": [7, 13], "grip": [3, 10]}
+	},
+	{
+		"id": "hunter_sling",
+		"weapon_type": "sling",
+		"stat_bonus": {"dex": 4, "agi": 1},
+		"attack": {"stat": "dex", "power": 1.05, "range": [2, 4], "damage_type": "physical", "element": "physical"},
+		"teaches": ["spike_trap", "snare_trap"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/hunter_sling.png", "icon": "res://assets/sprites/weapons/icons/hunter_sling.png", "size": [7, 13], "grip": [3, 10]}
+	},
+	{
+		"id": "viper_sling",
+		"weapon_type": "sling",
+		"stat_bonus": {"dex": 8, "agi": 2},
+		"attack": {"stat": "dex", "power": 1.15, "range": [2, 5], "damage_type": "physical", "element": "physical"},
+		"teaches": ["spike_trap", "poison_trap"],
+		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/viper_sling.png", "icon": "res://assets/sprites/weapons/icons/viper_sling.png", "size": [7, 13], "grip": [3, 10]}
 	}
 ]

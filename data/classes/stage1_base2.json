@@ -119,5 +119,66 @@
 		"default_slots": [
 			{"skill": "precise_stab", "condition": "always", "value": 0, "target": "nearest"}
 		]
+	},
+	{
+		"id": "shieldbearer",
+		"outfit": {"male": ["plate_legs_male", "plate_feet_male", "plate_torso_male"], "female": ["plate_legs_female", "plate_feet_female", "plate_torso_female"]},
+		"figure": "standin_shieldbearer",
+		"tier": "base",
+		"color": "#4a68a0",
+		"stat_scaling": {"str": 0.8, "int": 0.5, "dex": 0.65, "vit": 1.2, "agi": 0.6},
+		"weapon_types": ["mace", "one_hand_sword"],
+		"armor_types": ["heavy_armor"],
+		"head_types": ["helmet"],
+		"hands_types": ["plate_gloves", "leather_gloves"],
+		"feet_types": ["plate_boots", "boots"],
+		"offhand_types": ["shield"],
+		"basic_skill": "basic_bash",
+		"auto_offhand": true,
+		"active_slots": 5,
+		"passive_slots": 5,
+		"default_slots": [
+			{"skill": "taunt", "condition": "enemies_in_area", "value": 1, "target": "nearest"}
+		]
+	},
+	{
+		"id": "axeman",
+		"outfit": {"male": ["plate_legs_male", "plate_feet_male", "plate_torso_male"], "female": ["plate_legs_female", "plate_feet_female", "plate_torso_female"]},
+		"figure": "standin_axeman",
+		"tier": "base",
+		"color": "#a03030",
+		"stat_scaling": {"str": 1.2, "int": 0.5, "dex": 0.6, "vit": 0.85, "agi": 0.6},
+		"weapon_types": ["axe"],
+		"armor_types": ["heavy_armor", "light_armor"],
+		"head_types": ["helmet"],
+		"hands_types": ["leather_gloves", "plate_gloves"],
+		"feet_types": ["boots", "plate_boots"],
+		"offhand_types": [],
+		"basic_skill": "basic_chop",
+		"active_slots": 5,
+		"passive_slots": 5,
+		"default_slots": [
+			{"skill": "heavy_chop", "condition": "always", "value": 0, "target": "nearest"}
+		]
+	},
+	{
+		"id": "trapper",
+		"outfit": {"male": ["pants_male", "boots_male", "leather_torso_male"], "female": ["pants_female", "boots_female", "leather_torso_female"]},
+		"figure": "standin_trapper",
+		"tier": "base",
+		"color": "#8a8a40",
+		"stat_scaling": {"str": 0.6, "int": 0.6, "dex": 1.0, "vit": 0.75, "agi": 0.85},
+		"weapon_types": ["sling"],
+		"armor_types": ["light_armor"],
+		"head_types": ["hat"],
+		"hands_types": ["cloth_gloves", "leather_gloves"],
+		"feet_types": ["cloth_shoes", "boots"],
+		"offhand_types": [],
+		"basic_skill": "basic_sling",
+		"active_slots": 5,
+		"passive_slots": 5,
+		"default_slots": [
+			{"skill": "spike_trap", "condition": "always", "value": 0, "target": "nearest"}
+		]
 	}
 ]
