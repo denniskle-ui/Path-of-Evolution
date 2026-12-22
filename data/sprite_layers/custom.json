@@ -80,18 +80,18 @@
 			"frames": { "idle_front": 1, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "cast_front": 2, "hit_front": 2, "death_front": 3, "attack_back": 3, "cast_back": 2, "hit_back": 2, "death_back": 3 },
 			"hit_frames": { "attack": 2, "cast": 1 }, "idle_time": 0.5, "scale": 1.0, "foot": 64,
 			"grips": {
-				"idle_front": [[62, 42, 0, "front"]],
-				"walk_front": [[63, 44, 0, "front"], [59, 44, 0, "front"], [60, 46, 0, "front"], [59, 46, 0, "front"]],
+				"idle_front": [[63, 43, 0, "front"]],
+				"walk_front": [[63, 44, 0, "front"], [59, 47, 20, "front"], [60, 46, 0, "front"], [58, 48, 5, "front"]],
 				"attack_front": [[68, 32, 0, "front", "in", 100, 100], [68, 34, 0, "front", "in", 100, 100], [69, 34, 0, "front"]],
-				"cast_front": [[65, 32, 0, "front"], [72, 34, 0, "front"]],
+				"cast_front": [[65, 32, 0, "front"], [47, 43, -50, "back"]],
 				"hit_front": [[65, 40, 15, "front"], [62, 42, 0, "front"]],
-				"death_front": [[65, 37, 30, "front"], [51, 52, 60, "back"], null],
-				"idle_back": [[35, 42, 0, "front"]],
-				"walk_back": [[35, 44, 0, "front"], [38, 46, 0, "front"], [35, 43, 0, "front"], [39, 45, 0, "front"]],
-				"attack_back": [[68, 30, 0, "back", "in", 100, 100], [69, 31, 0, "back", "in", 100, 100], [70, 30, 0, "back"]],
-				"cast_back": [[63, 33, 0, "back"], [72, 30, 0, "back"]],
-				"hit_back": [[65, 35, 15, "back"], [59, 37, 0, "back"]],
-				"death_back": [[65, 30, 30, "back"], null, null]
+				"death_front": [[65, 37, 30, "front"], [51, 52, 60, "back"], [43, 52, 90, "back", "out", 50, 100]],
+				"idle_back": [[35, 42, 0, "back", "out", -100, 100]],
+				"walk_back": [[35, 44, 0, "back", "out", -100, 100], [38, 46, 15, "back", "out", -100, 100], [35, 43, 0, "back", "out", -100, 100], [39, 45, 5, "back", "out", -100, 100]],
+				"attack_back": [[67, 29, 0, "back", "in", 100, 100], [69, 31, 0, "back", "in", 100, 100], [70, 30, 0, "back"]],
+				"cast_back": [[48, 33, 0, "back"], [50, 42, 70, "back"]],
+				"hit_back": [[52, 35, 15, "back"], [51, 39, 0, "back"]],
+				"death_back": [[35, 35, 30, "back"], [46, 52, 90, "back"], [39, 43, 90, "back", "out", 60, 80]]
 			},
 			"offgrips": {
 				"idle_front": [[44, 34, -25, "back"]],
