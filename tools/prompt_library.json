@@ -803,9 +803,17 @@
     "title": "Wasser, Ufer und Brücken (12)",
     "text": "Create 12 isometric WATER pieces for {desc}: {water}. Every piece has the same diamond footprint as one ground block, in a 4x3 grid: open water block, shore along each of the 4 diamond edges, 2 shore corners, bridge pieces along each diagonal, and 2 water blocks with stones or details. Water surface slightly lower than the ground top.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
     "check": {
-     "files": {}
+     "files": {
+      "green_forest": [
+       "assets/terrain/green_forest_cliffs.png"
+      ]
+     }
     },
-    "sources": {}
+    "sources": {
+     "green_forest": [
+      "assets/terrain/source/green_forest_water.jpg"
+     ]
+    }
    },
    {
     "id": "walls",
@@ -883,11 +891,19 @@
     "id": "props",
     "kind": "objects",
     "title": "Gegenstände und Lagerplätze (12)",
-    "text": "Create 12 PROPS for {desc}, in a 4x3 grid: {props}. Each fits on one ground tile and is at most as tall as a character. They make the map feel lived in.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
+    "text": "Create 12 PROPS for {desc}, in a 4x3 grid: {props}. Each fits on one ground tile and is at most as tall as a character. They make the map feel lived in.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No glow or halo around glowing parts (light as solid pixels only); thin details such as spider webs drawn thick and bold. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
     "check": {
-     "files": {}
+     "files": {
+      "green_forest": [
+       "assets/terrain/green_forest_deco_big.png"
+      ]
+     }
     },
-    "sources": {}
+    "sources": {
+     "green_forest": [
+      "assets/terrain/source/green_forest_props.jpg"
+     ]
+    }
    },
    {
     "id": "stones",
@@ -929,31 +945,51 @@
     "id": "logs",
     "kind": "obstacles",
     "title": "Stämme, Stümpfe und große Hindernisse (8)",
-    "text": "Create 8 large OBSTACLES for {desc}, in a 4x2 grid: a fallen log lying along the down-right diagonal across exactly TWO ground tiles, the same log along the up-right diagonal, a hollow log, a big stump, a small stump, a pile of logs, a toppled pillar or slab along a diagonal across two tiles, and a big root knot. Two-tile pieces must clearly cover two diamond tiles in a row.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
+    "text": "Create 8 large OBSTACLES for {desc}, in a 4x2 grid: a fallen log lying along the down-right diagonal across exactly TWO ground tiles, the same log along the up-right diagonal, a hollow log, a big stump, a small stump, a pile of logs, a toppled pillar or slab along a diagonal across two tiles, and a big root knot. Two-tile pieces must clearly cover two diamond tiles in a row.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No glow or halo around glowing parts (light as solid pixels only); thin details such as spider webs drawn thick and bold. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
     "check": {
-     "files": {}
+     "files": {
+      "green_forest": [
+       "assets/terrain/green_forest_deco_big.png"
+      ]
+     }
     },
-    "sources": {}
+    "sources": {
+     "green_forest": [
+      "assets/terrain/source/green_forest_logs.jpg"
+     ]
+    }
    },
    {
     "id": "ruins",
     "kind": "obstacles",
     "title": "Ruinen und Bauwerke (10)",
-    "text": "Create 10 RUIN pieces for {desc}, in a 5x2 grid: intact pillar, broken pillar, low broken wall corner, wall piece along each diagonal, a stone arch, a statue, a small altar, a stone well, a fallen statue head. Old and weathered in the colours of the area, each standing on one ground tile (wall pieces and the arch may span two tiles along a diagonal).\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
+    "text": "Create 10 RUIN pieces for {desc}, in a 5x2 grid: intact pillar, broken pillar, low broken wall corner, wall piece along each diagonal, a stone arch, a statue, a small altar, a stone well, a fallen statue head. Old and weathered in the colours of the area. Each piece stands directly on the magenta background: NO ground tile, NO grass or earth block, NO base slab under it, only a few loose stones or a fern at its foot. Its footprint is one ground tile (wall pieces and the arch may span two tiles along a diagonal).\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No glow or halo around glowing parts (light as solid pixels only); thin details such as spider webs drawn thick and bold. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
     "check": {
      "files": {}
     },
-    "sources": {}
+    "sources": {
+     "green_forest": [
+      "assets/terrain/source/green_forest_ruins.jpg"
+     ]
+    }
    },
    {
     "id": "special",
     "kind": "obstacles",
     "title": "Gebietstypisches (10)",
-    "text": "Create 10 SPECIAL OBSTACLES that make {desc} unique, in a 5x2 grid: {special}, plus 4 variations of the most striking ones. Each blocks one ground tile and is waist-high to character-high.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
+    "text": "Create 10 SPECIAL OBSTACLES that make {desc} unique, in a 5x2 grid: {special}, plus 4 variations of the most striking ones. Each blocks one ground tile and is waist-high to character-high.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No glow or halo around glowing parts (light as solid pixels only); thin details such as spider webs drawn thick and bold. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
     "check": {
-     "files": {}
+     "files": {
+      "green_forest": [
+       "assets/terrain/green_forest_deco_big.png"
+      ]
+     }
     },
-    "sources": {}
+    "sources": {
+     "green_forest": [
+      "assets/terrain/source/green_forest_special.jpg"
+     ]
+    }
    }
   ]
  }

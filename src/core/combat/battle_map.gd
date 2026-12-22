@@ -22,6 +22,13 @@ extends RefCounted
 ## - "obstacles": bulky objects (trees, logs, rocks) that block walking; flying units pass over.
 ##   Never in start zones, on the path or next to each other. "rim" = share placed at the edge.
 ## - "ground_deco": small objects without effect; units stand on them.
+## - "water": a stream across the map (from top to bottom between the pads) or ponds. Water
+##   blocks walking (flyers pass, but can't stop on it). Where the path crosses straight, it
+##   gets a bridge; where it turns, the stream leaves a dry ford. Land at level 0 next to water
+##   gets a shore piece if "shore" has one for exactly those water sides. Never on pads; if the
+##   water would cut off any free tile, it is dropped again.
+## - obstacles listed in "spans" ({name: "x" or "y"}) cover two cells along that grid axis
+##   (mirrored: the other axis); the front cell holds the picture, the back cell [""...].
 ## Every object may be mirrored (flip), which gives a second orientation for free.
 
 const DIRS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
@@ -39,6 +46,8 @@ var path: Array = []  # Vector2i cells of the guaranteed path, left to right
 var heights: Dictionary = {}  # Vector2i -> level (missing = 0); border cells included
 var walls: Dictionary = {}  # Vector2i -> [wall block, top edge block] for raised cells
 var stairs: Dictionary = {}  # Vector2i -> [stairs name, flip]
+var water: Dictionary = {}  # Vector2i -> true for water cells (not walkable)
+var bridges: Dictionary = {}  # Vector2i -> true for bridge cells (walkable, over water)
 var start_left: Array = []  # start zone cells, best first
 var start_right: Array = []
 var deploy := Vector2i.ZERO  # pad size: x = depth (columns), y = width (rows); zero = no pads
@@ -97,7 +106,7 @@ func inside(cell: Vector2i) -> bool:
 
 ## True if walking units can't enter the cell (not part of the map, or an obstacle).
 func blocked(cell: Vector2i) -> bool:
-	return not cells.has(cell) or obstacles.has(cell)
+	return not cells.has(cell) or obstacles.has(cell) or water.has(cell)
 
 
 func level(cell: Vector2i) -> int:
@@ -132,7 +141,7 @@ func _pad(cell: Vector2i) -> bool:
 
 func to_dict() -> Dictionary:
 	return {"width": width, "height": height, "layout": layout, "cells": cells, "ground": ground, "deco": deco,
-		"obstacles": obstacles, "border": border, "path": path, "heights": heights, "walls": walls, "stairs": stairs,
+		"obstacles": obstacles, "border": border, "path": path, "heights": heights, "walls": walls, "stairs": stairs, "water": water, "bridges": bridges,
 		"pads": [pad_left, pad_right] if deploy != Vector2i.ZERO else []}
 
 
@@ -324,14 +333,16 @@ func _generate(t: Dictionary, rng: RandomNumberGenerator) -> void:
 				cell += DIRS[rng.randi() % 4]
 	if t.has("path"):
 		_make_path(t.path, rng)
+	if t.has("water") and rng.randf() < float(t.water.get("chance", 0)):
+		_make_water(t.water, rng)
 	if t.has("heights"):
 		_make_heights(t.heights, rng)
 	if t.has("obstacles"):
-		_place_obstacles(t.obstacles, rng)
+		_place_obstacles(t.obstacles, rng, t.get("spans", {}))
 	var gd: Dictionary = t.get("ground_deco", {})
 	for cell in all:
 		var chance := float(gd.get("chance", 0)) * (float(gd.get("path_factor", 0.3)) if path.has(cell) else 1.0)
-		if not obstacles.has(cell) and rng.randf() < chance:
+		if not obstacles.has(cell) and not water.has(cell) and not bridges.has(cell) and rng.randf() < chance:
 			deco.append([cell, pick(rng, gd.items), rng.randf() < 0.5])
 	_make_border(t.get("border", {}), rng)
 	var cliffs: Dictionary = t.get("cliffs", {})
@@ -343,6 +354,8 @@ func _generate(t: Dictionary, rng: RandomNumberGenerator) -> void:
 				walls[cell] = [pick(rng, cliffs.walls), pick(rng, cliffs.edges) if cliffs.has("edges") else ""]
 	if cliffs.has("stairs"):
 		_make_stairs(cliffs.stairs, rng)
+	if not water.is_empty():
+		_make_shore(t.water.get("shore", {}), rng)
 
 
 ## Cheapest route from the left to the right start zone, each cell costing 1 plus a random
@@ -419,7 +432,7 @@ func _make_heights(cfg: Dictionary, rng: RandomNumberGenerator) -> void:
 	for i in rng.randi_range(int(cfg.hills[0]), int(cfg.hills[1])):
 		var before := heights.duplicate()
 		var start: Vector2i = all[rng.randi() % all.size()]
-		if start_zone(start):
+		if start_zone(start) or water.has(start) or bridges.has(start):
 			continue
 		var blob := _blob(start, rng.randi_range(int(cfg.size[0]), int(cfg.size[1])), rng)
 		for c in blob:
@@ -442,7 +455,7 @@ func _blob(start: Vector2i, n: int, rng: RandomNumberGenerator) -> Array:
 	while out.size() < n and tries < n * 20:
 		tries += 1
 		var c: Vector2i = out[rng.randi() % out.size()] + DIRS[rng.randi() % 4]
-		if cells.has(c) and not start_zone(c) and not out.has(c):
+		if cells.has(c) and not start_zone(c) and not water.has(c) and not bridges.has(c) and not out.has(c):
 			out.append(c)
 	return out
 
@@ -470,7 +483,7 @@ func _make_stairs(items: Array, rng: RandomNumberGenerator) -> void:
 		for pair in [[path[i - 1], path[i]], [path[i], path[i - 1]]]:
 			var lo: Vector2i = pair[0]
 			var hi: Vector2i = pair[1]
-			if level(hi) - level(lo) != 1:
+			if level(hi) - level(lo) != 1 or bridges.has(lo):
 				continue
 			if hi - lo == Vector2i(-1, 0):
 				stairs[lo] = [pick(rng, items), false]
@@ -478,7 +491,7 @@ func _make_stairs(items: Array, rng: RandomNumberGenerator) -> void:
 				stairs[lo] = [pick(rng, items), true]
 
 
-func _place_obstacles(cfg: Dictionary, rng: RandomNumberGenerator) -> void:
+func _place_obstacles(cfg: Dictionary, rng: RandomNumberGenerator, spans: Dictionary = {}) -> void:
 	var wanted := rng.randi_range(int(cfg.count[0]), int(cfg.count[1]))
 	var all := cells.keys()
 	all.sort()
@@ -488,11 +501,26 @@ func _place_obstacles(cfg: Dictionary, rng: RandomNumberGenerator) -> void:
 		attempts += 1
 		var pool: Array = rim if not rim.is_empty() and rng.randf() < float(cfg.get("rim", 0.0)) else all
 		var cell: Vector2i = pool[rng.randi() % pool.size()]
-		if obstacles.has(cell) or path.has(cell) or start_zone(cell) or _near_obstacle(cell):
+		var name := pick(rng, cfg.items)
+		var flip := rng.randf() < 0.5
+		var span: String = spans.get(name, "")
+		var back := cell
+		if span != "":
+			# Two cells: the picked one is the front cell, the other lies one step back.
+			back = cell - (Vector2i(1, 0) if (span == "x") != flip else Vector2i(0, 1))
+		if not _obstacle_ok(cell) or not _obstacle_ok(back):
 			continue
-		obstacles[cell] = [pick(rng, cfg.items), rng.randf() < 0.5]
+		obstacles[cell] = [name, flip] if back == cell else [name, flip, back]
+		if back != cell:
+			obstacles[back] = ["", flip, cell]
 		if not _free_tiles_connected():
 			obstacles.erase(cell)
+			obstacles.erase(back)
+
+
+func _obstacle_ok(cell: Vector2i) -> bool:
+	return cells.has(cell) and not obstacles.has(cell) and not path.has(cell) and not start_zone(cell) \
+		and not water.has(cell) and not bridges.has(cell) and not _near_obstacle(cell)
 
 
 func _near_obstacle(cell: Vector2i) -> bool:
@@ -509,7 +537,7 @@ func _free_tiles_connected() -> bool:
 	var start := Vector2i(-1, -1)
 	var free := 0
 	for cell in cells:
-		if not obstacles.has(cell):
+		if not blocked(cell):
 			free += 1
 			if start.x < 0 or cell < start:
 				start = cell
@@ -529,6 +557,88 @@ func _reach(start: Vector2i, backwards: bool) -> int:
 				seen[n] = true
 				queue.append(n)
 	return seen.size()
+
+
+## Stream (top to bottom, between the pads) or ponds; see the header.
+func _make_water(cfg: Dictionary, rng: RandomNumberGenerator) -> void:
+	var tiles: Array = cfg.get("tiles", [["water", 1]])
+	if rng.randf() < float(cfg.get("stream", 0.5)):
+		var ground_before := ground.duplicate()
+		for attempt in 4:
+			water.clear()
+			bridges.clear()
+			ground = ground_before.duplicate()
+			var lo := pad_left.end.x + 2 if deploy != Vector2i.ZERO else width / 3
+			var hi := pad_right.position.x - 3 if deploy != Vector2i.ZERO else width * 2 / 3
+			var x := rng.randi_range(lo, maxi(lo, hi))
+			var wide := rng.randf() < float(cfg.get("wide", 0.4))
+			for y in height:
+				var nx := clampi(x + (rng.randi_range(-1, 1) if rng.randf() < 0.45 else 0), lo, maxi(lo, hi))
+				for c in [Vector2i(x, y), Vector2i(nx, y), Vector2i(x + 1, y) if wide else Vector2i(x, y)]:
+					if cells.has(c) and not start_zone(c):
+						water[c] = true
+				x = nx
+			_cross_path(cfg, rng)
+			if _free_tiles_connected():
+				break
+		if not _free_tiles_connected():
+			ground = ground_before
+	else:
+		var all := cells.keys()
+		all.sort()
+		for i in rng.randi_range(int(cfg.get("ponds", [1, 1])[0]), int(cfg.get("ponds", [1, 1])[1])):
+			var start: Vector2i = all[rng.randi() % all.size()]
+			var size: Array = cfg.get("size", [4, 8])
+			var before := water.duplicate()
+			for c in _blob(start, rng.randi_range(int(size[0]), int(size[1])), rng):
+				if not path.has(c):
+					water[c] = true
+			if not _free_tiles_connected():
+				water = before
+	if not _free_tiles_connected():
+		water.clear()
+		bridges.clear()
+		return
+	var keys := water.keys()
+	keys.sort()
+	for c in keys:
+		ground[c] = pick(rng, tiles)
+
+
+## Where the path runs through water: straight -> bridge, turning -> dry ford.
+func _cross_path(cfg: Dictionary, rng: RandomNumberGenerator) -> void:
+	for i in path.size():
+		var c: Vector2i = path[i]
+		if not water.has(c):
+			continue
+		water.erase(c)
+		if i == 0 or i == path.size() - 1:
+			continue
+		var d: Vector2i = path[i + 1] - path[i - 1]
+		if d.y == 0:
+			bridges[c] = true
+			ground[c] = String(cfg.get("bridge_x", ""))
+		elif d.x == 0:
+			bridges[c] = true
+			ground[c] = String(cfg.get("bridge_y", ""))
+		if bridges.has(c) and ground[c] == "":
+			bridges.erase(c)
+
+
+## Shore pieces on land at level 0 next to water, by which diamond sides touch water.
+func _make_shore(shore: Dictionary, rng: RandomNumberGenerator) -> void:
+	var keys := cells.keys()
+	keys.sort()
+	for c in keys:
+		if water.has(c) or bridges.has(c) or path.has(c) or level(c) != 0:
+			continue
+		var sides := []
+		for d in DIRS:
+			if water.has(c + d):
+				sides.append(SIDE_NAMES[d])
+		var key := _side_key(sides)
+		if not sides.is_empty() and shore.has(key):
+			ground[c] = pick(rng, shore[key])
 
 
 ## Scenery ring: every cell outside the map right behind a map cell (towards -x / -y), raised
