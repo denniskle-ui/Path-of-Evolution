@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bild-Prompts</title>
+<meta name="claude:search" content="Sammlung der KI-Bild-Prompts für Pixel-Art-Figuren und Gegenstände eines Rollenspiels. Figuren sind nach Klassenzweig, Klasse und männlich/weiblich gefiltert, Gegenstände wie im Inventar nach Gruppe, Untergruppe und Typ. Jeder Prompt lässt sich kopieren, und ein Haken zeigt, ob die Bilder schon im Spiel eingebaut sind.">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1ede4,#14161f);--panel:light-dark(#ffffff,#1e2230);--ink:light-dark(#1a1c24,#eceae4);--mute:light-dark(#5f6270,#9aa0b4);--acc:#e8a020;--ok:light-dark(#2e7d32,#6cc070);--got:light-dark(#9a6b00,#e0b040);--line:light-dark(#d8d2c4,#2e3446)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:900px;margin:auto;padding:14px 16px 40px}
+h1{font:700 32px/1.05 "Pixelify Sans",Inter,sans-serif;margin:0}
+.lead{margin:6px 0 12px;color:var(--mute);font-size:14px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.lbl{font-size:13px;color:var(--mute);min-width:4.5em}
+button,select{font:inherit;font-size:15px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button.on{background:var(--acc);border-color:var(--acc);color:#1a1300;font-weight:600}
+button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tabs button{font:700 18px "Pixelify Sans",Inter,sans-serif;flex:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+.card h2{font:700 20px/1.2 "Pixelify Sans",Inter,sans-serif;margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.state{font:600 13px Inter,sans-serif;padding:2px 10px;border-radius:999px;border:1px solid currentColor}
+.state.built{color:var(--ok)}.state.received{color:var(--got)}.state.open{color:var(--mute)}
+.note{color:var(--mute);font-size:14px;margin:6px 0 0}
+.step{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.step h3{font-size:15px;margin:0;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.attach{font-size:13px;color:var(--mute);margin:2px 0 6px}
+pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.45 ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:0;max-height:9.5em;overflow:auto}
+pre.open{max-height:none}
+.count{font-size:14px;color:var(--mute);margin:4px 0 0}
+.empty{color:var(--mute);padding:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Bild-Prompts</h1>
+<p class="lead">Prompt wählen, kopieren, Bild erzeugen. <b style="color:var(--ok)">✓ eingebaut</b> heißt: Bilder sind im Spiel. <b style="color:var(--got)">Bild da</b> heißt: Bilder liegen vor, aber noch nicht eingebaut.</p>
+<div class="tabs" role="tablist"><button id="tc" role="tab">Charaktere</button><button id="ti" role="tab">Items</button></div>
+<div id="filters"></div>
+<p class="count" id="count" aria-live="polite"></p>
+<div id="list"></div>
+</div>
+<script>
+const CONFIG = /*CONFIG*/null;
+const L = CONFIG.lib, $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const STATE = { built: "✓ eingebaut", received: "Bild da, nicht eingebaut", open: "offen" };
+let st = { tab: "c", branch: "", cls: "", gender: "m", group: "", sub: "", type: "" };
+try { st = { ...st, ...JSON.parse(localStorage.getItem("prompts:filter") || "{}") }; } catch (e) {}
+
+const cat = id => CONFIG.cats.find(c => c.id === id);
+const kids = p => CONFIG.cats.filter(c => c.parent === p);
+const typesUnder = id => { const k = kids(id); return k.length ? k.flatMap(c => typesUnder(c.id)) : [id]; };
+const branches = [...new Set(CONFIG.classes.map(c => c.branch))];
+
+function chips(label, opts, value, key, allLabel) {
+  const all = allLabel ? [["", allLabel]] : [];
+  return `<div class="row"><span class="lbl">${label}</span>` + [...all, ...opts].map(([v, n]) =>
+    `<button data-k="${key}" data-v="${esc(v)}" class="${value === v ? "on" : ""}" aria-pressed="${value === v}">${esc(n)}</button>`).join("") + `</div>`;
+}
+function stepHtml(s, i) {
+  return `<div class="step"><h3><span>${esc(s.title)}</span><button data-copy="${i}">Kopieren</button></h3>
+    <div class="attach">Anhängen: ${esc(s.attach)}</div><pre tabindex="0" title="Tippen zum Aufklappen">${esc(s.text)}</pre>
+    ${s.after ? `<p class="note">${esc(s.after)}</p>` : ""}</div>`;
+}
+let copyTexts = [];
+function card(title, state, note, steps, extra = "") {
+  const base = copyTexts.length;
+  copyTexts.push(...steps.map(s => s.text));
+  return `<div class="card"><h2>${esc(title)} <span class="state ${state}">${STATE[state]}</span>${extra}</h2>
+    ${note ? `<p class="note">${esc(note)}</p>` : ""}${steps.map((s, i) => stepHtml(s, base + i)).join("")}</div>`;
+}
+
+function render() {
+  copyTexts = [];
+  $("tc").className = st.tab === "c" ? "on" : ""; $("ti").className = st.tab === "i" ? "on" : "";
+  $("tc").setAttribute("aria-selected", st.tab === "c"); $("ti").setAttribute("aria-selected", st.tab === "i");
+  let f = "", out = "", n = 0, built = 0;
+  if (st.tab === "c") {
+    if (!branches.includes(st.branch)) st.branch = branches[0];
+    const clsList = CONFIG.classes.filter(c => c.branch === st.branch);
+    if (!clsList.some(c => c.id === st.cls)) st.cls = clsList[0].id;
+    const bname = b => (CONFIG.classes.find(c => c.id === b) || {}).name || b;
+    f += chips("Zweig", branches.map(b => [b, bname(b)]), st.branch, "branch");
+    f += `<div class="row"><span class="lbl">Klasse</span><select id="cls" aria-label="Klasse">${clsList.map(c =>
+      `<option value="${c.id}"${c.id === st.cls ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>`;
+    f += chips("Figur", [["m", "Männlich"], ["f", "Weiblich"]], st.gender, "gender");
+    const all = L.characters;
+    built = all.filter(c => c.state === "built").length; n = all.length;
+    const c = all.find(c => c.class === st.cls && c.gender === st.gender);
+    if (!c) out = `<p class="empty">Für diese Klasse gibt es noch keinen Prompt.</p>`;
+    else {
+      const steps = c.steps || (all.find(o => o.id === c.same_as) || {}).steps || [];
+      const extra = c.background ? ` <span class="state received">nur im Hintergrund</span>` : "";
+      out = card(c.name, c.state, c.note, steps, extra);
+    }
+    out += card("Design-Ideen (für neue Klassen)", "open", "Erzeugt 4 Entwürfe nebeneinander. Die Zeile mit 1) bis 4) an die Klasse anpassen.", [L.design]).replace(`<span class="state open">offen</span>`, "");
+  } else {
+    const groups = kids("");
+    if (st.group && !groups.some(g => g.id === st.group)) st.group = "";
+    f += chips("Gruppe", groups.map(g => [g.id, g.name]), st.group, "group", "Alle");
+    const subs = st.group ? kids(st.group) : [];
+    if (!subs.some(s => s.id === st.sub)) st.sub = "";
+    if (subs.length) f += chips("Bereich", subs.map(s => [s.id, s.name]), st.sub, "sub", "Alle");
+    const types = st.sub ? kids(st.sub) : [];
+    if (!types.some(t => t.id === st.type)) st.type = "";
+    if (types.length > 1) f += chips("Typ", types.map(t => [t.id, t.name]), st.type, "type", "Alle");
+    const want = st.type ? [st.type] : typesUnder(st.sub || st.group || "");
+    const items = L.items.filter(e => !st.group || e.types.some(t => want.includes(t)));
+    built = items.filter(e => e.state === "built").length; n = items.length;
+    out = items.map(e => card(e.title, e.state, [e.note, "Typen: " + e.types.map(t => (cat(t) || {}).name || t).join(", ")].filter(Boolean).join(" · "), e.steps)).join("")
+      || `<p class="empty">Für diesen Filter gibt es noch keinen Prompt.</p>`;
+  }
+  $("filters").innerHTML = f;
+  $("count").textContent = `${built} von ${n} ${st.tab === "c" ? "Figuren" : "Prompts"} eingebaut`;
+  $("list").innerHTML = out;
+  try { localStorage.setItem("prompts:filter", JSON.stringify(st)); } catch (e) {}
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button");
+  const pre = e.target.closest("pre");
+  if (pre) { pre.classList.toggle("open"); return; }
+  if (!b) return;
+  if (b.id === "tc" || b.id === "ti") { st.tab = b.id === "tc" ? "c" : "i"; render(); return; }
+  if (b.dataset.k) { st[b.dataset.k] = b.dataset.v; if (b.dataset.k === "group") { st.sub = ""; st.type = ""; } if (b.dataset.k === "sub") st.type = ""; render(); return; }
+  if (b.dataset.copy) {
+    const t = copyTexts[+b.dataset.copy];
+    try { await navigator.clipboard.writeText(t); b.textContent = "Kopiert ✓"; }
+    catch (err) { const r = document.createRange(); r.selectNodeContents(b.closest(".step").querySelector("pre")); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = "Markiert"; }
+    setTimeout(() => b.textContent = "Kopieren", 1500);
+  }
+});
+document.addEventListener("change", e => { if (e.target.id === "cls") { st.cls = e.target.value; render(); } });
+render();
+</script>
+</body>
+</html>

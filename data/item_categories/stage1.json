@@ -6,6 +6,7 @@
 	{ "id": "offhand", "parent": "equipment", "color": "#b0884a" },
 	{ "id": "head", "parent": "equipment", "color": "#7f8ab0" },
 	{ "id": "body", "parent": "equipment", "color": "#6f7fc0" },
+	{ "id": "hands", "parent": "equipment", "color": "#9a7a6a" },
 	{ "id": "feet", "parent": "equipment", "color": "#8a6f5a" },
 	{ "id": "accessory", "parent": "equipment", "color": "#c0a040" },
 	{ "id": "consumable", "parent": "items", "color": "#4f9a4a", "stack": true },
@@ -31,10 +32,13 @@
 	{ "id": "light_armor", "parent": "body", "icon": "armor" },
 	{ "id": "robe", "parent": "body", "icon": "robe" },
 
+	{ "id": "gloves", "parent": "hands", "icon": "boots" },
 	{ "id": "boots", "parent": "feet", "icon": "boots" },
 
 	{ "id": "ring", "parent": "accessory", "icon": "ring" },
 	{ "id": "amulet", "parent": "accessory", "icon": "amulet" },
+	{ "id": "earring", "parent": "accessory", "icon": "ring" },
+	{ "id": "belt", "parent": "accessory", "icon": "ring" },
 
 	{ "id": "potion", "parent": "consumable", "icon": "potion" },
 	{ "id": "monster_part", "parent": "material", "icon": "pelt" },
