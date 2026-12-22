@@ -80,7 +80,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;backgr
 </div>
 <div class="card">
 <h2>Ergebnis</h2>
-<div class="row" style="margin-bottom:8px"><button class="pri" id="copy">Kopieren</button><span class="small" id="copied"></span></div>
+<div class="row" style="margin-bottom:8px"><button class="pri" id="send" style="display:none">An Claude senden</button><button id="copy">Kopieren</button><span class="small" id="copied" role="status"></span></div>
 <p class="small" id="outfor" style="margin:0 0 6px"></p>
 <textarea id="out" readonly aria-label="Griffpunkte als JSON"></textarea>
 <p class="small">Den Text in den Chat einfügen, dann übernehme ich ihn ins Spiel. Kopiert wird nur die gewählte Figur.</p>
@@ -131,6 +131,8 @@ function load(i) {
   save(false);
   renderAll();
 }
+// What Copy and Send hand over: figure (sprite layer + class) and its grip points.
+const payload = () => ({ layer: C.layer, class: C.cls || "", name: C.name, grips: data.grips, ...(HAS_OFF ? { offgrips: data.offgrips } : {}) });
 const fromGame = () => ({ grips: JSON.parse(JSON.stringify(C.grips || {})), offgrips: JSON.parse(JSON.stringify(C.offgrips || {})) });
 
 const get = (r, f, key = hand) => (data[key][r] || [])[f];
@@ -149,7 +151,7 @@ function save(changed = true) {
   if (changed) stored[KEY] = JSON.parse(JSON.stringify(data));
   try { localStorage.setItem("grips:all", JSON.stringify(stored)); } catch (e) {}
   hot?.snapshot?.(() => ({ stored }));
-  $("out").value = JSON.stringify(HAS_OFF ? data : data.grips);
+  $("out").value = JSON.stringify(payload());
 }
 
 // The item held in one hand of a frame: [grip entry, image, item grip point].
@@ -290,6 +292,17 @@ $("reset").onclick = () => { delete stored[KEY]; data = fromGame(); save(false);
 $("copy").onclick = async () => {
   try { await navigator.clipboard.writeText($("out").value); $("copied").textContent = "Kopiert (" + C.name + ")."; }
   catch (e) { $("out").select(); $("copied").textContent = "Text markiert, bitte selbst kopieren."; }
+};
+// Send: stores the chosen figure's grip points in the page's database, where Claude reads them.
+let db = null;
+window.claude?.use?.("db").then(d => { db = d; if (db) $("send").style.display = ""; }).catch(() => {});
+$("send").onclick = async () => {
+  if (!db) return;
+  $("copied").textContent = "Sende …";
+  try {
+    await db.doc("submissions/" + C.layer).set({ ...payload(), sent_at: new Date().toISOString() });
+    $("copied").textContent = "Gesendet (" + C.name + "). Schreib Claude kurz Bescheid.";
+  } catch (e) { $("copied").textContent = "Senden ging nicht, bitte Kopieren nutzen."; }
 };
 addEventListener("keydown", e => {
   if (e.key === "ArrowRight") { cur = Math.min(list.length - 1, cur + 1); renderAll(); }

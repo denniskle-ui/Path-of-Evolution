@@ -57,13 +57,13 @@ def figure(layer_id: str, item_ids: list, layers: dict, items: dict, chars: dict
             if "drawn" in art:  # bows: drawn state, shown with face "in"
                 entry.update({"drawn": data_uri(art["drawn"]["sprite"]), "drawn_grip": art["drawn"].get("grip", art["grip"])})
             weapons.append(entry)
-    name = layer_id
+    name, char_class = layer_id, ""
     for c in chars.values():
         for cls, alt in c.get("alt_sprites", {}).items():
             if alt == layer_id:
-                name = f"{c.get('name', c['id'])} ({cls})"
+                name, char_class = f"{c.get('name', c['id'])} ({cls})", cls
     return {
-        "layer": layer_id, "name": name, "sheet": data_uri(sheet["file"]), "cell": sheet["cell"],
+        "layer": layer_id, "name": name, "cls": char_class, "sheet": data_uri(sheet["file"]), "cell": sheet["cell"],
         "rows": sheet["rows"], "frames": sheet["frames"], "grips": sheet.get("grips", {}),
         "offgrips": sheet.get("offgrips", {}), "weapons": weapons, "offhands": offhands,
     }

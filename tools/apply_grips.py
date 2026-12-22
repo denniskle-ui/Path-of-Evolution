@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Writes grip points copied from the grip tool into data/sprite_layers.
 
-Usage: python3 tools/apply_grips.py <sprite_layer_id> <grips.json>
-The JSON is what the tool copies: either { row: [...] } (right hand only) or
-{ "grips": {...}, "offgrips": {...} }. Each block replaces the one in the sheet's entry,
+Usage: python3 tools/apply_grips.py [<sprite_layer_id>] <grips.json>
+The JSON is what the tool copies or sends: { "layer", "class", "grips", "offgrips" } (the layer
+comes from the JSON then), or older copies { row: [...] } / { "grips", "offgrips" } with the layer
+given on the command line. Each block replaces the one in the sheet's entry,
 one row per line, so the data file stays readable.
 """
 import json
@@ -28,10 +29,16 @@ def find_block_end(s: str, start: int) -> int:
 
 
 def main() -> None:
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
-    layer, src = sys.argv[1], json.load(open(sys.argv[2], encoding="utf-8"))
-    blocks = src if ("grips" in src or "offgrips" in src) else {"grips": src}
+    src = json.load(open(sys.argv[-1], encoding="utf-8"))
+    layer = sys.argv[1] if len(sys.argv) == 3 else src.get("layer", "")
+    if not layer:
+        sys.exit("no sprite layer: give it on the command line or use a copy with \"layer\"")
+    if "grips" in src or "offgrips" in src:
+        blocks = {k: src[k] for k in ("grips", "offgrips") if k in src}
+    else:
+        blocks = {"grips": src}
     path = os.path.join(ROOT, "data", "sprite_layers", "custom.json")
     s = open(path, encoding="utf-8").read()
     entry = s.index('"id": "%s"' % layer)
