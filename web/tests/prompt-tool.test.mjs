@@ -1,0 +1,116 @@
+// node --test web/tests/*.test.mjs   (no real Gemini call: fetch is replaced)
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { after, beforeEach, test } from "node:test";
+
+const root = path.resolve(import.meta.dirname, "../..");
+const site = mkdtempSync(path.join(tmpdir(), "prompt-tool-"));
+execFileSync("python3", [path.join(root, "tools/prompt_tool.py"), "--site", site]);
+process.chdir(site);
+const { POST } = await import(path.join(site, "api/prompt-tool.mjs"));
+after(() => { process.chdir(root); rmSync(site, { recursive: true }); });
+
+const PW = "a-long-test-password";
+const ARON = "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg";
+const PNG = Buffer.from("89504e470d0a1a0a00", "hex");
+const ok = content => ({ status: "completed", steps: [{ type: "thought" }, { type: "model_output", content }] });
+let calls, answer;
+
+beforeEach(() => {
+  process.env.PROMPT_TOOL_PASSWORD = PW;
+  process.env.GEMINI_API_KEY = "test-key";
+  calls = [];
+  answer = () => Response.json(ok([{ type: "image", mime_type: "image/png", data: PNG.toString("base64") }]));
+  globalThis.fetch = async (url, init) => { calls.push({ url, init, body: JSON.parse(init.body) }); return answer(); };
+});
+
+const post = body => POST(new Request("http://x/api/prompt-tool", { method: "POST", body: JSON.stringify(body) }));
+const gen = extra => post({ action: "generate", password: PW, prompt: "a sword", refs: [], aspect: "16:9", size: "2K", ...extra });
+const code = async res => [res.status, (await res.json()).code];
+
+test("nothing works without the right password", async () => {
+  for (const action of ["config", "ref", "generate"]) {
+    assert.deepEqual(await code(await post({ action, password: "wrong", prompt: "x", file: ARON })), [401, "wrong_password"]);
+    assert.deepEqual(await code(await post({ action })), [401, "wrong_password"]);
+  }
+  assert.equal(calls.length, 0);
+});
+
+test("missing or weak settings keep the tool closed", async () => {
+  process.env.PROMPT_TOOL_PASSWORD = "short";
+  assert.deepEqual(await code(await post({ action: "config", password: "short" })), [503, "weak_password"]);
+  delete process.env.PROMPT_TOOL_PASSWORD;
+  assert.deepEqual(await code(await post({ action: "config", password: "" })), [503, "no_password_set"]);
+  process.env.PROMPT_TOOL_PASSWORD = PW;
+  delete process.env.GEMINI_API_KEY;
+  assert.deepEqual(await code(await gen()), [503, "no_key"]);
+});
+
+test("every reference in the library is deliverable or comes from an existing earlier step", async () => {
+  const config = await (await post({ action: "config", password: PW })).json();
+  const owners = Object.fromEntries([...config.lib.characters, ...config.lib.items].map(e => [e.id, e.steps ?? []]));
+  for (const [id, steps] of Object.entries({ ...owners, design: [config.lib.design] })) {
+    steps.forEach((step, i) => {
+      assert.ok(Array.isArray(step.refs), `${id}/${i} has no refs`);
+      for (const ref of step.refs) {
+        assert.ok(ref.en && (ref.file ? config.refs[ref.file] : ref.from), `${id}/${i}: ${ref.name}`);
+        if (ref.from) { const [o, n] = ref.from.split("/"); assert.ok(o === id && +n < i && owners[o][n], ref.from); }
+      }
+    });
+  }
+  const res = await post({ action: "ref", password: PW, file: ARON });
+  assert.equal(res.headers.get("content-type"), "image/jpeg");
+  assert.ok((await res.arrayBuffer()).byteLength > 100000);
+});
+
+test("paths outside the library are refused", async () => {
+  for (const file of ["../config.json", "project.godot", "__proto__", "toString"]) {
+    assert.deepEqual(await code(await post({ action: "ref", password: PW, file })), [400, "unknown_ref"]);
+  }
+});
+
+test("generate sends prompt, references and format, and returns the image", async () => {
+  const res = await gen({ refs: [{ file: ARON, label: "Aron" }, { data: "AAAA", mime: "image/jpeg", label: "her look" }] });
+  assert.equal(res.status, 200);
+  assert.deepEqual(Buffer.from(await res.arrayBuffer()), PNG);
+  const { url, init, body } = calls[0];
+  assert.equal(url, "https://generativelanguage.googleapis.com/v1beta/interactions");
+  assert.equal(init.headers["x-goog-api-key"], "test-key");
+  assert.equal(body.model, "gemini-nano-banana-3");
+  assert.deepEqual(body.response_format, { type: "image", mime_type: "image/png", aspect_ratio: "16:9", image_size: "2K" });
+  assert.deepEqual(body.input.map(i => i.type), ["text", "image", "image"]);
+  assert.match(body.input[0].text, /^a sword\n\nAttached images in order: 1\) Aron; 2\) her look\.$/);
+  assert.ok(!init.body.includes(PW));
+});
+
+test("images over 4.5 MB arrive complete", async () => {
+  const big = Buffer.alloc(6_000_000, 7);
+  answer = () => Response.json(ok([{ type: "image", mime_type: "image/png", data: big.toString("base64") }]));
+  assert.equal((await (await gen()).arrayBuffer()).byteLength, big.length);
+});
+
+test("bad requests never reach Gemini", async () => {
+  const bad = [{ prompt: " " }, { prompt: "x".repeat(10001) }, { size: "8K" }, { aspect: "5:1" }, { refs: Array(11).fill({ file: ARON }) },
+    { refs: [{ data: "AAAA", mime: "text/html" }] }, { refs: [{ data: "<>", mime: "image/png" }] }];
+  for (const b of bad) assert.equal((await gen(b)).status, 400);
+  assert.equal(calls.length, 0);
+});
+
+test("Gemini problems become clear messages, without retry", async () => {
+  const cases = [
+    [() => Response.json({ error: { message: "Quota exceeded" } }, { status: 429 }), 429, "quota"],
+    [() => Response.json([{ error: { message: "API key not valid" } }], { status: 400 }), 502, "key"],
+    [() => new Response("<html>", { status: 503 }), 502, "gemini_down"],
+    [() => Response.json(ok([{ type: "text", text: "I can't draw that" }])), 422, "no_image"],
+    [() => { throw new TypeError("network"); }, 502, "network"],
+  ];
+  for (const [a, status, c] of cases) {
+    calls = [];
+    answer = a;
+    assert.deepEqual(await code(await gen()), [status, c]);
+    assert.equal(calls.length, 1);
+  }
+});

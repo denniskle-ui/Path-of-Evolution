@@ -40,7 +40,7 @@ src/presentation/     Szenen und UI (spielt BattleLogs nur ab)
 src/meta/             GameState, Missionen, Weltkarte, Speichern
 assets/               Sprites, Tilesets, Fonts, Audio
 tests/                Headless-Tests für CI
-web/vercel.json       Header für das Web-Deployment
+web/                  Vercel-Konfiguration und Funktion des Prompt-Tools
 ```
 
 Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
@@ -73,6 +73,15 @@ base64 -w0 release.keystore   # Ausgabe kopieren
 ```
 Secrets anlegen: `ANDROID_KEYSTORE_BASE64` (die base64-Ausgabe), `ANDROID_KEYSTORE_ALIAS` (`pathofevolution`), `ANDROID_KEYSTORE_PASSWORD`.
 Den Keystore sicher aufbewahren und **nie** ins Repo legen. Geht er verloren, kann die App im Play Store nicht mehr aktualisiert werden.
+
+**3. Gemini für das Prompt-Tool (`/prompts/`)**
+Die Seite <https://path-of-evolution.vercel.app/prompts/> schickt Bild-Prompts samt Referenzbildern an Gemini (Nano Banana 3, kostenpflichtig pro Bild).
+In Vercel unter *Project → Settings → Environment Variables* für **Production** anlegen, danach neu deployen:
+- `GEMINI_API_KEY`: Schlüssel aus Google AI Studio (Projekt mit Guthaben)
+- `PROMPT_TOOL_PASSWORD`: eigenes Passwort mit mindestens 12 Zeichen. Die Spielseite ist öffentlich, das Passwort schützt das Guthaben.
+
+Beides gehört nie ins Repo. Funktion: `web/api/prompt-tool.mjs`, Seite: `tools/prompt_tool_template.html`, Prompts und Referenzen: `tools/prompt_library.json`.
+Tests ohne echten Gemini-Aufruf: `node --test web/tests/*.test.mjs`
 
 ## Godot-Version aktualisieren
 

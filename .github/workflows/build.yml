@@ -35,6 +35,8 @@ jobs:
         run: godot --headless --import --path .
       - name: Run tests
         run: godot --headless --path . -s res://tests/run_tests.gd
+      - name: Test prompt tool function
+        run: node --test web/tests/*.test.mjs
 
   web:
     name: Web export
@@ -54,6 +56,8 @@ jobs:
           godot --headless --path . --export-release "Web" build/web/index.html
           test -f build/web/index.wasm
           cp web/vercel.json build/web/vercel.json
+      - name: Add prompt tool (page + function)
+        run: python3 tools/prompt_tool.py --site build/web
       - uses: actions/upload-artifact@v7
         with:
           name: web
