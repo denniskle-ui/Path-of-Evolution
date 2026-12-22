@@ -163,6 +163,8 @@ func equip(c: CharacterData, item_id: String, slot: String = "weapon") -> void:
 			c.weapon_id = item_id
 			if not _offhand_fits(item_id, c.offhand_id):
 				c.offhand_id = ""  # a two-handed weapon takes the shield hand
+		if slot in ["weapon", "offhand"]:
+			LearningSystem.fill_free_slots(c)
 		_after_change()
 
 
@@ -189,6 +191,7 @@ func switch_class(c: CharacterData, class_id: String) -> void:
 	for slot in ["hands", "feet"]:
 		if not cls.get(SLOT_KEYS[slot][0], []).has(DataRegistry.get_entry("items", c.gear.get(slot, "")).get("item_type", "")):
 			c.gear.erase(slot)
+	LearningSystem.fill_free_slots(c)
 	_after_change()
 
 

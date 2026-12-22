@@ -51,6 +51,9 @@ Monster-Skills (`skills/monsters.json`, `kind: monster`, nicht lernbar): `monste
 | `center: "self"` | Fläche liegt um den Angreifer statt um das Ziel |
 | `status` | `{ "id", "rounds", "stat", "pct" oder "add" }` ändert einen Wert, `{ "id", "rounds", "damage": 0.25 }` kostet pro Zug 25 % des Skill-Werts (z. B. STR) an LP. `rounds` = Züge des Ziels, gleicher Status stapelt nicht. Name: `i18n` → `status.<id>` |
 
+`slot_rule` (`condition`, `value`, `target`) = Regel, mit der ein Skill beim Anlegen des Items in einen freien Slot gesetzt wird.
+Klassen-Skills stehen in `skills/stage1_class.json`; `teaches` wirkt bei Waffen und Nebenhand-Items (Giftköcher).
+
 Projektile (`effects/`) mit `per_tile: true` fliegen auf jedes Feld der Fläche (Pfeilregen).
 
 Flächen: `single`, `square_3x3`, `plus`. Bedingungen und Zielwahl der Slots stehen in `src/core/combat/battle_rules.gd`.

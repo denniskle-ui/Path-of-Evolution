@@ -203,5 +203,13 @@
 	{"id": "skills.flame_burst", "en": "Flame Burst", "de": "Flammenstoß"},
 	{"id": "status.slow", "en": "Slowed", "de": "Verlangsamt"},
 	{"id": "status.poison", "en": "Poisoned", "de": "Vergiftet"},
-	{"id": "status.corroded", "en": "Corroded", "de": "Verätzt"}
+	{"id": "status.corroded", "en": "Corroded", "de": "Verätzt"},
+	{"id": "skills.double_strike", "en": "Double Strike", "de": "Doppelhieb"},
+	{"id": "skills.whirl", "en": "Sweeping Blow", "de": "Rundumschlag"},
+	{"id": "skills.charge", "en": "Charge", "de": "Sturmangriff"},
+	{"id": "skills.ice_shard", "en": "Ice Shard", "de": "Eissplitter"},
+	{"id": "skills.gust", "en": "Gust", "de": "Windstoß"},
+	{"id": "skills.arrow_volley", "en": "Arrow Rain", "de": "Pfeilregen"},
+	{"id": "skills.poison_arrow", "en": "Poison Arrow", "de": "Giftpfeil"},
+	{"id": "skills.double_shot", "en": "Double Shot", "de": "Doppelschuss"}
 ]

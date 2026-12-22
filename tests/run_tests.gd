@@ -150,6 +150,7 @@ func _check_combat() -> void:
 	_check(wins >= 10, "fresh team wins most starter fights (%d/20)" % wins)
 	_check_basic_skill()
 	_check_monster_skills()
+	_check_class_skills()
 	_check_flying()
 	_check_battle_map()
 	_check_formations()
@@ -240,6 +241,29 @@ func _check_monster_skills() -> void:
 	sim._expire_statuses(u)
 	sim._expire_statuses(u)
 	_check(int(sim._stats(u).move) == 3 and u.statuses.is_empty(), "slow ends after 2 turns")
+
+
+## Every base skill can be learned from some item, by a class that may use it, and really fires.
+func _check_class_skills() -> void:
+	for s in DB.get_all("skills"):
+		if s.get("kind", "") != "active" or s.get("skill_tier", "") != "base":
+			continue
+		var teachers: Array = DB.get_all("items").filter(func(i): return i.get("teaches", []).has(s.id))
+		_check(not teachers.is_empty(), "skill '%s' is taught by an item" % s.id)
+		for key in ["projectile", "impact"]:
+			_check(s.get(key, "") == "" or not DB.get_entry("effects", s[key]).is_empty(), "skill '%s': unknown %s" % [s.id, key])
+		for item in teachers:
+			var bow: bool = item.get("item_type", "") == "quiver"
+			var weapon: String = "normal_bow" if bow else item.id
+			var class_id: String = {"bow": "archer", "rod": "mage"}.get(DB.get_entry("items", weapon).get("weapon_type", ""), "warrior")
+			var c := _make_char(class_id, weapon)
+			c.offhand_id = item.id if bow else ""
+			c.slots_by_class[class_id] = [{"skill": s.id, "condition": "always", "value": 0, "target": "nearest"}]
+			var foe := CombatantFactory.from_monster("goblin", 1)
+			foe.max_hp = 9999
+			foe.hp = 9999
+			var log := CombatSimulator.new().simulate([CombatantFactory.from_character(c)], [foe], 5)
+			_check(int(log.usage.get(c.id, {"uses": {}}).uses.get(s.id, 0)) > 0, "'%s' with %s is used in battle" % [s.id, item.id])
 
 
 ## Monsters with "flying" pass over other units when moving; walkers are blocked.
@@ -455,6 +479,24 @@ func _check_game_state() -> void:
 	gs.switch_class(mira, "mage")
 	gs.equip(mira, "burnt_wand")
 	_check(mira.weapon_id == "burnt_wand", "wand can be re-equipped")
+	# Skills taught by new equipment go into free slots; own slots are never replaced.
+	gs.add_item("ice_wand", 1, false)
+	var before: Array = mira.active_slots().duplicate(true)
+	gs.equip(mira, "ice_wand")
+	_check(mira.active_slots().slice(0, before.size()) == before and mira.active_slots()[-1].skill == "ice_shard", "Ice Shard goes into a free slot")
+	gs.equip(mira, "burnt_wand")
+	gs.equip(mira, "ice_wand")
+	_check(mira.active_slots().size() == before.size() + 1, "a skill is slotted only once")
+	var archer = gs.roster[2]
+	gs.add_item("poison_quiver", 1, false)
+	gs.equip(archer, "poison_quiver", "offhand")
+	_check(LearningSystem.can_use(archer, "poison_arrow") and archer.active_slots().any(func(s): return s.skill == "poison_arrow"), "poison quiver teaches Poison Arrow")
+	for i in 3:
+		gs.set_slot(archer, i, {"skill": "power_shot", "condition": "always", "value": 0, "target": "nearest"})
+	gs.set_slot(archer, 4, {"skill": "power_shot", "condition": "always", "value": 0, "target": "nearest"})
+	gs.add_item("longbow", 1, false)
+	gs.equip(archer, "longbow")
+	_check(archer.active_slots().size() == 5 and not archer.active_slots().any(func(s): return s.skill == "arrow_volley"), "full slots stay as they are")
 	gs.new_game(7)
 
 

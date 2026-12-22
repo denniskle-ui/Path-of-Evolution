@@ -18,5 +18,12 @@
 	{ "id": "spore_burst", "kind": "burst", "color": "#a860c8", "color2": "#f0d8a0", "particles": 22, "radius": 17, "duration": 0.8 },
 	{ "id": "feather_burst", "kind": "burst", "color": "#30303c", "color2": "#c8d8e8", "particles": 8, "radius": 9, "duration": 0.35 },
 	{ "id": "blood_spark", "kind": "burst", "color": "#a01030", "color2": "#ff7080", "particles": 8, "radius": 8, "duration": 0.35 },
-	{ "id": "dust_ring", "kind": "burst", "color": "#8a6a48", "color2": "#e0c8a0", "particles": 20, "radius": 17, "duration": 0.5 }
+	{ "id": "dust_ring", "kind": "burst", "color": "#8a6a48", "color2": "#e0c8a0", "particles": 20, "radius": 17, "duration": 0.5 },
+	{ "id": "ice_shard", "kind": "projectile", "shape": "arrow", "color": "#c8f4ff", "size": 8, "speed": 15, "arc": 3, "trail": "#60b8f0" },
+	{ "id": "wind_ball", "kind": "projectile", "shape": "orb", "color": "#c8f0c8", "size": 4, "speed": 14, "arc": 2, "trail": "#90d0a8" },
+	{ "id": "poison_arrow", "kind": "projectile", "shape": "arrow", "color": "#d8a0ff", "size": 8, "speed": 18, "arc": 6, "trail": "#8a40c0" },
+	{ "id": "ice_burst", "kind": "burst", "color": "#60b8f0", "color2": "#e8fbff", "particles": 12, "radius": 10, "duration": 0.45 },
+	{ "id": "wind_burst", "kind": "burst", "color": "#70c090", "color2": "#e0ffe8", "particles": 16, "radius": 13, "duration": 0.45 },
+	{ "id": "steel_ring", "kind": "burst", "color": "#a0b8e0", "color2": "#ffffff", "particles": 16, "radius": 17, "duration": 0.35 },
+	{ "id": "dust_puff", "kind": "burst", "color": "#8a6a48", "color2": "#e0c8a0", "particles": 9, "radius": 9, "duration": 0.35 }
 ]
