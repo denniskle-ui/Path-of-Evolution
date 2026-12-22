@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
-"""Builds a standalone web page for setting weapon grip points on a battle sheet drawn without weapon.
+"""Builds a standalone web page for setting grip points on battle sheets drawn without weapon.
 
 Usage:
-  python3 tools/grip_tool.py <sprite_layer_id> <out.html> [weapon item ids ...]
-  e.g. python3 tools/grip_tool.py ai_warrior_aron_bare /tmp/grips.html old_sword knight_sword buckler tower_shield
+  python3 tools/grip_tool.py <out.html> <sprite_layer_id>=<item ids, comma separated> [...]
+  e.g. python3 tools/grip_tool.py /tmp/grips.html ai_warrior_aron_bare=old_sword,knight_sword,buckler \
+           ai_mage_edrin_bare=oak_wand,arcane_wand
 
-Items with a "back" image (shields) go to the left hand ("offgrips", angle 0 = upright); with any of
-them the page gets a right/left hand switch and copies { "grips": ..., "offgrips": ... }.
+One page holds several figures (a list switches between them; "Copy" only takes the chosen one).
+The page shows every frame of a sheet (data/sprite_layers "battle_sheet"), each animation from the
+front and then from behind. Tap the fist to set the grip point, turn the item with the angle
+buttons, choose in front of / behind the body, or "nothing" for a frame. The same frame of the other
+view (front <-> back) shows faintly, so both can be matched. A small preview plays the animation.
+Items with a "back" image (shields, quivers) go to the second slot ("offgrips", angle 0 = upright);
+then the page has a weapon / off-hand switch and copies { "grips": ..., "offgrips": ... }.
+Images are embedded, so the page works offline and can be published as is. Apply the copied JSON
+with tools/apply_grips.py.
 
-The page shows every frame of the sheet (data/sprite_layers "battle_sheet"). Tap the fist to set the
-grip point, turn the weapon with the angle buttons, choose in front of / behind the body, or "no weapon"
-for a frame. A small preview plays the whole animation with the chosen weapon. "Copy" gives the
-"grips" JSON to paste into the sheet's entry in data/sprite_layers. Images are embedded, so the page
-works offline and can be published as is.
-
-Grip format (same as BattleView): { row: [[x, y, angle, "front"|"back"] or null, ...] }; x/y in cell
-pixels, angle in degrees clockwise from the weapon image's own pose (diagonal, tip up-right).
+Grip format (same as BattleView): { row: [[x, y, angle, "front"|"back", face, width %, height %] or
+null, ...] }; x/y in cell pixels, angle in degrees clockwise from the item image's own pose; the last
+three are optional (face "out"/"in" = which side of a shield shows; width/height squash, < 0 mirrors).
 """
 import base64
 import json
@@ -40,29 +43,40 @@ def data_uri(res_path: str) -> str:
     return "data:image/png;base64," + base64.b64encode(open(path, "rb").read()).decode()
 
 
-def main() -> None:
-    if len(sys.argv) < 3:
-        sys.exit(__doc__)
-    layer_id, out_path = sys.argv[1], sys.argv[2]
-    sheet = load_entries("sprite_layers")[layer_id]["battle_sheet"]
-    items = load_entries("items")
-    weapon_ids = sys.argv[3:] or [i for i, e in items.items() if "art" in e][:4]
+def figure(layer_id: str, item_ids: list, layers: dict, items: dict, chars: dict) -> dict:
+    sheet = layers[layer_id]["battle_sheet"]
     weapons, offhands = [], []
-    for w in weapon_ids:
+    for w in item_ids:
         art = items[w]["art"]
         entry = {"id": w, "src": data_uri(art["sprite"]), "grip": art["grip"]}
-        if "back" in art:  # shields: front + inner side, held in the left hand
+        if "back" in art:  # shields, quivers: outer + inner side, second slot
             entry.update({"back": data_uri(art["back"]), "back_grip": art.get("back_grip", art["grip"])})
             offhands.append(entry)
         else:
             weapons.append(entry)
-    config = {
-        "layer": layer_id, "sheet": data_uri(sheet["file"]), "cell": sheet["cell"], "rows": sheet["rows"],
-        "frames": sheet["frames"], "grips": sheet.get("grips", {}), "weapons": weapons,
-        "offgrips": sheet.get("offgrips", {}), "offhands": offhands,
+    name = layer_id
+    for c in chars.values():
+        for cls, alt in c.get("alt_sprites", {}).items():
+            if alt == layer_id:
+                name = f"{c.get('name', c['id'])} ({cls})"
+    return {
+        "layer": layer_id, "name": name, "sheet": data_uri(sheet["file"]), "cell": sheet["cell"],
+        "rows": sheet["rows"], "frames": sheet["frames"], "grips": sheet.get("grips", {}),
+        "offgrips": sheet.get("offgrips", {}), "weapons": weapons, "offhands": offhands,
     }
+
+
+def main() -> None:
+    if len(sys.argv) < 3:
+        sys.exit(__doc__)
+    out_path = sys.argv[1]
+    layers, items, chars = load_entries("sprite_layers"), load_entries("items"), load_entries("characters")
+    figures = []
+    for spec in sys.argv[2:]:
+        layer_id, _, ids = spec.partition("=")
+        figures.append(figure(layer_id, [i for i in ids.split(",") if i], layers, items, chars))
     html = open(os.path.join(ROOT, "tools", "grip_tool_template.html"), encoding="utf-8").read()
-    html = html.replace("/*CONFIG*/null", json.dumps(config))
+    html = html.replace("/*CONFIG*/null", json.dumps({"chars": figures}))
     open(out_path, "w", encoding="utf-8").write(html)
     print(f"wrote {out_path} ({len(html) // 1024} KB)")
 

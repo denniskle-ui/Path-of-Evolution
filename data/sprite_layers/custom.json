@@ -1,6 +1,6 @@
 [
 	{ "id": "ai_warrior_aron_bare", "z": 0, "file": "res://assets/sprites/custom/ai_warrior_aron.png",
-		"note": "KI-Figur Krieger OHNE Waffe (Den, 2026-12-21): Waffe kommt als eigenes Bild an die Hand (grips). Lauf Variante A, Hieb ohne Erholungsbild. Griffpunkte mit tools/grip_tool.py setzen (erste Werte geschätzt). Portrait vorerst noch das alte Bild mit Schwert.",
+		"note": "KI-Figur Krieger OHNE Waffe (Den, 2026-12-21): Waffe kommt als eigenes Bild an die Hand (grips). Lauf Variante A, Hieb ohne Erholungsbild. Griffpunkte (Waffe + Schild) von Den mit tools/grip_tool.py gesetzt. Portrait vorerst noch das alte Bild mit Schwert.",
 		"battle_sheet": { "file": "res://assets/sprites/custom/ai_warrior_aron_bare_battle.png", "sheet": "ai_warrior_aron_bare_battle",
 			"color_groups": { "armor": { "hue": [0.5, 0.9], "sat": [0, 0.4], "val": [0.3, 1] } },
 			"cell": [96, 64],

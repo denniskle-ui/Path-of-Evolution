@@ -43,7 +43,8 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;backgr
 <body>
 <header>
 <h1>Griffpunkte setzen</h1>
-<p>Hand wählen, Bild wählen, auf die Faust tippen, Gegenstand drehen. Grün markierte Bilder sind für die gewählte Hand fertig.</p>
+<p>Figur und Hand wählen, Bild wählen, auf die Faust tippen, Gegenstand drehen. Grün markierte Bilder sind für die gewählte Hand fertig. Blass gestrichelt siehst du, wie der Gegenstand in der Gegenansicht (vorne ↔ hinten) liegt.</p>
+<div class="row" style="margin-top:8px"><select id="char" aria-label="Figur"></select></div>
 </header>
 <main>
 <section>
@@ -53,7 +54,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;backgr
 <aside>
 <div class="card">
 <h2>In diesem Bild</h2>
-<div class="row" id="hands" style="margin-bottom:8px"><button id="hr">Rechte Hand (Waffe)</button><button id="hl">Linke Hand (Schild)</button></div>
+<div class="row" id="hands" style="margin-bottom:8px"><button id="hr">Waffe</button><button id="hl">Zweithand</button></div>
 <div class="row"><span class="small">Winkel</span><span class="val" id="angv">0°</span></div>
 <input type="range" id="ang" min="-180" max="180" step="5" value="0">
 <div class="row">
@@ -80,42 +81,57 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;backgr
 <div class="card">
 <h2>Ergebnis</h2>
 <div class="row" style="margin-bottom:8px"><button class="pri" id="copy">Kopieren</button><span class="small" id="copied"></span></div>
+<p class="small" id="outfor" style="margin:0 0 6px"></p>
 <textarea id="out" readonly aria-label="Griffpunkte als JSON"></textarea>
-<p class="small">Den Text in den Chat einfügen, dann übernehme ich ihn ins Spiel.</p>
+<p class="small">Den Text in den Chat einfügen, dann übernehme ich ihn ins Spiel. Kopiert wird nur die gewählte Figur.</p>
+<button id="reset">Auf Stand im Spiel zurücksetzen</button>
 </div>
 </aside>
 </main>
 <script>
 {
-const C = /*CONFIG*/null;
-const [CW, CH] = C.cell;
-const list = [];
-// Each animation seen from the front, then the same one from behind (idle front, idle back, walk front ...).
-const base = r => r.replace(/_(front|back)$/, "");
-const bases = [...new Set(C.rows.map(base))];
-const ordered = C.rows.map((r, ri) => ({ r, ri })).sort((a, b) =>
-  bases.indexOf(base(a.r)) - bases.indexOf(base(b.r)) || (a.r.endsWith("_back") - b.r.endsWith("_back")) || a.ri - b.ri);
-ordered.forEach(({ r, ri }) => { for (let f = 0; f < (C.frames[r] || 1); f++) list.push({ r, ri, f }); });
-// Two hands: "grips" = right hand (weapon), "offgrips" = left hand (shield etc., angle 0 = upright).
-const HAS_OFF = (C.offhands || []).length > 0;
-let data = { grips: JSON.parse(JSON.stringify(C.grips || {})), offgrips: JSON.parse(JSON.stringify(C.offgrips || {})) };
-const KEY = "grips:" + C.layer;
-const restore = v => { if (v && (v.grips || v.offgrips)) data = { grips: v.grips || {}, offgrips: v.offgrips || {} }; else if (v) data.grips = v; };
-try { const s = localStorage.getItem(KEY); if (s) restore(JSON.parse(s)); } catch (e) {}
-const hot = window.claude?.hot;
-if (hot?.data?.data) restore(hot.data.data); else if (hot?.data?.grips) restore(hot.data.grips);
-let hand = "grips";
-let cur = 0, wi = 0, si = 0;
-const sheet = new Image(); sheet.src = C.sheet;
-const img = src => { const i = new Image(); i.src = src; return i; };
-const weps = C.weapons.map(w => ({ ...w, img: img(w.src) }));
-const shields = (C.offhands || []).map(w => ({ ...w, img: img(w.src), bimg: img(w.back || w.src) }));
+const CONFIG = /*CONFIG*/null;
+// One page for several figures: CONFIG.chars = [{ layer, name, sheet, cell, rows, frames, grips, offgrips, weapons, offhands }].
+const CHARS = CONFIG.chars || [CONFIG];
 const $ = id => document.getElementById(id);
+const img = src => { const i = new Image(); i.src = src; i.onload = () => renderAll(); return i; };
+const hot = window.claude?.hot;
 const big = $("big"), bx = big.getContext("2d");
 const ZOOM = 6;
-// The big view shows only the middle of the cell, where the figure stands (larger on a phone).
-const VX = Math.round(CW * 0.125), VW = CW - 2 * VX;
-big.width = VW * ZOOM; big.height = CH * ZOOM;
+const base = r => r.replace(/_(front|back)$/, "");
+let C, CW, CH, VX, VW, list, data, KEY, HAS_OFF, sheet, weps, shields;
+let ci = 0, hand = "grips", cur = 0, wi = 0, si = 0;
+const stored = {};  // per layer, so switching figures keeps unsaved work
+try { Object.assign(stored, JSON.parse(localStorage.getItem("grips:all") || "{}")); } catch (e) {}
+if (hot?.data?.stored) Object.assign(stored, hot.data.stored);
+
+function load(i) {
+  ci = i; C = CHARS[i]; [CW, CH] = C.cell;
+  // Each animation seen from the front, then the same one from behind (idle front, idle back, walk front ...).
+  const bases = [...new Set(C.rows.map(base))];
+  list = [];
+  C.rows.map((r, ri) => ({ r, ri })).sort((a, b) =>
+    bases.indexOf(base(a.r)) - bases.indexOf(base(b.r)) || (a.r.endsWith("_back") - b.r.endsWith("_back")) || a.ri - b.ri)
+    .forEach(({ r, ri }) => { for (let f = 0; f < (C.frames[r] || 1); f++) list.push({ r, ri, f }); });
+  HAS_OFF = (C.offhands || []).length > 0;
+  KEY = C.layer;
+  data = stored[KEY] ? JSON.parse(JSON.stringify(stored[KEY])) : fromGame();
+  sheet = img(C.sheet);
+  weps = C.weapons.map(w => ({ ...w, img: img(w.src) }));
+  shields = (C.offhands || []).map(w => ({ ...w, img: img(w.src), bimg: img(w.back || w.src) }));
+  cur = 0; wi = 0; si = 0; hand = "grips";
+  VX = Math.round(CW * 0.125); VW = CW - 2 * VX;
+  big.width = VW * ZOOM; big.height = CH * ZOOM;
+  anim.width = CW * 3; anim.height = CH * 3;
+  $("weapon").innerHTML = weps.map((w, k) => `<option value="${k}">${w.id.replace(/_/g, " ")}</option>`).join("");
+  $("shield").innerHTML = shields.map((w, k) => `<option value="${k}">${w.id.replace(/_/g, " ")}</option>`).join("");
+  $("hands").style.display = HAS_OFF ? "" : "none";
+  $("shield").style.display = HAS_OFF ? "" : "none";
+  $("outfor").textContent = "Griffpunkte für " + C.name;
+  save(false);
+  renderAll();
+}
+const fromGame = () => ({ grips: JSON.parse(JSON.stringify(C.grips || {})), offgrips: JSON.parse(JSON.stringify(C.offgrips || {})) });
 
 const get = (r, f, key = hand) => (data[key][r] || [])[f];
 // Extra entries: [x, y, angle, layer, face ("out"/"in"), width %, height %].
@@ -129,51 +145,75 @@ function set(r, f, v) {
   g[r][f] = v;
   save();
 }
-function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
-  hot?.snapshot?.(() => ({ data }));
+function save(changed = true) {
+  if (changed) stored[KEY] = JSON.parse(JSON.stringify(data));
+  try { localStorage.setItem("grips:all", JSON.stringify(stored)); } catch (e) {}
+  hot?.snapshot?.(() => ({ stored }));
   $("out").value = JSON.stringify(HAS_OFF ? data : data.grips);
 }
 
-function drawFrame(ctx, it, z, w, ox = 0) {
+// The item held in one hand of a frame: [grip entry, image, item grip point].
+function heldItem(key, g, r) {
+  if (!g) return null;
+  if (key === "grips") { const w = weps[wi]; return w ? [g, w.img, w.grip] : null; }
+  const sh = shields[si];
+  if (!sh) return null;
+  const inner = faceOf(g, r) === "in";
+  return [g, inner ? sh.bimg : sh.img, inner ? sh.back_grip || sh.grip : sh.grip];
+}
+function drawItem(ctx, z, [p, im, grip]) {
+  if (!im.complete) return;
+  ctx.save();
+  ctx.scale(z, z);
+  ctx.translate(p[0], p[1]);
+  ctx.rotate(p[2] * Math.PI / 180);
+  ctx.scale(pct(p, 5), pct(p, 6));
+  ctx.translate(-(grip[0] + 0.5), -(grip[1] + 0.5));
+  ctx.drawImage(im, 0, 0);
+  ctx.restore();
+}
+function drawFrame(ctx, it, z, ox = 0) {
   ctx.imageSmoothingEnabled = false;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.translate(-ox * z, 0);
-  const held = [];
-  const g = get(it.r, it.f, "grips");
-  if (g && w) held.push([g, w.img, w.grip]);
-  const o = get(it.r, it.f, "offgrips"), sh = shields[si];
-  if (o && sh) {
-    const inner = faceOf(o, it.r) === "in";
-    held.push([o, inner ? sh.bimg : sh.img, inner ? sh.back_grip || sh.grip : sh.grip]);
-  }
-  const body = () => ctx.drawImage(sheet, it.f * CW, it.ri * CH, CW, CH, 0, 0, CW * z, CH * z);
-  const item = ([p, im, grip]) => {
-    if (!im.complete) return;
-    ctx.save();
-    ctx.scale(z, z);
-    ctx.translate(p[0], p[1]);
-    ctx.rotate(p[2] * Math.PI / 180);
-    ctx.scale(pct(p, 5), pct(p, 6));
-    ctx.translate(-(grip[0] + 0.5), -(grip[1] + 0.5));
-    ctx.drawImage(im, 0, 0);
-    ctx.restore();
-  };
-  held.filter(h => h[0][3] === "back").forEach(item);
-  body();
-  held.filter(h => h[0][3] !== "back").forEach(item);
+  const held = ["grips", "offgrips"].map(k => heldItem(k, get(it.r, it.f, k), it.r)).filter(Boolean);
+  held.filter(h => h[0][3] === "back").forEach(h => drawItem(ctx, z, h));
+  if (sheet.complete) ctx.drawImage(sheet, it.f * CW, it.ri * CH, CW, CH, 0, 0, CW * z, CH * z);
+  held.filter(h => h[0][3] !== "back").forEach(h => drawItem(ctx, z, h));
+}
+
+// The same animation and frame seen from the other side (front <-> back).
+function counterpart(it) {
+  const r = it.r.endsWith("_back") ? it.r.replace(/_back$/, "_front") : it.r.replace(/_front$/, "_back");
+  if (r === it.r || !C.frames[r]) return null;
+  return { r, f: Math.min(it.f, C.frames[r] - 1) };
 }
 
 function renderBig() {
   const it = list[cur], g = get(it.r, it.f);
-  drawFrame(bx, it, ZOOM, weps[wi], VX);
+  drawFrame(bx, it, ZOOM, VX);
+  // Faint hint of the other view, so front and back can be set to match.
+  const cp = counterpart(it), cg = cp && get(cp.r, cp.f);
+  let other = "";
+  if (cg) {
+    const h = heldItem(hand, cg, cp.r);
+    bx.save();
+    bx.globalAlpha = 0.3;
+    if (h) drawItem(bx, ZOOM, h);
+    bx.restore();
+    bx.save();
+    bx.setLineDash([4, 4]); bx.strokeStyle = "#ffffffaa"; bx.lineWidth = 2;
+    bx.strokeRect((cg[0] - 0.5) * ZOOM, (cg[1] - 0.5) * ZOOM, ZOOM, ZOOM);
+    bx.restore();
+    other = " · Gegenansicht " + cg[0] + "," + cg[1] + " " + cg[2] + "°";
+  }
   if (g) {
     bx.strokeStyle = "#ffd75e"; bx.lineWidth = 2;
     bx.strokeRect((g[0] - 0.5) * ZOOM, (g[1] - 0.5) * ZOOM, ZOOM, ZOOM);
   }
   bx.setTransform(1, 0, 0, 1, 0, 0);
-  $("where").textContent = (hand === "grips" ? "Rechts" : "Links") + " · " + it.r + " · Bild " + (it.f + 1) + (g ? " · " + g[0] + "," + g[1] : " · leer");
+  $("where").textContent = (hand === "grips" ? "Waffe" : "Zweithand") + " · " + it.r + " · Bild " + (it.f + 1) + (g ? " · " + g[0] + "," + g[1] : " · leer") + other;
   $("fo").classList.toggle("sel", !!g && faceOf(g, it.r) === "out");
   $("fi").classList.toggle("sel", !!g && faceOf(g, it.r) === "in");
   $("faces").style.display = hand === "offgrips" ? "" : "none";
@@ -194,13 +234,13 @@ function renderThumbs() {
     return `<button data-i="${i}" class="${i === cur ? "on" : ""} ${g ? "done" : "none"}"><canvas width="${CW}" height="${CH}"></canvas>${it.r.replace("_", " ")} ${it.f + 1}</button>`;
   }).join("");
   $("frames").querySelectorAll("button").forEach((b, i) => {
-    const c = b.querySelector("canvas").getContext("2d");
-    drawFrame(c, list[i], 1, weps[wi]);
+    drawFrame(b.querySelector("canvas").getContext("2d"), list[i], 1);
     b.onclick = () => { cur = i; renderAll(); };
   });
+  $("frames").querySelector("button.on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
-function renderAll() { renderBig(); renderThumbs(); }
+function renderAll() { if (list) { renderBig(); renderThumbs(); } }
 
 function point(e) {
   const r = big.getBoundingClientRect();
@@ -233,15 +273,15 @@ $("prev").onclick = () => {
   const a = list[cur - 1], it = list[cur], g = get(a.r, a.f);
   set(it.r, it.f, g ? [...g] : null); renderAll();
 };
-$("weapon").innerHTML = weps.map((w, i) => `<option value="${i}">${w.id.replace(/_/g, " ")}</option>`).join("");
 $("weapon").onchange = e => { wi = +e.target.value; renderAll(); };
-$("shield").innerHTML = shields.map((w, i) => `<option value="${i}">${w.id.replace(/_/g, " ")}</option>`).join("");
 $("shield").onchange = e => { si = +e.target.value; renderAll(); };
 $("hr").onclick = () => { hand = "grips"; renderAll(); };
 $("hl").onclick = () => { hand = "offgrips"; renderAll(); };
-if (!HAS_OFF) { $("hands").style.display = "none"; $("shield").style.display = "none"; }
+$("char").innerHTML = CHARS.map((c, k) => `<option value="${k}">${c.name}</option>`).join("");
+$("char").onchange = e => load(+e.target.value);
+$("reset").onclick = () => { delete stored[KEY]; data = fromGame(); save(false); renderAll(); };
 $("copy").onclick = async () => {
-  try { await navigator.clipboard.writeText($("out").value); $("copied").textContent = "Kopiert."; }
+  try { await navigator.clipboard.writeText($("out").value); $("copied").textContent = "Kopiert (" + C.name + ")."; }
   catch (e) { $("out").select(); $("copied").textContent = "Text markiert, bitte selbst kopieren."; }
 };
 addEventListener("keydown", e => {
@@ -250,18 +290,15 @@ addEventListener("keydown", e => {
 });
 
 const anim = $("anim"), ax = anim.getContext("2d");
-anim.width = CW * 3; anim.height = CH * 3;
 let t = 0;
 setInterval(() => {
+  if (!list) return;
   const r = list[cur].r, n = C.frames[r] || 1;
   t = (t + 1) % n;
-  drawFrame(ax, list.find(x => x.r === r && x.f === t), 3, weps[wi]);
+  drawFrame(ax, list.find(x => x.r === r && x.f === t), 3);
 }, 220);
 
-sheet.onload = renderAll;
-weps.forEach(w => w.img.onload = renderAll);
-shields.forEach(w => { w.img.onload = renderAll; w.bimg.onload = renderAll; });
-save();
+load(0);
 }
 </script>
 </body>
