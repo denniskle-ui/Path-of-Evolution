@@ -114,7 +114,9 @@ static func _with_gear(sheet: Dictionary, item: Dictionary, armor: Dictionary, o
 	if sheet.has("offgrips") and offhand.has("art"):
 		out = out.duplicate()
 		out["offhand"] = offhand.art
-	if sheet.has("headgrips") and head.has("art"):
+	# Hats stay equippable, but are only drawn while balance view/show_headgear is on
+	# (off since 2026-12-22: hair and head shapes make them hard to place).
+	if sheet.has("headgrips") and head.has("art") and DB.bal("view/show_headgear", false):
 		out = out.duplicate()
 		out["head"] = head.art
 	var recolor: Dictionary = armor.get("art", {}).get("recolor", {})

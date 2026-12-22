@@ -20,6 +20,8 @@ that covers several types (one sheet for gloves, boots, earrings ...) shows unde
 "refs" of a step are the images that belong to its prompt: "file" from the repository, "from"
 "<character id>/<step index>" = the result of that step, newer than "file"; "en" tells the
 model what the image is.
+Layout (map building): tools/prompt_library.json "layout" has one prompt per kind (tiles / objects /
+obstacles) that is filled in for every area; state per area from check.files / sources there.
 Characters: main branch (class "branch", default its own id) > class, plus a male / female switch.
 """
 import json
@@ -67,11 +69,34 @@ def build_config() -> dict:
     for e in lib["items"]:
         built = all(with_art.get(t, 0) > 0 for t in e["types"])
         e["state"] = "built" if built else ("received" if has_sources(e) else "open")
+    lib["layout_items"] = expand_layout(lib.get("layout", {}), de)
     return {
         "lib": lib,
         "cats": [{"id": c["id"], "parent": c.get("parent", ""), "name": de.get("item_categories." + c["id"], c["id"])} for c in cats],
         "classes": [{"id": c["id"], "branch": c.get("branch", c["id"]), "name": de.get("classes." + c["id"], c["id"])} for c in classes],
     }
+
+
+def expand_layout(layout: dict, de: dict) -> list:
+    """One concrete entry per layout prompt and area: {desc}, {ground} ... filled in from the area,
+    the area's tile sheet as style reference, state from the area's files (check.files / sources)."""
+    out = []
+    for e in layout.get("entries", []):
+        for area_id, area in layout.get("areas", {}).items():
+            name = de.get("areas." + area_id, area_id)
+            files = e.get("check", {}).get("files", {}).get(area_id, [])
+            sources = e.get("sources", {}).get(area_id, [])
+            exists = lambda paths: bool(paths) and all(os.path.exists(os.path.join(ROOT, f)) for f in paths)
+            state = "built" if exists(files) else ("received" if exists(sources) else "open")
+            text = e["text"]
+            for key, value in area.items():
+                text = text.replace("{" + key + "}", value)
+            out.append({"id": area_id + "_" + e["id"], "kind": e["kind"], "area": area_id, "area_name": name,
+                        "title": e["title"], "state": state, "sources": sources,
+                        "steps": [{"title": "Sheet", "attach": "Tile-Sheet " + name, "text": text,
+                                   "refs": [{"name": "Tile-Sheet " + name, "en": "the tile sheet of this area (style, palette and scale reference)",
+                                             "file": area["ref"]}]}]})
+    return out
 
 
 def write_page(out: str, config) -> None:
@@ -86,7 +111,7 @@ def copy_refs(config: dict, folder: str) -> dict:
     """Copies the reference images of all steps to folder; returns {repository path: file name}."""
     os.makedirs(folder, exist_ok=True)
     lib = config["lib"]
-    entries = lib["characters"] + lib["items"]
+    entries = lib["characters"] + lib["items"] + lib.get("layout_items", [])
     refs = {}
     for step in [s for e in entries for s in e.get("steps", [])] + [lib["design"]]:
         for ref in step.get("refs", []):
