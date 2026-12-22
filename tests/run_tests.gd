@@ -149,6 +149,7 @@ func _check_combat() -> void:
 	print("Level-1 team vs 3 level-1 monsters: %d/20 wins" % wins)
 	_check(wins >= 10, "fresh team wins most starter fights (%d/20)" % wins)
 	_check_basic_skill()
+	_check_monster_skills()
 	_check_flying()
 	_check_battle_map()
 	_check_formations()
@@ -182,6 +183,63 @@ func _check_basic_skill() -> void:
 	_check(crystal.element == "water" and crystal.scaling.base > 0.7, "weapons change element and strength of the basic skill")
 	c.weapon_id = ""
 	_check(CombatantFactory.from_character(c).basic.name == Loc.t("attack.unarmed"), "no weapon: punch instead of the basic skill")
+
+
+## Every monster has one own skill with a cooldown, and the special skill fields do their work.
+func _check_monster_skills() -> void:
+	for m in DB.get_all("monsters"):
+		var unit := CombatantFactory.from_monster(m.id, 1)
+		_check(unit.slots.size() == 1, "monster '%s' has one own skill" % m.id)
+		for slot in unit.slots:
+			var s: Dictionary = slot.skill
+			_check(s.has("scaling") and int(s.get("cooldown", 0)) > 0, "monster '%s': skill needs scaling and a cooldown" % m.id)
+			for key in ["projectile", "impact"]:
+				_check(s.get(key, "") == "" or not DB.get_entry("effects", s[key]).is_empty(), "skill '%s': unknown %s" % [s.id, key])
+			if s.has("status"):
+				_check(Loc.name_of("status", s.status.id) != "status." + s.status.id, "status '%s' has a name" % s.status.id)
+	var hero := CombatantFactory.from_character(_make_char("warrior", "old_sword"))
+	hero.hp = 9999
+	hero.max_hp = 9999
+	var fight := func(monster_id: String, hp: int) -> Array:
+		var mon := CombatantFactory.from_monster(monster_id, 1)
+		mon.max_hp = 9999
+		mon.hp = hp
+		return CombatSimulator.new().simulate([hero], [mon], 11).events
+	# An archer keeps his distance, so the wolf has to leap.
+	var archer := CombatantFactory.from_character(_make_char("archer", "normal_bow"))
+	archer.hp = 9999
+	archer.max_hp = 9999
+	var leaps := []
+	for i in 5:
+		var events: Array = CombatSimulator.new().simulate([archer], [CombatantFactory.from_monster("wolf", 1)], 20 + i).events
+		var target_pos: Vector2i = events[0].units[0].pos
+		for e in events:
+			if e.type == "move" and e.uid == 0:
+				target_pos = e.to
+			elif e.type == "leap":
+				leaps.append(BattleRules.distance(e.to, target_pos) == 1 and e.from != e.to)
+	_check(not leaps.is_empty() and leaps.all(func(ok): return ok), "wolf leaps next to its target (%s)" % [leaps])
+	var bat: Array = fight.call("bat", 5000)
+	_check(bat.any(func(e): return e.type == "heal" and e.uid == 1), "bat heals itself by draining")
+	_check(not fight.call("bat", 9999).slice(0, 12).any(func(e): return e.type == "action" and e.skill == "blood_drain"), "bat drains only when hurt")
+	var goblin: Array = fight.call("goblin", 9999).filter(func(e): return e.type == "action" and e.skill == "double_smash")
+	_check(goblin.size() >= 2 and not goblin[0].repeat and goblin[1].repeat and goblin[0].turn == goblin[1].turn, "goblin strikes twice in one action")
+	var spider: Array = fight.call("spider", 9999)
+	var first := spider.find_custom(func(e): return e.type == "status")
+	var last := spider.find_custom(func(e): return e.type == "status_end")
+	var ticks := spider.slice(first, last).filter(func(e): return e.type == "damage" and e.get("status", "") == "poison")
+	_check(first > 0 and ticks.size() == 3, "poison ticks on 3 turns (got %d)" % ticks.size())
+	# Statuses change stats only while active and never below 0; the same one does not stack.
+	var sim := CombatSimulator.new()
+	sim._log = BattleLog.new()
+	var u := {"uid": 0, "alive": true, "stats": {"move": 3, "def": 10, "str": 10}, "statuses": {}}
+	var slow := {"scaling": {"stat": "str"}, "status": {"id": "slow", "rounds": 2, "stat": "move", "add": -2}}
+	sim._add_status(u, slow, u)
+	sim._add_status(u, slow, u)
+	_check(int(sim._stats(u).move) == 1, "slow takes 2 tiles, once")
+	sim._expire_statuses(u)
+	sim._expire_statuses(u)
+	_check(int(sim._stats(u).move) == 3 and u.statuses.is_empty(), "slow ends after 2 turns")
 
 
 ## Monsters with "flying" pass over other units when moving; walkers are blocked.

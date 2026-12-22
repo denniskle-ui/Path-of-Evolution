@@ -11,6 +11,9 @@ extends RefCounted
 ## 2. move up to `move` tiles until the plan's target is within the skill range
 ##    (melee walks in, ranged keeps its minimum distance).
 ## 3. act: first slot that is ready and has a valid target in range, else the basic skill, else wait.
+## Optional skill fields (data/skills): "leap" (jump next to the target first), "hits" (n strikes),
+## "drain" (heals the user by that share of the damage), "center": "self" (area around the user),
+## "status" (see _add_status). Statuses tick on the affected unit's own turns.
 ## No friendly fire. Units are Dictionaries from CombatantFactory.
 
 var _rng := RandomNumberGenerator.new()
@@ -47,7 +50,10 @@ func simulate(team_a: Array, team_b: Array, seed_value: int, area_id: String = "
 	_round = 1
 	while _round <= max_rounds and _winner() == "":
 		var order := _alive()
-		order.sort_custom(func(x, y): return x.stats.agi > y.stats.agi if x.stats.agi != y.stats.agi else x.uid < y.uid)
+		order.sort_custom(func(x, y): 
+			var ax: float = _stats(x).agi
+			var ay: float = _stats(y).agi
+			return ax > ay if ax != ay else x.uid < y.uid)
 		for u in order:
 			if u.alive and _winner() == "":
 				_take_turn(u)
@@ -74,6 +80,7 @@ func _place(team: Array, side: String, formation_id: String = "") -> void:
 		u.team = side
 		u.alive = true
 		u.cooldowns = {}
+		u.statuses = {}
 		u.pos = chosen[i] if i < chosen.size() else Vector2i(0 if side == "a" else _w - 1, i)
 		if side == "a" and formation_id != "":
 			Formation.apply(u, Formation.effects(formation_id, i))
@@ -103,6 +110,63 @@ func _enemies_of(u: Dictionary) -> Array:
 func _take_turn(u: Dictionary) -> void:
 	for k in u.cooldowns.keys():
 		u.cooldowns[k] = maxi(0, u.cooldowns[k] - 1)
+	_tick_damage(u)
+	if u.alive:
+		_act(u)
+		_expire_statuses(u)
+
+
+## Unit stats including active statuses (never below 0).
+func _stats(u: Dictionary) -> Dictionary:
+	var statuses: Dictionary = u.get("statuses", {})
+	if statuses.is_empty():
+		return u.stats
+	var out: Dictionary = u.stats.duplicate()
+	for s in statuses.values():
+		if s.has("stat"):
+			out[s.stat] = maxf(0.0, float(out[s.stat]) * (1.0 + float(s.get("pct", 0)) / 100.0) + float(s.get("add", 0)))
+	return out
+
+
+## Skill "status": { "id", "rounds" (turns of the target), and either "stat" + "pct" / "add"
+## (changes that stat) or "damage" (share of the skill's scaling stat lost per turn) }.
+## The same status does not stack: a new one replaces the old one.
+func _add_status(u: Dictionary, skill: Dictionary, target: Dictionary) -> void:
+	var s: Dictionary = skill.status.duplicate()
+	s["left"] = int(s.rounds)
+	if s.has("damage"):
+		s["per_turn"] = maxi(1, roundi(float(s.damage) * float(_stats(u)[skill.scaling.stat])))
+	target.statuses[s.id] = s
+	_log.add(_round, "status", {"uid": target.uid, "status": s.id})
+
+
+func _tick_damage(u: Dictionary) -> void:
+	for s in u.statuses.values():
+		if s.has("per_turn") and u.alive:
+			_lose_hp(u, s.per_turn, {"crit": false, "element_mult": 1.0, "status": s.id})
+
+
+func _expire_statuses(u: Dictionary) -> void:
+	for id in u.statuses.keys():
+		u.statuses[id].left -= 1
+		if u.statuses[id].left <= 0:
+			u.statuses.erase(id)
+			_log.add(_round, "status_end", {"uid": u.uid, "status": id})
+
+
+func _lose_hp(t: Dictionary, amount: int, info: Dictionary) -> void:
+	t.hp = maxi(0, t.hp - amount)
+	var event := {"uid": t.uid, "amount": amount, "hp": t.hp}
+	event.merge(info)
+	_log.add(_round, "damage", event)
+	if t.hp == 0:
+		t.alive = false
+		_log.add(_round, "defeat", {"uid": t.uid})
+		if t.has("monster_id"):
+			_log.defeated.append({"monster_id": t.monster_id, "level": t.level})
+
+
+func _act(u: Dictionary) -> void:
 	var enemies := _enemies_of(u)
 	if enemies.is_empty():
 		return
@@ -117,7 +181,10 @@ func _take_turn(u: Dictionary) -> void:
 			plan_target = _pick(u, cands, slot.target, slot.skill)
 			break
 	# 2. move
-	_move_into_range(u, plan_target.pos, int(plan_skill.range[0]), int(plan_skill.range[1]))
+	var lo := int(plan_skill.range[0])
+	if plan_skill.get("leap", false) and not _in_range(u.pos, plan_target.pos, plan_skill):
+		lo = int(plan_skill.range[1])  # stop at jumping distance instead of walking up to the target
+	_move_into_range(u, plan_target.pos, lo, int(plan_skill.range[1]))
 	# 3. act
 	for slot in options:
 		var cands := _valid_targets(u, slot, enemies, true)
@@ -143,6 +210,8 @@ func _valid_targets(u: Dictionary, slot: Dictionary, enemies: Array, need_range:
 	return enemies.filter(func(e):
 		if need_range and not _in_range(u.pos, e.pos, skill):
 			return false
+		if skill.get("leap", false) and _landing(u, e.pos) == NO_CELL:
+			return false
 		return BattleRules.target_condition_ok(slot.condition, slot.value, e, _hits(u, skill, e.pos).size()))
 
 
@@ -163,8 +232,31 @@ func _range_error(from: Vector2i, to: Vector2i, lo: int, hi: int) -> int:
 	return _band_error(BattleRules.distance(from, to), lo, hi) + err
 
 
+## Where a "leap" skill lands: the free tile next to the target (melee height rule) closest to
+## the user, its own tile if already adjacent; NO_CELL if there is none.
+const NO_CELL := Vector2i(-999, -999)
+
+
+func _landing(u: Dictionary, target: Vector2i) -> Vector2i:
+	var best := NO_CELL
+	for dir in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+		var c: Vector2i = target + dir
+		if c != u.pos and (not _map.inside(c) or _map.blocked(c) or _occupied(c)):
+			continue
+		if absi(_map.level(c) - _map.level(target)) > 1:
+			continue
+		if best == NO_CELL or BattleRules.distance(u.pos, c) < BattleRules.distance(u.pos, best):
+			best = c
+	return best
+
+
+## Tiles a skill hits when used on a target at `at`.
+func _tiles(u: Dictionary, skill: Dictionary, at: Vector2i) -> Array[Vector2i]:
+	return BattleRules.area_tiles(skill.get("area", "single"), u.pos if skill.get("center", "") == "self" else at)
+
+
 func _hits(u: Dictionary, skill: Dictionary, center: Vector2i) -> Array:
-	var tiles := BattleRules.area_tiles(skill.get("area", "single"), center)
+	var tiles := _tiles(u, skill, center)
 	return _enemies_of(u).filter(func(e): return tiles.has(e.pos))
 
 
@@ -224,7 +316,7 @@ func _move_into_range(u: Dictionary, target: Vector2i, lo: int, hi: int) -> void
 	var start: Vector2i = u.pos
 	if _range_error(start, target, lo, hi) == 0:
 		return
-	var steps := int(u.stats.move)
+	var steps := int(_stats(u).move)
 	var dist := {start: 0}
 	var queue: Array[Vector2i] = [start]
 	var best := start
@@ -259,36 +351,52 @@ func _move_into_range(u: Dictionary, target: Vector2i, lo: int, hi: int) -> void
 
 
 func _execute(u: Dictionary, skill: Dictionary, level: int, target: Dictionary) -> void:
-	var tiles := BattleRules.area_tiles(skill.get("area", "single"), target.pos)
-	_log.add(_round, "action", {"uid": u.uid, "skill": skill.get("id", ""), "skill_name": skill.get("name", ""),
-		"target": target.pos, "tiles": tiles, "element": skill.get("element", "physical"),
-		"anim": skill.get("anim", ""), "sheet_anim": skill.get("sheet_anim", ""), "projectile": skill.get("projectile", ""), "impact": skill.get("impact", "")})
+	if skill.get("leap", false):
+		var land := _landing(u, target.pos)
+		if land != u.pos:
+			_log.add(_round, "leap", {"uid": u.uid, "from": u.pos, "to": land})
+			u.pos = land
 	if int(skill.get("cooldown", 0)) > 0:
 		# +1 because the unit's own next turn start ticks once before it may act again.
 		u.cooldowns[skill.id] = int(skill.cooldown) + 1
 	if u.has("char_id") and skill.id != CombatantFactory.BASIC_ID:
 		_log.count_use(u.char_id, skill.id)
+	var center: Vector2i = u.pos if skill.get("center", "") == "self" else target.pos
+	for i in int(skill.get("hits", 1)):
+		if _hits(u, skill, target.pos).is_empty():
+			return  # everyone fell to an earlier strike
+		_log.add(_round, "action", {"uid": u.uid, "skill": skill.get("id", ""), "skill_name": skill.get("name", ""),
+			"target": target.pos, "center": center, "tiles": _tiles(u, skill, target.pos), "element": skill.get("element", "physical"), "repeat": i > 0,
+			"anim": skill.get("anim", ""), "sheet_anim": skill.get("sheet_anim", ""), "projectile": skill.get("projectile", ""), "impact": skill.get("impact", "")})
+		_strike(u, skill, level, target.pos)
+
+
+## One strike against everyone in the skill's area.
+func _strike(u: Dictionary, skill: Dictionary, level: int, at: Vector2i) -> void:
 	var magic: bool = skill.get("damage_type", "physical") == "magic"
-	for t in _hits(u, skill, target.pos):
-		if not magic and _rng.randf() > StatCalculator.hit_chance(u.stats.dex, t.stats.agi, _map.level(u.pos) - _map.level(t.pos)):
+	var stats := _stats(u)
+	for t in _hits(u, skill, at):
+		var t_stats := _stats(t)
+		if not magic and _rng.randf() > StatCalculator.hit_chance(stats.dex, t_stats.agi, _map.level(u.pos) - _map.level(t.pos)):
 			_log.add(_round, "miss", {"uid": t.uid})
 			continue
-		var dmg := StatCalculator.raw_damage(skill.scaling, level, u.stats)
+		var dmg := StatCalculator.raw_damage(skill.scaling, level, stats)
 		var elem := StatCalculator.element_multiplier(skill.get("element", "physical"), t.element)
 		dmg *= elem
-		var crit := _rng.randf() < StatCalculator.crit_chance(u.stats.dex, u.crit_bonus)
+		var crit := _rng.randf() < StatCalculator.crit_chance(stats.dex, u.crit_bonus)
 		if crit:
 			dmg *= float(DB.bal("combat/crit_multiplier", 1.5))
 			if u.has("char_id") and u.weapon_type != "":
 				_log.count_crit(u.char_id, u.weapon_type)
-		dmg *= StatCalculator.defense_factor(t.stats.res if magic else t.stats.def)
+		dmg *= StatCalculator.defense_factor(t_stats.res if magic else t_stats.def)
 		var v := float(DB.bal("combat/damage_variance", 0.1))
 		dmg *= _rng.randf_range(1.0 - v, 1.0 + v)
 		var amount := maxi(1, roundi(dmg))
-		t.hp = maxi(0, t.hp - amount)
-		_log.add(_round, "damage", {"uid": t.uid, "amount": amount, "crit": crit, "element_mult": elem, "hp": t.hp})
-		if t.hp == 0:
-			t.alive = false
-			_log.add(_round, "defeat", {"uid": t.uid})
-			if t.has("monster_id"):
-				_log.defeated.append({"monster_id": t.monster_id, "level": t.level})
+		var dealt := mini(amount, t.hp)
+		_lose_hp(t, amount, {"crit": crit, "element_mult": elem})
+		if skill.has("drain") and u.hp < u.max_hp:
+			var healed := mini(u.max_hp - u.hp, maxi(1, roundi(dealt * float(skill.drain))))
+			u.hp += healed
+			_log.add(_round, "heal", {"uid": u.uid, "amount": healed, "hp": u.hp})
+		if skill.has("status") and t.alive:
+			_add_status(u, skill, t)

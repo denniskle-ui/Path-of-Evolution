@@ -123,5 +123,8 @@
 	{"id": "msg.skill_level_up", "en": "{name}: {skill} reaches level {level}", "de": "{name}: {skill} erreicht Stufe {level}"},
 	{"id": "msg.learned", "en": "{name} learned {skill}!{suffix}", "de": "{name} hat {skill} gelernt!{suffix}"},
 	{"id": "msg.learned_remembers", "en": " (remembers level {level})", "de": " (erinnert sich an Stufe {level})"},
-	{"id": "msg.fused", "en": "{a} + {b} » {result} (level {level})", "de": "{a} + {b} » {result} (Stufe {level})"}
+	{"id": "msg.fused", "en": "{a} + {b} » {result} (level {level})", "de": "{a} + {b} » {result} (Stufe {level})"},
+	{"id": "log.status", "en": "   » {unit}: {status}", "de": "   » {unit}: {status}"},
+	{"id": "log.poison", "en": "{unit} −{amount} HP (poison)", "de": "{unit} −{amount} LP (Gift)"},
+	{"id": "log.heal", "en": "   » {unit} +{amount} HP", "de": "   » {unit} +{amount} LP"}
 ]
