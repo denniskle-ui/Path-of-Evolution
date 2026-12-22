@@ -2425,35 +2425,70 @@
   ]
  },
  "races": {
-  "_info": "Every race gets the figure prompts of all classes: the class steps of the human figure plus the race texts. 'design' goes into step 1, 'frames' into all other steps. New race = one more entry in 'list' (own short code). 'templates' are the class prompts for classes whose human figure was made in another way. 'stage': 'design' = still being tried out: only step 1 and its alternative are offered; remove it and add 'frames' once the race is chosen. 'body' changes size and proportions.",
+  "_info": "Every race gets the figure prompts of all classes: the class steps of the human figure plus the race texts. 'design' goes into step 1, 'frames' into all other steps. New race = one more entry in 'list' (own short code). 'stage': 'design' = idea: only step 1 and its alternative are offered; remove it and add 'frames' once the race is chosen. 'body' changes size and proportions. 'designs' = delivered images per class entry (assets/sprites/custom/source/ai_<race>_<class>_m_design.jpg): 'note' = what the check found, 'fix' = list for the correction prompt, 'frames' = extra line for the sheets. A design without errors is saved as ..._reference.jpg and is attached to steps 2 to 4 by itself. 'reference' = class entry whose finished reference shows the race to all other classes. 'builds' = choice of age and build in step 1. 'templates' are the class prompts for classes whose human figure was made in another way.",
   "list": [
-   {
-    "id": "fox",
-    "code": "FU",
-    "name": "Fuchsmensch",
-    "design": "RACE: he is FOXFOLK, a mostly human fantasy people with only a few fox features. Fully human face with human nose and mouth, human skin, human hands and feet, normal human body.\nFox features, nothing else: two large upright fox ears on top of the head (no human ears), one thick bushy fox tail, slightly slanted amber eyes. Hair, ears and tail share one natural fox color, russet orange with cream-white tips; this replaces any hair color named above. If the outfit has a hat, cap or hood, the ears stick out through it.\nNO snout, no whiskers, no fur on face or body, no paws, no claws: he must read as a person, not as an animal and not as a costume.\nThe body without the ears is as tall as the attached character, the ears come on top. The tail hangs behind the body and never covers a hand.",
-    "frames": "He is FOXFOLK: the same two fox ears and the same bushy tail in EVERY frame, same size and color as in the reference, otherwise a fully human face and body. The tail stays behind the body, only sways a little with the motion and never covers a hand or touches the next cell."
-   },
    {
     "id": "fluffling",
     "code": "PU",
     "name": "Puschel",
-    "stage": "design",
-    "design": "RACE: he is one of the FLUFFLINGS, a small, round, cute people of clever craftsmen.\nRace features: short round body with a big head, soft cream-colored fluff on head, cheeks and neck like a thick collar, a small friendly human-like face with big dark eyes and a tiny nose, two very large soft rounded ears hanging to the sides, one single thin curved antenna on the forehead with a leaf-shaped teal shining tip. Small but clear hands with fingers, short legs with boots. These features win over the hair color and hair style named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nNO snout, no bat wings, no round pompom on the antenna, no paws. He must read as a person of a fantasy people, not as an animal, a monster or a costume. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+    "design": "RACE: he is one of the FLUFFLINGS, a small, round people of clever craftsmen.\nRace features: short round body with a big head, thick cream-colored fluff that grows directly from head, cheeks and neck like the coat of a lamb, with a soft uneven edge around the face (it is NOT a hood, no seam, no straight border), a small friendly face with big dark eyes and a tiny nose, two very large soft rounded cream-colored ears hanging to the sides, one single thin curved antenna on the forehead with a leaf-shaped teal shining tip, a small colored fringe on the forehead only. From behind the whole head is cream-colored fluff. Small but clear hands with fingers, short legs with boots. No round pompom on the antenna, no bat wings. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
     "body": {
      "heads": "About 2 heads tall",
-     "height": "about two thirds as tall as the attached character (ears and antenna not counted)"
+     "height": "much smaller than the attached character: next to him he would only reach up to his chest. Keep the same pixel size and use FEWER pixels (the attached character is about 82 pixels tall, he is only about 55 pixels tall without ears and antenna), do not zoom in on him, leave the extra space empty"
+    },
+    "reference": "herbalist_m",
+    "frames": "He is a FLUFFLING, small and round: in EVERY frame the same large hanging cream-colored ears, the same single thin antenna with the teal leaf tip, the same cream-colored fluff on the head and as a collar, same size and color as in the reference. Seen from behind the head is cream-colored fluff, the colored fringe is only on the forehead. Ears and antenna only sway a little with the motion and never cover a hand or touch the next cell.",
+    "designs": {
+     "herbalist_m": {
+      "frames": "The bag hangs on his RIGHT hip in every frame: LEFT side of the image when he faces down-right, RIGHT side of the image when seen from behind. The strap runs over his left shoulder.",
+      "note": "Gefunden: von hinten rotes Haar statt Flausch (im angehängten Bild schon umgefärbt), Tasche und Gurt wechseln hinten die Seite, der Flausch wirkt wie eine Kapuze, viel zu groß für die Rasse.",
+      "fix": [
+       "SIZE: he is much smaller than the character in the SECOND attached image: next to him he would only reach up to his chest. Keep the same pixel size and use FEWER pixels (that character is about 82 pixels tall, he is only about 55 pixels tall without ears and antenna), do not zoom in on him, leave the extra space empty. About 2 heads tall: big head, short round body, short legs.",
+       "BAG IN THE BACK VIEW: the bag hangs on his RIGHT hip. In the front view that is the left side of the image (already right), in the back view it must be on the RIGHT side of the image, below his right hand. The strap runs over his LEFT shoulder, in the back view from the upper left to the lower right. No bag on the left side of the back view.",
+       "FLUFF, NOT A HOOD: the cream-colored fluff grows directly from his head and cheeks. Soft uneven edge between face and fluff with small tufts, no seam, no border line like on a hood.",
+       "HEAD: red hair ONLY as a small fringe on the forehead below the goggles. The back of the head is cream-colored fluff with the dark goggle strap, no red hair there.",
+       "EARS: both ears start at the same height on the upper side of the head in both views."
+      ]
+     }
     }
    },
    {
     "id": "lanternling",
     "code": "LA",
     "name": "Laternlinge",
-    "stage": "design",
-    "design": "RACE: he is one of the LANTERNLINGS, a small, gentle people of night wanderers. He is an adult, just small.\nRace features: Fully human face, human skin, human hands and feet. Short slim body, large warm eyes, slightly pointed ears, thick upswept hair in dark blue-grey whose tips shine warm yellow like small lanterns, round softly shining yellow marks on both cheeks. These features win over the hair color and hair style named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nNO insect parts, no wings, no lantern in the hands. He must read as a person of a fantasy people, not as an animal, a monster or a costume. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+    "design": "RACE: he is one of the LANTERNLINGS, a small, gentle people of night wanderers. He is an adult, just small.\nRace features: small body with a rather big head, large warm eyes that catch the light, long pointed ears hanging slightly outward, thick upswept hair in dark blue-grey like a flame: along the whole upper edge the many hair tips fade softly from blue-grey over amber to bright warm yellow, as if they were lit from inside (NOT single yellow spikes, they must never look like horns), on each cheek one round softly shining spot with a light yellow center and an amber edge. Same hair tips from the front and from behind. No insect parts, no wings, no lantern in the hands. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
     "body": {
      "heads": "About 2.5 heads tall",
-     "height": "about three quarters as tall as the attached character"
+     "height": "much smaller than the attached character: next to him he would only reach up to his shoulders. Keep the same pixel size and use FEWER pixels (the attached character is about 82 pixels tall, he is only about 62 pixels tall), do not zoom in on him, leave the extra space empty"
+    },
+    "reference": "spirit_seer_m",
+    "frames": "He is a LANTERNLING, small with a rather big head: in EVERY frame the same upswept dark blue-grey hair whose many tips fade softly to warm yellow (never like horns), the same pointed ears and one round shining spot on each cheek, same size and color as in the reference. The light of the hair tips stays the same in all frames, no glow around the figure.",
+    "designs": {
+     "spirit_seer_m": {
+      "frames": "The paper charms hang on a cord at his RIGHT hip in every frame: LEFT side of the image when he faces down-right, RIGHT side of the image when seen from behind. The shawl has no hanging end.",
+      "note": "Gefunden: leuchtende Haarspitzen sehen wie vier Hörner aus, Wangen wie gelbe Flecken, so groß wie ein Mensch, Gürtel liegt hinten über dem Mantel und vorne darunter, Schalende wechselt die Seite, rechter Arm vorne angewinkelt und hinten ausgestreckt.",
+      "fix": [
+       "SIZE: he is much smaller than the character in the SECOND attached image: next to him he would only reach up to his shoulders. Keep the same pixel size and use FEWER pixels (that character is about 82 pixels tall, he is only about 62 pixels tall), do not zoom in on him, leave the extra space empty. About 2.5 heads tall: rather big head, short legs.",
+       "HAIR: remove the four single yellow spikes, they look like horns. Instead the whole upper edge of the hair ends in many small tips that fade softly from dark blue-grey over amber to bright warm yellow, as if lit from inside, the same in both views.",
+       "CHEEKS: one round spot on each cheek, light yellow center, amber edge, clearly a small light and not a stain.",
+       "BELT: the belt is UNDER the open coat. The back view shows no belt on the coat, only the cord with the paper charms at his RIGHT hip (right side of the image in the back view).",
+       "SHAWL: wrapped around the neck, both ends tucked in, no hanging end in either view.",
+       "RIGHT ARM: the same pose in both views: upper arm at the body, forearm held forward at waist height, fist clearly visible."
+      ]
+     }
+    }
+   },
+   {
+    "id": "fox",
+    "code": "FU",
+    "name": "Fuchsmensch",
+    "design": "RACE: he is FOXFOLK, a mostly human fantasy people with only a few fox features. Fully human face with human nose and mouth, human skin, human hands and feet, human body.\nFox features, nothing else: two large upright fox ears on top of the head (no human ears), one thick bushy fox tail, slightly slanted amber eyes. Hair, ears and tail share one natural fox color, russet orange with cream-white tips; this replaces any hair color named above. If the outfit has a hat, cap or hood, the ears stick out through it.\nNO snout, no whiskers, no fur on face or body, no paws, no claws: he must read as a person, not as an animal and not as a costume.\nThe body without the ears is as tall as the attached character, the ears come on top. The tail hangs behind the body and never covers a hand.",
+    "frames": "He is FOXFOLK: the same two fox ears and the same bushy tail in EVERY frame, same size and color as in the reference, otherwise a fully human face and body. The tail stays behind the body, only sways a little with the motion and never covers a hand or touches the next cell.",
+    "reference": "fencer_m",
+    "designs": {
+     "fencer_m": {
+      "note": "Geprüft: keine Fehler gefunden. Nur der Schweif berührt hinten fast die linke Hand."
+     }
     }
    },
    {
@@ -2461,56 +2496,76 @@
     "code": "WO",
     "name": "Wolkenlinge",
     "stage": "design",
-    "design": "RACE: he is one of the CLOUDLINGS, a light-footed people from the high mountains.\nRace features: Fully human face, human skin, human hands and feet. Slim, light build, full white hair with pale sky-blue shadows shaped like a soft cumulus cloud, sky-blue eyes, two tiny white feathered wings on the upper back, not wider than the shoulders and clearly too small for real flight. These features win over the hair color and hair style named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nNO big angel wings, no halo, no separate floating clouds. He must read as a person of a fantasy people, not as an animal, a monster or a costume. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
+    "design": "RACE: he is one of the CLOUDLINGS, a people from the high mountains that is half person, half cloud.\nRace features: broad, soft, rounded build, light bronze skin. Part of the body is made of dense white cloud with pale sky-blue shadows: the hair and brows, his LEFT half of the face, his RIGHT fist and his RIGHT foot (bare, no shoe), each with a soft puffy edge. The same body parts are cloud in BOTH views, all other parts are normal: from behind the cloud fist and the cloud foot are on the RIGHT side of the image. Sky-blue eyes, two tiny cloud tufts like wings on the upper back. No feathered angel wings, no halo, no separate floating clouds. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+    "designs": {
+     "brawler_m": {
+      "note": "Gefunden: Wolkenfaust und Wolkenfuß fehlen hinten, dort ist auch der andere Arm erhoben. Die Flügel wirken wie Engelsflügel statt wie Wolken."
+     }
+    }
    },
    {
     "id": "harefolk",
     "code": "HA",
     "name": "Hasenohren-Volk",
     "stage": "design",
-    "design": "RACE: he is one of the HARE-EARED FOLK, a tall, elegant forest people.\nRace features: Fully human face, human skin, human hands and feet. Slender build with long legs, calm narrow face, two very long upright hare ears on top of the head (no human ears), ash-brown on the outside and cream inside, one ear tip slightly bent, straight ash-brown hair. These features win over the hair color and hair style named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nNO snout, no whiskers, no fur on face or body, no paws, no tail. He must read as a person of a fantasy people, not as an animal, a monster or a costume. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
+    "design": "RACE: he is one of the HARE FOLK, a tall forest people.\nRace features: tall, long-legged, a little bent forward, no longer young. Hare-like face with short ash-brown fur, small nose, split upper lip, grey whisker tufts and calm amber eyes, two very long hare ears, one ear tip bent, cream-colored fur on the throat, hands with short fur, long strong feet wrapped in cloth instead of boots. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
    },
    {
     "id": "deerfolk",
     "code": "HI",
     "name": "Hirschgeweihte",
     "stage": "design",
-    "design": "RACE: he is one of the ANTLERED FOLK, a quiet people close to nature.\nRace features: Fully human face, human skin, human hands and feet. Small elegant antlers with two or three points each, light bone color, not wider than the shoulders, slightly pointed leaf-shaped ears, chestnut-brown hair, light freckles on the cheeks like the spots of a fawn, gentle dark eyes. These features win over the hair color and hair style named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nNO snout, no fur on face or body, no hooves, no tail. He must read as a person of a fantasy people, not as an animal, a monster or a costume. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
+    "design": "RACE: he is one of the ANTLERED FOLK, an old, wise people close to nature.\nRace features: an OLD person with a stooped back, long gentle deer-like face with short fawn-colored fur and light spots, white chin beard, heavy eyelids over dark eyes, leaf-shaped ears hanging down, worn antlers with some moss on them, not wider than the shoulders, hands with short fur, small dark hooves instead of boots. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
    },
    {
     "id": "moonborn",
     "code": "MO",
     "name": "Mondgeborene",
     "stage": "design",
-    "design": "RACE: he is one of the MOONBORN, a graceful people of the night.\nRace features: Fully human face and body, pale silver-grey skin with a bluish shade, one small bright crescent mark in the middle of the forehead, light ice-blue eyes, long smooth hair in dark midnight blue with silver tips, slender build. These features win over the hair color and hair style named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nNO horns, no pointed elf ears, no wings, no vampire look. He must read as a person of a fantasy people, not as an animal, a monster or a costume. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
+    "design": "RACE: he is one of the MOONBORN, an ageless people of the night.\nRace features: tall, narrow, very calm, silver-grey skin with a bluish shade, long face with a flat nose, large ice-blue eyes without pupils, on the forehead one FILLED bright crescent, at least 6 pixels high, thick in the middle with two clear points, easy to recognize as a moon, long smooth hair in midnight blue with silver tips, long fingers. No vampire look. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+    "designs": {
+     "healer_m": {
+      "note": "Gefunden: Das Sichelmal ist zu dünn, um klein als Mond erkennbar zu sein. Hinten stehen neben dem Haar zwei lose graue Streifen (Ohr und Wange)."
+     }
+    }
    },
    {
     "id": "hornfolk",
     "code": "HO",
     "name": "Hornträger",
     "stage": "design",
-    "design": "RACE: he is one of the HORNED FOLK, a warm-hearted, robust mountain people.\nRace features: Fully human face, human skin, human hands and feet. Strong, broad build, warm copper-brown skin, two small horns that curve back from the forehead close to the head, dark brown with light bands, thick wavy black-brown hair, amber eyes. These features win over the hair color and hair style named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nNO demon look, no red skin, no tail, no hooves, no fangs. He must read as a person of a fantasy people, not as an animal, a monster or a costume. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
+    "design": "RACE: he is one of the HORNED FOLK, a robust mountain people.\nRace features: broad and heavy, middle-aged, thick neck, wide shoulders, big hands, short legs. Leathery copper-brown skin with darker, harder plates on brow, shoulders and forearms, broad jaw with a short beard, flat wide nose, warm amber eyes, two large ridged horns that curve back close to the head. No bull head, no demon look, no red skin, no tail. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
    },
    {
     "id": "crystalblood",
     "code": "KB",
     "name": "Kristallblütige",
     "stage": "design",
-    "design": "RACE: he is one of the CRYSTALBLOODS, a people with innate magic.\nRace features: Fully human face, human skin, human hands and feet. One small pointed turquoise crystal in the middle of the forehead, a few short turquoise crystals growing on top of both shoulders, visible through openings in the outfit, fine turquoise lines on the neck, light turquoise eyes, white-blond hair with turquoise strands. These features win over the hair color and hair style named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nNO stone skin, no golem look, no large spikes. He must read as a person of a fantasy people, not as an animal, a monster or a costume. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
+    "design": "RACE: he is one of the CRYSTALBLOODS, a people from deep caves with magic in the blood.\nRace features: stocky, compact build, slate-grey skin with fine turquoise lines, turquoise crystals grow instead of hair as brows, crest and short pointed beard and in small groups on both shoulders through openings in the outfit, light turquoise eyes without pupils, strong square hands. No golem, no large spikes. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
    },
    {
     "id": "blossomfolk",
     "code": "BL",
     "name": "Blütenvolk",
     "stage": "design",
-    "design": "RACE: he is one of the BLOSSOM FOLK, a cheerful people bound to plants.\nRace features: Fully human face, human skin, human hands and feet. Hair in fresh leaf green that turns into a few real leaves at the ends, one large sunny-yellow blossom above one ear and two or three small white blossoms in the hair, slightly pointed ears, light green eyes, a thin vine around the neck like a necklace. These features win over the hair color and hair style named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nNO bark skin, no green skin, no tree or plant monster look. He must read as a person of a fantasy people, not as an animal, a monster or a costume. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
+    "design": "RACE: he is one of the BLOSSOM FOLK, a people grown from plants.\nRace features: rounded, sturdy build, smooth light-green skin that turns bark-brown at hands and feet, a big open sunny-yellow blossom around the head like a mane, a few green leaves as brows and beard, round kind face, dark seed-like eyes, a thin vine around the neck. A cap or hood sits behind the blossom and never hides it. No tree monster look. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+    "designs": {
+     "trapper_m": {
+      "note": "Gefunden: Die linke Gürteltasche fehlt hinten. Die Mütze verdeckt fast alles, was die Rasse ausmacht."
+     }
+    }
    },
    {
     "id": "featherfolk",
     "code": "FO",
     "name": "Federohren",
     "stage": "design",
-    "design": "RACE: he is one of the FEATHER-EARED FOLK, a quick, curious people of travelers.\nRace features: Fully human face, human skin, human hands and feet. Light, agile build, instead of human ears a small fan of three pointed feathers on each side of the head, pointing back and up, in turquoise with orange tips, short spiky hair in turquoise that turns orange at the ends, bright yellow eyes. These features win over the hair color and hair style named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nNO beak, no wings, no feathers on body or arms, no bird feet. He must read as a person of a fantasy people, not as an animal, a monster or a costume. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
+    "design": "RACE: he is one of the FEATHERED FOLK, a quick, curious people of travelers.\nRace features: small wiry build with long arms, bird-like face with a short curved horn-colored beak, big bright yellow eyes, turquoise feathers with orange tips covering head and neck and standing up as a crest, a fan of three pointed feathers on EACH side of the head, visible in both views, feathers on the forearms, four-fingered hands, three-toed feet wrapped in cloth. No wings. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+    "designs": {
+     "spearman_m": {
+      "note": "Gefunden: Der Knoten der Schärpe sitzt vorne links und hinten rechts. Vorne ist nur ein Federohr zu sehen. Ohne die Federn wirkt er wie ein Mensch."
+     }
+    }
    }
   ],
   "templates": [
@@ -2702,6 +2757,32 @@
      }
     ],
     "code": "BS-M"
+   }
+  ],
+  "builds": [
+   {
+    "name": "Wie bei der Rasse beschrieben",
+    "en": ""
+   },
+   {
+    "name": "Alt und gebeugt",
+    "en": "AGE AND BUILD (wins over everything above): an OLD person, stooped back, wrinkles, bushy brows, grey or faded hair, calm careful stance."
+   },
+   {
+    "name": "Breit und schwer",
+    "en": "AGE AND BUILD (wins over everything above): middle-aged, broad and heavy, wide shoulders, thick neck and arms, big hands, short legs."
+   },
+   {
+    "name": "Rundlich",
+    "en": "AGE AND BUILD (wins over everything above): middle-aged, stout and round, big belly, short arms and legs, good-natured."
+   },
+   {
+    "name": "Groß und hager",
+    "en": "AGE AND BUILD (wins over everything above): adult, tall and gaunt, long arms and legs, narrow face, slightly bent forward."
+   },
+   {
+    "name": "Jung und schlank",
+    "en": "AGE AND BUILD (wins over everything above): a young adult, slim and agile."
    }
   ]
  }

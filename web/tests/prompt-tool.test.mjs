@@ -57,7 +57,7 @@ test("every reference in the library is deliverable or comes from an existing ea
       assert.ok(Array.isArray(step.refs), `${id}/${i} has no refs`);
       for (const ref of step.refs) {
         assert.ok(ref.en && (ref.file ? config.refs[ref.file] : ref.from || ref.optional), `${id}/${i}: ${ref.name}`);
-        if (ref.from) { const [o, n] = ref.from.split("/"); assert.ok(o === id && +n < i && owners[o][n], ref.from); }
+        if (ref.from) { const [o, n] = ref.from.split("/"); assert.ok(o === id ? +n < i : id === o.replace(/_m$/, "_f") && owners[o][n], ref.from); }
       }
     });
   }
@@ -76,6 +76,18 @@ test("every race offers every class, and every new design has a stand-alone alte
     assert.equal(alt.code, c.code + ".1B");
     assert.ok(alt.text.includes("{wish}") && alt.text.includes("#FF00FF") && / hand/.test(alt.text) && alt.text.includes("FIRST attached image"), c.id);
   }
+});
+
+test("race prompts: delivered design with errors gets a correction, notes fit the attached images", async () => {
+  const { lib } = await (await post({ action: "config", password: PW })).json();
+  for (const c of lib.characters.filter(c => c.race)) {
+    for (const s of c.steps) {
+      assert.equal(s.text.includes("{build}"), s.title === "Referenz" && c.gender === "m" || !!s.wish, s.code);
+      if (s.wish) assert.ok(!/human version|same people:/.test(s.text), s.code);
+    }
+  }
+  const fix = lib.characters.find(c => c.id === "lanternling_spirit_seer_m").steps.find(s => s.code.endsWith(".1C"));
+  if (fix) assert.match(fix.refs[0].file, /_design\.jpg$/);
 });
 
 test("paths outside the library are refused", async () => {

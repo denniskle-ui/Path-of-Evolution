@@ -70,10 +70,14 @@ def build_config() -> dict:
         return bool(src) and all(os.path.exists(os.path.join(ROOT, s)) for s in src)
 
     expand_races(lib)
+    for c in lib["characters"]:
+        for s in c.get("steps", [])[:1]:
+            if DESIGN in s["text"]:
+                s["text"] = s["text"].replace("Show him twice side by side", SAME_PERSON + "Show him twice side by side")
     add_alternatives(lib)
     for c in lib["characters"]:
         built = all(l in layers for l in c.get("check", {}).get("layers", []))
-        c["state"] = "built" if built else ("received" if has_sources(c) else "open")
+        c["state"] = "built" if built else ("received" if has_sources(c) else ("design" if c.get("race") and ("design_image" in c or exists(c["sources"][0])) else "open"))
     with_art = {}
     for it in items:
         t = it.get("weapon_type") or it.get("item_type")
@@ -99,6 +103,8 @@ ONE_IMAGE = "Using the attached character ONLY"
 FIRST_IMAGE = "Using the character in the FIRST attached image ONLY"  # when a second image may be attached
 HEADS = "About 3 heads tall"
 STYLE_START = HEADS + ", classic 16-bit pixel art"
+HUMAN_NOTE = "If a second image is attached, it shows the human version of this class"
+SHEETS = ("reference", "walk", "combat_front", "combat_back")
 SAME_BODY = [", pixel size, head-to-body proportions and body height,", ", same height as the attached character."]  # step 1
 
 
@@ -108,8 +114,15 @@ def insert_before(text: str, anchor: str, extra: str) -> str:
     return text.replace(anchor, extra + anchor)
 
 
+RACE_NOTE = "If a second image is attached, it shows another person of the same people"
+SAME_PERSON = ("BOTH VIEWS SHOW THE SAME PERSON IN THE SAME POSE: hair, head and clothes have the same shapes and colors from the front and from behind, both arms have the same pose. "
+               "Everything worn on one side of the body (bag, pouch, strap, knot, shoulder plate, blossom) stays on that side: if it is on the LEFT side of the image in the front view, it is on the RIGHT side of the image in the back view.\n")
+RACE_SOURCE = "assets/sprites/custom/source/ai_%s_%s_%s.jpg"  # race, class entry id, sheet
+
+
 def expand_races(lib: dict) -> None:
-    """Adds one figure per race and class to lib["characters"]; leaves id and name of the races for the page."""
+    """Adds the figures of every race and class to lib["characters"]; leaves id and name of the races for the page.
+    A delivered design (its reference image is in the repository) is attached automatically."""
     races = lib.pop("races", {})
     humans = {c["id"]: c for c in lib["characters"]}
     templates = races.get("templates", [])
@@ -117,40 +130,134 @@ def expand_races(lib: dict) -> None:
     templates = templates + [c for c in lib["characters"] if c["id"] not in known and c.get("steps") and DESIGN in c["steps"][0]["text"]]
     for race in races.get("list", []):
         for t in templates:
-            c = copy.deepcopy(t)
-            c["id"] = race["id"] + "_" + t["id"]
-            c["race"] = race["id"]
-            c["code"] = race["code"] + "-" + t["code"]
-            c["name"] = race["name"] + ", " + t["name"]
-            name = "ai_" + race["id"] + "_" + t["id"]
-            c["check"] = {"layers": [name]}
-            c["sources"] = ["assets/sprites/custom/source/" + name + "_" + s + ".jpg" for s in ("reference", "walk", "combat_front", "combat_back")]
-            c["note"] = "Rasse in Planung, noch nicht im Spiel. Die weibliche Figur folgt, wenn die männliche fertig ist."
-            trial = race.get("stage") == "design"
-            if trial:
-                c["steps"] = c["steps"][:1]
-                c["note"] = "Rasse zum Testen. Gefällt sie dir, schick den Entwurf, dann kommen Laufen, Kampf und die weibliche Figur dazu."
-            for i, s in enumerate(c["steps"]):
-                for ref in s["refs"]:
-                    if "from" in ref:
-                        ref["from"] = race["id"] + "_" + ref["from"]
-                        ref.pop("file", None)
-                if i == 0:
-                    s["text"] = s["text"].replace(DESIGN_END, DESIGN_END + race["design"] + "\n"
-                        + "If a second image is attached, it shows the human version of this class: take over its outfit and outfit colors, but give this character a different face.\n")
-                    human = {"name": "Mensch dieser Klasse", "en": "the human version of this class (outfit only)", "optional": True}
-                    path = next((p for p in reference_files(humans[t["id"]]) if os.path.exists(os.path.join(ROOT, p))), "")
-                    if path:
-                        human["file"] = path
-                    if path != s["refs"][0]["file"]:
-                        s["refs"].append(human)
-                        s["text"] = s["text"].replace(ONE_IMAGE, FIRST_IMAGE)
-                else:
-                    s["text"] = insert_before(s["text"], STYLE_START, race["frames"] + "\n")
-                if "body" in race:
-                    s["text"] = other_body(s["text"], race["body"], i == 0)
+            c = race_figure(race, t, humans[t["id"]])
             lib["characters"].append(c)
-    lib["races"] = [{"id": "", "name": "Mensch"}] + [{"id": r["id"], "name": r["name"]} for r in races.get("list", [])]
+            if race.get("stage") != "design":
+                lib["characters"].append(female_figure(c))
+    lib["races"] = [{"id": "", "name": "Mensch"}] + [{"id": r["id"], "name": r["name"] + (" (Idee)" if r.get("stage") == "design" else "")} for r in races.get("list", [])]
+    lib["builds"] = races.get("builds", [])
+
+
+def exists(path: str) -> bool:
+    return bool(path) and os.path.exists(os.path.join(ROOT, path))
+
+
+def race_figure(race: dict, template: dict, human: dict) -> dict:
+    c = copy.deepcopy(template)
+    c["id"] = race["id"] + "_" + template["id"]
+    c["race"] = race["id"]
+    c["code"] = race["code"] + "-" + template["code"]
+    c["name"] = race["name"] + ", " + template["name"]
+    c["check"] = {"layers": ["ai_" + c["id"]]}
+    c["sources"] = [RACE_SOURCE % (race["id"], template["id"], s) for s in SHEETS]
+    delivered = race.get("designs", {}).get(template["id"], {})
+    design_image = c["sources"][0].replace("_reference.jpg", "_design.jpg")
+    if race.get("stage") == "design":
+        c["steps"] = c["steps"][:1]
+        c["note"] = "Rasse als Idee gemerkt. Wählst du sie später aus, kommen Laufen, Kampf und die weibliche Figur dazu."
+    elif delivered.get("fix") and not exists(c["sources"][0]):
+        c["note"] = "Dein Entwurf liegt vor, hat aber Fehler. Mach mit dem Schritt „Korrektur“ weiter und nimm das Ergebnis als Referenz."
+    elif exists(c["sources"][0]):
+        c["note"] = "Dein Entwurf liegt vor und hängt schon an. Weiter geht es mit Schritt 2."
+    else:
+        c["note"] = "Noch nicht im Spiel. Beginne mit Schritt 1, die weibliche Figur folgt danach."
+    if delivered.get("note"):
+        c["note"] += " " + delivered["note"]
+    if exists(design_image):
+        c["design_image"] = design_image
+    race_image = RACE_SOURCE % (race["id"], race.get("reference", "-"), "reference")
+    for i, s in enumerate(c["steps"]):
+        for ref in s["refs"]:
+            if "from" in ref:
+                ref["from"] = race["id"] + "_" + ref["from"]
+                ref.pop("file", None)
+                source = c["sources"][int(ref["from"].split("/")[1])]
+                if exists(source):
+                    ref["file"] = source
+        if i == 0:
+            if race.get("reference", template["id"]) != template["id"]:
+                extra = RACE_NOTE + ": copy its race features, body shape, size and proportions exactly, but NOT its face, clothes, bag or accessories.\n"
+                s["refs"].append({"name": race["name"] + " als Vorbild", "en": "another person of the same people (race features only)", "optional": True})
+                if exists(race_image):
+                    s["refs"][-1]["file"] = race_image
+            else:
+                extra = HUMAN_NOTE + ": take over its outfit and outfit colors, but give this character a different face.\n"
+                path = next((p for p in reference_files(human) if exists(p)), "")
+                if path != s["refs"][0]["file"]:
+                    s["refs"].append({"name": "Mensch dieser Klasse", "en": "the human version of this class (outfit only)", "optional": True})
+                    if path:
+                        s["refs"][-1]["file"] = path
+            if len(s["refs"]) > 1:
+                s["text"] = s["text"].replace(ONE_IMAGE, FIRST_IMAGE)
+            s["text"] = s["text"].replace(DESIGN_END, DESIGN_END + race["design"] + "\n" + extra + "{build}").replace(DESIGN + "a young ", DESIGN + "an adult ")
+        else:
+            design = c["frames"] = delivered.get("frames", "")
+            s["text"] = insert_before(s["text"], STYLE_START, race["frames"] + "\n" + (design + "\n" if design else ""))
+        if "body" in race:
+            s["text"] = other_body(s["text"], race["body"], i == 0)
+    if delivered.get("fix") and exists(design_image):
+        for ref in [r for s in c["steps"] for r in s["refs"] if r.get("from") == c["id"] + "/0" and "file" not in r]:
+            ref["name"] = "korrigierter Entwurf (Schritt Korrektur)"
+        c["steps"].append(correction_step(c, delivered["fix"], design_image))
+    return c
+
+
+def correction_step(c: dict, fixes: list, image: str) -> dict:
+    """Repairs a delivered design instead of designing it again. Shown after step 1 like the alternative design."""
+    first = c["steps"][0]
+    style = first["text"][first["text"].index(", classic 16-bit pixel art") + 2:]
+    hand = next(l for l in first["text"].split("\n") if " hand is " in l or "hands are" in l)
+    return {
+        "title": "Korrektur", "number": "1C", "place": 0.3, "attach": "Dein Entwurf + Arons Referenz",
+        "text": "Redraw the character from the FIRST attached image as a CORRECTED version of the same design. Keep face, expression, clothes, colors, pixel style, both views and the plain background exactly, change ONLY the points in this list:\n"
+            + "\n".join(str(n) + ") " + f for n, f in enumerate(fixes, 1)) + "\n"
+            + "The SECOND attached image is only there to compare the body height and the pixel size, copy nothing else from it.\n"
+            + SAME_PERSON + hand + "\n"
+            + "Show him twice side by side: facing down-right and facing up-right (seen from behind).\n" + style[0].upper() + style[1:],
+        "refs": [{"name": "Dein Entwurf", "en": "the design to correct", "file": image}, dict(first["refs"][0])],
+        "after": "Nimm das Ergebnis ab Schritt 2 als Referenz aus Schritt 1 und schick es mir, dann hängt es hier von allein an.",
+    }
+
+
+def female_figure(male: dict) -> dict:
+    """The female figure of a race copies the finished male sheets pose by pose, so that she shares his grip points."""
+    f = {k: male[k] for k in ("race", "class")}
+    f.update({"gender": "f", "id": male["id"][:-1] + "f", "code": male["code"][:-1] + "W", "name": male["name"] + " (weiblich)"})
+    f["check"] = {"layers": ["ai_" + f["id"]]}
+    f["sources"] = [s.replace("ai_" + male["id"], "ai_" + f["id"]) for s in male["sources"]]
+    f["note"] = "Zeichnet die fertigen männlichen Bilder Pose für Pose nach. Schritt 1 braucht nur den männlichen Entwurf, die Schritte 2 bis 4 das jeweilige männliche Sheet."
+    rules = male["steps"][1]["text"]
+    hand = "The hands are EXACTLY as in the male image, the same fists with the same small gap. NO weapon, nothing in the hands or on the back."
+    style = rules[rules.index(next(l for l in rules.split("\n") if "classic 16-bit pixel art" in l)):]
+    style = re.sub(r"NO [^.]*nothing in the hands[^.]*\. ", "", style)
+    race_line = next(l for l in rules.split("\n") if l.startswith("He is ")).replace("He is", "She is", 1)
+    race_line = race_line.replace("as in the reference", "as in the attached images")
+    extra = [male["frames"].replace("his ", "her ").replace("when he ", "when she ").replace("on her RIGHT", "on her RIGHT")] if male.get("frames") else []
+    same = "Her race features, body size and proportions, outfit design and colors are the same as his. "
+
+    def male_ref(step, name, en):
+        ref = {"name": name, "en": en, "from": male["id"] + "/" + str(step)}
+        if exists(male["sources"][step]):
+            ref["file"] = male["sources"][step]
+        return ref
+
+    own = {"name": "weibliche Referenz aus Schritt 1", "en": "the female reference (her look)", "from": f["id"] + "/0"}
+    if exists(f["sources"][0]):
+        own["file"] = f["sources"][0]
+    f["steps"] = [{
+        "title": "1. Referenz", "attach": "Männlicher Entwurf",
+        "text": "Using the attached male character as exact reference for size, proportions, pose, race, outfit design, colors and pixel style, draw his FEMALE counterpart: an adult woman of the same people and the same class, with her own friendly, confident face, slightly softer features and a slightly longer hairstyle that stays BEHIND the shoulders.\n"
+            + same + "EXACTLY the same pose and foot position. " + hand + " Hands, sleeves and hair never overlap.\n"
+            + "Show her twice side by side: facing down-right and facing up-right (seen from behind), like the attached image.\n"
+            + "\n".join([race_line] + extra) + "\n" + style,
+        "refs": [male_ref(0, "Männlicher Entwurf (" + male["code"] + (".1C)" if male["steps"][-1].get("number") == "1C" else ".1)"), "the male character")]}]
+    for i, (title, name) in enumerate([("2. Laufen", "Lauf-Sheet"), ("3. Kampf von vorn", "Kampf-Sheet von vorn"), ("4. Kampf von hinten", "Kampf-Sheet von hinten")], 1):
+        f["steps"].append({
+            "title": title, "attach": "Männliches Sheet + weibliche Referenz",
+            "text": "Using the FIRST attached image (male sheet) as an exact POSE TEMPLATE and the SECOND attached image (female reference) for her look, redraw the WHOLE sheet with the female character: same grid, same number of rows and cells, and in every cell EXACTLY the same pose, arm and hand position, foot position and size as the male in that cell. Only face, hair and body shape change.\n"
+                + hand + " Hair never covers the hands or arms.\n" + "\n".join([race_line] + extra) + "\n" + style,
+            "refs": [male_ref(i, "Männliches " + name + " (" + male["code"] + "." + str(i + 1) + ")", "the male sheet (exact pose template)"), own]})
+    return f
 
 
 def other_body(text: str, body: dict, design: bool) -> str:
@@ -180,8 +287,7 @@ def add_alternatives(lib: dict) -> None:
         first = steps[0]
         head, rest = first["text"].split(DESIGN)
         look, rules = rest.split(DESIGN_END)
-        human_note = "If a second image is attached, it shows the human version"
-        rules = "\n".join(l for l in rules.split("\n") if not l.startswith(human_note))
+        rules = "\n".join(l for l in rules.split("\n") if not l.startswith((HUMAN_NOTE, RACE_NOTE)))
         steps.append({
             "title": "Anderes Design", "number": "1B", "place": 0.5, "wish": True,
             "attach": "Arons Referenz + dein bisheriger Entwurf",
@@ -192,7 +298,7 @@ def add_alternatives(lib: dict) -> None:
                 + "If a second image is attached, it shows my earlier design: do NOT copy it, the new one must look different at first glance.\n"
                 + "My wishes for the new design (they win over the first idea): {wish}\n"
                 + DESIGN_END.strip() + "\n" + rules,
-            "refs": [first["refs"][0], {"name": "bisheriger Entwurf", "en": "my earlier design (make the new one different)", "from": c["id"] + "/0", "optional": True}],
+            "refs": [first["refs"][0], {**({"file": c["design_image"]} if "design_image" in c else {"file": c["sources"][0]} if c.get("race") and exists(c["sources"][0]) else {}), "name": "bisheriger Entwurf", "en": "my earlier design (make the new one different)", "from": c["id"] + "/0", "optional": True}],
             "after": "Eigenständig, also am besten in einem neuen Chat." + (" Gefällt dir das Ergebnis, nimm es ab Schritt 2 als Referenz aus Schritt 1." if len(steps) > 1 else ""),
         })
 
@@ -223,8 +329,8 @@ def expand_layout(layout: dict, de: dict) -> list:
             name = de.get("areas." + area_id, area_id)
             files = e.get("check", {}).get("files", {}).get(area_id, [])
             sources = e.get("sources", {}).get(area_id, [])
-            exists = lambda paths: bool(paths) and all(os.path.exists(os.path.join(ROOT, f)) for f in paths)
-            state = "built" if exists(files) else ("received" if exists(sources) else "open")
+            all_exist = lambda paths: bool(paths) and all(exists(f) for f in paths)
+            state = "built" if all_exist(files) else ("received" if all_exist(sources) else "open")
             text = e["text"]
             for key, value in area.items():
                 if key == "code":
