@@ -337,6 +337,8 @@ func _generate(t: Dictionary, rng: RandomNumberGenerator) -> void:
 		_make_water(t.water, rng)
 	if t.has("heights"):
 		_make_heights(t.heights, rng)
+	if t.has("fringe"):
+		_make_fringe(t.fringe, rng)
 	if t.has("obstacles"):
 		_place_obstacles(t.obstacles, rng, t.get("spans", {}))
 	var gd: Dictionary = t.get("ground_deco", {})
@@ -639,6 +641,28 @@ func _make_shore(shore: Dictionary, rng: RandomNumberGenerator) -> void:
 		var key := _side_key(sides)
 		if not sides.is_empty() and shore.has(key):
 			ground[c] = pick(rng, shore[key])
+
+
+## Soft edges: a grass cell ("onto") next to soil ("from") at the same level gets a piece
+## with soil on those diamond sides. Path, water and bridges stay as they are.
+func _make_fringe(cfg: Dictionary, rng: RandomNumberGenerator) -> void:
+	var before := ground.duplicate()
+	var keys := cells.keys()
+	keys.sort()
+	for c in keys:
+		if path.has(c) or water.has(c) or bridges.has(c) or not cfg.onto.has(before.get(c, "")):
+			continue
+		var sides := []
+		for d in DIRS:
+			if cfg.from.has(before.get(c + d, "")) and level(c + d) == level(c):
+				sides.append(SIDE_NAMES[d])
+		if sides.is_empty() or rng.randf() >= float(cfg.get("chance", 1.0)):
+			continue
+		var key := _side_key(sides)
+		if not cfg.pieces.has(key):
+			key = sides[rng.randi() % sides.size()]
+		if cfg.pieces.has(key):
+			ground[c] = pick(rng, cfg.pieces[key])
 
 
 ## Scenery ring: every cell outside the map right behind a map cell (towards -x / -y), raised

@@ -779,9 +779,17 @@
     "title": "Übergänge (16)",
     "text": "Create 16 isometric TRANSITION ground blocks for {desc}: {transition}. All blocks the same cube shape and size (2:1 diamond top, short side walls), in a 4x4 grid. Row 1: the second ground covers one half of the top, cut along each of the 4 diamond edges. Row 2: outer corners (second ground only in one corner, 4 corners). Row 3: inner corners (first ground only in one corner). Row 4: the same for the second pair. Borders are soft and irregular, not straight lines.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
     "check": {
-     "files": {}
+     "files": {
+      "green_forest": [
+       "assets/terrain/green_forest_cliffs.png"
+      ]
+     }
     },
-    "sources": {}
+    "sources": {
+     "green_forest": [
+      "assets/terrain/source/green_forest_transitions.jpg"
+     ]
+    }
    },
    {
     "id": "steps",
@@ -841,7 +849,8 @@
     "check": {
      "files": {
       "green_forest": [
-       "assets/terrain/green_forest_deco.png"
+       "assets/terrain/green_forest_deco.png",
+       "assets/terrain/green_forest_deco_big.png"
       ],
       "stone_hills": [
        "assets/terrain/stone_hills_deco.png"
@@ -856,7 +865,8 @@
     },
     "sources": {
      "green_forest": [
-      "assets/terrain/source/green_forest_deco.jpg"
+      "assets/terrain/source/green_forest_deco.jpg",
+      "assets/terrain/source/green_forest_ground_deco.jpg"
      ],
      "stone_hills": [
       "assets/terrain/source/stone_hills_deco.jpg"
@@ -965,11 +975,16 @@
     "title": "Ruinen und Bauwerke (10)",
     "text": "Create 10 RUIN pieces for {desc}, in a 5x2 grid: intact pillar, broken pillar, low broken wall corner, wall piece along each diagonal, a stone arch, a statue, a small altar, a stone well, a fallen statue head. Old and weathered in the colours of the area. Each piece stands directly on the magenta background: NO ground tile, NO grass or earth block, NO base slab under it, only a few loose stones or a fern at its foot. Its footprint is one ground tile (wall pieces and the arch may span two tiles along a diagonal).\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No glow or halo around glowing parts (light as solid pixels only); thin details such as spider webs drawn thick and bold. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
     "check": {
-     "files": {}
+     "files": {
+      "green_forest": [
+       "assets/terrain/green_forest_deco_big.png"
+      ]
+     }
     },
     "sources": {
      "green_forest": [
-      "assets/terrain/source/green_forest_ruins.jpg"
+      "assets/terrain/source/green_forest_ruins.jpg",
+      "assets/terrain/source/green_forest_ruins_free.jpg"
      ]
     }
    },
