@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bild-Prompts</title>
-<meta name="claude:search" content="Sammlung der KI-Bild-Prompts für Pixel-Art-Figuren und Gegenstände eines Rollenspiels. Figuren sind nach Klassenzweig, Klasse und männlich/weiblich gefiltert, Gegenstände wie im Inventar nach Gruppe, Untergruppe und Typ. Jeder Prompt lässt sich kopieren, und ein Haken zeigt, ob die Bilder schon im Spiel eingebaut sind.">
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Sammlung der KI-Bild-Prompts für Pixel-Art-Figuren und Gegenstände eines Rollenspiels. Figuren sind nach Klassenzweig, Klasse und männlich/weiblich gefiltert, Gegenstände wie im Inventar nach Gruppe, Untergruppe und Typ. Jeder Prompt lässt sich kopieren, seine Referenzbilder lassen sich herunterladen, und ein Haken zeigt, ob die Bilder schon im Spiel eingebaut sind.">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f1ede4,#14161f);--panel:light-dark(#ffffff,#1e2230);--ink:light-dark(#1a1c24,#eceae4);--mute:light-dark(#5f6270,#9aa0b4);--acc:#e8a020;--ok:light-dark(#2e7d32,#6cc070);--got:light-dark(#9a6b00,#e0b040);--line:light-dark(#d8d2c4,#2e3446)}
@@ -29,24 +30,58 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-o
 .step{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
 .step h3{font-size:15px;margin:0;display:flex;justify-content:space-between;gap:8px;align-items:center}
 .attach{font-size:13px;color:var(--mute);margin:2px 0 6px}
+.refs{margin:0 0 8px}
 pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.45 ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:0;max-height:9.5em;overflow:auto}
 pre.open{max-height:none}
 .count{font-size:14px;color:var(--mute);margin:4px 0 0}
 .empty{color:var(--mute);padding:16px 0}
+.live{margin-top:8px;display:grid;gap:8px}
+.refs,.results{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.ref{width:132px;font-size:13px;line-height:1.3}
+.ref img,.ref .ph{display:block;width:100%;height:74px;object-fit:contain;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.ref .ph{display:grid;place-items:center;text-align:center;color:var(--mute);padding:6px}
+.ref.off img{opacity:.3}
+.ref button{width:100%;margin-top:4px;font-size:13px;padding:0 6px}
+.result{flex:1 1 320px;max-width:560px}
+.result img{display:block;width:100%;border:1px solid var(--line);border-radius:8px;background:repeating-conic-gradient(#8883 0 25%,#0000 0 50%) 0 0/16px 16px}
+.result .row{margin:6px 0 0}
+a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:15px}
+.go{background:var(--acc);border-color:var(--acc);color:#1a1300;font-weight:600}
+button:disabled{opacity:.55}
+.err{color:light-dark(#a3261c,#ff9a8c);margin:0;font-size:14px}
+textarea{width:100%;min-height:9.5em;font:13px/1.45 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical}
+input[type=password]{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;flex:1 1 200px}
+textarea:focus-visible,input:focus-visible,a.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>Bild-Prompts</h1>
-<p class="lead">Prompt wählen, kopieren, Bild erzeugen. <b style="color:var(--ok)">✓ eingebaut</b> heißt: Bilder sind im Spiel. <b style="color:var(--got)">Bild da</b> heißt: Bilder liegen vor, aber noch nicht eingebaut.</p>
+<p class="lead" id="lead">Referenzbilder herunterladen, Prompt kopieren und beides in Gemini einfügen. <b style="color:var(--ok)">✓ eingebaut</b> heißt: Bilder sind im Spiel. <b style="color:var(--got)">Bild da</b> heißt: Bilder liegen vor, aber noch nicht eingebaut.</p>
+<form class="card" id="login" hidden>
+<label for="pw">Passwort (das aus Vercel, <code>PROMPT_TOOL_PASSWORD</code>)</label>
+<div class="row"><input type="password" id="pw" autocomplete="current-password" required><button class="go">Öffnen</button></div>
+<p class="err" id="loginErr" role="alert"></p>
+</form>
+<div id="app" hidden>
+<div class="row" id="gen" hidden><span class="lbl">Bild</span>
+<select id="aspect" aria-label="Seitenverhältnis"><option>16:9</option><option>3:2</option><option>4:3</option><option>1:1</option><option>3:4</option><option>2:3</option><option>9:16</option><option>21:9</option></select>
+<select id="size" aria-label="Größe"><option value="2K">2K, etwa 5 US-Cent</option><option value="1K">1K, etwa 3,4 US-Cent</option></select>
+<button id="logout">Abmelden</button></div>
 <div class="tabs" role="tablist"><button id="tc" role="tab">Charaktere</button><button id="ti" role="tab">Items</button></div>
 <div id="filters"></div>
 <p class="count" id="count" aria-live="polite"></p>
 <div id="list"></div>
 </div>
+</div>
 <script>
-const CONFIG = /*CONFIG*/null;
-const L = CONFIG.lib, $ = id => document.getElementById(id);
+// Two builds of this page (tools/prompt_tool.py): with the prompts inside it can only copy them; without them
+// it is the web version, which loads them with the password and can send them to Gemini.
+let CONFIG = /*CONFIG*/null;
+const LIVE = !CONFIG;
+let L, branches;
+const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const STATE = { built: "✓ eingebaut", received: "Bild da, nicht eingebaut", open: "offen" };
 let st = { tab: "c", branch: "", cls: "", gender: "m", group: "", sub: "", type: "" };
@@ -55,24 +90,39 @@ try { st = { ...st, ...JSON.parse(localStorage.getItem("prompts:filter") || "{}"
 const cat = id => CONFIG.cats.find(c => c.id === id);
 const kids = p => CONFIG.cats.filter(c => c.parent === p);
 const typesUnder = id => { const k = kids(id); return k.length ? k.flatMap(c => typesUnder(c.id)) : [id]; };
-const branches = [...new Set(CONFIG.classes.map(c => c.branch))];
 
 function chips(label, opts, value, key, allLabel) {
   const all = allLabel ? [["", allLabel]] : [];
   return `<div class="row"><span class="lbl">${label}</span>` + [...all, ...opts].map(([v, n]) =>
     `<button data-k="${key}" data-v="${esc(v)}" class="${value === v ? "on" : ""}" aria-pressed="${value === v}">${esc(n)}</button>`).join("") + `</div>`;
 }
-function stepHtml(s, i) {
+// Copy page: the images to attach in Gemini, each with a download button.
+function attachHtml(s) {
+  const refs = s.refs || [];
+  if (!refs.length) return `<div class="attach">Hier ist kein Referenzbild nötig.</div>`;
+  return `<div class="attach">Diese Bilder in Gemini anhängen${refs.length > 1 ? ", in dieser Reihenfolge" : ""}:</div><div class="refs">` + refs.map(r => {
+    const name = CONFIG.refs[r.file];
+    return `<div class="ref">${name ? `<img loading="lazy" alt="${esc(r.name)}" src="refs/${esc(name)}">` : `<div class="ph">Dein Bild aus Schritt 1</div>`}
+      ${esc(r.name)}${name && canSave ? `<button data-save="${esc(name)}">Herunterladen</button>` : ""}</div>`;
+  }).join("") + `</div>` + (canSave ? "" : `<div class="attach">Zum Speichern lange auf ein Bild drücken.</div>`);
+}
+let canSave = null;
+
+function stepHtml(s, i, key) {
+  if (LIVE) return `<div class="step" data-step="${esc(key)}"><h3><span>${esc(s.title)}</span><button data-copy="${i}">Kopieren</button></h3>
+    <textarea data-prompt aria-label="Prompt ${esc(s.title)}" spellcheck="false">${esc(drafts[key] ?? s.text)}</textarea>
+    ${s.after ? `<p class="note">${esc(s.after)}</p>` : ""}<div class="live">${liveHtml(key)}</div></div>`;
   return `<div class="step"><h3><span>${esc(s.title)}</span><button data-copy="${i}">Kopieren</button></h3>
-    <div class="attach">Anhängen: ${esc(s.attach)}</div><pre tabindex="0" title="Tippen zum Aufklappen">${esc(s.text)}</pre>
+    ${attachHtml(s)}<pre tabindex="0" title="Tippen zum Aufklappen">${esc(s.text)}</pre>
     ${s.after ? `<p class="note">${esc(s.after)}</p>` : ""}</div>`;
 }
 let copyTexts = [];
-function card(title, state, note, steps, extra = "") {
+function card(title, state, note, steps, owner, extra = "") {
   const base = copyTexts.length;
   copyTexts.push(...steps.map(s => s.text));
+  steps.forEach((s, i) => stepsByKey[owner + "/" + i] = s);
   return `<div class="card"><h2>${esc(title)} <span class="state ${state}">${STATE[state]}</span>${extra}</h2>
-    ${note ? `<p class="note">${esc(note)}</p>` : ""}${steps.map((s, i) => stepHtml(s, base + i)).join("")}</div>`;
+    ${note ? `<p class="note">${esc(note)}</p>` : ""}${steps.map((s, i) => stepHtml(s, base + i, owner + "/" + i)).join("")}</div>`;
 }
 
 function render() {
@@ -96,9 +146,9 @@ function render() {
     else {
       const steps = c.steps || (all.find(o => o.id === c.same_as) || {}).steps || [];
       const extra = c.background ? ` <span class="state received">nur im Hintergrund</span>` : "";
-      out = card(c.name, c.state, c.note, steps, extra);
+      out = card(c.name, c.state, c.note, steps, c.steps ? c.id : c.same_as, extra);
     }
-    out += card("Design-Ideen (für neue Klassen)", "open", "Erzeugt 4 Entwürfe nebeneinander. Die Zeile mit 1) bis 4) an die Klasse anpassen.", [L.design]).replace(`<span class="state open">offen</span>`, "");
+    out += card("Design-Ideen (für neue Klassen)", "open", "Erzeugt 4 Entwürfe nebeneinander. Die Zeile mit 1) bis 4) an die Klasse anpassen.", [L.design], "design").replace(`<span class="state open">offen</span>`, "");
   } else {
     const groups = kids("");
     if (st.group && !groups.some(g => g.id === st.group)) st.group = "";
@@ -112,12 +162,13 @@ function render() {
     const want = st.type ? [st.type] : typesUnder(st.sub || st.group || "");
     const items = L.items.filter(e => !st.group || e.types.some(t => want.includes(t)));
     built = items.filter(e => e.state === "built").length; n = items.length;
-    out = items.map(e => card(e.title, e.state, [e.note, "Typen: " + e.types.map(t => (cat(t) || {}).name || t).join(", ")].filter(Boolean).join(" · "), e.steps)).join("")
+    out = items.map(e => card(e.title, e.state, [e.note, "Typen: " + e.types.map(t => (cat(t) || {}).name || t).join(", ")].filter(Boolean).join(" · "), e.steps, e.id)).join("")
       || `<p class="empty">Für diesen Filter gibt es noch keinen Prompt.</p>`;
   }
   $("filters").innerHTML = f;
   $("count").textContent = `${built} von ${n} ${st.tab === "c" ? "Figuren" : "Prompts"} eingebaut`;
   $("list").innerHTML = out;
+  if (LIVE) loadThumbs();
   try { localStorage.setItem("prompts:filter", JSON.stringify(st)); } catch (e) {}
 }
 document.addEventListener("click", async e => {
@@ -127,15 +178,206 @@ document.addEventListener("click", async e => {
   if (!b) return;
   if (b.id === "tc" || b.id === "ti") { st.tab = b.id === "tc" ? "c" : "i"; render(); return; }
   if (b.dataset.k) { st[b.dataset.k] = b.dataset.v; if (b.dataset.k === "group") { st.sub = ""; st.type = ""; } if (b.dataset.k === "sub") st.type = ""; render(); return; }
+  if (b.dataset.save) {
+    b.disabled = true;
+    try {
+      const data = await (await fetch("refs/" + b.dataset.save)).blob();
+      await canSave.save({ filename: b.dataset.save, data });
+      b.textContent = "Gespeichert ✓";
+    } catch (err) { b.textContent = "Nicht gespeichert"; }
+    b.disabled = false;
+    setTimeout(() => b.textContent = "Herunterladen", 2000);
+    return;
+  }
   if (b.dataset.copy) {
-    const t = copyTexts[+b.dataset.copy];
+    const box = b.closest(".step").querySelector("textarea");
+    const t = box ? box.value : copyTexts[+b.dataset.copy];
     try { await navigator.clipboard.writeText(t); b.textContent = "Kopiert ✓"; }
-    catch (err) { const r = document.createRange(); r.selectNodeContents(b.closest(".step").querySelector("pre")); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = "Markiert"; }
+    catch (err) { if (box) box.select(); else { const r = document.createRange(); r.selectNodeContents(b.closest(".step").querySelector("pre")); getSelection().removeAllRanges(); getSelection().addRange(r); } b.textContent = "Markiert"; }
     setTimeout(() => b.textContent = "Kopieren", 1500);
   }
 });
 document.addEventListener("change", e => { if (e.target.id === "cls") { st.cls = e.target.value; render(); } });
-render();
+function start(config) {
+  CONFIG = config;
+  L = CONFIG.lib;
+  branches = [...new Set(CONFIG.classes.map(c => c.branch))];
+  $("login").hidden = true;
+  $("app").hidden = false;
+  render();
+}
+
+// ---- Web version: password, reference images, Gemini ----
+const stepsByKey = {}, drafts = {}, extras = {}, off = {}, running = {}, errors = {}, thumbs = {};
+let results = [], password = "";
+try { password = localStorage.getItem("prompts:password") || ""; } catch (e) {}
+
+async function api(data) {
+  let res;
+  try {
+    res = await fetch("/api/prompt-tool", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...data, password }) });
+  } catch (e) { throw new Error("Keine Verbindung. Falls gerade ein Bild lief, kann es trotzdem berechnet worden sein."); }
+  if (res.ok) return res;
+  const info = await res.json().catch(() => ({}));
+  const err = new Error(info.error || (res.status === 413 ? "Die Referenzbilder sind zusammen zu groß." : `Fehler ${res.status}`));
+  err.code = info.code;
+  throw err;
+}
+
+// Generated images stay in this browser (IndexedDB) until deleted; without it they last until the page closes.
+const db = new Promise(done => {
+  try {
+    const r = indexedDB.open("prompt-tool", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("results", { keyPath: "id" });
+    r.onsuccess = () => done(r.result);
+    r.onerror = () => done(null);
+  } catch (e) { done(null); }
+});
+async function store(mode, fn) {
+  const d = await db;
+  if (!d) return null;
+  return new Promise(done => {
+    const t = d.transaction("results", mode), r = fn(t.objectStore("results"));
+    t.oncomplete = () => done(r.result);
+    t.onerror = t.onabort = () => done(null);
+  });
+}
+const urlOf = r => r.url || (r.url = URL.createObjectURL(r.blob));
+const resultsOf = key => results.filter(r => r.step === key).sort((a, b) => b.id - a.id);
+const chosen = key => { const all = resultsOf(key); return all.find(r => r.ref) || all[0]; };
+
+// What a step would send right now: generated image of an earlier step, repository image, own uploads.
+function refsOf(key) {
+  const list = (stepsByKey[key].refs || []).map((r, i) => {
+    const made = r.from && chosen(r.from);
+    return { id: "r" + i, name: r.name, label: r.en, blob: made && made.blob, url: made && urlOf(made), file: made ? "" : r.file || "", hint: made ? "dein neues Bild" : "" };
+  });
+  (extras[key] || []).forEach(x => list.push({ id: x.id, name: x.name, label: "additional reference", blob: x.blob, url: urlOf(x), own: true }));
+  return list.map(r => ({ ...r, off: !!off[key + r.id] }));
+}
+
+function liveHtml(key) {
+  const refs = refsOf(key), run = running[key];
+  const missing = refs.some(r => !r.off && !r.blob && !r.file);
+  const pics = refs.map(r => `<div class="ref${r.off ? " off" : ""}">${r.url || r.file
+      ? `<img alt="" ${r.url ? `src="${r.url}"` : `data-file="${esc(r.file)}"`}>` : `<div class="ph">Noch kein Bild. Erst den früheren Schritt erzeugen.</div>`}
+    ${esc(r.name)}${r.hint ? ` (${r.hint})` : ""}<button data-off="${r.id}">${r.own ? "Entfernen" : r.off ? "Mitschicken" : "Weglassen"}</button></div>`).join("");
+  const made = resultsOf(key), pick = chosen(key);
+  return `<div class="note">${refs.length ? "Diese Bilder gehen automatisch mit:" : "Hier ist kein Referenzbild nötig."}</div>
+    ${refs.length ? `<div class="refs">${pics}</div>` : ""}
+    <div class="row"><button class="go" data-go ${run || missing ? "disabled" : ""}>${run ? `Gemini zeichnet … <span data-since="${run}">0</span> s` : "Generieren"}</button>
+      <button data-add>Eigenes Bild dazu</button></div>
+    ${run ? `<p class="note">Bitte Seite offen lassen, sonst geht das bezahlte Bild verloren.</p>` : ""}
+    ${missing ? `<p class="note">Ein Referenzbild fehlt noch. Erzeuge zuerst den früheren Schritt, oder lass es weg und füge ein eigenes dazu.</p>` : ""}
+    ${errors[key] ? `<p class="err" role="alert">${esc(errors[key])}</p>` : ""}
+    ${made.length ? `<div class="results">${made.map(r => `<div class="result"><img alt="Erzeugtes Bild" src="${urlOf(r)}">
+      <div class="row"><a class="btn" href="${urlOf(r)}" download="${esc(fileName(r))}">Herunterladen</a>
+      <button data-ref="${r.id}" class="${r === pick ? "on" : ""}" aria-pressed="${r === pick}">${r === pick ? "✓ Referenz" : "Als Referenz"}</button>
+      <button data-del="${r.id}">Löschen</button></div></div>`).join("")}</div>` : ""}`;
+}
+const fileName = r => `${r.step.replace("/", "-schritt-")}-${r.id}.${({ "image/jpeg": "jpg", "image/webp": "webp" })[r.blob.type] || "png"}`;
+
+// Redraws references, buttons and results only, so a prompt being edited keeps its cursor.
+function drawLive() {
+  document.querySelectorAll("[data-step]").forEach(el => el.querySelector(".live").innerHTML = liveHtml(el.dataset.step));
+  loadThumbs();
+}
+function loadThumbs() {
+  document.querySelectorAll("img[data-file]").forEach(async img => {
+    const file = img.dataset.file;
+    img.removeAttribute("data-file");
+    thumbs[file] = thumbs[file] || api({ action: "ref", file }).then(r => r.blob()).then(b => URL.createObjectURL(b));
+    try { img.src = await thumbs[file]; } catch (e) { delete thumbs[file]; }
+  });
+}
+setInterval(() => document.querySelectorAll("[data-since]").forEach(el => el.textContent = Math.round((Date.now() - el.dataset.since) / 1000)), 1000);
+
+// Own images are sent as JPG, shrunk until all of them fit into one request (Vercel allows 4.5 MB).
+async function encode(blob, maxChars) {
+  const bmp = await createImageBitmap(blob);
+  let side = Math.min(1, 2752 / Math.max(bmp.width, bmp.height)), q = 0.92;
+  for (;;) {
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(bmp.width * side)); c.height = Math.max(1, Math.round(bmp.height * side));
+    const g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+    const data = c.toDataURL("image/jpeg", q).split(",")[1];
+    if (data.length <= maxChars) return data;
+    if (q > 0.8) q -= 0.06; else side *= 0.8;
+  }
+}
+
+async function generate(key, prompt) {
+  if (running[key]) return;
+  const refs = refsOf(key).filter(r => !r.off);
+  running[key] = Date.now();
+  delete errors[key];
+  drawLive();
+  let lock = null;
+  try { lock = await navigator.wakeLock.request("screen"); } catch (e) {}
+  try {
+    const own = refs.filter(r => r.blob).length;
+    const send = [];
+    for (const r of refs) send.push(r.blob ? { data: await encode(r.blob, 4.2e6 / own), mime: "image/jpeg", label: r.label } : { file: r.file, label: r.label });
+    const res = await api({ action: "generate", prompt, refs: send, aspect: $("aspect").value, size: $("size").value });
+    const r = { id: Date.now(), step: key, blob: await res.blob(), ref: false };
+    results.push(r);
+    if (await store("readwrite", s => s.put({ id: r.id, step: key, blob: r.blob, ref: false })) === null) errors[key] = "Das Bild konnte nicht im Browser gespeichert werden. Bitte gleich herunterladen.";
+  } catch (e) { errors[key] = e.message; }
+  delete running[key];
+  if (lock) lock.release().catch(() => {});
+  drawLive();
+}
+
+async function login() {
+  $("loginErr").textContent = "";
+  try {
+    const config = await (await api({ action: "config" })).json();
+    try { localStorage.setItem("prompts:password", password); } catch (e) {}
+    results = (await store("readonly", s => s.getAll())) || [];
+    $("gen").hidden = false;
+    $("lead").textContent = "Prompt wählen, bei Bedarf anpassen und auf „Generieren“ tippen. Die Referenzbilder gehen automatisch mit.";
+    start(config);
+  } catch (e) {
+    $("login").hidden = false;
+    $("loginErr").textContent = e.message;
+  }
+}
+
+if (LIVE) {
+  $("login").addEventListener("submit", e => { e.preventDefault(); password = $("pw").value; login(); });
+  $("logout").addEventListener("click", () => { try { localStorage.removeItem("prompts:password"); } catch (e) {} location.reload(); });
+  $("list").addEventListener("input", e => { if (e.target.matches("[data-prompt]")) drafts[e.target.closest("[data-step]").dataset.step] = e.target.value; });
+  $("list").addEventListener("click", async e => {
+    const b = e.target.closest("button"), box = e.target.closest("[data-step]");
+    if (!b || !box) return;
+    const key = box.dataset.step, d = b.dataset;
+    if ("go" in d) return generate(key, box.querySelector("textarea").value);
+    if ("add" in d) {
+      const f = document.createElement("input");
+      f.type = "file"; f.accept = "image/png,image/jpeg,image/webp"; f.multiple = true;
+      f.onchange = () => { [...f.files].forEach((file, i) => (extras[key] = extras[key] || []).push({ id: "x" + Date.now() + i, name: file.name, blob: file })); drawLive(); };
+      f.click();
+      return;
+    }
+    if (d.off) {
+      if (d.off[0] === "x") extras[key] = extras[key].filter(x => x.id !== d.off);
+      else off[key + d.off] = !off[key + d.off];
+    } else if (d.ref) {
+      for (const r of resultsOf(key)) { r.ref = r.id === +d.ref; await store("readwrite", s => s.put({ id: r.id, step: r.step, blob: r.blob, ref: r.ref })); }
+    } else if (d.del) {
+      if (!d.sure) { d.sure = "1"; b.textContent = "Wirklich löschen?"; return; }
+      results = results.filter(r => r.id !== +d.del);
+      await store("readwrite", s => s.delete(+d.del));
+    } else return;
+    drawLive();
+  });
+  addEventListener("beforeunload", e => { if (Object.keys(running).length) e.preventDefault(); });
+  if (password) login(); else $("login").hidden = false;
+} else {
+  start(CONFIG);
+  window.claude?.use?.("downloads").then(d => { if (d) { canSave = d; render(); } });
+}
 </script>
 </body>
 </html>

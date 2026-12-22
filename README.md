@@ -40,7 +40,7 @@ src/presentation/     Szenen und UI (spielt BattleLogs nur ab)
 src/meta/             GameState, Missionen, Weltkarte, Speichern
 assets/               Sprites, Tilesets, Fonts, Audio
 tests/                Headless-Tests für CI
-web/vercel.json       Header für das Web-Deployment
+web/                  Vercel-Konfiguration, abgeschaltete Gemini-Funktion des Prompt-Tools
 ```
 
 Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
@@ -73,6 +73,14 @@ base64 -w0 release.keystore   # Ausgabe kopieren
 ```
 Secrets anlegen: `ANDROID_KEYSTORE_BASE64` (die base64-Ausgabe), `ANDROID_KEYSTORE_ALIAS` (`pathofevolution`), `ANDROID_KEYSTORE_PASSWORD`.
 Den Keystore sicher aufbewahren und **nie** ins Repo legen. Geht er verloren, kann die App im Play Store nicht mehr aktualisiert werden.
+
+**3. Gemini für das Prompt-Tool (aus, optional)**
+In Gebrauch ist das Prompt-Tool zum Kopieren mit Referenzbildern zum Herunterladen (Claude-Artifact, gebaut mit `python3 tools/prompt_tool.py <ordner>`).
+Die Variante mit „Generieren“ ist fertig, wird aber nicht ausgeliefert. Zum Einschalten:
+1. In Vercel (*Settings → Environment Variables*, Production) `GEMINI_API_KEY` (Google AI Studio, kostenpflichtig) und `PROMPT_TOOL_PASSWORD` (mindestens 12 Zeichen) anlegen. Beides nie ins Repo.
+2. In GitHub die Repository-Variable `PROMPT_TOOL_GEMINI` auf `on` setzen und neu deployen. Die Seite liegt dann unter `/prompts/`.
+
+Tests ohne echten Gemini-Aufruf: `node --test web/tests/*.test.mjs`
 
 ## Godot-Version aktualisieren
 
