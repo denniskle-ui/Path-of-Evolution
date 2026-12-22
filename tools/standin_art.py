@@ -22,12 +22,9 @@ CUSTOM = os.path.join(ROOT, "assets", "sprites", "custom")
 WOOD = ("#4a2c1c", "#7a4c2c", "#a87444")
 DARKWOOD = ("#2c1c20", "#4a3038", "#6e4a50")
 IRON = ("#4a4a58", "#80869a", "#c0c8d8")
-RUST = ("#4a3430", "#86604c", "#b89478")
 STEEL = ("#5a6480", "#a0acc8", "#eef4ff")
 GOLD = ("#8a5018", "#d89830", "#ffe27a")
-SHADOW = ("#241a38", "#5a3f8a", "#a880e0")
 LEATHER = ("#3c2018", "#6e3c28", "#9a5c3c")
-GLASS = ("#5a8098", "#a8d0e0", "#f0fcff")
 
 # Figures: source layer files, HSV range of the clothes (as in data/sprite_layers) and the new colour.
 PLATE = ((0.5, 0.9), (0.0, 0.4), (0.3, 1.0))
@@ -62,109 +59,6 @@ def recolor(src, dst, group, to):
     img.save(dst)
 
 
-class Canvas:
-    """Weapons lie on the diagonal: position t along it (0 = butt bottom-left), offset o across."""
-
-    def __init__(self, n):
-        self.n = n
-        self.img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-        self.d = ImageDraw.Draw(self.img)
-
-    def at(self, t, o=0.0):
-        return (t + o / 2, self.n - 1 - t + o / 2)
-
-    def bar(self, t0, t1, ramp, wide=False):
-        for t in range(t0, t1 + 1):
-            x, y = t, self.n - 1 - t
-            self.put(x, y, ramp[1])
-            self.put(x + 1, y, ramp[0])
-            if wide:
-                self.put(x, y - 1, ramp[2])
-
-    def put(self, x, y, c):
-        if 0 <= x < self.n and 0 <= y < self.n:
-            self.d.point((x, y), c)
-
-    def blade(self, t0, t1, half, ramp):
-        """Leaf blade: light upper half, dark lower half."""
-        mid = t0 + (t1 - t0) * 0.35
-        self.d.polygon([self.at(t0), self.at(mid, -half), self.at(t1), self.at(mid, half)], fill=ramp[1], outline=ramp[0])
-        self.d.line([self.at(t0 + 1), self.at(t1)], fill=ramp[2])
-
-    def cross(self, t, half, ramp):
-        self.d.line([self.at(t, -half), self.at(t, half)], fill=ramp[1], width=1)
-        x, y = self.at(t, half)
-        self.put(round(x), round(y), ramp[0])
-        x, y = self.at(t, -half)
-        self.put(round(x), round(y), ramp[2])
-
-    def orb(self, t, r, ramp):
-        x, y = self.at(t)
-        self.d.ellipse([x - r, y - r, x + r, y + r], fill=ramp[1], outline=ramp[0])
-        self.put(round(x - r / 2), round(y - r / 2), ramp[2])
-
-
-def spear(n, shaft, head, size=6, wings=None):
-    c = Canvas(n)
-    c.bar(0, n - size - 1, shaft)
-    if wings:
-        c.cross(n - size - 3, 8, wings)
-        c.cross(n - size - 2, 5, wings)
-    c.cross(n - size - 1, 3, LEATHER)
-    c.blade(n - size - 1, n - 1, 5, head)
-    return c.img, (n // 3, n - 1 - n // 3)
-
-
-def staff(n, shaft, orb, ring=None):
-    c = Canvas(n)
-    c.bar(0, n - 6, shaft)
-    if ring:
-        c.cross(n - 8, 7, ring)
-        c.cross(n - 7, 5, ring)
-    c.orb(n - 5, 3, orb)
-    return c.img, (n * 2 // 5, n - 1 - n * 2 // 5)
-
-
-def rapier(blade, guard):
-    c = Canvas(24)
-    c.bar(0, 3, LEATHER)
-    for t in range(5, 24):
-        c.put(t, 23 - t, blade[2] if t % 5 else blade[1])
-        if t < 17:
-            c.put(t + 1, 23 - t, blade[0])
-    c.orb(5, 2.5, guard)
-    c.cross(5, 7, guard)
-    return c.img, (3, 20)
-
-
-def dagger(blade, guard):
-    c = Canvas(14)
-    c.bar(0, 3, LEATHER)
-    c.blade(4, 13, 4, blade)
-    c.cross(4, 5, guard)
-    return c.img, (2, 11)
-
-
-def mace(n, shaft, head):
-    c = Canvas(n)
-    c.bar(0, n - 6, shaft)
-    c.orb(n - 5, 4, head)
-    for t, o in ((n - 9, 0), (n - 1, 0), (n - 5, -9), (n - 5, 9)):
-        x, y = c.at(t, o)
-        c.put(round(x), round(y), head[2])
-    return c.img, (4, n - 5)
-
-
-def axe(n, shaft, blade, double=False):
-    c = Canvas(n)
-    top = n - 4
-    for side in (1, -1) if double else (1,):
-        c.d.polygon([c.at(top - 6, side), c.at(top - 9, side * 10), c.at(top + 1, side * 12), c.at(top + 1, side)], fill=blade[1], outline=blade[0])
-        c.d.line([c.at(top - 9, side * 10), c.at(top + 1, side * 12)], fill=blade[2])
-    c.bar(0, n - 3, shaft)
-    return c.img, (4, n - 5)
-
-
 def sling(band, pouch):
     img = Image.new("RGBA", (9, 14), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -192,57 +86,16 @@ def knuckles(ramp, claws=False):
     return img, (4, y0 + 5)
 
 
-def flask(glass, liquid, cork, round_body=True):
-    img = Image.new("RGBA", (9, 12), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    if round_body:
-        d.ellipse([0, 4, 8, 11], fill=liquid[1], outline=glass[0])
-        d.line([(2, 6), (6, 6)], fill=glass[1])
-        d.line([(2, 9), (6, 9)], fill=liquid[0])
-    else:
-        d.rectangle([2, 4, 6, 11], fill=liquid[1], outline=glass[0])
-        d.line([(3, 5), (5, 5)], fill=glass[1])
-    d.rectangle([3, 1, 5, 4], fill=glass[1], outline=glass[0])
-    d.line([(3, 0), (5, 0)], fill=cork[1])
-    d.point((3, 7), glass[2])
-    return img, (4, 6)
-
-
-GREEN = ("#1f6a3a", "#4fc06a", "#b0ffc0")
 ACID = ("#1f6a68", "#4ad0b0", "#c0fff0")
 VIOLET = ("#4a2470", "#a060d8", "#e8c0ff")
-RED = ("#6a1820", "#d04848", "#ffb0a0")
-HOLY = ("#b07820", "#ffe27a", "#ffffff")
 
 ITEMS = {
-    "old_spear": lambda: spear(32, WOOD, RUST),
-    "iron_spear": lambda: spear(34, WOOD, IRON, 8),
-    "winged_spear": lambda: spear(35, DARKWOOD, STEEL, 9, GOLD),
-    "long_pike": lambda: spear(42, DARKWOOD, STEEL, 8),
-    "old_staff": lambda: staff(29, WOOD, ("#4a3a30", "#9a8a70", "#d8c8a8")),
-    "silver_staff": lambda: staff(30, IRON, HOLY),
-    "sun_staff": lambda: staff(31, GOLD, HOLY, GOLD),
-    "old_rapier": lambda: rapier(RUST, RUST),
-    "steel_rapier": lambda: rapier(STEEL, IRON),
-    "duelist_rapier": lambda: rapier(STEEL, GOLD),
-    "rusty_dagger": lambda: dagger(RUST, RUST),
-    "steel_dagger": lambda: dagger(STEEL, IRON),
-    "shadow_dagger": lambda: dagger(SHADOW, DARKWOOD),
     "worn_knuckles": lambda: knuckles(LEATHER),
     "iron_knuckles": lambda: knuckles(IRON),
     "tiger_claws": lambda: knuckles(GOLD, True),
-    "old_mace": lambda: mace(20, WOOD, RUST),
-    "iron_mace": lambda: mace(21, WOOD, IRON),
-    "guardian_mace": lambda: mace(22, DARKWOOD, GOLD),
-    "wood_axe": lambda: axe(22, WOOD, RUST),
-    "battle_axe": lambda: axe(24, WOOD, IRON),
-    "berserker_axe": lambda: axe(26, DARKWOOD, STEEL, True),
     "old_sling": lambda: sling(WOOD, LEATHER),
     "hunter_sling": lambda: sling(DARKWOOD, IRON),
     "viper_sling": lambda: sling(ACID, VIOLET),
-    "glass_vial": lambda: flask(GLASS, GREEN, WOOD, False),
-    "acid_bottle": lambda: flask(GLASS, ACID, WOOD),
-    "brass_flask": lambda: flask(GOLD, VIOLET, WOOD),
 }
 
 

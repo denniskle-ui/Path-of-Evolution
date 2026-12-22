@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bild-Prompts</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="Sammlung der KI-Bild-Prompts für Pixel-Art-Figuren und Gegenstände eines Rollenspiels. Figuren sind nach Klassenzweig, Klasse und männlich/weiblich gefiltert, Gegenstände wie im Inventar nach Gruppe, Untergruppe und Typ. Jeder Prompt lässt sich kopieren, seine Referenzbilder lassen sich herunterladen, und ein Haken zeigt, ob die Bilder schon im Spiel eingebaut sind.">
+<meta name="claude:search" content="Sammlung der KI-Bild-Prompts für Pixel-Art-Figuren und Gegenstände eines Rollenspiels. Figuren stehen als Übersicht aller Klassen einer Rasse oder aller Rassen einer Klasse mit Bildfortschritt, Gegenstände wie im Inventar nach Gruppe, Untergruppe und Typ. Jeder Prompt lässt sich kopieren, seine Referenzbilder lassen sich herunterladen, und ein Haken zeigt, ob die Bilder schon im Spiel eingebaut sind.">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f1ede4,#14161f);--panel:light-dark(#ffffff,#1e2230);--ink:light-dark(#1a1c24,#eceae4);--mute:light-dark(#5f6270,#9aa0b4);--acc:#e8a020;--ok:light-dark(#2e7d32,#6cc070);--got:light-dark(#9a6b00,#e0b040);--line:light-dark(#d8d2c4,#2e3446)}
@@ -21,7 +21,7 @@ h1{font:700 32px/1.05 "Pixelify Sans",Inter,sans-serif;margin:0}
 button,select{font:inherit;font-size:15px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
 button.on{background:var(--acc);border-color:var(--acc);color:#1a1300;font-weight:600}
 button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.tabs button{font:700 18px "Pixelify Sans",Inter,sans-serif;flex:1}
+.tabs button{font:700 17px "Pixelify Sans",Inter,sans-serif;flex:1 1 auto;padding:0 6px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
 .card h2{font:700 20px/1.2 "Pixelify Sans",Inter,sans-serif;margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .code{font:700 13px ui-monospace,monospace;padding:2px 8px;border-radius:6px;background:var(--acc);color:#1a1c24;margin-right:6px;user-select:all}
@@ -35,6 +35,15 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-o
 pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.45 ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:0;max-height:9.5em;overflow:auto}
 pre.open{max-height:none}
 .count{font-size:14px;color:var(--mute);margin:4px 0 0}
+.group{font:700 20px/1.2 "Pixelify Sans",Inter,sans-serif;margin:18px 0 8px}.group span{color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.tile{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;padding:8px;text-align:left;align-content:start}
+.tile .pic{grid-column:1/-1;height:96px;border-radius:6px;background:var(--bg);overflow:hidden}
+.tile img{width:100%;height:96px;object-fit:contain}
+.tname{grid-column:1/-1;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.prog b{font-size:16px}.prog{font-size:12px;color:var(--mute);white-space:nowrap}.prog.built{color:var(--ok)}.prog.received,.prog.design{color:var(--got)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.row select{max-width:100%}.pair select{flex:1 1 150px}
 .empty{color:var(--mute);padding:16px 0}
 .live{margin-top:8px;display:grid;gap:8px}
 .refs,.results{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
@@ -82,11 +91,11 @@ textarea:focus-visible,input:focus-visible,a.btn:focus-visible{outline:3px solid
 // it is the web version, which loads them with the password and can send them to Gemini.
 let CONFIG = /*CONFIG*/null;
 const LIVE = !CONFIG;
-let L, branches;
+let L;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const STATE = { built: "✓ eingebaut", received: "Bild da, nicht eingebaut", design: "Entwurf da", open: "offen" };
-let st = { tab: "c", branch: "", cls: "", gender: "m", race: "", group: "", sub: "", type: "", kind: "", area: "" };
+let st = { tab: "c", view: "race", open: false, cls: "", gender: "m", race: "", group: "", sub: "", type: "", kind: "", area: "" };
 try { st = { ...st, ...JSON.parse(localStorage.getItem("prompts:filter") || "{}") }; } catch (e) {}
 
 const cat = id => CONFIG.cats.find(c => c.id === id);
@@ -131,31 +140,54 @@ function card(code, title, state, note, steps, owner, extra = "") {
     ${note ? `<p class="note">${esc(note)}</p>` : ""}${steps.map((s, i) => [s.place ?? i, stepHtml(s, base + i, owner + "/" + i, code)]).sort((a, b) => a[0] - b[0]).map(x => x[1]).join("")}</div>`;
 }
 
+// ---- Characters: overview (race or class fixed, the other one as tiles) and the page of one figure ----
+const raceName = r => r.name + (r.idea ? " (Idee)" : "");
+const figureOf = (race, cls, gender) => L.characters.find(c => (c.race || "") === race && c.class === cls && c.gender === gender);
+const selectHtml = (id, label, opts, value) => `<select id="${id}" aria-label="${label}">${opts.map(([v, n]) =>
+  `<option value="${esc(v)}"${v === value ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
+const classSelect = () => selectHtml("cls", "Klasse", CONFIG.classes.map(c => [c.id, c.name]), st.cls);
+const raceSelect = () => selectHtml("race", "Rasse", [...L.races].sort((a, b) => !!a.idea - !!b.idea).map(r => [r.id, raceName(r)]), st.race);
+// "2 von 4": sheets that are in the repository
+const progress = (c, sign, word) => `<span class="prog ${c ? c.state : "none"}"><b aria-hidden="true">${sign}</b> <span class="sr">${word}: </span>${
+  !c ? "später" : c.state === "built" ? "✓ fertig" : `${c.have} von ${(c.sources || []).length || 4}`}</span>`;
+function tile(race, cls, name) {
+  const m = figureOf(race, cls, "m"), w = figureOf(race, cls, "f");
+  const pic = [m, w].flatMap(c => c ? [c.design_image, (c.sources || [])[0]] : []).find(p => p && CONFIG.refs[p]);
+  return `<button class="tile" data-race="${esc(race)}" data-cls="${esc(cls)}">
+    ${pic ? `<span class="pic"><img alt="" loading="lazy" ${LIVE ? `data-file="${esc(pic)}"` : `src="refs/${esc(CONFIG.refs[pic])}"`}></span>` : ""}
+    <span class="tname">${esc(name)}</span>${progress(m, "♂", "männlich")}${progress(w, "♀", "weiblich")}</button>`;
+}
+function figureOverview() {
+  const byClass = st.view === "class";
+  let f = chips("Ansicht", [["race", "Nach Rasse"], ["class", "Nach Klasse"]], byClass ? "class" : "race", "view");
+  if (byClass) f += `<div class="row"><span class="lbl">Klasse</span>${classSelect()}</div>`;
+  else f += `<div class="row"><span class="lbl">Rasse</span>${raceSelect()}</div>`;
+  const entries = byClass ? L.races.map(r => [r.id, st.cls, raceName(r)]) : CONFIG.classes.map(c => [st.race, c.id, c.name]);
+  const figures = entries.flatMap(([r, c]) => ["m", "f"].map(g => figureOf(r, c, g)).filter(Boolean));
+  const started = ([r, c]) => ["m", "f"].some(g => { const x = figureOf(r, c, g); return x && x.state !== "open"; });
+  const group = (title, list) => list.length ? `<h2 class="group">${title} <span>${list.length}</span></h2><div class="tiles">${list.map(e => tile(...e)).join("")}</div>` : "";
+  const out = group("Bilder vorhanden", entries.filter(started)) + group("Noch keine Bilder", entries.filter(e => !started(e)))
+    + card(L.design.code, "Design-Ideen (für neue Klassen)", "open", "Erzeugt 4 Entwürfe nebeneinander. Die Zeile mit 1) bis 4) an die Klasse anpassen.", [L.design], "design").replace(`<span class="state open">offen</span>`, "");
+  return [f, out, figures.filter(c => c.state === "built").length, figures.length];
+}
+function figurePage() {
+  const f = `<div class="row"><button data-back>← Übersicht</button></div>
+    <div class="row pair">${raceSelect()}${classSelect()}</div>` + chips("Figur", [["m", "Männlich"], ["f", "Weiblich"]], st.gender, "gender");
+  const c = figureOf(st.race, st.cls, st.gender);
+  if (!c) return [f, `<p class="empty">${st.gender === "f" ? (st.race ? "Die weibliche Figur kommt dazu, sobald der männliche Entwurf dieser Rasse feststeht." : "Die weibliche Figur folgt, wenn die männliche fertig ist.") : "Für diese Klasse gibt es noch keinen Prompt."}</p>`, 0, 0];
+  const steps = c.steps || (L.characters.find(o => o.id === c.same_as) || {}).steps || [];
+  const extra = c.background ? ` <span class="state received">nur im Hintergrund</span>` : "";
+  return [f, card(c.code, c.name, c.state, c.note, steps, c.steps ? c.id : c.same_as, extra), 0, 0];
+}
+
 function render() {
   copyTexts = []; templates = [];
   for (const t of ["c", "i", "l"]) { $("t" + t).className = st.tab === t ? "on" : ""; $("t" + t).setAttribute("aria-selected", st.tab === t); }
   let f = "", out = "", n = 0, built = 0;
   if (st.tab === "c") {
-    if (!branches.includes(st.branch)) st.branch = branches[0];
-    const clsList = CONFIG.classes.filter(c => c.branch === st.branch);
-    if (!clsList.some(c => c.id === st.cls)) st.cls = clsList[0].id;
-    const bname = b => (CONFIG.classes.find(c => c.id === b) || {}).name || b;
-    f += chips("Zweig", branches.map(b => [b, bname(b)]), st.branch, "branch");
-    f += `<div class="row"><span class="lbl">Klasse</span><select id="cls" aria-label="Klasse">${clsList.map(c =>
-      `<option value="${c.id}"${c.id === st.cls ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>`;
     if (!L.races.some(r => r.id === st.race)) st.race = "";
-    f = chips("Rasse", L.races.map(r => [r.id, r.name]), st.race, "race") + f;
-    f += chips("Figur", [["m", "Männlich"], ["f", "Weiblich"]], st.gender, "gender");
-    const all = L.characters.filter(c => (c.race || "") === st.race);
-    built = all.filter(c => c.state === "built").length; n = all.length;
-    const c = all.find(c => c.class === st.cls && c.gender === st.gender);
-    if (!c) out = `<p class="empty">${st.gender === "f" ? (st.race ? "Die weibliche Figur kommt dazu, sobald der männliche Entwurf dieser Rasse feststeht." : "Die weibliche Figur folgt, wenn die männliche fertig ist.") : "Für diese Klasse gibt es noch keinen Prompt."}</p>`;
-    else {
-      const steps = c.steps || (all.find(o => o.id === c.same_as) || {}).steps || [];
-      const extra = c.background ? ` <span class="state received">nur im Hintergrund</span>` : "";
-      out = card(c.code, c.name, c.state, c.note, steps, c.steps ? c.id : c.same_as, extra);
-    }
-    out += card(L.design.code, "Design-Ideen (für neue Klassen)", "open", "Erzeugt 4 Entwürfe nebeneinander. Die Zeile mit 1) bis 4) an die Klasse anpassen.", [L.design], "design").replace(`<span class="state open">offen</span>`, "");
+    if (!CONFIG.classes.some(c => c.id === st.cls)) st.cls = CONFIG.classes[0].id;
+    [f, out, built, n] = st.open ? figurePage() : figureOverview();
   } else if (st.tab === "l") {
     const LO = L.layout || { kinds: {}, areas: {} }, all = L.layout_items || [];
     const areaIds = Object.keys(LO.areas);
@@ -184,6 +216,7 @@ function render() {
       || `<p class="empty">Für diesen Filter gibt es noch keinen Prompt.</p>`;
   }
   $("filters").innerHTML = f;
+  $("count").hidden = st.tab === "c" && st.open;
   $("count").textContent = `${built} von ${n} ${st.tab === "c" ? "Figuren" : "Prompts"} eingebaut`;
   $("list").innerHTML = out;
   if (LIVE) loadThumbs();
@@ -195,6 +228,8 @@ document.addEventListener("click", async e => {
   if (pre) { pre.classList.toggle("open"); return; }
   if (!b) return;
   if (b.id === "tc" || b.id === "ti" || b.id === "tl") { st.tab = b.id.slice(1); render(); return; }
+  if (b.classList.contains("tile")) { st.race = b.dataset.race; st.cls = b.dataset.cls; st.gender = "m"; st.open = true; render(); scrollTo(0, 0); return; }
+  if ("back" in b.dataset) { st.open = false; render(); return; }
   if (b.dataset.k) { st[b.dataset.k] = b.dataset.v; if (b.dataset.k === "group") { st.sub = ""; st.type = ""; } if (b.dataset.k === "sub") st.type = ""; render(); return; }
   if (b.dataset.save) {
     b.disabled = true;
@@ -222,11 +257,10 @@ document.addEventListener("input", e => {
   copyTexts[i] = fill(templates[i], value("[data-wish]"), value("[data-build]"));
   step.querySelector("pre").textContent = copyTexts[i];
 });
-document.addEventListener("change", e => { if (e.target.id === "cls") { st.cls = e.target.value; render(); } });
+document.addEventListener("change", e => { if (["cls", "race"].includes(e.target.id)) { st[e.target.id] = e.target.value; render(); } });
 function start(config) {
   CONFIG = config;
   L = CONFIG.lib;
-  branches = [...new Set(CONFIG.classes.map(c => c.branch))];
   $("login").hidden = true;
   $("app").hidden = false;
   render();

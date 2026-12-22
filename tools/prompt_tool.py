@@ -28,7 +28,8 @@ obstacles) that is filled in for every area; state per area from check.files / s
 "races": every race gets the figure prompts of all classes, built here from the human ones plus the race
 texts (expand_races). Every step 1 that designs a new figure also gets a stand-alone prompt for an
 alternative design (add_alternatives, code "<code>.1B"); {wish} in it is filled in on the page.
-Characters: main branch (class "branch", default its own id) > class, plus a male / female switch.
+Characters: overview of all classes of one race or all races of one class, each tile shows how many sheets
+are there; a tile opens the prompts of that figure with a male / female switch.
 """
 import copy
 import json
@@ -82,6 +83,7 @@ def build_config() -> dict:
         if c.get("race") and not has_sources(c):
             built = False  # already in the game with stand-in frames, but a sheet is still missing
         c["state"] = "built" if built else ("received" if has_sources(c) else ("design" if c.get("race") and ("design_image" in c or exists(c["sources"][0])) else "open"))
+        c["have"] = sum(exists(p) for p in c.get("sources", []))  # delivered sheets, for the overview
     with_art = {}
     for it in items:
         t = it.get("weapon_type") or it.get("item_type")
@@ -159,7 +161,7 @@ def expand_races(lib: dict) -> None:
             lib["characters"].append(c)
             if race.get("stage") != "design":
                 lib["characters"].append(female_figure(c))
-    lib["races"] = [{"id": "", "name": "Mensch"}] + [{"id": r["id"], "name": r["name"] + (" (Idee)" if r.get("stage") == "design" else "")} for r in races.get("list", [])]
+    lib["races"] = [{"id": "", "name": "Mensch"}] + [{"id": r["id"], "name": r["name"], "idea": r.get("stage") == "design"} for r in races.get("list", [])]
     lib["builds"] = races.get("builds", [])
 
 
