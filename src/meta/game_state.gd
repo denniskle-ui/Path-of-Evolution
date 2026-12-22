@@ -309,6 +309,10 @@ func _apply_results(battle_log: BattleLog, rng: RandomNumberGenerator) -> Array:
 					messages.append(Loc.msg("msg.loot", {"item": Loc.name_of("items", drop.item)}))
 				else:
 					messages.append(Loc.msg("msg.inventory_full", {"item": Loc.name_of("items", drop.item)}))
+	for s in battle_log.stolen:
+		var item_id := _pick_loot(DataRegistry.get_entry("monsters", s.monster_id).get("loot", []), rng)
+		if item_id != "" and add_item(item_id, 1, false) > 0:
+			messages.append(Loc.msg("msg.stolen", {"item": Loc.name_of("items", item_id)}))
 	if xp > 0:
 		messages.append(Loc.msg("msg.xp", {"xp": xp, "class_xp": class_xp}))
 	for c in roster:
@@ -322,6 +326,19 @@ func _apply_results(battle_log: BattleLog, rng: RandomNumberGenerator) -> Array:
 			messages.append(Loc.msg("msg.class_level_up", {"name": c.display_name, "class": Loc.name_of("classes", c.active_class_id), "level": c.class_level()}))
 		messages.append_array(LearningSystem.apply_usage(c, battle_log.usage.get(c.id, {})))
 	return messages
+
+
+## One item from a loot table, weighted by drop chance (a theft always yields something).
+func _pick_loot(loot: Array, rng: RandomNumberGenerator) -> String:
+	var total := 0.0
+	for drop in loot:
+		total += float(drop.get("chance", 0))
+	var roll := rng.randf() * total
+	for drop in loot:
+		roll -= float(drop.get("chance", 0))
+		if roll <= 0.0:
+			return drop.item
+	return ""
 
 
 # --- Save / load -----------------------------------------------------------------

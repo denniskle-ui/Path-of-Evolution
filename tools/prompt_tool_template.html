@@ -103,7 +103,7 @@ function attachHtml(s) {
   if (!refs.length) return `<div class="attach">Hier ist kein Referenzbild nötig.</div>`;
   return `<div class="attach">Diese Bilder in Gemini anhängen${refs.length > 1 ? ", in dieser Reihenfolge" : ""}:</div><div class="refs">` + refs.map(r => {
     const name = CONFIG.refs[r.file];
-    return `<div class="ref">${name ? `<img loading="lazy" alt="${esc(r.name)}" src="refs/${esc(name)}">` : `<div class="ph">Dein Bild aus Schritt 1</div>`}
+    return `<div class="ref">${name ? `<img loading="lazy" alt="${esc(r.name)}" src="refs/${esc(name)}">` : `<div class="ph">Dein Bild: ${esc(r.name)}</div>`}
       ${esc(r.name)}${name && canSave ? `<button data-save="${esc(name)}">Herunterladen</button>` : ""}</div>`;
   }).join("") + `</div>` + (canSave ? "" : `<div class="attach">Zum Speichern lange auf ein Bild drücken.</div>`);
 }

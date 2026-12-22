@@ -56,7 +56,23 @@ Klassen-Skills stehen in `skills/stage1_class.json`; `teaches` wirkt bei Waffen 
 
 Projektile (`effects/`) mit `per_tile: true` fliegen auf jedes Feld der Fläche (Pfeilregen).
 
-Flächen: `single`, `square_3x3`, `plus`. Bedingungen und Zielwahl der Slots stehen in `src/core/combat/battle_rules.gd`.
+Unterstützung und Sonderfälle (`skills/stage1_class2.json`):
+
+| Feld | Wirkung |
+|---|---|
+| `targets: "allies"` / `"self"` | Ziel sind Verbündete (inkl. sich selbst) bzw. nur der Anwender statt Gegner. Bedingungen und Zielwahl der Slots gelten dann für sie |
+| `heal: true` | heilt um Skill-% × Stat statt Schaden; nur, wenn das Ziel verletzt ist |
+| `reach: true` | Stangenwaffe: Nahkampf über mehrere Felder. Reichweite = die größere von Skill und Waffe (`items` → `attack.range`, Speer `[1, 2]`, Pike `[1, 3]`) |
+| `area: "line"` | trifft alle Felder in gerader Linie bis zur Reichweite, Ziel muss in derselben Reihe oder Spalte stehen |
+| `crit_bonus: 0.25` | zusätzliche Krit-Chance |
+| `steal: 0.35` | Chance pro Treffer, einem Monster ein Item seiner Beute-Tabelle zu stehlen (einmal pro Monster) |
+| `status.counter: 1.0` | Riposte: schlägt nach jedem körperlichen Angriff in Reichweite mit 100 % zurück |
+| `status.per_level` | Zuwachs von `counter` bzw. `pct` pro Skillstufe |
+
+Klassen-Felder: `figure` = Figur (`sprite_layers`) für alle ohne eigenes `alt_sprites`-Bild dieser Klasse;
+`unarmed: true` = kämpft auch ohne Waffe voll (Faustkämpfer). Platzhalter-Figuren und -Waffen erzeugt `tools/standin_art.py`.
+
+Flächen: `single`, `square_3x3`, `plus`, `line`. Bedingungen und Zielwahl der Slots stehen in `src/core/combat/battle_rules.gd`.
 
 Die Einträge sind Platzhalter für Stufe 1, Werte sind nicht balanciert.
 `tests/run_tests.gd` prüft, dass alle Verweise (Fusionen, `teaches`, Beute, Gegnergruppen, Start-Slots) auf existierende IDs zeigen.

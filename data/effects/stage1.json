@@ -25,5 +25,13 @@
 	{ "id": "ice_burst", "kind": "burst", "color": "#60b8f0", "color2": "#e8fbff", "particles": 12, "radius": 10, "duration": 0.45 },
 	{ "id": "wind_burst", "kind": "burst", "color": "#70c090", "color2": "#e0ffe8", "particles": 16, "radius": 13, "duration": 0.45 },
 	{ "id": "steel_ring", "kind": "burst", "color": "#a0b8e0", "color2": "#ffffff", "particles": 16, "radius": 17, "duration": 0.35 },
-	{ "id": "dust_puff", "kind": "burst", "color": "#8a6a48", "color2": "#e0c8a0", "particles": 9, "radius": 9, "duration": 0.35 }
+	{ "id": "dust_puff", "kind": "burst", "color": "#8a6a48", "color2": "#e0c8a0", "particles": 9, "radius": 9, "duration": 0.35 },
+	{ "id": "light_ball", "kind": "projectile", "shape": "orb", "color": "#fff4b0", "size": 4, "speed": 12, "arc": 0, "trail": "#ffd75e" },
+	{ "id": "flask", "kind": "projectile", "shape": "orb", "color": "#d8e8f0", "size": 2.5, "speed": 9, "arc": 16 },
+	{ "id": "heal_flask", "kind": "projectile", "shape": "orb", "color": "#7dff9a", "size": 3, "speed": 9, "arc": 16 },
+	{ "id": "acid_flask", "kind": "projectile", "shape": "orb", "color": "#4ad0b0", "size": 3, "speed": 9, "arc": 16 },
+	{ "id": "poison_flask", "kind": "projectile", "shape": "orb", "color": "#c070f0", "size": 3, "speed": 9, "arc": 18 },
+	{ "id": "light_burst", "kind": "burst", "color": "#ffd75e", "color2": "#fffbe0", "particles": 12, "radius": 11, "duration": 0.45 },
+	{ "id": "heal_burst", "kind": "burst", "color": "#5fe07f", "color2": "#f0fff0", "particles": 14, "radius": 12, "duration": 0.55 },
+	{ "id": "glass_burst", "kind": "burst", "color": "#a0c8e0", "color2": "#ffffff", "particles": 8, "radius": 7, "duration": 0.3 }
 ]

@@ -13,7 +13,10 @@ extends RefCounted
 ## 3. act: first slot that is ready and has a valid target in range, else the basic skill, else wait.
 ## Optional skill fields (data/skills): "leap" (jump next to the target first), "hits" (n strikes),
 ## "drain" (heals the user by that share of the damage), "center": "self" (area around the user),
-## "status" (see _add_status). Statuses tick on the affected unit's own turns.
+## "status" (see _add_status), "reach" (spears: melee over several tiles), "area": "line" (needs a
+## target in a straight line), "crit_bonus" (added crit chance), "steal" (chance to rob a monster once).
+## Support skills have "targets": "allies" or "self"; "heal": true restores HP instead of damage.
+## Statuses tick on the affected unit's own turns.
 ## No friendly fire. Units are Dictionaries from CombatantFactory.
 
 var _rng := RandomNumberGenerator.new()
@@ -129,11 +132,16 @@ func _stats(u: Dictionary) -> Dictionary:
 
 
 ## Skill "status": { "id", "rounds" (turns of the target), and either "stat" + "pct" / "add"
-## (changes that stat) or "damage" (share of the skill's scaling stat lost per turn) }.
+## (changes that stat), "damage" (share of the skill's scaling stat lost per turn) or "counter"
+## (strikes back at that % of the basic skill's stat when attacked physically within its range) }.
+## "per_level" is added to "counter" or "pct" for every skill level above 1.
 ## The same status does not stack: a new one replaces the old one.
-func _add_status(u: Dictionary, skill: Dictionary, target: Dictionary) -> void:
+func _add_status(u: Dictionary, skill: Dictionary, target: Dictionary, level: int = 1) -> void:
 	var s: Dictionary = skill.status.duplicate()
-	s["left"] = int(s.rounds)
+	s["left"] = int(s.rounds) + (1 if target.uid == u.uid else 0)  # own casts: the current turn doesn't count
+	if s.has("per_level"):
+		var key := "counter" if s.has("counter") else "pct"
+		s[key] = float(s[key]) + float(s.per_level) * (level - 1)
 	if s.has("damage"):
 		s["per_turn"] = maxi(1, roundi(float(s.damage) * float(_stats(u)[skill.scaling.stat])))
 	target.statuses[s.id] = s
@@ -175,7 +183,7 @@ func _act(u: Dictionary) -> void:
 	var plan_target: Dictionary = _pick(u, enemies, "nearest", u.basic)
 	var options: Array = u.slots + [_basic_slot(u)]  # basic skill last: only when no slot fits
 	for slot in options:
-		var cands := _valid_targets(u, slot, enemies, false)
+		var cands := _valid_targets(u, slot, false)
 		if not cands.is_empty():
 			plan_skill = slot.skill
 			plan_target = _pick(u, cands, slot.target, slot.skill)
@@ -184,10 +192,11 @@ func _act(u: Dictionary) -> void:
 	var lo := int(plan_skill.range[0])
 	if plan_skill.get("leap", false) and not _in_range(u.pos, plan_target.pos, plan_skill):
 		lo = int(plan_skill.range[1])  # stop at jumping distance instead of walking up to the target
-	_move_into_range(u, plan_target.pos, lo, int(plan_skill.range[1]))
+	if plan_target.uid != u.uid:
+		_move_into_range(u, plan_target.pos, lo, int(plan_skill.range[1]), plan_skill)
 	# 3. act
 	for slot in options:
-		var cands := _valid_targets(u, slot, enemies, true)
+		var cands := _valid_targets(u, slot, true)
 		if not cands.is_empty():
 			_execute(u, slot.skill, int(slot.level), _pick(u, cands, slot.target, slot.skill))
 			return
@@ -201,13 +210,34 @@ func _basic_slot(u: Dictionary) -> Dictionary:
 	return slot
 
 
-func _valid_targets(u: Dictionary, slot: Dictionary, enemies: Array, need_range: bool) -> Array:
+## Units a skill is meant for: enemies, or for support skills ("targets") allies incl. the user / only the user.
+func _pool(u: Dictionary, skill: Dictionary) -> Array:
+	match skill.get("targets", "enemies"):
+		"allies":
+			return _alive(u.team)
+		"self":
+			return [u]
+	return _enemies_of(u)
+
+
+## Support skills are not wasted: heals need a wounded target, buffs one without that buff.
+static func _has_use(skill: Dictionary, target: Dictionary) -> bool:
+	if skill.get("targets", "enemies") == "enemies":
+		return true
+	if skill.get("heal", false) and target.hp < target.max_hp:
+		return true
+	return skill.has("status") and not target.statuses.has(skill.status.id)
+
+
+func _valid_targets(u: Dictionary, slot: Dictionary, need_range: bool) -> Array:
 	var skill: Dictionary = slot.skill
 	if int(u.cooldowns.get(skill.id, 0)) > 0:
 		return []
 	if not BattleRules.self_condition_ok(slot.condition, slot.value, u):
 		return []
-	return enemies.filter(func(e):
+	return _pool(u, skill).filter(func(e):
+		if not _has_use(skill, e):
+			return false
 		if need_range and not _in_range(u.pos, e.pos, skill):
 			return false
 		if skill.get("leap", false) and _landing(u, e.pos) == NO_CELL:
@@ -216,17 +246,20 @@ func _valid_targets(u: Dictionary, slot: Dictionary, enemies: Array, need_range:
 
 
 func _in_range(from: Vector2i, to: Vector2i, skill: Dictionary) -> bool:
-	return _range_error(from, to, int(skill.range[0]), int(skill.range[1])) == 0
+	return _range_error(from, to, int(skill.range[0]), int(skill.range[1]), skill) == 0
 
 
 ## How far `from` is from being able to hit `to` with a range band [lo, hi]; 0 = can hit.
-## Heights: melee (hi 1) only reaches one level up or down; ranged attacks gain
-## +1 maximum range per `range_per_levels` levels of high ground (balance combat).
-func _range_error(from: Vector2i, to: Vector2i, lo: int, hi: int) -> int:
+## Heights: melee (hi 1) only reaches one level up or down, "reach" weapons (spears) as many levels
+## as tiles; ranged attacks gain +1 maximum range per `range_per_levels` levels of high ground
+## (balance combat). Lines also need the target in the same row or column.
+func _range_error(from: Vector2i, to: Vector2i, lo: int, hi: int, skill: Dictionary = {}) -> int:
 	var dh := _map.level(from) - _map.level(to)
 	var err := 0
-	if hi <= 1:
-		err = maxi(0, absi(dh) - 1)
+	if skill.get("area", "") == "line":
+		err = mini(absi(from.x - to.x), absi(from.y - to.y))
+	if hi <= 1 or skill.get("reach", false):
+		err += maxi(0, absi(dh) - maxi(1, hi))
 	else:
 		hi += maxi(0, dh) / int(DB.bal("combat/range_per_levels", 2))
 	return _band_error(BattleRules.distance(from, to), lo, hi) + err
@@ -252,12 +285,14 @@ func _landing(u: Dictionary, target: Vector2i) -> Vector2i:
 
 ## Tiles a skill hits when used on a target at `at`.
 func _tiles(u: Dictionary, skill: Dictionary, at: Vector2i) -> Array[Vector2i]:
+	if skill.get("area", "") == "line":
+		return BattleRules.line_tiles(u.pos, at, int(skill.range[1]))
 	return BattleRules.area_tiles(skill.get("area", "single"), u.pos if skill.get("center", "") == "self" else at)
 
 
 func _hits(u: Dictionary, skill: Dictionary, center: Vector2i) -> Array:
 	var tiles := _tiles(u, skill, center)
-	return _enemies_of(u).filter(func(e): return tiles.has(e.pos))
+	return _pool(u, skill).filter(func(e): return tiles.has(e.pos))
 
 
 func _pick(u: Dictionary, cands: Array, pattern: String, skill: Dictionary) -> Dictionary:
@@ -267,7 +302,8 @@ func _pick(u: Dictionary, cands: Array, pattern: String, skill: Dictionary) -> D
 		var score := 0.0
 		match pattern:
 			"lowest_hp":
-				score = -float(e.hp)
+				# Allies by share of HP (a scratched mage is less urgent than a half-dead warrior).
+				score = -float(e.hp) if e.team != u.team else -float(e.hp) / e.max_hp
 			"highest_hp":
 				score = float(e.hp)
 			"most_in_area":
@@ -310,11 +346,11 @@ func _goal_distances(target: Vector2i) -> Dictionary:
 
 ## Breadth-first search over tiles reachable within `move` steps (units and obstacles block;
 ## units with "flying" in data/monsters pass over both but must end on a free tile),
-## then picks the tile closest to the wanted range band; ties: shorter walk to the target
+## then picks the tile closest to the wanted range band, in range the first one reached; ties: shorter walk to the target
 ## around obstacles, shorter path, same row as the target (looks tidier), search order.
-func _move_into_range(u: Dictionary, target: Vector2i, lo: int, hi: int) -> void:
+func _move_into_range(u: Dictionary, target: Vector2i, lo: int, hi: int, skill: Dictionary = {}) -> void:
 	var start: Vector2i = u.pos
-	if _range_error(start, target, lo, hi) == 0:
+	if _range_error(start, target, lo, hi, skill) == 0:
 		return
 	var steps := int(_stats(u).move)
 	var dist := {start: 0}
@@ -322,7 +358,7 @@ func _move_into_range(u: Dictionary, target: Vector2i, lo: int, hi: int) -> void
 	var best := start
 	var goal := _goal_distances(target)
 	var far := _w * _h
-	var best_key := Vector4i(_range_error(start, target, lo, hi), int(goal.get(start, far)), 0, absi(start.y - target.y))
+	var best_key := Vector4i(_range_error(start, target, lo, hi, skill), int(goal.get(start, far)), 0, absi(start.y - target.y))
 	while not queue.is_empty():
 		var p: Vector2i = queue.pop_front()
 		if int(dist[p]) >= steps:
@@ -341,7 +377,9 @@ func _move_into_range(u: Dictionary, target: Vector2i, lo: int, hi: int) -> void
 			queue.append(n)
 			if blocked:
 				continue  # flying units pass over units and obstacles but can't stop there
-			var key := Vector4i(_range_error(n, target, lo, hi), int(goal.get(n, far)), dist[n], absi(n.y - target.y))
+			var key := Vector4i(_range_error(n, target, lo, hi, skill), int(goal.get(n, far)), dist[n], absi(n.y - target.y))
+			if key.x == 0:
+				key.y = 0  # in range: stop here, don't walk up to the target (ranged units keep their distance)
 			if key < best_key:
 				best_key = key
 				best = n
@@ -363,19 +401,57 @@ func _execute(u: Dictionary, skill: Dictionary, level: int, target: Dictionary) 
 		_log.count_use(u.char_id, skill.id)
 	var center: Vector2i = u.pos if skill.get("center", "") == "self" else target.pos
 	for i in int(skill.get("hits", 1)):
-		if _hits(u, skill, target.pos).is_empty():
-			return  # everyone fell to an earlier strike
-		_log.add(_round, "action", {"uid": u.uid, "skill": skill.get("id", ""), "skill_name": skill.get("name", ""),
-			"target": target.pos, "center": center, "tiles": _tiles(u, skill, target.pos), "element": skill.get("element", "physical"), "repeat": i > 0,
-			"anim": skill.get("anim", ""), "sheet_anim": skill.get("sheet_anim", ""), "projectile": skill.get("projectile", ""), "impact": skill.get("impact", "")})
-		_strike(u, skill, level, target.pos)
+		if not u.alive or _hits(u, skill, target.pos).is_empty():
+			return  # everyone fell to an earlier strike, or the user to a counter
+		_log_action(u, skill, target.pos, center, i > 0)
+		if skill.get("targets", "enemies") == "enemies":
+			_strike(u, skill, level, target.pos)
+		else:
+			_support(u, skill, level, target.pos)
+
+
+func _log_action(u: Dictionary, skill: Dictionary, target: Vector2i, center: Vector2i, repeat: bool) -> void:
+	_log.add(_round, "action", {"uid": u.uid, "skill": skill.get("id", ""), "skill_name": skill.get("name", ""),
+		"target": target, "center": center, "tiles": _tiles(u, skill, target), "element": skill.get("element", "physical"), "repeat": repeat,
+		"anim": skill.get("anim", ""), "sheet_anim": skill.get("sheet_anim", ""), "projectile": skill.get("projectile", ""), "impact": skill.get("impact", "")})
+
+
+## Heals and / or buffs the allies in the skill's area. Never misses, no crits.
+func _support(u: Dictionary, skill: Dictionary, level: int, at: Vector2i) -> void:
+	for t in _hits(u, skill, at):
+		if skill.get("heal", false) and t.hp < t.max_hp:
+			var v := float(DB.bal("combat/damage_variance", 0.1))
+			_heal(t, roundi(StatCalculator.raw_damage(skill.scaling, level, _stats(u)) * _rng.randf_range(1.0 - v, 1.0 + v)))
+		if skill.has("status"):
+			_add_status(u, skill, t, level)
+
+
+func _heal(t: Dictionary, amount: int) -> void:
+	var healed := mini(t.max_hp - t.hp, maxi(1, amount))
+	t.hp += healed
+	_log.add(_round, "heal", {"uid": t.uid, "amount": healed, "hp": t.hp})
+
+
+## Riposte: a unit with a "counter" status strikes back once at whoever attacked it physically
+## from within its basic skill's range. Counters are never countered.
+func _counter(t: Dictionary, attacker: Dictionary) -> void:
+	for s in t.statuses.values():
+		if s.has("counter") and t.alive and attacker.alive and _in_range(t.pos, attacker.pos, t.basic):
+			var skill: Dictionary = t.basic.duplicate(true)
+			skill.id = "counter"
+			skill.name = Loc.name_of("status", s.id)
+			skill.scaling.base = float(s.counter)
+			_log_action(t, skill, attacker.pos, attacker.pos, false)
+			_strike(t, skill, 1, attacker.pos)
+			return
 
 
 ## One strike against everyone in the skill's area.
 func _strike(u: Dictionary, skill: Dictionary, level: int, at: Vector2i) -> void:
 	var magic: bool = skill.get("damage_type", "physical") == "magic"
 	var stats := _stats(u)
-	for t in _hits(u, skill, at):
+	var targets := _hits(u, skill, at)
+	for t in targets:
 		var t_stats := _stats(t)
 		if not magic and _rng.randf() > StatCalculator.hit_chance(stats.dex, t_stats.agi, _map.level(u.pos) - _map.level(t.pos)):
 			_log.add(_round, "miss", {"uid": t.uid})
@@ -383,7 +459,7 @@ func _strike(u: Dictionary, skill: Dictionary, level: int, at: Vector2i) -> void
 		var dmg := StatCalculator.raw_damage(skill.scaling, level, stats)
 		var elem := StatCalculator.element_multiplier(skill.get("element", "physical"), t.element)
 		dmg *= elem
-		var crit := _rng.randf() < StatCalculator.crit_chance(stats.dex, u.crit_bonus)
+		var crit := _rng.randf() < StatCalculator.crit_chance(stats.dex, u.crit_bonus + float(skill.get("crit_bonus", 0.0)))
 		if crit:
 			dmg *= float(DB.bal("combat/crit_multiplier", 1.5))
 			if u.has("char_id") and u.weapon_type != "":
@@ -395,8 +471,13 @@ func _strike(u: Dictionary, skill: Dictionary, level: int, at: Vector2i) -> void
 		var dealt := mini(amount, t.hp)
 		_lose_hp(t, amount, {"crit": crit, "element_mult": elem})
 		if skill.has("drain") and u.hp < u.max_hp:
-			var healed := mini(u.max_hp - u.hp, maxi(1, roundi(dealt * float(skill.drain))))
-			u.hp += healed
-			_log.add(_round, "heal", {"uid": u.uid, "amount": healed, "hp": u.hp})
+			_heal(u, roundi(dealt * float(skill.drain)))
+		if skill.has("steal") and t.has("monster_id") and not t.get("robbed", false) and _rng.randf() < float(skill.steal):
+			t["robbed"] = true  # once per monster
+			_log.stolen.append({"monster_id": t.monster_id, "level": t.level})
+			_log.add(_round, "steal", {"uid": u.uid, "from": t.uid})
 		if skill.has("status") and t.alive:
-			_add_status(u, skill, t)
+			_add_status(u, skill, t, level)
+	if not magic and skill.id != "counter":
+		for t in targets:
+			_counter(t, u)

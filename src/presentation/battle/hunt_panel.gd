@@ -139,7 +139,7 @@ func _format_message(m: Dictionary) -> String:
 	match m.get("key", ""):
 		"msg.learned", "msg.fused":
 			return "[color=#ffd75e]%s[/color]" % text
-		"msg.loot":
+		"msg.loot", "msg.stolen":
 			return "[color=#9fe07f]%s[/color]" % text
 	return text
 
@@ -172,6 +172,8 @@ func _log_event(e: Dictionary) -> void:
 			_log.append_text(Loc.t("log.damage", {"unit": _name(e.uid), "amount": e.amount, "extra": extra}) + "\n")
 		"miss":
 			_log.append_text(Loc.t("log.miss", {"unit": _name(e.uid)}) + "\n")
+		"steal":
+			_log.append_text(Loc.t("log.steal", {"unit": _name(e.uid), "target": _name(e.from)}) + "\n")
 		"defeat":
 			_log.append_text("   [color=#aaaaaa]%s[/color]\n" % Loc.t("log.defeat", {"unit": _name(e.uid)}))
 

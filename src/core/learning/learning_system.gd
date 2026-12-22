@@ -22,7 +22,10 @@ static func skill_level(c: CharacterData, skill_id: String) -> int:
 	return StatCalculator.skill_level_info(int(c.skill_state(skill_id).xp), tier).level
 
 
+## Bare hands count as a fist weapon for classes with "unarmed": true (brawler).
 static func weapon_type(c: CharacterData) -> String:
+	if c.weapon_id == "" and DB.get_entry("classes", c.active_class_id).get("unarmed", false):
+		return "fist"
 	return DB.get_entry("items", c.weapon_id).get("weapon_type", "")
 
 

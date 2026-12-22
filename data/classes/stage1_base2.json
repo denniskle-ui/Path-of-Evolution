@@ -1,0 +1,123 @@
+[
+	{
+		"id": "healer",
+		"outfit": {"male": ["pants_male", "boots_male", "tunic_blue_male"], "female": ["pants_female", "boots_female", "robe_blue_female"]},
+		"figure": "standin_healer",
+		"tier": "base",
+		"color": "#e8d8a0",
+		"stat_scaling": {"str": 0.5, "int": 1.0, "dex": 0.6, "vit": 0.8, "agi": 0.6},
+		"weapon_types": ["staff"],
+		"armor_types": ["robe"],
+		"head_types": ["hat"],
+		"hands_types": ["cloth_gloves"],
+		"feet_types": ["cloth_shoes", "boots"],
+		"offhand_types": ["tome"],
+		"basic_skill": "basic_glimmer",
+		"active_slots": 5,
+		"passive_slots": 5,
+		"default_slots": [
+			{"skill": "heal", "condition": "target_hp_below", "value": 70, "target": "lowest_hp"}
+		]
+	},
+	{
+		"id": "spearman",
+		"outfit": {"male": ["plate_legs_male", "plate_feet_male", "plate_torso_male"], "female": ["plate_legs_female", "plate_feet_female", "plate_torso_female"]},
+		"figure": "standin_spearman",
+		"tier": "base",
+		"color": "#3f8f9a",
+		"stat_scaling": {"str": 1.0, "int": 0.5, "dex": 0.8, "vit": 0.8, "agi": 0.7},
+		"weapon_types": ["spear"],
+		"armor_types": ["heavy_armor", "light_armor"],
+		"head_types": ["helmet"],
+		"hands_types": ["leather_gloves", "plate_gloves"],
+		"feet_types": ["boots", "plate_boots"],
+		"offhand_types": [],
+		"basic_skill": "basic_thrust",
+		"active_slots": 5,
+		"passive_slots": 5,
+		"default_slots": [
+			{"skill": "spear_thrust", "condition": "always", "value": 0, "target": "nearest"}
+		]
+	},
+	{
+		"id": "brawler",
+		"outfit": {"male": ["pants_male", "boots_male", "leather_torso_male"], "female": ["pants_female", "boots_female", "leather_torso_female"]},
+		"figure": "standin_brawler",
+		"tier": "base",
+		"color": "#d08030",
+		"stat_scaling": {"str": 0.95, "int": 0.5, "dex": 0.7, "vit": 0.8, "agi": 0.95},
+		"weapon_types": ["fist"],
+		"armor_types": ["light_armor"],
+		"head_types": ["hat"],
+		"hands_types": ["cloth_gloves", "leather_gloves"],
+		"feet_types": ["cloth_shoes", "boots"],
+		"offhand_types": [],
+		"basic_skill": "basic_punch",
+		"unarmed": true,
+		"active_slots": 5,
+		"passive_slots": 5,
+		"default_slots": [
+			{"skill": "combo", "condition": "always", "value": 0, "target": "nearest"}
+		]
+	},
+	{
+		"id": "thief",
+		"outfit": {"male": ["pants_male", "boots_male", "leather_torso_male"], "female": ["pants_female", "boots_female", "leather_torso_female"]},
+		"figure": "standin_thief",
+		"tier": "base",
+		"color": "#7a5a9a",
+		"stat_scaling": {"str": 0.7, "int": 0.5, "dex": 0.95, "vit": 0.65, "agi": 1.1},
+		"weapon_types": ["dagger"],
+		"armor_types": ["light_armor"],
+		"head_types": ["hat"],
+		"hands_types": ["cloth_gloves", "leather_gloves"],
+		"feet_types": ["cloth_shoes", "boots"],
+		"offhand_types": [],
+		"basic_skill": "basic_stab",
+		"active_slots": 5,
+		"passive_slots": 5,
+		"default_slots": [
+			{"skill": "steal", "condition": "always", "value": 0, "target": "nearest"}
+		]
+	},
+	{
+		"id": "herbalist",
+		"outfit": {"male": ["pants_male", "boots_male", "tunic_blue_male"], "female": ["pants_female", "boots_female", "robe_blue_female"]},
+		"figure": "standin_herbalist",
+		"tier": "base",
+		"color": "#a08a3a",
+		"stat_scaling": {"str": 0.5, "int": 0.9, "dex": 0.8, "vit": 0.7, "agi": 0.7},
+		"weapon_types": ["flask"],
+		"armor_types": ["robe", "light_armor"],
+		"head_types": ["hat"],
+		"hands_types": ["cloth_gloves", "leather_gloves"],
+		"feet_types": ["cloth_shoes", "boots"],
+		"offhand_types": ["tome"],
+		"basic_skill": "basic_toss",
+		"active_slots": 5,
+		"passive_slots": 5,
+		"default_slots": [
+			{"skill": "healing_draught", "condition": "target_hp_below", "value": 50, "target": "lowest_hp"}
+		]
+	},
+	{
+		"id": "fencer",
+		"outfit": {"male": ["pants_male", "boots_male", "leather_torso_male"], "female": ["pants_female", "boots_female", "leather_torso_female"]},
+		"figure": "standin_fencer",
+		"tier": "base",
+		"color": "#5078d0",
+		"stat_scaling": {"str": 0.7, "int": 0.5, "dex": 1.0, "vit": 0.7, "agi": 1.0},
+		"weapon_types": ["rapier"],
+		"armor_types": ["light_armor"],
+		"head_types": ["hat"],
+		"hands_types": ["cloth_gloves", "leather_gloves"],
+		"feet_types": ["boots"],
+		"offhand_types": [],
+		"basic_skill": "basic_fence",
+		"active_slots": 5,
+		"passive_slots": 5,
+		"default_slots": [
+			{"skill": "precise_stab", "condition": "always", "value": 0, "target": "nearest"}
+		]
+	}
+]

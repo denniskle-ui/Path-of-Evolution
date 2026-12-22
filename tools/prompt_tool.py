@@ -12,7 +12,8 @@ Usage: python3 tools/prompt_tool.py <out dir>         page in use (Claude artifa
 Prompts live in tools/prompt_library.json. The state of each entry is read from the repository, so the
 ticks always match the code:
   eingebaut      characters: every sprite layer in "check.layers" exists in data/sprite_layers;
-                 items: every type in "types" has at least one item with art (sprite or icon)
+                 items: every type in "types" has at least one item with art (sprite or icon), placeholders
+                 from tools/standin_art.py ("standin") don't count
   Bild da        the source images listed in "sources" are in the repository, not built in yet
   offen          neither
 Item entries are filtered like the inventory (group > subgroup > type, data/item_categories); an entry
@@ -65,7 +66,7 @@ def build_config() -> dict:
     for it in items:
         t = it.get("weapon_type") or it.get("item_type")
         art = it.get("art", {})
-        if art.get("icon") or art.get("sprite"):
+        if (art.get("icon") or art.get("sprite")) and not art.get("standin"):
             with_art[t] = with_art.get(t, 0) + 1
     for e in lib["items"]:
         built = all(with_art.get(t, 0) > 0 for t in e["types"])

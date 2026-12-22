@@ -151,6 +151,7 @@ func _check_combat() -> void:
 	_check_basic_skill()
 	_check_monster_skills()
 	_check_class_skills()
+	_check_new_classes()
 	_check_flying()
 	_check_battle_map()
 	_check_formations()
@@ -235,8 +236,9 @@ func _check_monster_skills() -> void:
 	sim._log = BattleLog.new()
 	var u := {"uid": 0, "alive": true, "stats": {"move": 3, "def": 10, "str": 10}, "statuses": {}}
 	var slow := {"scaling": {"stat": "str"}, "status": {"id": "slow", "rounds": 2, "stat": "move", "add": -2}}
-	sim._add_status(u, slow, u)
-	sim._add_status(u, slow, u)
+	var caster := {"uid": 1, "stats": u.stats, "statuses": {}}
+	sim._add_status(caster, slow, u)
+	sim._add_status(caster, slow, u)
 	_check(int(sim._stats(u).move) == 1, "slow takes 2 tiles, once")
 	sim._expire_statuses(u)
 	sim._expire_statuses(u)
@@ -255,7 +257,8 @@ func _check_class_skills() -> void:
 		for item in teachers:
 			var bow: bool = item.get("item_type", "") == "quiver"
 			var weapon: String = "normal_bow" if bow else item.id
-			var class_id: String = {"bow": "archer", "rod": "mage"}.get(DB.get_entry("items", weapon).get("weapon_type", ""), "warrior")
+			var weapon_type: String = DB.get_entry("items", weapon).get("weapon_type", "")
+			var class_id: String = DB.get_all("classes").filter(func(k): return k.weapon_types.has(weapon_type))[0].id
 			var c := _make_char(class_id, weapon)
 			c.offhand_id = item.id if bow else ""
 			c.slots_by_class[class_id] = [{"skill": s.id, "condition": "always", "value": 0, "target": "nearest"}]
@@ -264,6 +267,80 @@ func _check_class_skills() -> void:
 			foe.hp = 9999
 			var log := CombatSimulator.new().simulate([CombatantFactory.from_character(c)], [foe], 5)
 			_check(int(log.usage.get(c.id, {"uses": {}}).uses.get(s.id, 0)) > 0, "'%s' with %s is used in battle" % [s.id, item.id])
+
+
+## Second wave of base classes: spear reach, healing, stealing, riposte, fists without a weapon.
+func _check_new_classes() -> void:
+	for cls in DB.get_all("classes"):
+		var weapons: Array = DB.get_all("items").filter(func(i): return cls.weapon_types.has(i.get("weapon_type", "")) and not i.get("sample", false))
+		_check(not weapons.is_empty(), "class '%s' has a weapon" % cls.id)
+		for item in weapons if cls.has("figure") else []:
+			var unit := CombatantFactory.from_character(_make_char(cls.id, item.id))
+			_check(unit.slots.size() > 0, "class '%s' can use a start skill with %s" % [cls.id, item.id])
+		if cls.has("figure"):
+			var sheet := Appearance.resolved_sheet(cls.figure)
+			_check(ResourceLoader.exists(sheet.get("file", "")) and sheet.rows.size() == 12, "class '%s': figure '%s' exists" % [cls.id, cls.figure])
+			for row in sheet.get("grips", {}):
+				_check(sheet.grips[row].size() == int(sheet.frames[row]), "%s: one grip per frame in %s" % [cls.figure, row])
+	var dummy := func() -> Dictionary:
+		var m := CombatantFactory.from_monster("goblin", 1)
+		m.max_hp = 9999
+		m.hp = 9999
+		return m
+	# Spears hit from 2 tiles away, the pike from 3, in every spear skill.
+	for w in [["old_spear", 2], ["long_pike", 3]]:
+		var unit := CombatantFactory.from_character(_make_char("spearman", w[0]))
+		_check(int(unit.basic.range[1]) == w[1] and int(unit.slots[0].skill.range[1]) == w[1], "%s reaches %d tiles" % w)
+		var target: Dictionary = dummy.call()
+		target.stats.move = 0
+		var log := CombatSimulator.new().simulate([unit], [target], 3)
+		var pos := {}
+		for u in log.events[0].units:
+			pos[u.uid] = u.pos
+		var first := -1
+		for e in log.events:
+			if e.type == "move":
+				pos[e.uid] = e.to
+			elif e.type == "action" and e.uid == 0 and first < 0:
+				first = BattleRules.distance(pos[0], e.target)
+		_check(first == w[1], "%s: first strike from %d tiles (got %d)" % [w[0], w[1], first])
+	_check(BattleRules.line_tiles(Vector2i(2, 2), Vector2i(3, 2), 3) == [Vector2i(3, 2), Vector2i(4, 2), Vector2i(5, 2)], "line runs through the target")
+	var sim := CombatSimulator.new()
+	sim._map = BattleMap.new()
+	var pierce := {"area": "line", "reach": true, "range": [1, 2]}
+	_check(sim._in_range(Vector2i(0, 0), Vector2i(2, 0), pierce) and not sim._in_range(Vector2i(0, 0), Vector2i(1, 1), pierce), "Pierce needs a straight line")
+	# Healing: only wounded allies, never above the maximum, never enemies.
+	var hurt := CombatantFactory.from_character(_make_char("warrior", "old_sword"))
+	hurt.max_hp = 500
+	hurt.hp = 100
+	var healer := CombatantFactory.from_character(_make_char("healer", "old_staff"))
+	var ev := CombatSimulator.new().simulate([hurt, healer], [dummy.call()], 5).events
+	var heals: Array = ev.filter(func(e): return e.type == "heal")
+	_check(not heals.is_empty() and heals.all(func(e): return e.uid < 2 and e.hp <= 500), "healer heals allies")
+	hurt.hp = 500
+	ev = CombatSimulator.new().simulate([hurt, healer], [dummy.call()], 5).events
+	var first_act: Dictionary = ev.filter(func(e): return e.type == "action" and e.uid == 1)[0]
+	_check(first_act.skill != "heal", "no heal while nobody is wounded")
+	# Stealing: once per monster, whatever the number of hits.
+	var log2 := CombatSimulator.new().simulate([CombatantFactory.from_character(_make_char("thief", "rusty_dagger"))], [dummy.call()], 8)
+	_check(log2.stolen.size() == 1 and log2.stolen[0].monster_id == "goblin", "a monster can be robbed only once (got %d)" % log2.stolen.size())
+	var gs: Node = root.get_node("GameState")
+	var rng := RandomNumberGenerator.new()
+	_check(DB.has_entry("items", gs._pick_loot(DB.get_entry("monsters", "goblin").loot, rng)), "a theft yields an item from the loot table")
+	# Riposte strikes back at melee attackers, and one counter never triggers another.
+	var fencer := _make_char("fencer", "duelist_rapier")
+	fencer.slots_by_class["fencer"] = [{"skill": "riposte", "condition": "always", "value": 0, "target": "nearest"}]
+	var duelist := CombatantFactory.from_character(fencer)
+	duelist.hp = 9999
+	duelist.max_hp = 9999
+	ev = CombatSimulator.new().simulate([duelist], [dummy.call()], 6).events
+	var counters: Array = ev.filter(func(e): return e.type == "action" and e.skill == "counter")
+	_check(not counters.is_empty() and counters.all(func(e): return e.uid == 0), "riposte strikes back")
+	# Brawlers fight with bare hands: own basic skill, learned fist skills stay usable.
+	var fists := _make_char("brawler", "")
+	fists.skill_state("combo").learned = true
+	var bare := CombatantFactory.from_character(fists)
+	_check(bare.basic.scaling.base > 0.6 and bare.slots.size() == 1, "brawler needs no weapon")
 
 
 ## Monsters with "flying" pass over other units when moving; walkers are blocked.
@@ -437,7 +514,7 @@ func _check_learning() -> void:
 
 func _check_inventory(gs: Node) -> void:
 	var slots: Array = InventoryModel.build_slots(gs.inventory, gs.equipped_map())
-	_check(slots.size() == 19, "start inventory fills 19 slots (3 weapons, 6 armours, 2 shields, 2 quivers, 3 hats, gloves, boots, ring)")
+	_check(slots.size() == 25, "start inventory fills 25 slots (9 weapons, 6 armours, 2 shields, 2 quivers, 3 hats, gloves, boots, ring)")
 	_check(slots.filter(func(s): return s.equipped_by != "").size() == 7, "start weapons, the 2 start armours, Aron's buckler and Fenn's quiver are marked as equipped")
 	_check(InventoryModel.filter_slots(slots, "bow").size() == 1, "type filter finds the bow")
 	_check(InventoryModel.filter_slots(slots, "items").is_empty(), "group filter Items is empty at start")
@@ -445,16 +522,16 @@ func _check_inventory(gs: Node) -> void:
 	_check(InventoryModel.slots_for("sample_potion", 150) == 2, "150 potions stack into 2 slots")
 	_check(gs.add_item("sample_iron_sword", 2) == 2, "swords are added")
 	slots = InventoryModel.build_slots(gs.inventory, gs.equipped_map())
-	_check(slots.size() == 23, "19 start items + 2 potion stacks + 2 swords = 23 slots (got %d)" % slots.size())
+	_check(slots.size() == 29, "25 start items + 2 potion stacks + 2 swords = 29 slots (got %d)" % slots.size())
 	var order := slots.map(func(sl): return InventoryModel.type_of(sl.item))
-	_check(order == ["one_hand_sword", "one_hand_sword", "one_hand_sword", "rod", "bow", "shield", "shield", "quiver", "quiver", "helmet", "hat", "hat", "heavy_armor", "heavy_armor", "light_armor", "robe", "robe", "robe", "leather_gloves", "boots", "ring", "potion", "potion"], "grid is sorted by category: %s" % [order])
+	_check(order == ["one_hand_sword", "one_hand_sword", "one_hand_sword", "spear", "dagger", "staff", "rod", "bow", "rapier", "fist", "flask", "shield", "shield", "quiver", "quiver", "helmet", "hat", "hat", "heavy_armor", "heavy_armor", "light_armor", "robe", "robe", "robe", "leather_gloves", "boots", "ring", "potion", "potion"], "grid is sorted by category: %s" % [order])
 	_check(InventoryModel.filter_slots(slots, "consumable").size() == 2, "subgroup filter")
-	_check(InventoryModel.count_by_category(slots).get("equipment", 0) == 21, "category counts")
+	_check(InventoryModel.count_by_category(slots).get("equipment", 0) == 27, "category counts")
 	var free: int = InventoryModel.capacity() - InventoryModel.slots_used(gs.inventory)
 	_check(gs.add_item("sample_ring", free + 5) == free, "inventory stops at its slot capacity")
 	_check(gs.add_item("sample_potion", 1) == 1, "a stack with room still takes one more")
 	gs.remove_sample_items()
-	_check(gs.inventory.size() == 19, "test items are removed again")
+	_check(gs.inventory.size() == 25, "test items are removed again")
 	_check_armor(gs)
 	_check(gs.add_sample_items() > 0, "test items can be added")
 

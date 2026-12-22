@@ -29,7 +29,8 @@ const FRAME_TIME := 0.07
 const MOVE_TIME := 0.22
 ## Height of a leap's arc (skills with "leap") in pixels.
 const LEAP_PX := 16.0
-const STATUS_COLORS := {"poison": Color("#c070f0"), "slow": Color("#7ddc6a"), "corroded": Color("#4ad0b0")}
+const STATUS_COLORS := {"poison": Color("#c070f0"), "slow": Color("#7ddc6a"), "corroded": Color("#4ad0b0"),
+	"blessed": Color("#ffe27a"), "riposte": Color("#8fc8ff")}
 
 var grid_w := 10
 var grid_h := 7
@@ -388,6 +389,10 @@ func apply_event(e: Dictionary) -> float:
 		"status_end":
 			units[e.uid].statuses.erase(e.status)
 			return 0.0
+		"steal":
+			if not skip_fx:
+				_float(units[e.uid].pos, Loc.t("battle.steal"), Color("#ffd75e"))
+			return 0.2
 		"miss":
 			if not skip_fx:
 				_float(units[e.uid].pos, Loc.t("battle.miss"), Color(0.85, 0.85, 0.85))
