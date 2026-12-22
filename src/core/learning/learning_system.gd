@@ -4,7 +4,7 @@ extends RefCounted
 ## skill XP/levels and fusions. Rules only, operates on CharacterData.
 ##
 ## Rules (Stage 1):
-## - An equipped weapon grants its `teaches` skills temporarily (usable before learned).
+## - An equipped weapon or off-hand item (quiver) grants its `teaches` skills temporarily (usable before learned).
 ## - Each battle use of a granted, unlearned skill adds learning progress; at the skill's
 ##   learn count it is learned permanently. Passives with learn type "crit" count critical
 ##   hits with the given weapon type instead.
@@ -27,7 +27,26 @@ static func weapon_type(c: CharacterData) -> String:
 
 
 static func granted_skill_ids(c: CharacterData) -> Array:
-	return DB.get_entry("items", c.weapon_id).get("teaches", [])
+	return DB.get_entry("items", c.weapon_id).get("teaches", []) + DB.get_entry("items", c.offhand_id).get("teaches", [])
+
+
+## Puts active skills granted by the equipment into free slots of the active class, so they are
+## used (and learned) right away. Never replaces a slot; "slot_rule" of the skill sets the rule.
+static func fill_free_slots(c: CharacterData) -> void:
+	var slots := c.active_slots()
+	var limit := int(DB.get_entry("classes", c.active_class_id).get("active_slots", 5))
+	for skill_id in granted_skill_ids(c):
+		if skill_data(skill_id).get("kind", "") != "active" or not can_use(c, skill_id):
+			continue
+		if slots.any(func(s): return s.get("skill", "") == skill_id):
+			continue
+		var slot := {"skill": skill_id, "condition": "always", "value": 0, "target": "nearest"}
+		slot.merge(skill_data(skill_id).get("slot_rule", {}), true)
+		var free := slots.find_custom(func(s): return s.get("skill", "") == "")
+		if free >= 0:
+			slots[free] = slot
+		elif slots.size() < limit:
+			slots.append(slot)
 
 
 ## True if the skill may be used right now (learned or granted by the weapon,

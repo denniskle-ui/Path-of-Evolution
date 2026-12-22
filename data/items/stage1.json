@@ -24,7 +24,7 @@
 		"stat_bonus": {"dex": 1},
 		"crit_chance": 0.05,
 		"attack": {"stat": "dex", "power": 0.9, "range": [2, 5], "damage_type": "physical", "element": "physical", "anim": "shoot", "projectile": "arrow"},
-		"teaches": ["precision"],
+		"teaches": ["precision", "double_shot"],
 		"art": {"sprite": "res://assets/sprites/weapons/crooked_bow.png", "icon": "res://assets/sprites/weapons/icons/crooked_bow.png", "size": [7, 29], "grip": [3, 14], "drawn": {"sprite": "res://assets/sprites/weapons/crooked_bow_drawn.png", "size": [13, 30], "grip": [9, 15]}}
 	},
 	{
@@ -43,7 +43,7 @@
 		"weapon_type": "one_hand_sword",
 		"stat_bonus": {"str": 4},
 		"attack": {"stat": "str", "power": 1.05, "range": [1, 1], "damage_type": "physical", "element": "physical", "anim": "slash", "impact": "slash_spark"},
-		"teaches": ["slash"]
+		"teaches": ["slash", "charge"]
 	},
 	{
 		"id": "short_sword",
@@ -52,7 +52,7 @@
 		"weapon_type": "one_hand_sword",
 		"stat_bonus": {"str": 3, "agi": 2},
 		"attack": {"stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical", "anim": "slash", "impact": "slash_spark"},
-		"teaches": ["slash"]
+		"teaches": ["slash", "double_strike"]
 	},
 	{
 		"id": "steel_sword",
@@ -61,7 +61,7 @@
 		"weapon_type": "one_hand_sword",
 		"stat_bonus": {"str": 6},
 		"attack": {"stat": "str", "power": 1.1, "range": [1, 1], "damage_type": "physical", "element": "physical", "anim": "slash", "impact": "slash_spark"},
-		"teaches": ["slash"]
+		"teaches": ["slash", "whirl"]
 	},
 	{
 		"id": "sabre",
@@ -71,7 +71,7 @@
 		"stat_bonus": {"str": 5, "dex": 2},
 		"crit_chance": 0.05,
 		"attack": {"stat": "str", "power": 1.05, "range": [1, 1], "damage_type": "physical", "element": "physical", "anim": "slash", "impact": "slash_spark"},
-		"teaches": ["slash"]
+		"teaches": ["slash", "double_strike"]
 	},
 	{
 		"id": "knight_sword",
@@ -80,7 +80,7 @@
 		"weapon_type": "one_hand_sword",
 		"stat_bonus": {"str": 8, "vit": 2},
 		"attack": {"stat": "str", "power": 1.15, "range": [1, 1], "damage_type": "physical", "element": "physical", "anim": "slash", "impact": "slash_spark"},
-		"teaches": ["slash"]
+		"teaches": ["slash", "charge"]
 	},
 	{
 		"id": "crystal_sword",
@@ -89,7 +89,7 @@
 		"weapon_type": "one_hand_sword",
 		"stat_bonus": {"str": 9, "int": 3},
 		"attack": {"stat": "str", "power": 1.2, "range": [1, 1], "damage_type": "physical", "element": "water", "anim": "slash", "impact": "slash_spark"},
-		"teaches": ["slash"]
+		"teaches": ["slash", "whirl"]
 	},
 	{
 		"id": "golden_sword",
@@ -98,7 +98,7 @@
 		"weapon_type": "one_hand_sword",
 		"stat_bonus": {"str": 12},
 		"attack": {"stat": "str", "power": 1.25, "range": [1, 1], "damage_type": "physical", "element": "physical", "anim": "slash", "impact": "slash_spark"},
-		"teaches": ["slash"]
+		"teaches": ["slash", "whirl"]
 	},
 	{
 		"id": "oak_wand",
@@ -107,7 +107,7 @@
 		"weapon_type": "rod",
 		"stat_bonus": {"int": 4},
 		"attack": {"stat": "int", "power": 0.85, "range": [1, 3], "damage_type": "magic", "element": "physical", "anim": "spellcast", "projectile": "magic_bolt", "impact": "magic_spark"},
-		"teaches": ["fireball"]
+		"teaches": ["fireball", "gust"]
 	},
 	{
 		"id": "bone_wand",
@@ -116,7 +116,7 @@
 		"weapon_type": "rod",
 		"stat_bonus": {"int": 4, "vit": 1},
 		"attack": {"stat": "int", "power": 0.85, "range": [1, 3], "damage_type": "magic", "element": "dark", "anim": "spellcast", "projectile": "magic_bolt", "impact": "magic_spark"},
-		"teaches": ["fireball"]
+		"teaches": ["fireball", "ice_shard"]
 	},
 	{
 		"id": "fire_wand",
@@ -134,7 +134,7 @@
 		"weapon_type": "rod",
 		"stat_bonus": {"int": 8},
 		"attack": {"stat": "int", "power": 1.0, "range": [1, 3], "damage_type": "magic", "element": "water", "anim": "spellcast", "projectile": "magic_bolt", "impact": "magic_spark"},
-		"teaches": ["fireball"]
+		"teaches": ["fireball", "ice_shard"]
 	},
 	{
 		"id": "wind_wand",
@@ -143,7 +143,7 @@
 		"weapon_type": "rod",
 		"stat_bonus": {"int": 8, "agi": 2},
 		"attack": {"stat": "int", "power": 1.0, "range": [1, 3], "damage_type": "magic", "element": "wind", "anim": "spellcast", "projectile": "magic_bolt", "impact": "magic_spark"},
-		"teaches": ["fireball"]
+		"teaches": ["fireball", "gust"]
 	},
 	{
 		"id": "moon_wand",
@@ -152,7 +152,7 @@
 		"weapon_type": "rod",
 		"stat_bonus": {"int": 10},
 		"attack": {"stat": "int", "power": 1.1, "range": [1, 3], "damage_type": "magic", "element": "light", "anim": "spellcast", "projectile": "magic_bolt", "impact": "magic_spark"},
-		"teaches": ["fireball"]
+		"teaches": ["fireball", "ice_shard"]
 	},
 	{
 		"id": "arcane_wand",
@@ -161,7 +161,7 @@
 		"weapon_type": "rod",
 		"stat_bonus": {"int": 12},
 		"attack": {"stat": "int", "power": 1.15, "range": [1, 3], "damage_type": "magic", "element": "physical", "anim": "spellcast", "projectile": "magic_bolt", "impact": "magic_spark"},
-		"teaches": ["fireball"]
+		"teaches": ["fireball", "gust"]
 	},
 	{
 		"id": "longbow",
@@ -170,7 +170,7 @@
 		"weapon_type": "bow",
 		"stat_bonus": {"dex": 6},
 		"attack": {"stat": "dex", "power": 1.1, "range": [3, 6], "damage_type": "physical", "element": "physical", "anim": "shoot", "projectile": "arrow"},
-		"teaches": ["power_shot"]
+		"teaches": ["power_shot", "arrow_volley"]
 	},
 	{
 		"id": "elven_bow",
@@ -180,7 +180,7 @@
 		"stat_bonus": {"dex": 10, "agi": 2},
 		"crit_chance": 0.05,
 		"attack": {"stat": "dex", "power": 1.2, "range": [2, 5], "damage_type": "physical", "element": "physical", "anim": "shoot", "projectile": "arrow"},
-		"teaches": ["power_shot"]
+		"teaches": ["power_shot", "arrow_volley"]
 	},
 	{"id": "iron_plate", "item_type": "heavy_armor", "stat_bonus": {"vit": 3, "agi": -1}, "art": {"icon": "res://assets/sprites/weapons/icons/iron_plate.png"}},
 	{"id": "crimson_plate", "item_type": "heavy_armor", "stat_bonus": {"vit": 4, "str": 1, "agi": -1}, "art": {"recolor": {"armor": {"hue": 0.0, "sat_add": 0.35}}, "icon": "res://assets/sprites/weapons/icons/crimson_plate.png"}},
@@ -203,7 +203,7 @@
 	{"id": "hunter_quiver", "item_type": "quiver", "stat_bonus": {"dex": 2}, "art": {"sprite": "res://assets/sprites/weapons/hunter_quiver_back.png", "back": "res://assets/sprites/weapons/hunter_quiver.png", "icon": "res://assets/sprites/weapons/icons/hunter_quiver.png", "size": [11, 23], "grip": [5, 11], "back_grip": [5, 11]}},
 	{"id": "fire_quiver", "item_type": "quiver", "stat_bonus": {"dex": 1}, "arrow_element": "fire", "art": {"sprite": "res://assets/sprites/weapons/fire_quiver_back.png", "back": "res://assets/sprites/weapons/fire_quiver.png", "icon": "res://assets/sprites/weapons/icons/fire_quiver.png", "size": [11, 23], "grip": [5, 11], "back_grip": [5, 12]}},
 	{"id": "ice_quiver", "item_type": "quiver", "stat_bonus": {"dex": 1}, "arrow_element": "water", "art": {"sprite": "res://assets/sprites/weapons/ice_quiver_back.png", "back": "res://assets/sprites/weapons/ice_quiver.png", "icon": "res://assets/sprites/weapons/icons/ice_quiver.png", "size": [11, 24], "grip": [5, 12], "back_grip": [5, 12]}},
-	{"id": "poison_quiver", "item_type": "quiver", "stat_bonus": {"dex": 2, "str": 1}, "art": {"sprite": "res://assets/sprites/weapons/poison_quiver_back.png", "back": "res://assets/sprites/weapons/poison_quiver.png", "icon": "res://assets/sprites/weapons/icons/poison_quiver.png", "size": [11, 23], "grip": [5, 11], "back_grip": [5, 12]}},
+	{"id": "poison_quiver", "teaches": ["poison_arrow"], "item_type": "quiver", "stat_bonus": {"dex": 2, "str": 1}, "art": {"sprite": "res://assets/sprites/weapons/poison_quiver_back.png", "back": "res://assets/sprites/weapons/poison_quiver.png", "icon": "res://assets/sprites/weapons/icons/poison_quiver.png", "size": [11, 23], "grip": [5, 11], "back_grip": [5, 12]}},
 	{"id": "elven_quiver", "item_type": "quiver", "stat_bonus": {"dex": 4}, "art": {"sprite": "res://assets/sprites/weapons/elven_quiver_back.png", "back": "res://assets/sprites/weapons/elven_quiver.png", "icon": "res://assets/sprites/weapons/icons/elven_quiver.png", "size": [11, 24], "grip": [5, 12], "back_grip": [5, 12]}},
 	{"id": "iron_cap", "item_type": "helmet", "stat_bonus": {"vit": 1}, "art": {"sprite": "res://assets/sprites/weapons/iron_cap.png", "back": "res://assets/sprites/weapons/iron_cap_back.png", "icon": "res://assets/sprites/weapons/icons/iron_cap.png", "size": [16, 12], "grip": [8, 6], "back_grip": [8, 6]}},
 	{"id": "horned_helm", "item_type": "helmet", "stat_bonus": {"vit": 2, "str": 1}, "art": {"sprite": "res://assets/sprites/weapons/horned_helm.png", "back": "res://assets/sprites/weapons/horned_helm_back.png", "icon": "res://assets/sprites/weapons/icons/horned_helm.png", "size": [18, 18], "grip": [9, 9], "back_grip": [9, 9]}},
