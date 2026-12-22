@@ -90,6 +90,18 @@ test("race prompts: delivered design with errors gets a correction, notes fit th
   if (fix) assert.match(fix.refs[0].file, /_design\.jpg$/);
 });
 
+test("combat from behind: true back view with the walk sheet attached, also for the races", async () => {
+  const { lib } = await (await post({ action: "config", password: PW })).json();
+  let found = 0;
+  for (const c of lib.characters) for (const s of c.steps ?? []) {
+    if (!s.text.includes("FRONT combat sheet")) continue;
+    found++;
+    assert.ok(s.text.includes("EVERY FRAME IS A TRUE BACK VIEW") && s.text.includes("compare every cell with cell 1"), s.code);
+    assert.deepEqual(s.refs.map(r => r.en.split(" (")[0]), ["the character reference", "the walk sheet", "the front combat sheet"], s.code);
+  }
+  assert.ok(found > 15);
+});
+
 test("paths outside the library are refused", async () => {
   for (const file of ["../config.json", "project.godot", "__proto__", "toString"]) {
     assert.deepEqual(await code(await post({ action: "ref", password: PW, file })), [400, "unknown_ref"]);

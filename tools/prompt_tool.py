@@ -11,7 +11,8 @@ Usage: python3 tools/prompt_tool.py <out dir>         page in use (Claude artifa
 
 Prompts live in tools/prompt_library.json. The state of each entry is read from the repository, so the
 ticks always match the code:
-  eingebaut      characters: every sprite layer in "check.layers" exists in data/sprite_layers;
+  eingebaut      characters: every sprite layer in "check.layers" exists in data/sprite_layers
+                 (races: and all four source sheets are there);
                  items: every type in "types" has at least one item with art (sprite or icon), placeholders
                  from tools/standin_art.py ("standin") don't count
   Bild da        the source images listed in "sources" are in the repository, not built in yet
@@ -69,6 +70,7 @@ def build_config() -> dict:
         src = entry.get("sources", [])
         return bool(src) and all(os.path.exists(os.path.join(ROOT, s)) for s in src)
 
+    strengthen_back_view(lib["characters"] + lib.get("races", {}).get("templates", []))
     expand_races(lib)
     for c in lib["characters"]:
         for s in c.get("steps", [])[:1]:
@@ -77,6 +79,8 @@ def build_config() -> dict:
     add_alternatives(lib)
     for c in lib["characters"]:
         built = all(l in layers for l in c.get("check", {}).get("layers", []))
+        if c.get("race") and not has_sources(c):
+            built = False  # already in the game with stand-in frames, but a sheet is still missing
         c["state"] = "built" if built else ("received" if has_sources(c) else ("design" if c.get("race") and ("design_image" in c or exists(c["sources"][0])) else "open"))
     with_art = {}
     for it in items:
@@ -117,7 +121,28 @@ def insert_before(text: str, anchor: str, extra: str) -> str:
 RACE_NOTE = "If a second image is attached, it shows another person of the same people"
 SAME_PERSON = ("BOTH VIEWS SHOW THE SAME PERSON IN THE SAME POSE: hair, head and clothes have the same shapes and colors from the front and from behind, both arms have the same pose. "
                "Everything worn on one side of the body (bag, pouch, strap, knot, shoulder plate, blossom) stays on that side: if it is on the LEFT side of the image in the front view, it is on the RIGHT side of the image in the back view.\n")
+BACK_START = " and the attached FRONT combat sheet as motion template, create the same COMBAT animation sheet seen from BEHIND: "
+BACK_VIEW = ("EVERY FRAME IS A TRUE BACK VIEW (as important as the sides rule): redraw the whole body from behind in every pose. We see the back of the head, his back, the back of the clothes and the heels, "
+             "exactly the parts visible in cell 1 and in the back-view rows of the walk sheet. NEVER visible: face, eyes, mouth, chest, buttons or the front of an apron, coat or belt.\n"
+             "The front combat sheet ONLY tells you the order and energy of the movements. Do NOT copy, trace or recolor its figures and do NOT just cover the face: turn the body around. "
+             "What is on the LEFT side of the image there (right arm, bag, pouch) is on the RIGHT side of the image here.\n"
+             "This also counts for flinching, staggering, kneeling and lying: when he lies down, we see his back and the back of his head.\n")
+BACK_CHECK = "Before you finish, compare every cell with cell 1 of its row: same back, same clothes seen from behind. Redraw every cell that shows the front of the body.\n"
 RACE_SOURCE = "assets/sprites/custom/source/ai_%s_%s_%s.jpg"  # race, class entry id, sheet
+
+
+def strengthen_back_view(entries: list) -> None:
+    """Combat from behind: image models like to trace the front sheet and only hide the face. The walk sheet
+    (its back rows show the right look) is attached as well and the back view is spelled out."""
+    for c in entries:
+        for s in c.get("steps", []):
+            if BACK_START not in s["text"]:
+                continue
+            s["text"] = s["text"].replace(BACK_START, ", the attached WALK sheet (its two lower rows show him correctly from behind) and the attached FRONT combat sheet (only for the timing of the movements), create the COMBAT animation sheet seen from BEHIND: ")
+            s["text"] = insert_before(s["text"], "SIDES IN THIS VIEW", BACK_VIEW)
+            s["text"] = insert_before(s["text"], "Same size in every cell", BACK_CHECK)
+            s["refs"].insert(1, {"name": "Lauf-Sheet aus Schritt 2", "en": "the walk sheet (its back rows show the correct back view)", "from": c["id"] + "/1"})
+            s["attach"] = "Referenz + Lauf-Sheet + Kampf-Sheet von vorn"
 
 
 def expand_races(lib: dict) -> None:
@@ -157,6 +182,11 @@ def race_figure(race: dict, template: dict, human: dict) -> dict:
         c["note"] = "Rasse als Idee gemerkt. Wählst du sie später aus, kommen Laufen, Kampf und die weibliche Figur dazu."
     elif delivered.get("fix") and not exists(c["sources"][0]):
         c["note"] = "Dein Entwurf liegt vor, hat aber Fehler. Mach mit dem Schritt „Korrektur“ weiter und nimm das Ergebnis als Referenz."
+    elif all(exists(p) for p in c["sources"]):
+        c["note"] = "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur."
+    elif exists(c["sources"][1]):
+        missing = [str(n) for n, p in enumerate(c["sources"], 1) if not exists(p)]
+        c["note"] = "Die fertigen Bilder hängen schon an. Es fehlt noch: Schritt " + ", ".join(missing) + "."
     elif exists(c["sources"][0]):
         c["note"] = "Dein Entwurf liegt vor und hängt schon an. Weiter geht es mit Schritt 2."
     else:
