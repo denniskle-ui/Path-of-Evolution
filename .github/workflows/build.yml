@@ -56,7 +56,9 @@ jobs:
           godot --headless --path . --export-release "Web" build/web/index.html
           test -f build/web/index.wasm
           cp web/vercel.json build/web/vercel.json
-      - name: Add prompt tool (page + function)
+      # Off by default: Gemini image generation, see README. Set the repository variable to switch it on.
+      - name: Add prompt tool with Gemini (page + function)
+        if: vars.PROMPT_TOOL_GEMINI == 'on'
         run: python3 tools/prompt_tool.py --site build/web
       - uses: actions/upload-artifact@v7
         with:

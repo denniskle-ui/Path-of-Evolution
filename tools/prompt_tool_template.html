@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bild-Prompts</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="Sammlung der KI-Bild-Prompts für Pixel-Art-Figuren und Gegenstände eines Rollenspiels. Figuren sind nach Klassenzweig, Klasse und männlich/weiblich gefiltert, Gegenstände wie im Inventar nach Gruppe, Untergruppe und Typ. Jeder Prompt lässt sich kopieren, und ein Haken zeigt, ob die Bilder schon im Spiel eingebaut sind.">
+<meta name="claude:search" content="Sammlung der KI-Bild-Prompts für Pixel-Art-Figuren und Gegenstände eines Rollenspiels. Figuren sind nach Klassenzweig, Klasse und männlich/weiblich gefiltert, Gegenstände wie im Inventar nach Gruppe, Untergruppe und Typ. Jeder Prompt lässt sich kopieren, seine Referenzbilder lassen sich herunterladen, und ein Haken zeigt, ob die Bilder schon im Spiel eingebaut sind.">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f1ede4,#14161f);--panel:light-dark(#ffffff,#1e2230);--ink:light-dark(#1a1c24,#eceae4);--mute:light-dark(#5f6270,#9aa0b4);--acc:#e8a020;--ok:light-dark(#2e7d32,#6cc070);--got:light-dark(#9a6b00,#e0b040);--line:light-dark(#d8d2c4,#2e3446)}
@@ -30,6 +30,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-o
 .step{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
 .step h3{font-size:15px;margin:0;display:flex;justify-content:space-between;gap:8px;align-items:center}
 .attach{font-size:13px;color:var(--mute);margin:2px 0 6px}
+.refs{margin:0 0 8px}
 pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.45 ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:0;max-height:9.5em;overflow:auto}
 pre.open{max-height:none}
 .count{font-size:14px;color:var(--mute);margin:4px 0 0}
@@ -57,7 +58,7 @@ textarea:focus-visible,input:focus-visible,a.btn:focus-visible{outline:3px solid
 <body>
 <div class="wrap">
 <h1>Bild-Prompts</h1>
-<p class="lead" id="lead">Prompt wählen, kopieren, Bild erzeugen. <b style="color:var(--ok)">✓ eingebaut</b> heißt: Bilder sind im Spiel. <b style="color:var(--got)">Bild da</b> heißt: Bilder liegen vor, aber noch nicht eingebaut.</p>
+<p class="lead" id="lead">Referenzbilder herunterladen, Prompt kopieren und beides in Gemini einfügen. <b style="color:var(--ok)">✓ eingebaut</b> heißt: Bilder sind im Spiel. <b style="color:var(--got)">Bild da</b> heißt: Bilder liegen vor, aber noch nicht eingebaut.</p>
 <form class="card" id="login" hidden>
 <label for="pw">Passwort (das aus Vercel, <code>PROMPT_TOOL_PASSWORD</code>)</label>
 <div class="row"><input type="password" id="pw" autocomplete="current-password" required><button class="go">Öffnen</button></div>
@@ -95,12 +96,24 @@ function chips(label, opts, value, key, allLabel) {
   return `<div class="row"><span class="lbl">${label}</span>` + [...all, ...opts].map(([v, n]) =>
     `<button data-k="${key}" data-v="${esc(v)}" class="${value === v ? "on" : ""}" aria-pressed="${value === v}">${esc(n)}</button>`).join("") + `</div>`;
 }
+// Copy page: the images to attach in Gemini, each with a download button.
+function attachHtml(s) {
+  const refs = s.refs || [];
+  if (!refs.length) return `<div class="attach">Hier ist kein Referenzbild nötig.</div>`;
+  return `<div class="attach">Diese Bilder in Gemini anhängen${refs.length > 1 ? ", in dieser Reihenfolge" : ""}:</div><div class="refs">` + refs.map(r => {
+    const name = CONFIG.refs[r.file];
+    return `<div class="ref">${name ? `<img loading="lazy" alt="${esc(r.name)}" src="refs/${esc(name)}">` : `<div class="ph">Dein Bild aus Schritt 1</div>`}
+      ${esc(r.name)}${name && canSave ? `<button data-save="${esc(name)}">Herunterladen</button>` : ""}</div>`;
+  }).join("") + `</div>` + (canSave ? "" : `<div class="attach">Zum Speichern lange auf ein Bild drücken.</div>`);
+}
+let canSave = null;
+
 function stepHtml(s, i, key) {
   if (LIVE) return `<div class="step" data-step="${esc(key)}"><h3><span>${esc(s.title)}</span><button data-copy="${i}">Kopieren</button></h3>
     <textarea data-prompt aria-label="Prompt ${esc(s.title)}" spellcheck="false">${esc(drafts[key] ?? s.text)}</textarea>
     ${s.after ? `<p class="note">${esc(s.after)}</p>` : ""}<div class="live">${liveHtml(key)}</div></div>`;
   return `<div class="step"><h3><span>${esc(s.title)}</span><button data-copy="${i}">Kopieren</button></h3>
-    <div class="attach">Anhängen: ${esc(s.attach)}</div><pre tabindex="0" title="Tippen zum Aufklappen">${esc(s.text)}</pre>
+    ${attachHtml(s)}<pre tabindex="0" title="Tippen zum Aufklappen">${esc(s.text)}</pre>
     ${s.after ? `<p class="note">${esc(s.after)}</p>` : ""}</div>`;
 }
 let copyTexts = [];
@@ -165,6 +178,17 @@ document.addEventListener("click", async e => {
   if (!b) return;
   if (b.id === "tc" || b.id === "ti") { st.tab = b.id === "tc" ? "c" : "i"; render(); return; }
   if (b.dataset.k) { st[b.dataset.k] = b.dataset.v; if (b.dataset.k === "group") { st.sub = ""; st.type = ""; } if (b.dataset.k === "sub") st.type = ""; render(); return; }
+  if (b.dataset.save) {
+    b.disabled = true;
+    try {
+      const data = await (await fetch("refs/" + b.dataset.save)).blob();
+      await canSave.save({ filename: b.dataset.save, data });
+      b.textContent = "Gespeichert ✓";
+    } catch (err) { b.textContent = "Nicht gespeichert"; }
+    b.disabled = false;
+    setTimeout(() => b.textContent = "Herunterladen", 2000);
+    return;
+  }
   if (b.dataset.copy) {
     const box = b.closest(".step").querySelector("textarea");
     const t = box ? box.value : copyTexts[+b.dataset.copy];
@@ -350,7 +374,10 @@ if (LIVE) {
   });
   addEventListener("beforeunload", e => { if (Object.keys(running).length) e.preventDefault(); });
   if (password) login(); else $("login").hidden = false;
-} else start(CONFIG);
+} else {
+  start(CONFIG);
+  window.claude?.use?.("downloads").then(d => { if (d) { canSave = d; render(); } });
+}
 </script>
 </body>
 </html>

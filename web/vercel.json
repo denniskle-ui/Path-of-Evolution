@@ -1,8 +1,5 @@
 {
 	"$schema": "https://openapi.vercel.sh/vercel.json",
-	"functions": {
-		"api/prompt-tool.mjs": { "maxDuration": 300, "includeFiles": "api/_data/**" }
-	},
 	"headers": [
 		{
 			"source": "/(.*)",

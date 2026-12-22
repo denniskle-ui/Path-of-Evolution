@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Builds the prompt page: all AI image prompts for characters and items, with their state in the game.
 
-Usage: python3 tools/prompt_tool.py <out.html>        copy-only page (Claude artifact)
-       python3 tools/prompt_tool.py --site <web dir>  page with "Generieren" button for the web deployment:
-                                                      <web dir>/prompts/index.html (no prompts inside, asks for the
-                                                      password) and <web dir>/api/ (function + prompts + references)
+Usage: python3 tools/prompt_tool.py <out dir>         page in use (Claude artifact): copy the prompt, download its
+                                                      reference images. Writes index.html and refs/*.jpg
+       python3 tools/prompt_tool.py --site <web dir>  switched off for now: page with "Generieren" button that calls
+                                                      Gemini. Writes <web dir>/prompts/index.html (asks for the
+                                                      password) and <web dir>/api/ (function + prompts + references).
+                                                      The workflow runs it only if the repository variable
+                                                      PROMPT_TOOL_GEMINI is "on"
 
 Prompts live in tools/prompt_library.json. The state of each entry is read from the repository, so the
 ticks always match the code:
@@ -14,8 +17,8 @@ ticks always match the code:
   offen          neither
 Item entries are filtered like the inventory (group > subgroup > type, data/item_categories); an entry
 that covers several types (one sheet for gloves, boots, earrings ...) shows under each of them.
-"refs" of a step are the images sent to Gemini with its prompt: "file" from the repository, "from"
-"<character id>/<step index>" = the result generated in that step, which wins over "file"; "en" tells the
+"refs" of a step are the images that belong to its prompt: "file" from the repository, "from"
+"<character id>/<step index>" = the result of that step, newer than "file"; "en" tells the
 model what the image is.
 Characters: main branch (class "branch", default its own id) > class, plus a male / female switch.
 """
@@ -79,12 +82,9 @@ def write_page(out: str, config) -> None:
     print("wrote", out, "(%d KB)" % (len(page) // 1024))
 
 
-def write_site(web: str, config: dict) -> None:
-    api = os.path.join(web, "api")
-    refs_dir = os.path.join(api, "_data", "refs")
-    os.makedirs(refs_dir, exist_ok=True)
-    os.makedirs(os.path.join(web, "prompts"), exist_ok=True)
-    shutil.copy(os.path.join(ROOT, "web", "api", "prompt-tool.mjs"), api)
+def copy_refs(config: dict, folder: str) -> dict:
+    """Copies the reference images of all steps to folder; returns {repository path: file name}."""
+    os.makedirs(folder, exist_ok=True)
     lib = config["lib"]
     entries = lib["characters"] + lib["items"]
     refs = {}
@@ -96,17 +96,34 @@ def write_site(web: str, config: dict) -> None:
             if os.path.exists(os.path.join(ROOT, path)):
                 refs[path] = os.path.basename(path)
             elif "from" in ref:
-                del ref["file"]  # not in the repository yet, the page uses the generated image
+                del ref["file"]  # not in the repository yet, only the result of the earlier step exists
             else:
                 sys.exit("missing reference image: " + path)
     if len(set(refs.values())) != len(refs):
         sys.exit("two reference images share a file name")
     for path, name in refs.items():
-        shutil.copy(os.path.join(ROOT, path), os.path.join(refs_dir, name))
+        shutil.copy(os.path.join(ROOT, path), os.path.join(folder, name))
+    print("copied", len(refs), "reference images to", folder)
+    return refs
+
+
+def write_copy_page(out: str, config: dict) -> None:
+    config["refs"] = copy_refs(config, os.path.join(out, "refs"))
+    write_page(os.path.join(out, "index.html"), config)
+
+
+def write_site(web: str, config: dict) -> None:
+    api = os.path.join(web, "api")
+    config["refs"] = copy_refs(config, os.path.join(api, "_data", "refs"))
+    os.makedirs(os.path.join(web, "prompts"), exist_ok=True)
+    shutil.copy(os.path.join(ROOT, "web", "api", "prompt-tool.mjs"), api)
     with open(os.path.join(api, "_data", "config.json"), "w", encoding="utf-8") as f:
-        json.dump({**config, "refs": refs}, f, ensure_ascii=False)
+        json.dump(config, f, ensure_ascii=False)
     write_page(os.path.join(web, "prompts", "index.html"), None)
-    print("wrote", api, "(%d reference images)" % len(refs))
+    vercel = load("web/vercel.json")
+    vercel["functions"] = {"api/prompt-tool.mjs": {"maxDuration": 300, "includeFiles": "api/_data/**"}}
+    with open(os.path.join(web, "vercel.json"), "w", encoding="utf-8") as f:
+        json.dump(vercel, f, indent=2)
 
 
 def main() -> None:
@@ -114,7 +131,7 @@ def main() -> None:
     if len(args) == 2 and args[0] == "--site":
         write_site(args[1], build_config())
     elif len(args) == 1 and not args[0].startswith("-"):
-        write_page(args[0], build_config())
+        write_copy_page(args[0], build_config())
     else:
         sys.exit(__doc__)
 
