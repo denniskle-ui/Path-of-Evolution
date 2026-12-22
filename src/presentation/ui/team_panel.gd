@@ -135,8 +135,11 @@ func _build_character(c: CharacterData) -> void:
 			weapon_opt.select(weapon_opt.item_count - 1)
 	weapon_opt.item_selected.connect(func(i): GameState.equip(c, weapon_opt.get_item_metadata(i)))
 	row.add_child(weapon_opt)
-	for slot in [["armor", "armor_types", "ui.team.armor", c.armor_id], ["offhand", "offhand_types", "ui.team.offhand", c.offhand_id], ["head", "head_types", "ui.team.head", c.head_id]]:
-		if DataRegistry.get_entry("classes", c.active_class_id).get(slot[1], []).is_empty():
+	for slot in [["armor", "armor_types", "ui.team.armor", c.armor_id], ["offhand", "offhand_types", "ui.team.offhand", c.offhand_id], ["head", "head_types", "ui.team.head", c.head_id],
+			["hands", "hands_types", "ui.team.hands", c.gear.get("hands", "")], ["feet", "feet_types", "ui.team.feet", c.gear.get("feet", "")],
+			["ear1", "", "ui.team.ear1", c.gear.get("ear1", "")], ["ear2", "", "ui.team.ear2", c.gear.get("ear2", "")],
+			["neck", "", "ui.team.neck", c.gear.get("neck", "")], ["belt", "", "ui.team.belt", c.gear.get("belt", "")]]:
+		if slot[1] != "" and DataRegistry.get_entry("classes", c.active_class_id).get(slot[1], []).is_empty():
 			continue
 		row = _row()
 		_small(row, Loc.t(slot[2]))

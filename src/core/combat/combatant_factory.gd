@@ -26,7 +26,10 @@ static func from_character(c: CharacterData) -> Dictionary:
 	var offhand: Dictionary = DB.get_entry("items", c.offhand_id)
 	var head: Dictionary = DB.get_entry("items", c.head_id)
 	var bonus: Dictionary = item.get("stat_bonus", {}).duplicate()
-	for extra in [armor, offhand, head]:
+	var extras := [armor, offhand, head]
+	for item_id in c.gear.values():
+		extras.append(DB.get_entry("items", item_id))
+	for extra in extras:
 		var extra_bonus: Dictionary = extra.get("stat_bonus", {})
 		for stat in extra_bonus:
 			bonus[stat] = float(bonus.get(stat, 0)) + float(extra_bonus[stat])

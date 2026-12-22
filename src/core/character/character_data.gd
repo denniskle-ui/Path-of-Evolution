@@ -24,7 +24,18 @@ var weapon_id: String = ""
 var armor_id: String = ""
 ## Off-hand item (shield, tome, quiver; "" = none). Two-handed weapons leave no hand free (item_categories "hands").
 var offhand_id: String = ""
+## Hat or helmet (head anchor on AI sheets).
 var head_id: String = ""
+## Further gear, not drawn on the figure: slot -> item id ("" or missing = none). Slots and the item
+## types they take: GameState.SLOT_KEYS (hands, feet, ear1, ear2, neck, belt).
+var gear: Dictionary = {}
+
+
+## Every equipped item id (empty slots left out).
+func gear_ids() -> Array:
+	var ids := [weapon_id, armor_id, offhand_id, head_id]
+	ids.append_array(gear.values())
+	return ids.filter(func(i): return String(i) != "")
 ## Active slots per class (templates): class_id -> Array of
 ## { "skill": id, "condition": id, "value": number, "target": id }
 var slots_by_class: Dictionary = {}
@@ -65,7 +76,7 @@ func active_slots() -> Array:
 func to_dict() -> Dictionary:
 	return {
 		"id": id, "name": display_name, "body": body, "hair": hair, "xp": xp, "class": active_class_id, "class_xp": class_xp,
-		"affinity": affinity, "skills": skills, "weapon": weapon_id, "armor": armor_id, "offhand": offhand_id, "head": head_id, "slots_by_class": slots_by_class,
+		"affinity": affinity, "skills": skills, "weapon": weapon_id, "armor": armor_id, "offhand": offhand_id, "head": head_id, "gear": gear, "slots_by_class": slots_by_class,
 		"passives": passives, "trait": personality_trait_id, "inherent": inherent_ids,
 	}
 
@@ -86,6 +97,7 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	c.armor_id = d.get("armor", template.get("armor", ""))
 	c.offhand_id = d.get("offhand", template.get("offhand", ""))
 	c.head_id = d.get("head", template.get("head", ""))
+	c.gear = d.get("gear", template.get("gear", {})).duplicate()
 	c.slots_by_class = d.get("slots_by_class", {}).duplicate(true)
 	c.passives = d.get("passives", []).duplicate()
 	c.personality_trait_id = d.get("trait", "")

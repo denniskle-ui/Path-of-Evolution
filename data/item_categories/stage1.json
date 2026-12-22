@@ -32,8 +32,12 @@
 	{ "id": "light_armor", "parent": "body", "icon": "armor" },
 	{ "id": "robe", "parent": "body", "icon": "robe" },
 
-	{ "id": "gloves", "parent": "hands", "icon": "boots" },
+	{ "id": "cloth_gloves", "parent": "hands", "icon": "boots" },
+	{ "id": "leather_gloves", "parent": "hands", "icon": "boots" },
+	{ "id": "plate_gloves", "parent": "hands", "icon": "boots" },
+	{ "id": "cloth_shoes", "parent": "feet", "icon": "boots" },
 	{ "id": "boots", "parent": "feet", "icon": "boots" },
+	{ "id": "plate_boots", "parent": "feet", "icon": "boots" },
 
 	{ "id": "ring", "parent": "accessory", "icon": "ring" },
 	{ "id": "amulet", "parent": "accessory", "icon": "amulet" },

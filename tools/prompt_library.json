@@ -350,8 +350,12 @@
    "id": "small_icons",
    "title": "Handschuhe, Schuhe, Ohrringe, Schmuck (24)",
    "types": [
-    "gloves",
+    "cloth_gloves",
+    "leather_gloves",
+    "plate_gloves",
+    "cloth_shoes",
     "boots",
+    "plate_boots",
     "earring",
     "ring",
     "amulet",
