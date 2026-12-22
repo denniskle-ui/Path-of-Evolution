@@ -23,6 +23,7 @@ that covers several types (one sheet for gloves, boots, earrings ...) shows unde
 model what the image is.
 Layout (map building): tools/prompt_library.json "layout" has one prompt per kind (tiles / objects /
 obstacles) that is filled in for every area; state per area from check.files / sources there.
+"planned" lists classes and item types that have prompts but are not in data/ yet, so they can be picked.
 Characters: main branch (class "branch", default its own id) > class, plus a male / female switch.
 """
 import json
@@ -55,6 +56,11 @@ def build_config() -> dict:
     cats = [c for c in load_all("item_categories") if "id" in c]
     classes = load_all("classes")
 
+    # classes and item types that only have prompts so far; the ones in data/ win
+    planned = lib.pop("planned", {})
+    planned_cats = [c for c in planned.get("types", []) if c["id"] not in {x["id"] for x in cats}]
+    planned_classes = [c for c in planned.get("classes", []) if c["id"] not in {x["id"] for x in classes}]
+
     def has_sources(entry):
         src = entry.get("sources", [])
         return bool(src) and all(os.path.exists(os.path.join(ROOT, s)) for s in src)
@@ -75,8 +81,9 @@ def build_config() -> dict:
     add_codes(lib)
     return {
         "lib": lib,
-        "cats": [{"id": c["id"], "parent": c.get("parent", ""), "name": de.get("item_categories." + c["id"], c["id"])} for c in cats],
-        "classes": [{"id": c["id"], "branch": c.get("branch", c["id"]), "name": de.get("classes." + c["id"], c["id"])} for c in classes],
+        "cats": [{"id": c["id"], "parent": c.get("parent", ""), "name": de.get("item_categories." + c["id"], c["id"])} for c in cats] + planned_cats,
+        "classes": [{"id": c["id"], "branch": c.get("branch", c["id"]), "name": de.get("classes." + c["id"], c["id"])} for c in classes]
+                   + [{"id": c["id"], "branch": c.get("branch", c["id"]), "name": c["name"] + " (geplant)"} for c in planned_classes],
     }
 
 
