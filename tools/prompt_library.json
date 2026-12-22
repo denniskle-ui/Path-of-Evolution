@@ -823,9 +823,17 @@
     "title": "Bodenplatten und Pflaster (8)",
     "text": "Create 8 isometric FLOOR blocks for ruins and paved places in {desc}, in a 4x2 grid with lots of empty space between them: {floor}. Every block is a cube exactly like the ground blocks of the attached tile sheet: a flat 2:1 diamond top face plus short vertical side walls showing earth. NO frame, NO wooden border, NO raised edge: the paving lies flush in the top face, so neighbouring blocks tile into one continuous floor without visible gaps.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
     "check": {
-     "files": {}
+     "files": {
+      "green_forest": [
+       "assets/terrain/green_forest_cliffs.png"
+      ]
+     }
     },
-    "sources": {},
+    "sources": {
+     "green_forest": [
+      "assets/terrain/source/green_forest_floor.jpg"
+     ]
+    },
     "code": "PL"
    },
    {
