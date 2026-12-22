@@ -69,7 +69,8 @@
       }
      ]
     }
-   ]
+   ],
+   "code": "KR-M"
   },
   {
    "id": "warrior_f",
@@ -156,7 +157,8 @@
       }
      ]
     }
-   ]
+   ],
+   "code": "KR-W"
   },
   {
    "id": "mage_m",
@@ -276,7 +278,8 @@
       }
      ]
     }
-   ]
+   ],
+   "code": "MA-M"
   },
   {
    "id": "mage_f",
@@ -295,7 +298,8 @@
     "assets/sprites/custom/source/ai_mage_pair_reference.jpg"
    ],
    "same_as": "mage_m",
-   "note": "Entsteht mit denselben Paar-Prompts wie Edrin. Im Spiel angelegt, aber noch keine aktive Figur."
+   "note": "Entsteht mit denselben Paar-Prompts wie Edrin. Im Spiel angelegt, aber noch keine aktive Figur.",
+   "code": "MA-W"
   },
   {
    "id": "archer_m",
@@ -371,7 +375,8 @@
       }
      ]
     }
-   ]
+   ],
+   "code": "BS-M"
   },
   {
    "id": "archer_f",
@@ -458,7 +463,8 @@
       }
      ]
     }
-   ]
+   ],
+   "code": "BS-W"
   }
  ],
  "design": {
@@ -471,7 +477,8 @@
     "en": "Aron, the warrior",
     "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
    }
-  ]
+  ],
+  "code": "D"
  },
  "items": [
   {
@@ -496,7 +503,8 @@
       }
      ]
     }
-   ]
+   ],
+   "code": "I-SW"
   },
   {
    "id": "wands",
@@ -520,7 +528,8 @@
       }
      ]
     }
-   ]
+   ],
+   "code": "I-ST"
   },
   {
    "id": "bows",
@@ -544,7 +553,8 @@
       }
      ]
     }
-   ]
+   ],
+   "code": "I-BO"
   },
   {
    "id": "shields",
@@ -568,7 +578,8 @@
       }
      ]
     }
-   ]
+   ],
+   "code": "I-SC"
   },
   {
    "id": "quivers",
@@ -592,7 +603,8 @@
       }
      ]
     }
-   ]
+   ],
+   "code": "I-KO"
   },
   {
    "id": "headgear",
@@ -627,7 +639,8 @@
       }
      ]
     }
-   ]
+   ],
+   "code": "I-KP"
   },
   {
    "id": "armor_icons",
@@ -648,7 +661,8 @@
      "text": "Pixel art inventory icons, classic 16-bit RPG style, plain flat light-grey background, no characters, no shadow, no text.\nGrid of 1 row x 3 columns, equal square cells, one item per cell, centred, seen straight from the front, slightly tilted for depth.\n1. Plate armour chest piece: steel grey-blue with darker plates and silver rivets, small brown leather straps.\n2. Leather armour vest: brown hardened leather with darker stitching and a buckle, short shoulder guards.\n3. Mage robe laid out flat: green cloth with gold trim at collar and hem, a brown belt.\nKeep each item's main colour exactly as described (grey-blue, brown, green), because the colours are swapped later in code. Same pixel scale for all three, readable at 18 x 18 pixels, crisp pixels, dark outline, detailed shading.",
      "refs": []
     }
-   ]
+   ],
+   "code": "I-RU"
   },
   {
    "id": "small_icons",
@@ -676,7 +690,8 @@
      "text": "Pixel art inventory icons, classic 16-bit RPG fantasy style, plain flat light-grey background, no characters, no shadow, no text.\nGrid of 4 rows x 6 columns, equal square cells, one item per cell, centred, seen from the front and slightly tilted for depth. In each row the items go from plain (column 1) to rare and precious (column 6).\nRow 1 GLOVES (one pair each): cloth wraps, brown leather gloves, studded leather bracers, steel gauntlets, green archer gloves with an arm guard, golden enchanted gauntlets with a glowing rune.\nRow 2 BOOTS (one pair each): simple cloth shoes, brown leather boots, tall ranger boots, steel greaves, light blue mage sandals with ribbons, winged golden boots.\nRow 3 EARRINGS (one pair each): copper studs, silver hoops, pearl drops, emerald drops, fire-red ruby earrings, starlight crystal earrings with a soft glow.\nRow 4 ACCESSORIES: wooden bead necklace, silver chain with a blue pendant, iron ring, gold ring with a ruby, leather belt with a brass buckle, ornate amulet with a glowing purple gem.\nSame pixel scale for all items, every item clearly readable at 18 x 18 pixels, crisp pixels, dark outline, detailed shading, rich but not neon colours.",
      "refs": []
     }
-   ]
+   ],
+   "code": "I-SM"
   }
  ],
  "layout": {
@@ -697,7 +712,9 @@
     "plants": "ferns, bushes, blue berry bush, bluebells, foxgloves, glowing flowers, ivy, nettles, saplings",
     "props": "a campfire, a tent, a lantern on a post, a wooden signpost, a firewood pile, an axe in a stump, a small shrine, a treasure chest, a beehive, a cobweb",
     "trees": "oak, birch, pine, young pine, willow, an ancient twisted tree, a dead tree, a tree hit by lightning, a hollow tree with a cave",
-    "special": "giant mushrooms, a fairy ring of mushrooms, glowing moss rocks, a mossy standing stone, a root arch, a spider web between two branches"
+    "special": "giant mushrooms, a fairy ring of mushrooms, glowing moss rocks, a mossy standing stone, a root arch, a spider web between two branches",
+    "code": "GW",
+    "floor": "old mossy cobblestones, cracked stone slabs, flagstones with grass in the joints, broken slabs with soil showing, slabs with ivy, slabs with fallen leaves, a worn mosaic piece, mixed cobbles and moss"
    },
    "stone_hills": {
     "ref": "assets/terrain/source/stone_hills_tiles.jpg",
@@ -709,7 +726,9 @@
     "plants": "dry shrubs, thistles, heather, mountain flowers, juniper bushes, thorny bushes, edelweiss",
     "props": "a stone cairn, a mining cart, a pickaxe in the rock, a wooden fence, a wayside shrine, a rope bridge post, an old mine entrance sign",
     "trees": "lonely pine, wind-bent pine, dead tree, small birch, juniper tree, twisted oak",
-    "special": "crystal clusters, an ore vein rock, a stone pillar, a natural rock arch, a fossil rock, a boulder with runes"
+    "special": "crystal clusters, an ore vein rock, a stone pillar, a natural rock arch, a fossil rock, a boulder with runes",
+    "code": "SH",
+    "floor": "rough cut stone slabs, gravel paving, cracked slate, cobbles with dry grass, worn quarry floor, slabs with lichen, broken paving with sand, a mosaic piece"
    },
    "beach": {
     "ref": "assets/terrain/source/beach_tiles.jpg",
@@ -721,7 +740,9 @@
     "plants": "dune grass, beach flowers, small palms, cacti, reeds, sea kale",
     "props": "a beached rowing boat, a fishing net, barrels, crates, an anchor, a sand castle, a beach umbrella, a lantern post, a treasure chest",
     "trees": "tall palm, leaning palm, two palms, small palm, coconut palm, dead driftwood tree",
-    "special": "coral rocks, a giant shell, a whale skeleton, a ship wreck piece, a sea stack rock, a message in a bottle"
+    "special": "coral rocks, a giant shell, a whale skeleton, a ship wreck piece, a sea stack rock, a message in a bottle",
+    "code": "ST",
+    "floor": "sandy stone slabs, shell-inlaid paving, weathered planks on sand, coral stone floor, cobbles with sand, cracked sandstone, slabs with seaweed, a mosaic piece"
    },
    "volcano": {
     "ref": "assets/terrain/source/volcano_tiles.jpg",
@@ -733,7 +754,9 @@
     "plants": "charred shrubs, fire flowers, dry thorn bushes, ash ferns, glowing fire moss",
     "props": "a broken cauldron, a fire brazier, a chained gate post, a skull pile, an obsidian altar, a burnt signpost",
     "trees": "charred dead tree, burning tree, black thorn tree, petrified tree, ash-covered tree",
-    "special": "obsidian spikes, glowing fire crystals, a smoking vent, a lava fountain rock, a basalt column cluster, a dragon skull"
+    "special": "obsidian spikes, glowing fire crystals, a smoking vent, a lava fountain rock, a basalt column cluster, a dragon skull",
+    "code": "VU",
+    "floor": "black basalt slabs, cracked obsidian paving, ash-covered cobbles, slabs with glowing cracks drawn as solid pixels, scorched flagstones, broken paving with cinders, rough lava rock floor, a mosaic piece"
    }
   },
   "entries": [
@@ -753,7 +776,8 @@
      "green_forest": [
       "assets/terrain/source/green_forest_ground.jpg"
      ]
-    }
+    },
+    "code": "BB"
    },
    {
     "id": "path_tiles",
@@ -771,7 +795,8 @@
      "green_forest": [
       "assets/terrain/source/green_forest_paths.jpg"
      ]
-    }
+    },
+    "code": "WG"
    },
    {
     "id": "transitions",
@@ -779,9 +804,37 @@
     "title": "Übergänge (16)",
     "text": "Create 16 isometric TRANSITION ground blocks for {desc}: {transition}. All blocks the same cube shape and size (2:1 diamond top, short side walls), in a 4x4 grid. Row 1: the second ground covers one half of the top, cut along each of the 4 diamond edges. Row 2: outer corners (second ground only in one corner, 4 corners). Row 3: inner corners (first ground only in one corner). Row 4: the same for the second pair. Borders are soft and irregular, not straight lines.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
     "check": {
-     "files": {}
+     "files": {
+      "green_forest": [
+       "assets/terrain/green_forest_cliffs.png"
+      ]
+     }
     },
-    "sources": {}
+    "sources": {
+     "green_forest": [
+      "assets/terrain/source/green_forest_transitions.jpg"
+     ]
+    },
+    "code": "UE"
+   },
+   {
+    "id": "floor",
+    "kind": "tiles",
+    "title": "Bodenplatten und Pflaster (8)",
+    "text": "Create 8 isometric FLOOR blocks for ruins and paved places in {desc}, in a 4x2 grid with lots of empty space between them: {floor}. Every block is a cube exactly like the ground blocks of the attached tile sheet: a flat 2:1 diamond top face plus short vertical side walls showing earth. NO frame, NO wooden border, NO raised edge: the paving lies flush in the top face, so neighbouring blocks tile into one continuous floor without visible gaps.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
+    "check": {
+     "files": {
+      "green_forest": [
+       "assets/terrain/green_forest_cliffs.png"
+      ]
+     }
+    },
+    "sources": {
+     "green_forest": [
+      "assets/terrain/source/green_forest_floor.jpg"
+     ]
+    },
+    "code": "PL"
    },
    {
     "id": "steps",
@@ -793,9 +846,11 @@
     },
     "sources": {
      "green_forest": [
-      "assets/terrain/source/green_forest_steps.jpg"
+      "assets/terrain/source/green_forest_steps.jpg",
+      "assets/terrain/source/green_forest_steps2.jpg"
      ]
-    }
+    },
+    "code": "SR"
    },
    {
     "id": "water",
@@ -803,9 +858,18 @@
     "title": "Wasser, Ufer und Brücken (12)",
     "text": "Create 12 isometric WATER pieces for {desc}: {water}. Every piece has the same diamond footprint as one ground block, in a 4x3 grid: open water block, shore along each of the 4 diamond edges, 2 shore corners, bridge pieces along each diagonal, and 2 water blocks with stones or details. Water surface slightly lower than the ground top.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
     "check": {
-     "files": {}
+     "files": {
+      "green_forest": [
+       "assets/terrain/green_forest_cliffs.png"
+      ]
+     }
     },
-    "sources": {}
+    "sources": {
+     "green_forest": [
+      "assets/terrain/source/green_forest_water.jpg"
+     ]
+    },
+    "code": "WA"
    },
    {
     "id": "walls",
@@ -823,7 +887,8 @@
      "green_forest": [
       "assets/terrain/source/green_forest_walls.jpg"
      ]
-    }
+    },
+    "code": "WD"
    },
    {
     "id": "ground_deco",
@@ -833,7 +898,8 @@
     "check": {
      "files": {
       "green_forest": [
-       "assets/terrain/green_forest_deco.png"
+       "assets/terrain/green_forest_deco.png",
+       "assets/terrain/green_forest_deco_big.png"
       ],
       "stone_hills": [
        "assets/terrain/stone_hills_deco.png"
@@ -848,7 +914,8 @@
     },
     "sources": {
      "green_forest": [
-      "assets/terrain/source/green_forest_deco.jpg"
+      "assets/terrain/source/green_forest_deco.jpg",
+      "assets/terrain/source/green_forest_ground_deco.jpg"
      ],
      "stone_hills": [
       "assets/terrain/source/stone_hills_deco.jpg"
@@ -859,7 +926,8 @@
      "volcano": [
       "assets/terrain/source/volcano_deco.jpg"
      ]
-    }
+    },
+    "code": "BD"
    },
    {
     "id": "plants",
@@ -877,17 +945,27 @@
      "green_forest": [
       "assets/terrain/source/green_forest_deco2.jpg"
      ]
-    }
+    },
+    "code": "PF"
    },
    {
     "id": "props",
     "kind": "objects",
     "title": "Gegenstände und Lagerplätze (12)",
-    "text": "Create 12 PROPS for {desc}, in a 4x3 grid: {props}. Each fits on one ground tile and is at most as tall as a character. They make the map feel lived in.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
+    "text": "Create 12 PROPS for {desc}, in a 4x3 grid: {props}. Each fits on one ground tile and is at most as tall as a character. They make the map feel lived in.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No glow or halo around glowing parts (light as solid pixels only); thin details such as spider webs drawn thick and bold. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
     "check": {
-     "files": {}
+     "files": {
+      "green_forest": [
+       "assets/terrain/green_forest_deco_big.png"
+      ]
+     }
     },
-    "sources": {}
+    "sources": {
+     "green_forest": [
+      "assets/terrain/source/green_forest_props.jpg"
+     ]
+    },
+    "code": "GL"
    },
    {
     "id": "stones",
@@ -905,7 +983,8 @@
      "green_forest": [
       "assets/terrain/source/green_forest_stones.jpg"
      ]
-    }
+    },
+    "code": "SN"
    },
    {
     "id": "trees",
@@ -923,37 +1002,66 @@
      "green_forest": [
       "assets/terrain/source/green_forest_deco3.jpg"
      ]
-    }
+    },
+    "code": "BA"
    },
    {
     "id": "logs",
     "kind": "obstacles",
     "title": "Stämme, Stümpfe und große Hindernisse (8)",
-    "text": "Create 8 large OBSTACLES for {desc}, in a 4x2 grid: a fallen log lying along the down-right diagonal across exactly TWO ground tiles, the same log along the up-right diagonal, a hollow log, a big stump, a small stump, a pile of logs, a toppled pillar or slab along a diagonal across two tiles, and a big root knot. Two-tile pieces must clearly cover two diamond tiles in a row.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
+    "text": "Create 8 large OBSTACLES for {desc}, in a 4x2 grid: a fallen log lying along the down-right diagonal across exactly TWO ground tiles, the same log along the up-right diagonal, a hollow log, a big stump, a small stump, a pile of logs, a toppled pillar or slab along a diagonal across two tiles, and a big root knot. Two-tile pieces must clearly cover two diamond tiles in a row.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No glow or halo around glowing parts (light as solid pixels only); thin details such as spider webs drawn thick and bold. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
     "check": {
-     "files": {}
+     "files": {
+      "green_forest": [
+       "assets/terrain/green_forest_deco_big.png"
+      ]
+     }
     },
-    "sources": {}
+    "sources": {
+     "green_forest": [
+      "assets/terrain/source/green_forest_logs.jpg"
+     ]
+    },
+    "code": "SM"
    },
    {
     "id": "ruins",
     "kind": "obstacles",
     "title": "Ruinen und Bauwerke (10)",
-    "text": "Create 10 RUIN pieces for {desc}, in a 5x2 grid: intact pillar, broken pillar, low broken wall corner, wall piece along each diagonal, a stone arch, a statue, a small altar, a stone well, a fallen statue head. Old and weathered in the colours of the area, each standing on one ground tile (wall pieces and the arch may span two tiles along a diagonal).\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
+    "text": "Create 10 RUIN pieces for {desc}, in a 5x2 grid: intact pillar, broken pillar, low broken wall corner, wall piece along each diagonal, a stone arch, a statue, a small altar, a stone well, a fallen statue head. Old and weathered in the colours of the area. Each piece stands directly on the magenta background: NO ground tile, NO grass or earth block, NO base slab under it, only a few loose stones or a fern at its foot. Its footprint is one ground tile (wall pieces and the arch may span two tiles along a diagonal).\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No glow or halo around glowing parts (light as solid pixels only); thin details such as spider webs drawn thick and bold. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
     "check": {
-     "files": {}
+     "files": {
+      "green_forest": [
+       "assets/terrain/green_forest_deco_big.png"
+      ]
+     }
     },
-    "sources": {}
+    "sources": {
+     "green_forest": [
+      "assets/terrain/source/green_forest_ruins.jpg",
+      "assets/terrain/source/green_forest_ruins_free.jpg"
+     ]
+    },
+    "code": "RU"
    },
    {
     "id": "special",
     "kind": "obstacles",
     "title": "Gebietstypisches (10)",
-    "text": "Create 10 SPECIAL OBSTACLES that make {desc} unique, in a 5x2 grid: {special}, plus 4 variations of the most striking ones. Each blocks one ground tile and is waist-high to character-high.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
+    "text": "Create 10 SPECIAL OBSTACLES that make {desc} unique, in a 5x2 grid: {special}, plus 4 variations of the most striking ones. Each blocks one ground tile and is waist-high to character-high.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No glow or halo around glowing parts (light as solid pixels only); thin details such as spider webs drawn thick and bold. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
     "check": {
-     "files": {}
+     "files": {
+      "green_forest": [
+       "assets/terrain/green_forest_deco_big.png"
+      ]
+     }
     },
-    "sources": {}
+    "sources": {
+     "green_forest": [
+      "assets/terrain/source/green_forest_special.jpg"
+     ]
+    },
+    "code": "GT"
    }
   ]
  }

@@ -51,7 +51,7 @@ var _terrain: Dictionary = {}
 var _ground: Dictionary = {}  # Vector2i -> tile name
 var _ground_deco: Array = []  # [Vector2i, deco name, flip]
 var _border: Array = []  # [Vector2i, tile name, deco name or "", flip], back to front
-var _obstacles: Dictionary = {}  # Vector2i -> [deco name, flip]
+var _obstacles: Dictionary = {}  # Vector2i -> [deco name, flip(, other cell of a 2-cell piece)]
 var _heights: Dictionary = {}  # Vector2i -> level
 var _walls: Dictionary = {}  # Vector2i -> [wall block, top edge block] (terrain "cliffs" sheet)
 var _stairs: Dictionary = {}  # Vector2i -> [stairs name, flip]
@@ -264,7 +264,12 @@ func _draw_cell(cell: Vector2i, tile: String) -> int:
 ## behind it (its picture overlaps the unit) turns see-through.
 func _draw_obstacle(cell: Vector2i) -> void:
 	var o: Array = _obstacles[cell]
-	_draw_item(_terrain.deco, o[0], _top(cell) + Vector2(0, 3), 0, o[1], _fade_color(cell, o[0]))
+	if o[0] == "":
+		return  # back cell of a two-cell obstacle: drawn with its front cell
+	var at := _top(cell) + Vector2(0, 3)
+	if o.size() > 2:
+		at = (at + _top(o[2]) + Vector2(0, 3)) / 2.0  # two cells: centred between them
+	_draw_item(_terrain.deco, o[0], at, 0, o[1], _fade_color(cell, o[0]))
 
 
 func _fade_color(cell: Vector2i, item: String) -> Color:

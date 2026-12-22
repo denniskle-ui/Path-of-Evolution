@@ -76,6 +76,20 @@ def left_corner_y(m: np.ndarray, cube: bool = False) -> int:
     return int(rows.min()) if cube else int(rows.mean())
 
 
+def defringe(img: np.ndarray, passes: int = 2) -> np.ndarray:
+    """Removes pink edge pixels left where a glow or thin line blended into the magenta background:
+    opaque pixels next to transparency whose red and blue both stand clearly above green."""
+    img = img.copy()
+    for _ in range(passes):
+        a = img[..., 3] > 0
+        pad = np.pad(a, 1)
+        edge = a & ~(pad[:-2, 1:-1] & pad[2:, 1:-1] & pad[1:-1, :-2] & pad[1:-1, 2:])
+        r, g, b = (img[..., c].astype(int) for c in range(3))
+        pink = (r - g > 40) & (b - g > 15)
+        img[edge & pink, 3] = 0
+    return img
+
+
 def main() -> None:
     args = sys.argv[1:]
     opts = {"--tile": "32", "--factor": "", "--debug": None, "--colors": "128", "--cell-h": "", "--rows": "", "--cube": "", "--cell": "", "--heights": ""}
@@ -113,7 +127,7 @@ def main() -> None:
         width = Image.open(src).size[0]
         factor = float(opts["--factor"]) if opts["--factor"] else 4.0 * width / 1248
         for name, rgb, m in objs:
-            img = downscale(rgb, m, m.shape[0] / heights[name] if name in heights else factor)
+            img = defringe(downscale(rgb, m, m.shape[0] / heights[name] if name in heights else factor))
             ys, xs = np.where(img[..., 3] > 0)
             small.append(img)
             anchors.append(((xs.min() + xs.max() + 1) / 2, ys.max() + 1))

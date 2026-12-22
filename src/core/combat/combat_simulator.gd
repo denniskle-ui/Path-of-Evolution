@@ -237,7 +237,7 @@ func _move_into_range(u: Dictionary, target: Vector2i, lo: int, hi: int) -> void
 			var flying: bool = u.get("flying", false)
 			if not flying and not _map.can_step(p, n):
 				continue
-			var blocked := _occupied(n) or _map.obstacles.has(n)
+			var blocked := _occupied(n) or _map.blocked(n)
 			if blocked and not flying:
 				continue
 			dist[n] = int(dist[p]) + 1
