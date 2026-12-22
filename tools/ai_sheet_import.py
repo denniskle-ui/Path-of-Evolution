@@ -4,7 +4,7 @@ frames left to right, facing right) into a clean battle sheet for BattleView's s
 
 Usage:
   python3 tools/ai_sheet_import.py <out.png> <ai_sheet.png> <rows> [<ai_sheet2.png> <rows2> ...]
-                                   [--height 51] [--cell 96x64] [--sample smooth|crisp] [--colors 32]
+                                   [--height 51] [--cell 96x64] [--sample smooth|crisp] [--colors 32] [--bg magenta|flat]
                                    [--debug <dir>]
   e.g. ... out.png side.png idle:2,walk:4,attack:5 iso.jpg walk_front:4,walk_back:4:2.3.4
 
@@ -21,6 +21,8 @@ Usage:
   --sample  smooth (default): area average, clean but slightly soft. crisp: median colour per pixel,
             harder edges but noisier on detailed AI art.
   --colors  shared palette size (default 32).
+  --bg      magenta (default) or flat: a plain grey/light background, keyed by the corner colour
+            (needs scipy).
   --cell    output cell size; the figure is anchored at the cell's horizontal centre, feet on the
             bottom pixel row.
 
@@ -42,6 +44,7 @@ import numpy as np
 from PIL import Image
 
 PALETTE_COLORS = 32
+FLAT_BG = False  # --bg flat: plain grey/light background instead of magenta
 
 
 def magenta_mask(rgb: np.ndarray) -> np.ndarray:
@@ -49,6 +52,25 @@ def magenta_mask(rgb: np.ndarray) -> np.ndarray:
     above green and close to each other. No figure colour (skin, cloth, metal, hair) looks like that."""
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     return (r - g > 55) & (b - g > 55) & (np.abs(r - b) < 70)
+
+
+def flat_background_mask(rgb: np.ndarray, tol: int = 22) -> np.ndarray:
+    """For sheets on a flat grey/light background instead of magenta: pixels close to the corner
+    colour that are connected to the image border, plus enclosed pockets of exactly that colour
+    (gaps between arm and body). Silver hair and light cloth have shading, so they survive."""
+    from scipy import ndimage
+    bg = np.median(np.concatenate([rgb[:8, :8].reshape(-1, 3), rgb[-8:, -8:].reshape(-1, 3)]), 0)
+    near = (np.abs(rgb - bg).max(-1) <= tol)
+    labels, n = ndimage.label(near)
+    border = set(np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]]))) - {0}
+    keep = np.zeros(n + 1, bool)
+    keep[list(border)] = True
+    sizes = ndimage.sum(np.ones_like(labels), labels, range(n + 1))
+    for i in range(1, n + 1):
+        if not keep[i] and sizes[i] >= 150:
+            px = rgb[labels == i]
+            keep[i] = np.abs(px.mean(0) - bg).max() <= 6 and px.std(0).max() <= 7
+    return keep[labels]
 
 
 def runs(mask_1d: np.ndarray, min_len: int) -> list:
@@ -139,7 +161,7 @@ def cut_frames(src_path: str, rows_spec: list) -> tuple:
     """Returns ([(row name, [(rgb, mask), ...]), ...], height of the first frame) at source
     resolution, frames tight to their content."""
     rgb = np.array(Image.open(src_path).convert("RGB")).astype(np.int16)
-    fg = ~magenta_mask(rgb)
+    fg = ~(flat_background_mask(rgb) if FLAT_BG else magenta_mask(rgb))
     row_bands = runs(fg.sum(1) > 2, 20)
     if len(row_bands) != len(rows_spec):
         sys.exit(f"{src_path}: expected {len(rows_spec)} rows, found {len(row_bands)}: {row_bands}")
@@ -174,7 +196,7 @@ def parse_rows(spec: str) -> list:
 
 def main() -> None:
     args = sys.argv[1:]
-    opts = {"--height": "51", "--cell": "96x64", "--debug": None, "--sample": "smooth", "--colors": "32"}
+    opts = {"--height": "51", "--cell": "96x64", "--debug": None, "--sample": "smooth", "--colors": "32", "--bg": "magenta"}
     for k in list(opts):
         if k in args:
             i = args.index(k)
@@ -185,8 +207,9 @@ def main() -> None:
         sys.exit(__doc__)
     target_h = int(opts["--height"])
     scaler = downscale_crisp if opts["--sample"] == "crisp" else downscale
-    global PALETTE_COLORS
+    global PALETTE_COLORS, FLAT_BG
     PALETTE_COLORS = int(opts["--colors"])
+    FLAT_BG = opts["--bg"] == "flat"
     cell_w, cell_h = (int(v) for v in opts["--cell"].split("x"))
 
     rows = []  # (name, [small RGBA frames])

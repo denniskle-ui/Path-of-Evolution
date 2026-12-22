@@ -46,6 +46,8 @@ def data_uri(res_path: str) -> str:
 
 def figure(layer_id: str, item_ids: list, layers: dict, items: dict, chars: dict) -> dict:
     sheet = layers[layer_id]["battle_sheet"]
+    target = sheet.get("grips_from", layer_id)  # pairs share one set of grip points
+    grip_sheet = layers[target]["battle_sheet"]
     weapons, offhands = [], []
     for w in item_ids:
         art = items[w]["art"]
@@ -60,12 +62,14 @@ def figure(layer_id: str, item_ids: list, layers: dict, items: dict, chars: dict
     name, char_class = layer_id, ""
     for c in chars.values():
         for cls, alt in c.get("alt_sprites", {}).items():
-            if alt == layer_id:
+            if alt == target:
                 name, char_class = f"{c.get('name', c['id'])} ({cls})", cls
+    if target != layer_id:
+        name = f"{layers[layer_id].get('name', layer_id)} – teilt Griffe mit {name}"
     return {
-        "layer": layer_id, "name": name, "cls": char_class, "sheet": data_uri(sheet["file"]), "cell": sheet["cell"],
-        "rows": sheet["rows"], "frames": sheet["frames"], "grips": sheet.get("grips", {}),
-        "offgrips": sheet.get("offgrips", {}), "weapons": weapons, "offhands": offhands,
+        "layer": target, "store": target + "|" + grip_sheet.get("sheet", ""), "name": name, "cls": char_class, "sheet": data_uri(sheet["file"]), "cell": sheet["cell"],
+        "rows": sheet["rows"], "frames": sheet["frames"], "grips": grip_sheet.get("grips", {}),
+        "offgrips": grip_sheet.get("offgrips", {}), "weapons": weapons, "offhands": offhands,
     }
 
 

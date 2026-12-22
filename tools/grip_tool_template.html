@@ -114,7 +114,7 @@ function load(i) {
     bases.indexOf(base(a.r)) - bases.indexOf(base(b.r)) || (a.r.endsWith("_back") - b.r.endsWith("_back")) || a.ri - b.ri)
     .forEach(({ r, ri }) => { for (let f = 0; f < (C.frames[r] || 1); f++) list.push({ r, ri, f }); });
   HAS_OFF = (C.offhands || []).length > 0;
-  KEY = C.layer;
+  KEY = C.store || C.layer;  // new sheet for a figure = fresh stored grips
   data = stored[KEY] ? JSON.parse(JSON.stringify(stored[KEY])) : fromGame();
   sheet = img(C.sheet);
   weps = C.weapons.map(w => ({ ...w, img: img(w.src), dimg: w.drawn ? img(w.drawn) : null }));
