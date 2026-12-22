@@ -289,7 +289,7 @@ func save_game() -> void:
 	var chars := []
 	for c in roster:
 		chars.append(c.to_dict())
-	var data := {"version": SAVE_VERSION, "roster": chars, "inventory": inventory, "area": area_id,
+	var data := {"version": SAVE_VERSION, "roster": chars, "inventory": inventory, "granted": DataRegistry.bal("new_game/inventory", {}).keys(), "area": area_id,
 		"battle_counter": battle_counter, "seed": base_seed, "language": Loc.language(),
 		"settings": {"ai_characters": Appearance.use_ai_sprites, "ai_monsters": CombatantFactory.use_ai_monsters}}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -314,16 +314,20 @@ func load_game() -> bool:
 	for item_id in data.get("inventory", {}):
 		if DataRegistry.has_entry("items", item_id):
 			inventory[item_id] = int(data.inventory[item_id])
-	# Saves from before body armour / off-hand items: the characters got their start gear
-	# (CharacterData.from_dict), the inventory gets that kind of item from the start inventory once.
-	var roster_data: Array = data.get("roster", [])
-	if not roster_data.is_empty():
-		var first: Dictionary = roster_data[0]
-		var start_inv: Dictionary = DataRegistry.bal("new_game/inventory", {})
-		for item_id in start_inv:
-			var path := InventoryModel.path_of(item_id)
-			if DataRegistry.has_entry("items", item_id) and ((path.has("body") and not first.has("armor")) or (path.has("offhand") and not first.has("offhand"))):
-				inventory[item_id] = int(inventory.get(item_id, 0)) + int(start_inv[item_id])
+	# Start items added after a save was made (armour, shields, quivers ...) are handed out once.
+	# "granted" lists the start items a save already got; older saves without it get every start item
+	# they hold nowhere (neither in the inventory nor equipped).
+	var start_inv: Dictionary = DataRegistry.bal("new_game/inventory", {})
+	var held := {}
+	for c in data.get("roster", []):
+		for key in ["weapon", "armor", "offhand"]:
+			held[String(c.get(key, ""))] = true
+	for item_id in start_inv:
+		if not DataRegistry.has_entry("items", item_id):
+			continue
+		var got: bool = item_id in data.granted if data.has("granted") else (inventory.has(item_id) or held.has(item_id))
+		if not got:
+			inventory[item_id] = int(inventory.get(item_id, 0)) + int(start_inv[item_id])
 	area_id = data.get("area", "")
 	if not DataRegistry.has_entry("areas", area_id):
 		area_id = DataRegistry.bal("new_game/start_area", "")

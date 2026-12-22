@@ -70,8 +70,8 @@
 	},
 
 	"new_game": {
-		"_info": "Start-Inventar (Item-ID: Anzahl). Die Start-Waffen und -Rüstungen der Charaktere müssen hier enthalten sein. Rüstungen (Gruppe body) und Schilde bekommen auch alte Spielstände einmalig dazu.",
-		"inventory": { "old_sword": 1, "burnt_wand": 1, "normal_bow": 1, "iron_plate": 1, "green_robe": 1, "leather_armor": 1, "crimson_plate": 1, "red_robe": 1, "blue_robe": 1, "buckler": 1, "heater_shield": 1 },
+		"_info": "Start-Inventar (Item-ID: Anzahl). Die Start-Waffen und -Rüstungen der Charaktere müssen hier enthalten sein. Was hier später dazukommt, bekommen alte Spielstände einmalig dazu (Liste granted im Spielstand).",
+		"inventory": { "old_sword": 1, "burnt_wand": 1, "normal_bow": 1, "iron_plate": 1, "green_robe": 1, "leather_armor": 1, "crimson_plate": 1, "red_robe": 1, "blue_robe": 1, "buckler": 1, "heater_shield": 1, "leather_quiver": 1, "fire_quiver": 1 },
 		"start_area": "green_forest"
 	},
 

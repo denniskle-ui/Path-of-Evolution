@@ -725,21 +725,20 @@ func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: 
 		dest = Rect2(dest.position.x - 2 * k, dest.end.y - dest.size.y * (1 - 0.6 * k), dest.size.x + 4 * k, dest.size.y * (1 - 0.6 * k))
 	var src := Rect2(frame * cell.x, row * cell.y, cell.x, cell.y)
 	var mirrored: bool = u.dir == LayeredSprite.DIR_LEFT
-	# Held items: [art, grip] for the weapon (right hand) and the off-hand item (left hand). Shields
-	# show their inner side ("back" image) in the rows seen from behind.
+	# Held items: [art, grip] for the weapon (right hand / bow hand) and the off-hand item (shield in
+	# the left hand, quiver on the back). Face "in" shows the item's second image: a shield's or
+	# quiver's other side ("back"), a bow's drawn state ("drawn"); shields and quivers default to it in
+	# the rows seen from behind.
 	var held := []
-	var grip := _weapon_grip(ms, row_name, frame)
-	if not grip.is_empty():
-		held.append([ms.weapon, grip])
-	var off := _weapon_grip(ms, row_name, frame, "offhand", "offgrips")
-	if not off.is_empty():
-		var art: Dictionary = ms.offhand
-		var face := String(off[4]) if off.size() > 4 else ("in" if row_name.ends_with("_back") else "out")
-		if face == "in" and art.has("back"):
-			art = art.duplicate()
-			art["sprite"] = art.back
-			art["grip"] = art.get("back_grip", art.get("grip", [0, 0]))
-		held.append([art, off])
+	for slot in [["weapon", "grips", false], ["offhand", "offgrips", true]]:
+		var g := _weapon_grip(ms, row_name, frame, slot[0], slot[1])
+		if g.is_empty():
+			continue
+		var art: Dictionary = ms[slot[0]]
+		var face := String(g[4]) if g.size() > 4 else ("in" if slot[2] and row_name.ends_with("_back") else "out")
+		if face == "in":
+			art = _alt_art(art)
+		held.append([art, g])
 	for h in held:
 		if String(h[1][3]) == "back":
 			_draw_weapon(h[0], h[1], dest, scale, mirrored, modulate)
@@ -795,6 +794,17 @@ func _draw_weapon(art: Dictionary, grip: Array, dest: Rect2, scale: float, mirro
 		draw_texture(tex, o, _outline_color(modulate))
 	draw_texture(tex, Vector2.ZERO, modulate)
 	_xf(_draw_offset)
+
+
+func _alt_art(art: Dictionary) -> Dictionary:
+	var out := art.duplicate()
+	if art.has("back"):
+		out["sprite"] = art.back
+		out["grip"] = art.get("back_grip", art.get("grip", [0, 0]))
+	elif art.has("drawn"):
+		out["sprite"] = art.drawn.sprite
+		out["grip"] = art.drawn.get("grip", art.get("grip", [0, 0]))
+	return out
 
 
 func _squash(grip: Array, i: int) -> float:

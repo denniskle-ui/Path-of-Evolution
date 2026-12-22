@@ -263,24 +263,24 @@ func _check_learning() -> void:
 
 func _check_inventory(gs: Node) -> void:
 	var slots: Array = InventoryModel.build_slots(gs.inventory, gs.equipped_map())
-	_check(slots.size() == 11, "start inventory fills 11 slots (3 weapons, 6 armours, 2 shields)")
-	_check(slots.filter(func(s): return s.equipped_by != "").size() == 6, "start weapons, the 2 start armours and Aron's buckler are marked as equipped")
+	_check(slots.size() == 13, "start inventory fills 13 slots (3 weapons, 6 armours, 2 shields, 2 quivers)")
+	_check(slots.filter(func(s): return s.equipped_by != "").size() == 7, "start weapons, the 2 start armours, Aron's buckler and Fenn's quiver are marked as equipped")
 	_check(InventoryModel.filter_slots(slots, "bow").size() == 1, "type filter finds the bow")
 	_check(InventoryModel.filter_slots(slots, "items").is_empty(), "group filter Items is empty at start")
 	_check(gs.add_item("sample_potion", 150) == 150, "potions are added")
 	_check(InventoryModel.slots_for("sample_potion", 150) == 2, "150 potions stack into 2 slots")
 	_check(gs.add_item("sample_iron_sword", 2) == 2, "swords are added")
 	slots = InventoryModel.build_slots(gs.inventory, gs.equipped_map())
-	_check(slots.size() == 15, "11 start items + 2 potion stacks + 2 swords = 15 slots (got %d)" % slots.size())
+	_check(slots.size() == 17, "13 start items + 2 potion stacks + 2 swords = 17 slots (got %d)" % slots.size())
 	var order := slots.map(func(sl): return InventoryModel.type_of(sl.item))
-	_check(order == ["one_hand_sword", "one_hand_sword", "one_hand_sword", "rod", "bow", "shield", "shield", "heavy_armor", "heavy_armor", "light_armor", "robe", "robe", "robe", "potion", "potion"], "grid is sorted by category: %s" % [order])
+	_check(order == ["one_hand_sword", "one_hand_sword", "one_hand_sword", "rod", "bow", "shield", "shield", "quiver", "quiver", "heavy_armor", "heavy_armor", "light_armor", "robe", "robe", "robe", "potion", "potion"], "grid is sorted by category: %s" % [order])
 	_check(InventoryModel.filter_slots(slots, "consumable").size() == 2, "subgroup filter")
-	_check(InventoryModel.count_by_category(slots).get("equipment", 0) == 13, "category counts")
+	_check(InventoryModel.count_by_category(slots).get("equipment", 0) == 15, "category counts")
 	var free: int = InventoryModel.capacity() - InventoryModel.slots_used(gs.inventory)
 	_check(gs.add_item("sample_ring", free + 5) == free, "inventory stops at its slot capacity")
 	_check(gs.add_item("sample_potion", 1) == 1, "a stack with room still takes one more")
 	gs.remove_sample_items()
-	_check(gs.inventory.size() == 11, "test items are removed again")
+	_check(gs.inventory.size() == 13, "test items are removed again")
 	_check_armor(gs)
 	_check(gs.add_sample_items() > 0, "test items can be added")
 
@@ -310,6 +310,15 @@ func _check_game_state() -> void:
 
 ## Body armour: class armor_types, equip slot, stat bonus, armour colour on the AI sheet.
 func _check_armor(gs: Node) -> void:
+	var fenn: CharacterData = gs.roster[2]
+	_check(fenn.offhand_id == "leather_quiver", "Fenn starts with a leather quiver")
+	gs.equip(fenn, "fire_quiver", "offhand")
+	_check(fenn.offhand_id == "fire_quiver", "a bow user can wear a quiver with the two-handed bow")
+	var fenn_unit := CombatantFactory.from_character(fenn)
+	_check(fenn_unit.basic.element == "fire", "fire arrows change the bow's basic shot to fire")
+	_check(fenn_unit.msprite.has("offhand") and fenn_unit.msprite.has("weapon"), "Fenn's sheet carries bow and quiver")
+	gs.equip(fenn, "leather_quiver", "offhand")
+	_check(CombatantFactory.from_character(fenn).basic.element == "physical", "plain quivers keep physical arrows")
 	var aron: CharacterData = gs.roster.filter(func(c): return c.id == "aron")[0]
 	_check(aron.armor_id == "iron_plate", "Aron starts in his iron plate")
 	_check(gs.equippable_items(aron, "armor").has("crimson_plate") and not gs.equippable_items(aron, "armor").has("red_robe"), "warrior may wear plate, not robes")

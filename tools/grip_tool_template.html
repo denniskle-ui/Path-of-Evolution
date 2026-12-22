@@ -117,7 +117,7 @@ function load(i) {
   KEY = C.layer;
   data = stored[KEY] ? JSON.parse(JSON.stringify(stored[KEY])) : fromGame();
   sheet = img(C.sheet);
-  weps = C.weapons.map(w => ({ ...w, img: img(w.src) }));
+  weps = C.weapons.map(w => ({ ...w, img: img(w.src), dimg: w.drawn ? img(w.drawn) : null }));
   shields = (C.offhands || []).map(w => ({ ...w, img: img(w.src), bimg: img(w.back || w.src) }));
   cur = 0; wi = 0; si = 0; hand = "grips";
   VX = Math.round(CW * 0.125); VW = CW - 2 * VX;
@@ -135,7 +135,7 @@ const fromGame = () => ({ grips: JSON.parse(JSON.stringify(C.grips || {})), offg
 
 const get = (r, f, key = hand) => (data[key][r] || [])[f];
 // Extra entries: [x, y, angle, layer, face ("out"/"in"), width %, height %].
-const faceOf = (g, r) => (g && g[4]) || (r.endsWith("_back") ? "in" : "out");
+const faceOf = (g, r, key = hand) => (g && g[4]) || (key === "offgrips" && r.endsWith("_back") ? "in" : "out");
 const pct = (g, i) => { const v = g && g.length > i ? +g[i] : 100; return v === 0 ? 10 : Math.sign(v) * Math.max(Math.abs(v), 10) / 100; };
 function full(g, r) { while (g.length < 4) g.push("front"); if (g.length < 5) g.push(faceOf(g, r)); while (g.length < 7) g.push(100); return g; }
 function set(r, f, v) {
@@ -155,10 +155,14 @@ function save(changed = true) {
 // The item held in one hand of a frame: [grip entry, image, item grip point].
 function heldItem(key, g, r) {
   if (!g) return null;
-  if (key === "grips") { const w = weps[wi]; return w ? [g, w.img, w.grip] : null; }
+  if (key === "grips") {
+    const w = weps[wi];
+    if (!w) return null;
+    return faceOf(g, r, key) === "in" && w.dimg ? [g, w.dimg, w.drawn_grip] : [g, w.img, w.grip];
+  }
   const sh = shields[si];
   if (!sh) return null;
-  const inner = faceOf(g, r) === "in";
+  const inner = faceOf(g, r, key) === "in";
   return [g, inner ? sh.bimg : sh.img, inner ? sh.back_grip || sh.grip : sh.grip];
 }
 function drawItem(ctx, z, [p, im, grip]) {
@@ -216,7 +220,10 @@ function renderBig() {
   $("where").textContent = (hand === "grips" ? "Waffe" : "Zweithand") + " · " + it.r + " · Bild " + (it.f + 1) + (g ? " · " + g[0] + "," + g[1] : " · leer") + other;
   $("fo").classList.toggle("sel", !!g && faceOf(g, it.r) === "out");
   $("fi").classList.toggle("sel", !!g && faceOf(g, it.r) === "in");
-  $("faces").style.display = hand === "offgrips" ? "" : "none";
+  const bowHand = hand === "grips" && weps.some(w => w.dimg);
+  $("faces").style.display = hand === "offgrips" || bowHand ? "" : "none";
+  $("fo").textContent = bowHand ? "Locker" : "Vorderseite";
+  $("fi").textContent = bowHand ? "Gespannt" : "Innenseite";
   const wv = g && g.length > 5 ? +g[5] : 100, hv = g && g.length > 6 ? +g[6] : 100;
   $("w").value = wv; $("wv").textContent = wv + "%";
   $("h").value = hv; $("hv").textContent = hv + "%";

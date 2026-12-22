@@ -36,7 +36,7 @@
 		"attack": { "stat": "dex", "power": 0.9, "range": [2, 4], "damage_type": "physical", "element": "physical", "anim": "shoot", "projectile": "arrow" },
 		"xp": 6,
 		"class_xp": 5,
-		"loot": [{ "item": "crooked_bow", "chance": 0.08 }, { "item": "normal_bow", "chance": 0.05 }, { "item": "longbow", "chance": 0.04 }]
+		"loot": [{ "item": "crooked_bow", "chance": 0.08 }, { "item": "normal_bow", "chance": 0.05 }, { "item": "longbow", "chance": 0.04 }, { "item": "hunter_quiver", "chance": 0.04 }, { "item": "poison_quiver", "chance": 0.02 }]
 	},
 	{
 		"id": "goblin",
@@ -61,7 +61,7 @@
 		"attack": { "stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical" },
 		"xp": 4,
 		"class_xp": 3,
-		"loot": [{ "item": "crooked_bow", "chance": 0.08 }, { "item": "short_sword", "chance": 0.05 }]
+		"loot": [{ "item": "crooked_bow", "chance": 0.08 }, { "item": "short_sword", "chance": 0.05 }, { "item": "poison_quiver", "chance": 0.03 }]
 	},
 	{
 		"id": "mushroom",
@@ -110,7 +110,7 @@
 		"attack": { "stat": "dex", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "wind" },
 		"xp": 5,
 		"class_xp": 4,
-		"loot": [{ "item": "crooked_bow", "chance": 0.08 }, { "item": "wind_wand", "chance": 0.03 }]
+		"loot": [{ "item": "crooked_bow", "chance": 0.08 }, { "item": "wind_wand", "chance": 0.03 }, { "item": "ice_quiver", "chance": 0.03 }]
 	},
 	{
 		"id": "bat",
@@ -123,7 +123,7 @@
 		"attack": { "stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "dark" },
 		"xp": 6,
 		"class_xp": 5,
-		"loot": [{ "item": "normal_bow", "chance": 0.06 }, { "item": "elven_bow", "chance": 0.03 }, { "item": "moon_wand", "chance": 0.02 }]
+		"loot": [{ "item": "normal_bow", "chance": 0.06 }, { "item": "elven_bow", "chance": 0.03 }, { "item": "elven_quiver", "chance": 0.01 }, { "item": "moon_wand", "chance": 0.02 }]
 	},
 	{
 		"id": "goblin_brute",

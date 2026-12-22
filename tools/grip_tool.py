@@ -12,6 +12,7 @@ front and then from behind. Tap the fist to set the grip point, turn the item wi
 buttons, choose in front of / behind the body, or "nothing" for a frame. The same frame of the other
 view (front <-> back) shows faintly, so both can be matched. A small preview plays the animation.
 Items with a "back" image (shields, quivers) go to the second slot ("offgrips", angle 0 = upright);
+bows with a "drawn" image show it when the weapon's side is set to "in" (gespannt);
 then the page has a weapon / off-hand switch and copies { "grips": ..., "offgrips": ... }.
 Images are embedded, so the page works offline and can be published as is. Apply the copied JSON
 with tools/apply_grips.py.
@@ -53,6 +54,8 @@ def figure(layer_id: str, item_ids: list, layers: dict, items: dict, chars: dict
             entry.update({"back": data_uri(art["back"]), "back_grip": art.get("back_grip", art["grip"])})
             offhands.append(entry)
         else:
+            if "drawn" in art:  # bows: drawn state, shown with face "in"
+                entry.update({"drawn": data_uri(art["drawn"]["sprite"]), "drawn_grip": art["drawn"].get("grip", art["grip"])})
             weapons.append(entry)
     name = layer_id
     for c in chars.values():

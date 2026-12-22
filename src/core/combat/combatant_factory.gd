@@ -52,13 +52,17 @@ static func from_character(c: CharacterData) -> Dictionary:
 			"target": slot.get("target", "nearest"),
 		})
 	var attack_name := Loc.name_of("items", c.weapon_id) if not item.is_empty() else Loc.t("attack.default")
+	var basic := _attack_from(item.get("attack", {}), attack_name)
+	# Quivers with special arrows ("arrow_element") change the element of the bow's basic shot.
+	if offhand.has("arrow_element") and item.get("weapon_type", "") == "bow":
+		basic["element"] = offhand.arrow_element
 	return {
 		"name": c.display_name, "char_id": c.id, "label": c.display_name.substr(0, 1),
 		"sprite": Appearance.layers_for(c), "msprite": _with_gear(Appearance.battle_sheet(c), item, armor, offhand),
 		"color": cls.get("color", "#4a7bd0"), "element": "neutral",
 		"stats": stats, "hp": stats.hp, "max_hp": stats.hp,
 		"weapon_type": item.get("weapon_type", ""), "crit_bonus": crit_bonus,
-		"basic": _attack_from(item.get("attack", {}), attack_name), "slots": slots,
+		"basic": basic, "slots": slots,
 	}
 
 
