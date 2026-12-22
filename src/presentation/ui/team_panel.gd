@@ -135,7 +135,7 @@ func _build_character(c: CharacterData) -> void:
 			weapon_opt.select(weapon_opt.item_count - 1)
 	weapon_opt.item_selected.connect(func(i): GameState.equip(c, weapon_opt.get_item_metadata(i)))
 	row.add_child(weapon_opt)
-	for slot in [["armor", "armor_types", "ui.team.armor", c.armor_id], ["offhand", "offhand_types", "ui.team.offhand", c.offhand_id]]:
+	for slot in [["armor", "armor_types", "ui.team.armor", c.armor_id], ["offhand", "offhand_types", "ui.team.offhand", c.offhand_id], ["head", "head_types", "ui.team.head", c.head_id]]:
 		if DataRegistry.get_entry("classes", c.active_class_id).get(slot[1], []).is_empty():
 			continue
 		row = _row()

@@ -725,12 +725,12 @@ func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: 
 		dest = Rect2(dest.position.x - 2 * k, dest.end.y - dest.size.y * (1 - 0.6 * k), dest.size.x + 4 * k, dest.size.y * (1 - 0.6 * k))
 	var src := Rect2(frame * cell.x, row * cell.y, cell.x, cell.y)
 	var mirrored: bool = u.dir == LayeredSprite.DIR_LEFT
-	# Held items: [art, grip] for the weapon (right hand / bow hand) and the off-hand item (shield in
-	# the left hand, quiver on the back). Face "in" shows the item's second image: a shield's or
-	# quiver's other side ("back"), a bow's drawn state ("drawn"); shields and quivers default to it in
-	# the rows seen from behind.
+	# Held items: [art, grip] for the weapon (right hand / bow hand), the off-hand item (shield in
+	# the left hand, quiver on the back) and the hat / helmet at the head anchor ("headgrips").
+	# Face "in" shows the item's second image: the other side of a shield, quiver or hat ("back"),
+	# a bow's drawn state ("drawn"); off-hand items and hats default to it in the rows seen from behind.
 	var held := []
-	for slot in [["weapon", "grips", false], ["offhand", "offgrips", true]]:
+	for slot in [["weapon", "grips", false], ["offhand", "offgrips", true], ["head", "headgrips", true]]:
 		var g := _weapon_grip(ms, row_name, frame, slot[0], slot[1])
 		if g.is_empty():
 			continue

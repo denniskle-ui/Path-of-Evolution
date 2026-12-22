@@ -24,6 +24,7 @@ var weapon_id: String = ""
 var armor_id: String = ""
 ## Off-hand item (shield, tome, quiver; "" = none). Two-handed weapons leave no hand free (item_categories "hands").
 var offhand_id: String = ""
+var head_id: String = ""
 ## Active slots per class (templates): class_id -> Array of
 ## { "skill": id, "condition": id, "value": number, "target": id }
 var slots_by_class: Dictionary = {}
@@ -64,7 +65,7 @@ func active_slots() -> Array:
 func to_dict() -> Dictionary:
 	return {
 		"id": id, "name": display_name, "body": body, "hair": hair, "xp": xp, "class": active_class_id, "class_xp": class_xp,
-		"affinity": affinity, "skills": skills, "weapon": weapon_id, "armor": armor_id, "offhand": offhand_id, "slots_by_class": slots_by_class,
+		"affinity": affinity, "skills": skills, "weapon": weapon_id, "armor": armor_id, "offhand": offhand_id, "head": head_id, "slots_by_class": slots_by_class,
 		"passives": passives, "trait": personality_trait_id, "inherent": inherent_ids,
 	}
 
@@ -84,6 +85,7 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	# Saves from before body armour existed: start with the armour from data/characters.
 	c.armor_id = d.get("armor", template.get("armor", ""))
 	c.offhand_id = d.get("offhand", template.get("offhand", ""))
+	c.head_id = d.get("head", template.get("head", ""))
 	c.slots_by_class = d.get("slots_by_class", {}).duplicate(true)
 	c.passives = d.get("passives", []).duplicate()
 	c.personality_trait_id = d.get("trait", "")

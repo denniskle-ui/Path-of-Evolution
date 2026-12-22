@@ -35,8 +35,8 @@ def main() -> None:
     layer = sys.argv[1] if len(sys.argv) == 3 else src.get("layer", "")
     if not layer:
         sys.exit("no sprite layer: give it on the command line or use a copy with \"layer\"")
-    if "grips" in src or "offgrips" in src:
-        blocks = {k: src[k] for k in ("grips", "offgrips") if k in src}
+    if any(k in src for k in ("grips", "offgrips", "headgrips")):
+        blocks = {k: src[k] for k in ("grips", "offgrips", "headgrips") if k in src}
     else:
         blocks = {"grips": src}
     path = os.path.join(ROOT, "data", "sprite_layers", "custom.json")
@@ -51,7 +51,8 @@ def main() -> None:
             s = s[:key] + block(name, rows) + s[end:]
         else:  # new block after the last one in the battle sheet
             close = s.rindex("} } }", entry, entry_end)
-            s = s[:close].rstrip() + ",\n\t\t\t" + block(name, rows) + " } } }" + s[close + 5:]
+            # "} } }" closes the last block, the battle sheet and the entry: insert after the first.
+            s = s[:close + 1] + ",\n\t\t\t" + block(name, rows) + " } }" + s[close + 5:]
         entry_end = s.find('\n\t{ "id"', entry)
         entry_end = len(s) if entry_end < 0 else entry_end
     json.loads(s)

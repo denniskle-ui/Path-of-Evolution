@@ -43,7 +43,7 @@ static func resolved_sheet(layer_id: String) -> Dictionary:
 	if sheet.has("grips_from"):
 		var src: Dictionary = DB.get_entry("sprite_layers", sheet.grips_from).get("battle_sheet", {})
 		sheet = sheet.duplicate()
-		for key in ["grips", "offgrips"]:
+		for key in ["grips", "offgrips", "headgrips"]:
 			if src.has(key) and not sheet.has(key):
 				sheet[key] = src[key]
 	return sheet

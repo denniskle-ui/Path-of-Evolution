@@ -54,7 +54,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;backgr
 <aside>
 <div class="card">
 <h2>In diesem Bild</h2>
-<div class="row" id="hands" style="margin-bottom:8px"><button id="hr">Waffe</button><button id="hl">Zweithand</button></div>
+<div class="row" id="hands" style="margin-bottom:8px"><button id="hr">Waffe</button><button id="hl">Zweithand</button><button id="hh">Kopf</button></div>
 <div class="row"><span class="small">Winkel</span><span class="val" id="angv">0°</span></div>
 <input type="range" id="ang" min="-180" max="180" step="5" value="0">
 <div class="row">
@@ -75,7 +75,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;backgr
 </div>
 <div class="card">
 <h2>Vorschau</h2>
-<div class="row" style="margin-bottom:8px"><select id="weapon" aria-label="Waffe"></select><select id="shield" aria-label="Schild"></select></div>
+<div class="row" style="margin-bottom:8px"><select id="weapon" aria-label="Waffe"></select><select id="shield" aria-label="Schild"></select><select id="head" aria-label="Kopfbedeckung"></select></div>
 <canvas id="anim"></canvas>
 </div>
 <div class="card">
@@ -99,8 +99,8 @@ const hot = window.claude?.hot;
 const big = $("big"), bx = big.getContext("2d");
 const ZOOM = 6;
 const base = r => r.replace(/_(front|back)$/, "");
-let C, CW, CH, VX, VW, list, data, KEY, HAS_OFF, sheet, weps, shields;
-let ci = 0, hand = "grips", cur = 0, wi = 0, si = 0;
+let C, CW, CH, VX, VW, list, data, KEY, HAS_OFF, HAS_HEAD, sheet, weps, shields, heads;
+let ci = 0, hand = "grips", cur = 0, wi = 0, si = 0, hi = 0;
 const stored = {};  // per layer, so switching figures keeps unsaved work
 try { Object.assign(stored, JSON.parse(localStorage.getItem("grips:all") || "{}")); } catch (e) {}
 if (hot?.data?.stored) Object.assign(stored, hot.data.stored);
@@ -114,30 +114,37 @@ function load(i) {
     bases.indexOf(base(a.r)) - bases.indexOf(base(b.r)) || (a.r.endsWith("_back") - b.r.endsWith("_back")) || a.ri - b.ri)
     .forEach(({ r, ri }) => { for (let f = 0; f < (C.frames[r] || 1); f++) list.push({ r, ri, f }); });
   HAS_OFF = (C.offhands || []).length > 0;
+  HAS_HEAD = (C.heads || []).length > 0;
   KEY = C.store || C.layer;  // new sheet for a figure = fresh stored grips
   data = stored[KEY] ? JSON.parse(JSON.stringify(stored[KEY])) : fromGame();
+  for (const k of ["grips", "offgrips", "headgrips"]) data[k] = data[k] || JSON.parse(JSON.stringify(C[k] || {}));
   sheet = img(C.sheet);
   weps = C.weapons.map(w => ({ ...w, img: img(w.src), dimg: w.drawn ? img(w.drawn) : null }));
   shields = (C.offhands || []).map(w => ({ ...w, img: img(w.src), bimg: img(w.back || w.src) }));
-  cur = 0; wi = 0; si = 0; hand = "grips";
+  heads = (C.heads || []).map(w => ({ ...w, img: img(w.src), bimg: img(w.back || w.src) }));
+  cur = 0; wi = 0; si = 0; hi = 0; hand = "grips";
   VX = Math.round(CW * 0.125); VW = CW - 2 * VX;
   big.width = VW * ZOOM; big.height = CH * ZOOM;
   anim.width = CW * 3; anim.height = CH * 3;
   $("weapon").innerHTML = weps.map((w, k) => `<option value="${k}">${w.id.replace(/_/g, " ")}</option>`).join("");
   $("shield").innerHTML = shields.map((w, k) => `<option value="${k}">${w.id.replace(/_/g, " ")}</option>`).join("");
-  $("hands").style.display = HAS_OFF ? "" : "none";
+  $("head").innerHTML = heads.map((w, k) => `<option value="${k}">${w.id.replace(/_/g, " ")}</option>`).join("");
+  $("hands").style.display = HAS_OFF || HAS_HEAD ? "" : "none";
+  $("hl").style.display = HAS_OFF ? "" : "none";
+  $("hh").style.display = HAS_HEAD ? "" : "none";
   $("shield").style.display = HAS_OFF ? "" : "none";
+  $("head").style.display = HAS_HEAD ? "" : "none";
   $("outfor").textContent = "Griffpunkte für " + C.name;
   save(false);
   renderAll();
 }
 // What Copy and Send hand over: figure (sprite layer + class) and its grip points.
-const payload = () => ({ layer: C.layer, class: C.cls || "", name: C.name, grips: data.grips, ...(HAS_OFF ? { offgrips: data.offgrips } : {}) });
-const fromGame = () => ({ grips: JSON.parse(JSON.stringify(C.grips || {})), offgrips: JSON.parse(JSON.stringify(C.offgrips || {})) });
+const payload = () => ({ layer: C.layer, class: C.cls || "", name: C.name, grips: data.grips, ...(HAS_OFF ? { offgrips: data.offgrips } : {}), ...(HAS_HEAD ? { headgrips: data.headgrips } : {}) });
+const fromGame = () => ({ grips: JSON.parse(JSON.stringify(C.grips || {})), offgrips: JSON.parse(JSON.stringify(C.offgrips || {})), headgrips: JSON.parse(JSON.stringify(C.headgrips || {})) });
 
 const get = (r, f, key = hand) => (data[key][r] || [])[f];
 // Extra entries: [x, y, angle, layer, face ("out"/"in"), width %, height %].
-const faceOf = (g, r, key = hand) => (g && g[4]) || (key === "offgrips" && r.endsWith("_back") ? "in" : "out");
+const faceOf = (g, r, key = hand) => (g && g[4]) || (key !== "grips" && r.endsWith("_back") ? "in" : "out");
 const pct = (g, i) => { const v = g && g.length > i ? +g[i] : 100; return v === 0 ? 10 : Math.sign(v) * Math.max(Math.abs(v), 10) / 100; };
 function full(g, r) { while (g.length < 4) g.push("front"); if (g.length < 5) g.push(faceOf(g, r)); while (g.length < 7) g.push(100); return g; }
 function set(r, f, v) {
@@ -162,7 +169,7 @@ function heldItem(key, g, r) {
     if (!w) return null;
     return faceOf(g, r, key) === "in" && w.dimg ? [g, w.dimg, w.drawn_grip] : [g, w.img, w.grip];
   }
-  const sh = shields[si];
+  const sh = key === "headgrips" ? heads[hi] : shields[si];
   if (!sh) return null;
   const inner = faceOf(g, r, key) === "in";
   return [g, inner ? sh.bimg : sh.img, inner ? sh.back_grip || sh.grip : sh.grip];
@@ -183,7 +190,7 @@ function drawFrame(ctx, it, z, ox = 0) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.translate(-ox * z, 0);
-  const held = ["grips", "offgrips"].map(k => heldItem(k, get(it.r, it.f, k), it.r)).filter(Boolean);
+  const held = ["grips", "offgrips", "headgrips"].map(k => heldItem(k, get(it.r, it.f, k), it.r)).filter(Boolean);
   held.filter(h => h[0][3] === "back").forEach(h => drawItem(ctx, z, h));
   if (sheet.complete) ctx.drawImage(sheet, it.f * CW, it.ri * CH, CW, CH, 0, 0, CW * z, CH * z);
   held.filter(h => h[0][3] !== "back").forEach(h => drawItem(ctx, z, h));
@@ -219,11 +226,11 @@ function renderBig() {
     bx.strokeRect((g[0] - 0.5) * ZOOM, (g[1] - 0.5) * ZOOM, ZOOM, ZOOM);
   }
   bx.setTransform(1, 0, 0, 1, 0, 0);
-  $("where").textContent = (hand === "grips" ? "Waffe" : "Zweithand") + " · " + it.r + " · Bild " + (it.f + 1) + (g ? " · " + g[0] + "," + g[1] : " · leer") + other;
+  $("where").textContent = ({ grips: "Waffe", offgrips: "Zweithand", headgrips: "Kopf" }[hand]) + " · " + it.r + " · Bild " + (it.f + 1) + (g ? " · " + g[0] + "," + g[1] : " · leer") + other;
   $("fo").classList.toggle("sel", !!g && faceOf(g, it.r) === "out");
   $("fi").classList.toggle("sel", !!g && faceOf(g, it.r) === "in");
   const bowHand = hand === "grips" && weps.some(w => w.dimg);
-  $("faces").style.display = hand === "offgrips" || bowHand ? "" : "none";
+  $("faces").style.display = hand !== "grips" || bowHand ? "" : "none";
   $("fo").textContent = bowHand ? "Locker" : "Vorderseite";
   $("fi").textContent = bowHand ? "Gespannt" : "Innenseite";
   const wv = g && g.length > 5 ? +g[5] : 100, hv = g && g.length > 6 ? +g[6] : 100;
@@ -231,6 +238,7 @@ function renderBig() {
   $("h").value = hv; $("hv").textContent = hv + "%";
   $("hr").classList.toggle("sel", hand === "grips");
   $("hl").classList.toggle("sel", hand === "offgrips");
+  $("hh").classList.toggle("sel", hand === "headgrips");
   $("ang").value = g ? g[2] : 0;
   $("angv").textContent = (g ? g[2] : 0) + "°";
   $("lf").classList.toggle("sel", !!g && g[3] !== "back");
@@ -286,6 +294,8 @@ $("weapon").onchange = e => { wi = +e.target.value; renderAll(); };
 $("shield").onchange = e => { si = +e.target.value; renderAll(); };
 $("hr").onclick = () => { hand = "grips"; renderAll(); };
 $("hl").onclick = () => { hand = "offgrips"; renderAll(); };
+$("hh").onclick = () => { hand = "headgrips"; renderAll(); };
+$("head").onchange = e => { hi = +e.target.value; renderAll(); };
 $("char").innerHTML = CHARS.map((c, k) => `<option value="${k}">${c.name}</option>`).join("");
 $("char").onchange = e => load(+e.target.value);
 $("reset").onclick = () => { delete stored[KEY]; data = fromGame(); save(false); renderAll(); };

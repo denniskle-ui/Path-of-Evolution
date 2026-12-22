@@ -24,8 +24,9 @@ static func from_character(c: CharacterData) -> Dictionary:
 	var item: Dictionary = DB.get_entry("items", c.weapon_id)
 	var armor: Dictionary = DB.get_entry("items", c.armor_id)
 	var offhand: Dictionary = DB.get_entry("items", c.offhand_id)
+	var head: Dictionary = DB.get_entry("items", c.head_id)
 	var bonus: Dictionary = item.get("stat_bonus", {}).duplicate()
-	for extra in [armor, offhand]:
+	for extra in [armor, offhand, head]:
 		var extra_bonus: Dictionary = extra.get("stat_bonus", {})
 		for stat in extra_bonus:
 			bonus[stat] = float(bonus.get(stat, 0)) + float(extra_bonus[stat])
@@ -58,7 +59,7 @@ static func from_character(c: CharacterData) -> Dictionary:
 		basic["element"] = offhand.arrow_element
 	return {
 		"name": c.display_name, "char_id": c.id, "label": c.display_name.substr(0, 1),
-		"sprite": Appearance.layers_for(c), "msprite": _with_gear(Appearance.battle_sheet(c), item, armor, offhand),
+		"sprite": Appearance.layers_for(c), "msprite": _with_gear(Appearance.battle_sheet(c), item, armor, offhand, head),
 		"color": cls.get("color", "#4a7bd0"), "element": "neutral",
 		"stats": stats, "hp": stats.hp, "max_hp": stats.hp,
 		"weapon_type": item.get("weapon_type", ""), "crit_bonus": crit_bonus,
@@ -100,8 +101,9 @@ static func _named_skill(skill_id: String) -> Dictionary:
 
 ## A battle sheet drawn without weapon ("grips" per frame) carries the equipped item's art along,
 ## so the view can draw that weapon in the hand. A sheet with "color_groups" carries the armour's
-## art.recolor along, so the view can tint those colours (see SpriteRecolor).
-static func _with_gear(sheet: Dictionary, item: Dictionary, armor: Dictionary, offhand: Dictionary = {}) -> Dictionary:
+## art.recolor along, so the view can tint those colours (see SpriteRecolor). Off-hand items (offgrips)
+## and hats / helmets ("headgrips", the head anchor) work like the weapon.
+static func _with_gear(sheet: Dictionary, item: Dictionary, armor: Dictionary, offhand: Dictionary = {}, head: Dictionary = {}) -> Dictionary:
 	var out := sheet
 	if sheet.has("grips") and item.has("art"):
 		out = out.duplicate()
@@ -109,6 +111,9 @@ static func _with_gear(sheet: Dictionary, item: Dictionary, armor: Dictionary, o
 	if sheet.has("offgrips") and offhand.has("art"):
 		out = out.duplicate()
 		out["offhand"] = offhand.art
+	if sheet.has("headgrips") and head.has("art"):
+		out = out.duplicate()
+		out["head"] = head.art
 	var recolor: Dictionary = armor.get("art", {}).get("recolor", {})
 	if sheet.has("color_groups") and not recolor.is_empty():
 		out = out.duplicate()

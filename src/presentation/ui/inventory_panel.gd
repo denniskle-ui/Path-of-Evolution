@@ -177,7 +177,7 @@ func _show_details(index: int) -> void:
 		_add_line(Loc.t("ui.team.teaches", {"skills": ", ".join(teaches.map(func(id): return Loc.name_of("skills", id)))}))
 	if String(s.equipped_by) != "":
 		_add_line(Loc.t("ui.inv.equipped_by", {"name": s.equipped_by}), Color("#ffd75e"))
-	if path.has("equipment") and not item.has("weapon_type") and not path.has("body") and not path.has("offhand"):
+	if path.has("equipment") and not item.has("weapon_type") and not path.has("body") and not path.has("offhand") and not path.has("head"):
 		_add_line(Loc.t("ui.inv.not_equippable_yet"), Color(0.7, 0.7, 0.8))
 	if item.get("sample", false):
 		_add_line(Loc.t("ui.inv.sample"), Color("#8fd3ff"))

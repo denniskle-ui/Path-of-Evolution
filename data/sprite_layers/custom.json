@@ -34,6 +34,20 @@
 				"cast_back": [[42, 41, 0, "back", "in", 100, 100], [43, 40, 0, "back"]],
 				"hit_back": [[42, 42, -15, "back"], [42, 47, 0, "back"]],
 				"death_back": [[38, 40, 40, "back", "in", -80, 100], [37, 52, 115, "back", "in", 100, 100], [41, 44, 90, "back", "in", 50, 100]]
+			},
+			"headgrips": {
+				"idle_front": [[48, 16, 0, "front"]],
+				"idle_back": [[49, 17, 0, "front"]],
+				"walk_front": [[49, 18, 0, "front"], [50, 18, 0, "front"], [49, 19, 0, "front"], [49, 18, 0, "front"]],
+				"walk_back": [[49, 17, 0, "front"], [49, 17, 0, "front"], [49, 17, 0, "front"], [50, 17, 0, "front"]],
+				"attack_front": [[45, 18, 0, "front"], [54, 21, 0, "front"], [55, 23, 0, "front"]],
+				"cast_front": [[50, 18, 0, "front"], [52, 20, 0, "front"]],
+				"hit_front": [[43, 18, 0, "front"], [48, 16, 0, "front"]],
+				"death_front": [[42, 17, 0, "front"], null, null],
+				"attack_back": [[52, 17, 0, "front"], [54, 19, 0, "front"], [54, 20, 0, "front"]],
+				"cast_back": [[50, 17, 0, "front"], [52, 17, 0, "front"]],
+				"hit_back": [[42, 19, 0, "front"], [50, 16, 0, "front"]],
+				"death_back": [[42, 20, 0, "front"], null, null]
 			} } },
 	{ "id": "ai_warrior_aron", "z": 0, "file": "res://assets/sprites/custom/ai_warrior_aron.png",
 		"note": "KI-Figur (Den), ersetzt alle Ebenen. Portrait: Stand-Pose. Kampf: battle_sheet, isometrisch, aus drei KI-Sheets (2026-12-21: Lauf v2 Variante A, Kampf vorne, Kampf hinten; Hieb jeweils Variante A, vorne ohne Erholungsbild, Rücken-Zauber ohne Bild 3 wegen Schwerthand), siehe tools/ai_sheet_import.py",
@@ -63,6 +77,20 @@
 				"cast_back": [[63, 16, -20, "back"], [73, 29, 20, "back"], [73, 29, 20, "back"]],
 				"hit_back": [[63, 34, 110, "back"], [62, 36, 40, "back"]],
 				"death_back": [[61, 24, 0, "back"], [59, 57, 80, "back"], [63, 48, 45, "back"]]
+			},
+			"headgrips": {
+				"idle_front": [[49, 16, 0, "front"]],
+				"idle_back": [[48, 17, 0, "front"]],
+				"walk_front": [[48, 17, 0, "front"], [48, 16, 0, "front"], [48, 17, 0, "front"], [48, 16, 0, "front"]],
+				"walk_back": [[48, 17, 0, "front"], [48, 17, 0, "front"], [48, 17, 0, "front"], [48, 17, 0, "front"]],
+				"attack_front": [[48, 17, 0, "front"], [47, 18, 0, "front"], [48, 18, 0, "front"]],
+				"cast_front": [[46, 16, 0, "front"], [46, 17, 0, "front"], [47, 17, 0, "front"]],
+				"hit_front": [[44, 17, 0, "front"], [48, 17, 0, "front"]],
+				"death_front": [[42, 17, 0, "front"], null, null],
+				"attack_back": [[50, 16, 0, "front"], [50, 16, 0, "front"], [49, 17, 0, "front"]],
+				"cast_back": [[47, 16, 0, "front"], [48, 17, 0, "front"], [48, 17, 0, "front"]],
+				"hit_back": [[43, 17, 0, "front"], [47, 17, 0, "front"]],
+				"death_back": [[42, 17, 0, "front"], null, null]
 			} } },
 	{ "id": "ai_mage_edrin_f", "name": "Magierin", "z": 0, "file": "res://assets/sprites/custom/ai_mage_mira.png",
 		"note": "KI-Figur Magierin OHNE Zauberstab, Gegenstück zu ai_mage_edrin_bare (Den, 2026-12-22). Gleiche Posen, Bilder beim Import auf die männliche Figur ausgerichtet, daher dieselben Griffpunkte (grips_from).",
@@ -114,6 +142,20 @@
 				"cast_back": [[50, 36, 25, "front"], [50, 36, 25, "front"]],
 				"hit_back": [[50, 36, 25, "front"], [50, 36, 25, "front"]],
 				"death_back": [null, null, null]
+			},
+			"headgrips": {
+				"idle_front": [[50, 16, 0, "front"]],
+				"idle_back": [[50, 17, 0, "front"]],
+				"walk_front": [[50, 17, 0, "front"], [50, 17, 0, "front"], [50, 17, 0, "front"], [50, 17, 0, "front"]],
+				"walk_back": [[50, 18, 0, "front"], [50, 17, 0, "front"], [50, 18, 0, "front"], [50, 17, 0, "front"]],
+				"attack_front": [[49, 17, 0, "front"], [48, 18, 0, "front"], [49, 17, 0, "front"]],
+				"cast_front": [[49, 18, 0, "front"], [55, 20, 0, "front"]],
+				"hit_front": [[44, 17, 0, "front"], [49, 16, 0, "front"]],
+				"death_front": [[42, 18, 0, "front"], null, null],
+				"attack_back": [[50, 16, 0, "front"], [50, 16, 0, "front"], [52, 16, 0, "front"]],
+				"cast_back": [[49, 17, 0, "front"], [52, 17, 0, "front"]],
+				"hit_back": [[44, 18, 0, "front"], [50, 16, 0, "front"]],
+				"death_back": [[46, 20, 0, "front"], null, null]
 			} } },
 	{ "id": "ai_archer_lysa", "z": 0, "file": "res://assets/sprites/custom/ai_archer_lysa.png",
 		"note": "KI-Figur Bogenschütze (Den), ersetzt alle Ebenen. Portrait: Stand-Pose. Kampf: battle_sheet, isometrisch, aus drei KI-Sheets (2026-12-21: Lauf Variante A, Schuss Variante A; Rücken-Kampfsheet zielte nach oben links, daher jedes Bild gespiegelt). strong_shot = Starker Schuss (sheet_anim in data/skills)",

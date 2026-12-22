@@ -34,6 +34,7 @@ func new_game(seed_value: int = -1) -> void:
 		c.weapon_id = d.get("weapon", "")
 		c.armor_id = d.get("armor", "")
 		c.offhand_id = d.get("offhand", "")
+		c.head_id = d.get("head", "")
 		c.personality_trait_id = d.get("trait", "")
 		roster.append(c)
 	inventory = {}
@@ -53,7 +54,7 @@ func equipped_count(item_id: String, except: CharacterData = null) -> int:
 	var n := 0
 	for c in roster:
 		if c != except:
-			n += int(c.weapon_id == item_id) + int(c.armor_id == item_id) + int(c.offhand_id == item_id)
+			n += int(c.weapon_id == item_id) + int(c.armor_id == item_id) + int(c.offhand_id == item_id) + int(c.head_id == item_id)
 	return n
 
 
@@ -61,7 +62,7 @@ func equipped_count(item_id: String, except: CharacterData = null) -> int:
 func equipped_map() -> Dictionary:
 	var result := {}
 	for c in roster:
-		for item_id in [c.weapon_id, c.armor_id, c.offhand_id]:
+		for item_id in [c.weapon_id, c.armor_id, c.offhand_id, c.head_id]:
 			if item_id != "":
 				if not result.has(item_id):
 					result[item_id] = []
@@ -114,7 +115,7 @@ func remove_sample_items() -> void:
 ## item item_type, e.g. heavy_armor / robe).
 ## "offhand" (class offhand_types, item item_type, e.g. shield); a two-handed weapon (item_categories
 ## "hands": 2) leaves only off-hand items worn elsewhere ("anchor": "back", e.g. a quiver).
-const SLOT_KEYS := {"weapon": ["weapon_types", "weapon_type"], "armor": ["armor_types", "item_type"], "offhand": ["offhand_types", "item_type"]}
+const SLOT_KEYS := {"weapon": ["weapon_types", "weapon_type"], "armor": ["armor_types", "item_type"], "offhand": ["offhand_types", "item_type"], "head": ["head_types", "item_type"]}
 
 
 func _offhand_fits(weapon_id: String, offhand_id: String) -> bool:
@@ -143,6 +144,8 @@ func equip(c: CharacterData, item_id: String, slot: String = "weapon") -> void:
 			c.armor_id = item_id
 		elif slot == "offhand":
 			c.offhand_id = item_id
+		elif slot == "head":
+			c.head_id = item_id
 		else:
 			c.weapon_id = item_id
 			if not _offhand_fits(item_id, c.offhand_id):
@@ -168,6 +171,8 @@ func switch_class(c: CharacterData, class_id: String) -> void:
 	if not cls.get("offhand_types", []).has(DataRegistry.get_entry("items", c.offhand_id).get("item_type", "")) \
 			or not _offhand_fits(c.weapon_id, c.offhand_id):
 		c.offhand_id = ""
+	if not cls.get("head_types", []).has(DataRegistry.get_entry("items", c.head_id).get("item_type", "")):
+		c.head_id = ""
 	_after_change()
 
 
@@ -320,7 +325,7 @@ func load_game() -> bool:
 	var start_inv: Dictionary = DataRegistry.bal("new_game/inventory", {})
 	var held := {}
 	for c in data.get("roster", []):
-		for key in ["weapon", "armor", "offhand"]:
+		for key in ["weapon", "armor", "offhand", "head"]:
 			held[String(c.get(key, ""))] = true
 	for item_id in start_inv:
 		if not DataRegistry.has_entry("items", item_id):

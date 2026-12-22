@@ -11,7 +11,8 @@ The page shows every frame of a sheet (data/sprite_layers "battle_sheet"), each 
 front and then from behind. Tap the fist to set the grip point, turn the item with the angle
 buttons, choose in front of / behind the body, or "nothing" for a frame. The same frame of the other
 view (front <-> back) shows faintly, so both can be matched. A small preview plays the animation.
-Items with a "back" image (shields, quivers) go to the second slot ("offgrips", angle 0 = upright);
+Items with a "back" image (shields, quivers) go to the second slot ("offgrips", angle 0 = upright),
+hats and helmets (item_type helmet / hat) to the head anchor ("headgrips");
 bows with a "drawn" image show it when the weapon's side is set to "in" (gespannt);
 then the page has a weapon / off-hand switch and copies { "grips": ..., "offgrips": ... }.
 Images are embedded, so the page works offline and can be published as is. Apply the copied JSON
@@ -48,13 +49,13 @@ def figure(layer_id: str, item_ids: list, layers: dict, items: dict, chars: dict
     sheet = layers[layer_id]["battle_sheet"]
     target = sheet.get("grips_from", layer_id)  # pairs share one set of grip points
     grip_sheet = layers[target]["battle_sheet"]
-    weapons, offhands = [], []
+    weapons, offhands, heads = [], [], []
     for w in item_ids:
         art = items[w]["art"]
         entry = {"id": w, "src": data_uri(art["sprite"]), "grip": art["grip"]}
         if "back" in art:  # shields, quivers: outer + inner side, second slot
             entry.update({"back": data_uri(art["back"]), "back_grip": art.get("back_grip", art["grip"])})
-            offhands.append(entry)
+            (heads if items[w].get("item_type") in ("helmet", "hat") else offhands).append(entry)
         else:
             if "drawn" in art:  # bows: drawn state, shown with face "in"
                 entry.update({"drawn": data_uri(art["drawn"]["sprite"]), "drawn_grip": art["drawn"].get("grip", art["grip"])})
@@ -69,7 +70,8 @@ def figure(layer_id: str, item_ids: list, layers: dict, items: dict, chars: dict
     return {
         "layer": target, "store": target + "|" + grip_sheet.get("sheet", ""), "name": name, "cls": char_class, "sheet": data_uri(sheet["file"]), "cell": sheet["cell"],
         "rows": sheet["rows"], "frames": sheet["frames"], "grips": grip_sheet.get("grips", {}),
-        "offgrips": grip_sheet.get("offgrips", {}), "weapons": weapons, "offhands": offhands,
+        "offgrips": grip_sheet.get("offgrips", {}), "weapons": weapons, "offhands": offhands, "heads": heads,
+        "headgrips": grip_sheet.get("headgrips", {}),
     }
 
 
