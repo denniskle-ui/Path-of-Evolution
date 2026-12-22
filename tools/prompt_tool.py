@@ -24,8 +24,12 @@ model what the image is.
 Layout (map building): tools/prompt_library.json "layout" has one prompt per kind (tiles / objects /
 obstacles) that is filled in for every area; state per area from check.files / sources there.
 "planned" lists classes and item types that have prompts but are not in data/ yet, so they can be picked.
+"races": every race gets the figure prompts of all classes, built here from the human ones plus the race
+texts (expand_races). Every step 1 that designs a new figure also gets a stand-alone prompt for an
+alternative design (add_alternatives, code "<code>.1B"); {wish} in it is filled in on the page.
 Characters: main branch (class "branch", default its own id) > class, plus a male / female switch.
 """
+import copy
 import json
 import os
 import re
@@ -65,6 +69,8 @@ def build_config() -> dict:
         src = entry.get("sources", [])
         return bool(src) and all(os.path.exists(os.path.join(ROOT, s)) for s in src)
 
+    expand_races(lib)
+    add_alternatives(lib)
     for c in lib["characters"]:
         built = all(l in layers for l in c.get("check", {}).get("layers", []))
         c["state"] = "built" if built else ("received" if has_sources(c) else "open")
@@ -87,6 +93,90 @@ def build_config() -> dict:
     }
 
 
+DESIGN = "design a NEW original character: "
+DESIGN_END = " A clearly different person from the attached one, but obviously from the same game.\n"
+ONE_IMAGE = "Using the attached character ONLY"
+FIRST_IMAGE = "Using the character in the FIRST attached image ONLY"  # when a second image may be attached
+STYLE_START = "About 3 heads tall, classic 16-bit pixel art"
+
+
+def insert_before(text: str, anchor: str, extra: str) -> str:
+    if text.count(anchor) != 1:
+        sys.exit("prompt text needs exactly one '" + anchor + "': " + text[:120])
+    return text.replace(anchor, extra + anchor)
+
+
+def expand_races(lib: dict) -> None:
+    """Adds one figure per race and class to lib["characters"]; leaves id and name of the races for the page."""
+    races = lib.pop("races", {})
+    humans = {c["id"]: c for c in lib["characters"]}
+    templates = races.get("templates", [])
+    known = {t["id"] for t in templates}
+    templates = templates + [c for c in lib["characters"] if c["id"] not in known and c.get("steps") and DESIGN in c["steps"][0]["text"]]
+    for race in races.get("list", []):
+        for t in templates:
+            c = copy.deepcopy(t)
+            c["id"] = race["id"] + "_" + t["id"]
+            c["race"] = race["id"]
+            c["code"] = race["code"] + "-" + t["code"]
+            c["name"] = race["name"] + ", " + t["name"]
+            name = "ai_" + race["id"] + "_" + t["id"]
+            c["check"] = {"layers": [name]}
+            c["sources"] = ["assets/sprites/custom/source/" + name + "_" + s + ".jpg" for s in ("reference", "walk", "combat_front", "combat_back")]
+            c["note"] = "Rasse in Planung, noch nicht im Spiel. Die weibliche Figur folgt, wenn die männliche fertig ist."
+            for i, s in enumerate(c["steps"]):
+                for ref in s["refs"]:
+                    if "from" in ref:
+                        ref["from"] = race["id"] + "_" + ref["from"]
+                        ref.pop("file", None)
+                if i == 0:
+                    s["text"] = s["text"].replace(DESIGN_END, DESIGN_END + race["design"] + "\n"
+                        + "If a second image is attached, it shows the human version of this class: take over its outfit and outfit colors, but give this character a different face.\n")
+                    human = {"name": "Mensch dieser Klasse", "en": "the human version of this class (outfit only)", "optional": True}
+                    path = next((p for p in reference_files(humans[t["id"]]) if os.path.exists(os.path.join(ROOT, p))), "")
+                    if path:
+                        human["file"] = path
+                    if path != s["refs"][0]["file"]:
+                        s["refs"].append(human)
+                        s["text"] = s["text"].replace(ONE_IMAGE, FIRST_IMAGE)
+                else:
+                    s["text"] = insert_before(s["text"], STYLE_START, race["frames"] + "\n")
+            lib["characters"].append(c)
+    lib["races"] = [{"id": "", "name": "Mensch"}] + [{"id": r["id"], "name": r["name"]} for r in races.get("list", [])]
+
+
+def reference_files(human: dict) -> list:
+    """Images that show the finished human figure standing, best first: "figure_ref", else its first source."""
+    return ([human["figure_ref"]] if "figure_ref" in human else []) + human.get("sources", [])[:1]
+
+
+def add_alternatives(lib: dict) -> None:
+    """A step 1 that designs a new figure gets a stand-alone sibling: same rules, new look. It is the last
+    entry in "steps" (the indexes in "from" stay valid) and shown right after step 1 ("place")."""
+    for c in lib["characters"]:
+        steps = c.get("steps", [])
+        if not steps or DESIGN not in steps[0]["text"]:
+            continue
+        first = steps[0]
+        head, rest = first["text"].split(DESIGN)
+        look, rules = rest.split(DESIGN_END)
+        human_note = "If a second image is attached, it shows the human version"
+        rules = "\n".join(l for l in rules.split("\n") if not l.startswith(human_note))
+        steps.append({
+            "title": "Anderes Design", "number": "1B", "place": 0.5, "wish": True,
+            "attach": "Arons Referenz + dein bisheriger Entwurf",
+            "text": head.replace(ONE_IMAGE, FIRST_IMAGE) + "design an ALTERNATIVE new original character for the class described here.\n"
+                + "First idea, only to understand the class: " + look + "\n"
+                + "KEEP: the class, its mood" + (", the race" if c.get("race") else "") + " and all rules below.\n"
+                + "CHANGE clearly: face, hairstyle, cut and layers of the clothing, main colors and accessories. "
+                + "If a second image is attached, it shows my earlier design: do NOT copy it, the new one must look different at first glance.\n"
+                + "My wishes for the new design (they win over the first idea): {wish}\n"
+                + DESIGN_END.strip() + "\n" + rules,
+            "refs": [first["refs"][0], {"name": "bisheriger Entwurf", "en": "my earlier design (make the new one different)", "from": c["id"] + "/0", "optional": True}],
+            "after": "Eigenständig, also am besten in einem neuen Chat. Gefällt dir das Ergebnis, nimm es ab Schritt 2 als Referenz aus Schritt 1.",
+        })
+
+
 def add_codes(lib: dict) -> None:
     """Short ids to talk about prompts: entry "code" (layout: area code + "-" + entry code), each step
     "<code>.<n>" counted from 1. Single objects of a sheet are "<code>.<n>" read row by row (layout)."""
@@ -100,7 +190,7 @@ def add_codes(lib: dict) -> None:
         steps = e.get("steps", [])
         for i, s in enumerate(steps):
             s["title"] = re.sub(r"^\d+\.\s*", "", s["title"])
-            s["code"] = code + "." + str(i + 1) if len(steps) > 1 else code
+            s["code"] = code + "." + (s.pop("number", "") or str(i + 1)) if len(steps) > 1 else code
     lib["design"]["title"] = re.sub(r"^\d+\.\s*", "", lib["design"]["title"])
 
 

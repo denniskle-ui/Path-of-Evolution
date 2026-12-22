@@ -70,7 +70,8 @@
      ]
     }
    ],
-   "code": "KR-M"
+   "code": "KR-M",
+   "figure_ref": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
   },
   {
    "id": "warrior_f",
@@ -279,7 +280,8 @@
      ]
     }
    ],
-   "code": "MA-M"
+   "code": "MA-M",
+   "figure_ref": "assets/sprites/custom/source/ai_mage_edrin_bare_reference.jpg"
   },
   {
    "id": "mage_f",
@@ -376,7 +378,8 @@
      ]
     }
    ],
-   "code": "BS-M"
+   "code": "BS-M",
+   "figure_ref": "assets/sprites/custom/source/ai_archer_fenn_bare_reference.jpg"
   },
   {
    "id": "archer_f",
@@ -2418,6 +2421,209 @@
     "id": "blowpipe",
     "parent": "weapon",
     "name": "Blasrohr"
+   }
+  ]
+ },
+ "races": {
+  "_info": "Every race gets the figure prompts of all classes: the class steps of the human figure plus the race texts. 'design' goes into step 1, 'frames' into all other steps. New race = one more entry in 'list' (own short code). 'templates' are the class prompts for classes whose human figure was made in another way.",
+  "list": [
+   {
+    "id": "fox",
+    "code": "FU",
+    "name": "Fuchsmensch",
+    "design": "RACE: he is FOXFOLK, a mostly human fantasy people with only a few fox features. Fully human face with human nose and mouth, human skin, human hands and feet, normal human body.\nFox features, nothing else: two large upright fox ears on top of the head (no human ears), one thick bushy fox tail, slightly slanted amber eyes. Hair, ears and tail share one natural fox color, russet orange with cream-white tips; this replaces any hair color named above. If the outfit has a hat, cap or hood, the ears stick out through it.\nNO snout, no whiskers, no fur on face or body, no paws, no claws: he must read as a person, not as an animal and not as a costume.\nThe body without the ears is as tall as the attached character, the ears come on top. The tail hangs behind the body and never covers a hand.",
+    "frames": "He is FOXFOLK: the same two fox ears and the same bushy tail in EVERY frame, same size and color as in the reference, otherwise a fully human face and body. The tail stays behind the body, only sways a little with the motion and never covers a hand or touches the next cell."
+   }
+  ],
+  "templates": [
+   {
+    "id": "warrior_m",
+    "class": "warrior",
+    "gender": "m",
+    "name": "Krieger",
+    "steps": [
+     {
+      "title": "1. Referenz",
+      "attach": "Arons Referenz",
+      "text": "Using the attached character ONLY as reference for art style, palette, outline, pixel size, head-to-body proportions and body height, design a NEW original character: a young WARRIOR: determined face, short tousled hair, steel breastplate and shoulder guards over a dark-red tunic, brown leather belt, steel greaves and sturdy boots. A clearly different person from the attached one, but obviously from the same game.\nHe must read as this class at small size: clear silhouette, 3 to 4 main colors.\nHis RIGHT hand is a closed fist with a small gap, as if gripping an invisible handle, clearly visible and slightly away from the body. NO weapon, nothing in the hands.\nShow him twice side by side: facing down-right and facing up-right (seen from behind), both standing in a relaxed ready pose, same height as the attached character.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No floor tile, no shadow. Plain flat magenta background (#FF00FF), no text.",
+      "refs": [
+       {
+        "name": "Arons Referenz",
+        "en": "Aron, the warrior (style and size only)",
+        "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
+       }
+      ]
+     },
+     {
+      "title": "2. Laufen",
+      "attach": "Referenz aus Schritt 1",
+      "text": "Using the attached character as exact reference (same face, hair, clothes, colors, size, proportions), create a WALK animation sheet. His RIGHT hand is a closed fist with a small gap, as if gripping an invisible handle, clearly visible in every frame, never hidden behind the body. NO weapon, nothing in the hands.\n4 rows, 5 cells each. Cell 1 of every row = the standing reference pose, cells 2-5 = walk cycle.\nRow 1: walking down-right (variant A). Row 2: walking down-right (variant B, same motion).\nRow 3: walking up-right, seen from behind (variant A). Row 4: walking up-right, seen from behind (variant B).\nSame size in every cell, feet on one line, evenly spaced, cells not touching.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. NO weapon, nothing in the hands, no effects. No floor tile, no shadow. Plain flat magenta background (#FF00FF), no text.",
+      "refs": [
+       {
+        "name": "Referenz aus Schritt 1",
+        "en": "the character reference",
+        "from": "warrior_m/0"
+       }
+      ]
+     },
+     {
+      "title": "3. Kampf von vorn",
+      "attach": "Referenz aus Schritt 1",
+      "text": "Using the attached character as exact reference (same face, hair, clothes, colors, size, proportions), create a COMBAT animation sheet, all frames facing down-right. His RIGHT hand is a closed fist with a small gap, as if gripping an invisible handle, clearly visible in every frame, never hidden behind the body. NO weapon, nothing in the hands.\nSIDES IN THIS VIEW: he faces down-right, so his RIGHT arm is on the LEFT side of the image in the standing pose. Never swap the hands between frames.\n4 rows, cell 1 of every row = the standing reference pose:\nRow 1: one-handed overhead slash with the empty right fist, as if swinging a sword: 4 frames (raise arm high behind the head, swing forward, arm low in front after the strike, recover).\nRow 2: casting: 3 frames (right fist raised forward at chest height, fist pushed forward with arm stretched, recover).\nRow 3: getting hit: 2 frames (flinch back, recover).\nRow 4: knocked out: 3 frames (stagger, kneel, lying on the ground).\nSame size in every cell, feet on one line, evenly spaced, cells not touching.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. NO weapon, nothing in the hands, no motion lines, no effects. No floor tile, no shadow. Plain flat magenta background (#FF00FF), no text.",
+      "refs": [
+       {
+        "name": "Referenz aus Schritt 1",
+        "en": "the character reference",
+        "from": "warrior_m/0"
+       }
+      ]
+     },
+     {
+      "title": "4. Kampf von hinten",
+      "attach": "Referenz aus Schritt 1 + Kampf-Sheet aus Schritt 3",
+      "text": "Using the attached character reference (same face, hair, clothes, colors, size, proportions) and the attached FRONT combat sheet as motion template, create the same COMBAT animation sheet seen from BEHIND: all frames facing up-right, we see his back and the back of his head, attacks go toward the upper right.\nSIDES IN THIS VIEW (most important rule): he faces up-right and is seen from behind, so his RIGHT arm is on the RIGHT side of the image in EVERY frame. Never swap the hands between frames.\nHis RIGHT hand is a closed fist with a small gap, as if gripping an invisible handle, clearly visible in every frame, never hidden behind the body. NO weapon, nothing in the hands.\n4 rows, cell 1 of every row = the standing reference pose:\nRow 1: one-handed overhead slash with the empty right fist, as if swinging a sword: 4 frames (raise arm high behind the head, swing forward, arm low in front after the strike, recover).\nRow 2: casting: 3 frames (right fist raised forward at chest height, fist pushed forward with arm stretched, recover).\nRow 3: getting hit: 2 frames (flinch back, recover).\nRow 4: knocked out: 3 frames (stagger, kneel, lying on the ground).\nSame size in every cell, feet on one line, evenly spaced, cells not touching.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. NO weapon, nothing in the hands, no motion lines, no effects. No floor tile, no shadow. Plain flat magenta background (#FF00FF), no text.",
+      "refs": [
+       {
+        "name": "Referenz aus Schritt 1",
+        "en": "the character reference",
+        "from": "warrior_m/0"
+       },
+       {
+        "name": "Kampf-Sheet aus Schritt 3",
+        "en": "the front combat sheet (motion template)",
+        "from": "warrior_m/2"
+       }
+      ]
+     }
+    ],
+    "code": "KR-M"
+   },
+   {
+    "id": "mage_m",
+    "class": "mage",
+    "gender": "m",
+    "name": "Magier",
+    "steps": [
+     {
+      "title": "1. Referenz",
+      "attach": "Arons Referenz",
+      "text": "Using the attached character ONLY as reference for art style, palette, outline, pixel size, head-to-body proportions and body height, design a NEW original character: a young MAGE: clever, calm face with round glasses, shoulder-length hair, long green scholar robe with gold trim, brown belt with a small book pouch, brown boots. A clearly different person from the attached one, but obviously from the same game.\nHe must read as this class at small size: clear silhouette, 3 to 4 main colors.\nHis RIGHT hand is a closed fist with a small gap, as if gripping an invisible handle, clearly visible and slightly away from the body. NO wand, nothing in the hands.\nShow him twice side by side: facing down-right and facing up-right (seen from behind), both standing in a relaxed ready pose, same height as the attached character.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No floor tile, no shadow. Plain flat magenta background (#FF00FF), no text.",
+      "refs": [
+       {
+        "name": "Arons Referenz",
+        "en": "Aron, the warrior (style and size only)",
+        "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
+       }
+      ]
+     },
+     {
+      "title": "2. Laufen",
+      "attach": "Referenz aus Schritt 1",
+      "text": "Using the attached character as exact reference (same face, hair, clothes, colors, size, proportions), create a WALK animation sheet. His RIGHT hand is a closed fist with a small gap, as if gripping an invisible handle, clearly visible in every frame, never hidden behind the body. NO wand, nothing in the hands.\n4 rows, 5 cells each. Cell 1 of every row = the standing reference pose, cells 2-5 = walk cycle.\nRow 1: walking down-right (variant A). Row 2: walking down-right (variant B, same motion).\nRow 3: walking up-right, seen from behind (variant A). Row 4: walking up-right, seen from behind (variant B).\nSame size in every cell, feet on one line, evenly spaced, cells not touching.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. NO wand, nothing in the hands, no effects. No floor tile, no shadow. Plain flat magenta background (#FF00FF), no text.",
+      "refs": [
+       {
+        "name": "Referenz aus Schritt 1",
+        "en": "the character reference",
+        "from": "mage_m/0"
+       }
+      ]
+     },
+     {
+      "title": "3. Kampf von vorn",
+      "attach": "Referenz aus Schritt 1",
+      "text": "Using the attached character as exact reference (same face, hair, clothes, colors, size, proportions), create a COMBAT animation sheet, all frames facing down-right. His RIGHT hand is a closed fist with a small gap, as if gripping an invisible handle, clearly visible in every frame, never hidden behind the body. NO wand, nothing in the hands.\nSIDES IN THIS VIEW: he faces down-right, so his RIGHT arm is on the LEFT side of the image in the standing pose. Never swap the hands between frames.\n4 rows, cell 1 of every row = the standing reference pose:\nRow 1: a quick flick of the right fist as if swinging a wand: 4 frames (wind up beside the head, strike forward, follow through, recover).\nRow 2: channelling a spell: 3 frames (both arms raised, both arms stretched forward with the left palm open, recover).\nRow 3: getting hit: 2 frames (flinch back, recover).\nRow 4: knocked out: 3 frames (stagger, kneel, lying on the ground).\nSame size in every cell, feet on one line, evenly spaced, cells not touching.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. NO wand, nothing in the hands, no motion lines, no effects. No floor tile, no shadow. Plain flat magenta background (#FF00FF), no text.",
+      "refs": [
+       {
+        "name": "Referenz aus Schritt 1",
+        "en": "the character reference",
+        "from": "mage_m/0"
+       }
+      ]
+     },
+     {
+      "title": "4. Kampf von hinten",
+      "attach": "Referenz aus Schritt 1 + Kampf-Sheet aus Schritt 3",
+      "text": "Using the attached character reference (same face, hair, clothes, colors, size, proportions) and the attached FRONT combat sheet as motion template, create the same COMBAT animation sheet seen from BEHIND: all frames facing up-right, we see his back and the back of his head, attacks go toward the upper right.\nSIDES IN THIS VIEW (most important rule): he faces up-right and is seen from behind, so his RIGHT arm is on the RIGHT side of the image in EVERY frame. Never swap the hands between frames.\nHis RIGHT hand is a closed fist with a small gap, as if gripping an invisible handle, clearly visible in every frame, never hidden behind the body. NO wand, nothing in the hands.\n4 rows, cell 1 of every row = the standing reference pose:\nRow 1: a quick flick of the right fist as if swinging a wand: 4 frames (wind up beside the head, strike forward, follow through, recover).\nRow 2: channelling a spell: 3 frames (both arms raised, both arms stretched forward with the left palm open, recover).\nRow 3: getting hit: 2 frames (flinch back, recover).\nRow 4: knocked out: 3 frames (stagger, kneel, lying on the ground).\nSame size in every cell, feet on one line, evenly spaced, cells not touching.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. NO wand, nothing in the hands, no motion lines, no effects. No floor tile, no shadow. Plain flat magenta background (#FF00FF), no text.",
+      "refs": [
+       {
+        "name": "Referenz aus Schritt 1",
+        "en": "the character reference",
+        "from": "mage_m/0"
+       },
+       {
+        "name": "Kampf-Sheet aus Schritt 3",
+        "en": "the front combat sheet (motion template)",
+        "from": "mage_m/2"
+       }
+      ]
+     }
+    ],
+    "code": "MA-M"
+   },
+   {
+    "id": "archer_m",
+    "class": "archer",
+    "gender": "m",
+    "name": "Bogenschütze",
+    "steps": [
+     {
+      "title": "1. Referenz",
+      "attach": "Arons Referenz",
+      "text": "Using the attached character ONLY as reference for art style, palette, outline, pixel size, head-to-body proportions and body height, design a NEW original character: a young ARCHER: attentive, friendly face, hair falling slightly over the forehead, forest-green tunic with a short brown hooded cape (hood down), leather bracers and chest strap, soft brown boots. A clearly different person from the attached one, but obviously from the same game.\nHe must read as this class at small size: clear silhouette, 3 to 4 main colors.\nHis LEFT hand is a closed fist with a small gap, as if gripping an invisible bow handle, and his RIGHT hand is relaxed and empty, clearly visible and slightly away from the body. NO bow, NO quiver, NO arrows, nothing in the hands.\nShow him twice side by side: facing down-right and facing up-right (seen from behind), both standing in a relaxed ready pose, same height as the attached character.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No floor tile, no shadow. Plain flat magenta background (#FF00FF), no text.",
+      "refs": [
+       {
+        "name": "Arons Referenz",
+        "en": "Aron, the warrior (style and size only)",
+        "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
+       }
+      ]
+     },
+     {
+      "title": "2. Laufen",
+      "attach": "Referenz aus Schritt 1",
+      "text": "Using the attached character as exact reference (same face, hair, clothes, colors, size, proportions), create a WALK animation sheet. He holds NO bow: his LEFT hand is always a closed fist with a small gap, as if gripping an invisible bow handle, clearly visible in every frame, never hidden behind the body. Nothing on his back.\n4 rows, 5 cells each. Cell 1 of every row = the standing reference pose, cells 2-5 = walk cycle.\nRow 1: walking down-right (variant A). Row 2: walking down-right (variant B, same motion).\nRow 3: walking up-right, seen from behind (variant A). Row 4: walking up-right, seen from behind (variant B).\nSame size in every cell, feet on one line, evenly spaced, cells not touching.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. NO bow, NO quiver, nothing in the hands. No floor tile, no shadow, no effects. Plain flat magenta background (#FF00FF), no text.",
+      "refs": [
+       {
+        "name": "Referenz aus Schritt 1",
+        "en": "the character reference",
+        "file": "assets/sprites/custom/source/ai_archer_fenn_bare_reference.jpg",
+        "from": "archer_m/0"
+       }
+      ]
+     },
+     {
+      "title": "3. Kampf von vorn",
+      "attach": "Referenz aus Schritt 1",
+      "text": "Using the attached character as exact reference (same face, hair, clothes, colors, size, proportions), create a COMBAT animation sheet, all frames facing down-right. He holds NO bow and NO arrow: his LEFT hand is a closed fist with a small gap, as if gripping an invisible bow handle, clearly visible in every frame. Nothing on his back.\nSides in this view: he faces down-right, so his LEFT arm is on the RIGHT side of the image and his RIGHT arm on the LEFT side of the image.\n4 rows, cell 1 of every row = the standing reference pose:\nRow 1: shooting an invisible bow: 4 frames (left fist raised forward at shoulder height with the arm straight, right hand pinched at the chest as if holding a string; right hand pulled back to the cheek at full draw; right hand released and open behind the head; recover).\nRow 2: casting: 3 frames, cast with the LEFT hand (the bow hand): left hand raised forward at chest height, left arm stretched forward, recover.\nRow 3: getting hit: 2 frames (flinch back, recover).\nRow 4: knocked out: 3 frames (stagger, kneel, lying on the ground).\nSame size in every cell, feet on one line, evenly spaced, cells not touching.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. NO bow, NO arrow, NO quiver, no motion lines, no effects. No floor tile, no shadow. Plain flat magenta background (#FF00FF), no text.",
+      "refs": [
+       {
+        "name": "Referenz aus Schritt 1",
+        "en": "the character reference",
+        "file": "assets/sprites/custom/source/ai_archer_fenn_bare_reference.jpg",
+        "from": "archer_m/0"
+       }
+      ]
+     },
+     {
+      "title": "4. Kampf von hinten",
+      "attach": "Referenz aus Schritt 1 + Fenns Kampf-Sheet von vorn",
+      "text": "Using the attached character reference (same face, hair, clothes, colors, size, proportions) and the attached FRONT combat sheet as motion template, create the same COMBAT animation sheet seen from BEHIND: all frames facing up-right, we see his back and the back of his head. He holds NO bow and NO arrow. Nothing on his back.\nSIDES IN THIS VIEW (most important rule): he faces up-right. In this back view the bow is held by the arm on the RIGHT side of the image (near side) in EVERY frame; the arm on the LEFT side of the image only pulls the string. Never swap the hands between frames.\nThe bow hand is a closed fist with a small gap, as if gripping an invisible bow handle, clearly visible in every frame.\n4 rows, cell 1 of every row = the standing reference pose seen from behind:\nRow 1: shooting an invisible bow: 4 frames. (1) The bow arm (image right) is stretched straight forward toward the upper right at shoulder height; the other hand (image left) is pinched at the shoulder as if holding a string. (2) Full draw: the string hand is pulled back to the head on the image left; the bow arm stays straight forward. (3) Release: the string hand opens behind the head; the bow arm stays forward. (4) Recover.\nRow 2: casting: 3 frames, cast with the bow hand (image right): hand raised forward at chest height, arm stretched forward toward the upper right, recover.\nRow 3: getting hit: 2 frames (flinch back, recover).\nRow 4: knocked out: 3 frames (stagger, kneel, lying on the ground), still seen from behind, face not visible.\nSame size in every cell, feet on one line, evenly spaced, cells not touching.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. NO bow, NO arrow, NO quiver, no motion lines, no effects. No floor tile, no shadow. Plain flat magenta background (#FF00FF), no text.",
+      "refs": [
+       {
+        "name": "Referenz aus Schritt 1",
+        "en": "the character reference",
+        "file": "assets/sprites/custom/source/ai_archer_fenn_bare_reference.jpg",
+        "from": "archer_m/0"
+       },
+       {
+        "name": "Kampf-Sheet aus Schritt 3",
+        "en": "the front combat sheet (motion template)",
+        "from": "archer_m/2"
+       }
+      ]
+     }
+    ],
+    "code": "BS-M"
    }
   ]
  }

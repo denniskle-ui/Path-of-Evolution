@@ -56,7 +56,7 @@ test("every reference in the library is deliverable or comes from an existing ea
     steps.forEach((step, i) => {
       assert.ok(Array.isArray(step.refs), `${id}/${i} has no refs`);
       for (const ref of step.refs) {
-        assert.ok(ref.en && (ref.file ? config.refs[ref.file] : ref.from), `${id}/${i}: ${ref.name}`);
+        assert.ok(ref.en && (ref.file ? config.refs[ref.file] : ref.from || ref.optional), `${id}/${i}: ${ref.name}`);
         if (ref.from) { const [o, n] = ref.from.split("/"); assert.ok(o === id && +n < i && owners[o][n], ref.from); }
       }
     });
@@ -64,6 +64,18 @@ test("every reference in the library is deliverable or comes from an existing ea
   const res = await post({ action: "ref", password: PW, file: ARON });
   assert.equal(res.headers.get("content-type"), "image/jpeg");
   assert.ok((await res.arrayBuffer()).byteLength > 100000);
+});
+
+test("every race offers every class, and every new design has a stand-alone alternative", async () => {
+  const { lib, classes } = await (await post({ action: "config", password: PW })).json();
+  for (const race of lib.races.filter(r => r.id)) {
+    for (const c of classes) assert.ok(lib.characters.some(f => f.race === race.id && f.class === c.id), `${race.id}: ${c.id}`);
+  }
+  for (const c of lib.characters.filter(c => c.steps?.[0].text.includes("design a NEW original character"))) {
+    const alt = c.steps.find(s => s.wish);
+    assert.equal(alt.code, c.code + ".1B");
+    assert.ok(alt.text.includes("{wish}") && alt.text.includes("#FF00FF") && / hand/.test(alt.text) && alt.text.includes("FIRST attached image"), c.id);
+  }
 });
 
 test("paths outside the library are refused", async () => {

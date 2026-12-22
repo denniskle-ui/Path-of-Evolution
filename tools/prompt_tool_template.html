@@ -52,6 +52,7 @@ button:disabled{opacity:.55}
 .err{color:light-dark(#a3261c,#ff9a8c);margin:0;font-size:14px}
 textarea{width:100%;min-height:9.5em;font:13px/1.45 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical}
 input[type=password]{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;flex:1 1 200px}
+input[type=text]{display:block;width:100%;box-sizing:border-box;font:inherit;min-height:44px;margin:4px 0 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
 textarea:focus-visible,input:focus-visible,a.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
 </style>
@@ -85,7 +86,7 @@ let L, branches;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const STATE = { built: "✓ eingebaut", received: "Bild da, nicht eingebaut", open: "offen" };
-let st = { tab: "c", branch: "", cls: "", gender: "m", group: "", sub: "", type: "", kind: "", area: "" };
+let st = { tab: "c", branch: "", cls: "", gender: "m", race: "", group: "", sub: "", type: "", kind: "", area: "" };
 try { st = { ...st, ...JSON.parse(localStorage.getItem("prompts:filter") || "{}") }; } catch (e) {}
 
 const cat = id => CONFIG.cats.find(c => c.id === id);
@@ -104,30 +105,34 @@ function attachHtml(s) {
   return `<div class="attach">Diese Bilder in Gemini anhängen${refs.length > 1 ? ", in dieser Reihenfolge" : ""}:</div><div class="refs">` + refs.map(r => {
     const name = CONFIG.refs[r.file];
     return `<div class="ref">${name ? `<img loading="lazy" alt="${esc(r.name)}" src="refs/${esc(name)}">` : `<div class="ph">Dein Bild: ${esc(r.name)}</div>`}
-      ${esc(r.name)}${name && canSave ? `<button data-save="${esc(name)}">Herunterladen</button>` : ""}</div>`;
+      ${esc(r.name)}${r.optional ? " (wenn vorhanden)" : ""}${name && canSave ? `<button data-save="${esc(name)}">Herunterladen</button>` : ""}</div>`;
   }).join("") + `</div>` + (canSave ? "" : `<div class="attach">Zum Speichern lange auf ein Bild drücken.</div>`);
 }
 let canSave = null;
 
+// "{wish}" in a prompt: free text of the user, typed above the prompt.
+const NO_WISH = "none, surprise me";
+const fill = (text, wish = "") => text.replace("{wish}", () => wish.trim() || NO_WISH);
 function stepHtml(s, i, key, code = "") {
   if (LIVE) return `<div class="step" data-step="${esc(key)}"><h3><span>${s.code && s.code !== code ? `<span class="code">${esc(s.code)}</span>` : ""}${esc(s.title)}</span><button data-copy="${i}">Kopieren</button></h3>
-    <textarea data-prompt aria-label="Prompt ${esc(s.title)}" spellcheck="false">${esc(drafts[key] ?? s.text)}</textarea>
+    <textarea data-prompt aria-label="Prompt ${esc(s.title)}" spellcheck="false">${esc(drafts[key] ?? fill(s.text))}</textarea>
     ${s.after ? `<p class="note">${esc(s.after)}</p>` : ""}<div class="live">${liveHtml(key)}</div></div>`;
   return `<div class="step"><h3><span>${s.code && s.code !== code ? `<span class="code">${esc(s.code)}</span>` : ""}${esc(s.title)}</span><button data-copy="${i}">Kopieren</button></h3>
-    ${attachHtml(s)}<pre tabindex="0" title="Tippen zum Aufklappen">${esc(s.text)}</pre>
+    ${attachHtml(s)}${s.wish ? `<label class="attach">Was soll anders sein? (freiwillig, Deutsch geht auch)<input type="text" data-wish="${i}" placeholder="z. B. älter, mit Bart, dunklere Farben"></label>` : ""}<pre tabindex="0" title="Tippen zum Aufklappen">${esc(fill(s.text))}</pre>
     ${s.after ? `<p class="note">${esc(s.after)}</p>` : ""}</div>`;
 }
-let copyTexts = [];
+let copyTexts = [], templates = [];
 function card(code, title, state, note, steps, owner, extra = "") {
   const base = copyTexts.length;
-  copyTexts.push(...steps.map(s => s.text));
+  templates.push(...steps.map(s => s.text));
+  copyTexts.push(...steps.map(s => fill(s.text)));
   steps.forEach((s, i) => stepsByKey[owner + "/" + i] = s);
   return `<div class="card"><h2>${code ? `<span class="code">${esc(code)}</span>` : ""}${esc(title)} <span class="state ${state}">${STATE[state]}</span>${extra}</h2>
-    ${note ? `<p class="note">${esc(note)}</p>` : ""}${steps.map((s, i) => stepHtml(s, base + i, owner + "/" + i, code)).join("")}</div>`;
+    ${note ? `<p class="note">${esc(note)}</p>` : ""}${steps.map((s, i) => [s.place ?? i, stepHtml(s, base + i, owner + "/" + i, code)]).sort((a, b) => a[0] - b[0]).map(x => x[1]).join("")}</div>`;
 }
 
 function render() {
-  copyTexts = [];
+  copyTexts = []; templates = [];
   for (const t of ["c", "i", "l"]) { $("t" + t).className = st.tab === t ? "on" : ""; $("t" + t).setAttribute("aria-selected", st.tab === t); }
   let f = "", out = "", n = 0, built = 0;
   if (st.tab === "c") {
@@ -138,11 +143,13 @@ function render() {
     f += chips("Zweig", branches.map(b => [b, bname(b)]), st.branch, "branch");
     f += `<div class="row"><span class="lbl">Klasse</span><select id="cls" aria-label="Klasse">${clsList.map(c =>
       `<option value="${c.id}"${c.id === st.cls ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>`;
+    if (!L.races.some(r => r.id === st.race)) st.race = "";
+    f = chips("Rasse", L.races.map(r => [r.id, r.name]), st.race, "race") + f;
     f += chips("Figur", [["m", "Männlich"], ["f", "Weiblich"]], st.gender, "gender");
-    const all = L.characters;
+    const all = L.characters.filter(c => (c.race || "") === st.race);
     built = all.filter(c => c.state === "built").length; n = all.length;
     const c = all.find(c => c.class === st.cls && c.gender === st.gender);
-    if (!c) out = `<p class="empty">Für diese Klasse gibt es noch keinen Prompt.</p>`;
+    if (!c) out = `<p class="empty">${st.gender === "f" ? "Die weibliche Figur folgt, wenn die männliche fertig ist." : "Für diese Klasse gibt es noch keinen Prompt."}</p>`;
     else {
       const steps = c.steps || (all.find(o => o.id === c.same_as) || {}).steps || [];
       const extra = c.background ? ` <span class="state received">nur im Hintergrund</span>` : "";
@@ -207,6 +214,12 @@ document.addEventListener("click", async e => {
     catch (err) { if (box) box.select(); else { const r = document.createRange(); r.selectNodeContents(b.closest(".step").querySelector("pre")); getSelection().removeAllRanges(); getSelection().addRange(r); } b.textContent = "Markiert"; }
     setTimeout(() => b.textContent = "Kopieren", 1500);
   }
+});
+document.addEventListener("input", e => {
+  if (e.target.dataset.wish === undefined) return;
+  const step = e.target.closest(".step"), i = +e.target.dataset.wish;
+  copyTexts[i] = fill(templates[i], e.target.value);
+  step.querySelector("pre").textContent = copyTexts[i];
 });
 document.addEventListener("change", e => { if (e.target.id === "cls") { st.cls = e.target.value; render(); } });
 function start(config) {
