@@ -1,0 +1,377 @@
+{
+ "characters": [
+  {
+   "id": "warrior_m",
+   "branch": "warrior",
+   "class": "warrior",
+   "gender": "m",
+   "name": "Aron",
+   "check": {
+    "layers": [
+     "ai_warrior_aron_bare"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg",
+    "assets/sprites/custom/source/ai_warrior_aron_bare_walk.jpg",
+    "assets/sprites/custom/source/ai_warrior_aron_bare_combat_front.jpg",
+    "assets/sprites/custom/source/ai_warrior_aron_bare_combat_back.jpg"
+   ],
+   "steps": [
+    {
+     "title": "1. Referenz ohne Waffe",
+     "attach": "Arons bisheriges Bild",
+     "text": "Using the attached character as exact reference (same face, hair, armor, colors, size and proportions), redraw him WITHOUT any weapon.\nHis RIGHT hand is a closed fist with a small gap, as if gripping an invisible handle, clearly visible and slightly away from the body. His LEFT hand is relaxed and empty. No sword, no scabbard, no shield, nothing in the hands.\nShow him twice side by side: facing down-right and facing up-right (seen from behind), both standing in a relaxed ready pose.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No floor tile, no shadow. Plain flat magenta background (#FF00FF), no text."
+    },
+    {
+     "title": "2. Laufen",
+     "attach": "Referenz aus Schritt 1",
+     "text": "Using the attached character as exact reference (same face, hair, armor, colors, size, proportions), create a WALK animation sheet. He holds NO weapon: his RIGHT hand is always a closed fist with a small gap, as if gripping an invisible handle, and it must be clearly visible in every frame, never hidden behind the body.\n4 rows, 5 cells each. Cell 1 of every row = the standing reference pose, cells 2-5 = walk cycle.\nRow 1: walking down-right (variant A). Row 2: walking down-right (variant B, same motion).\nRow 3: walking up-right, seen from behind (variant A). Row 4: walking up-right, seen from behind (variant B).\nSame size in every cell, feet on one line, evenly spaced, cells not touching.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. NO weapon, nothing in the hands. No floor tile, no shadow, no effects. Plain flat magenta background (#FF00FF), no text."
+    },
+    {
+     "title": "3. Kampf von vorn und hinten",
+     "attach": "Referenz aus Schritt 1",
+     "text": "Using the attached character as exact reference (same face, hair, armor, colors, size, proportions), create a COMBAT animation sheet, all frames facing down-right. He holds NO weapon: his RIGHT hand is a closed fist with a small gap, as if gripping an invisible handle, clearly visible in every frame, never hidden behind the body.\n4 rows, cell 1 of every row = the standing reference pose:\nRow 1: one-handed overhead slash with the empty right fist, as if swinging a sword: 4 frames (raise arm high behind the head, swing forward, arm low in front after the strike, recover).\nRow 2: casting: 3 frames (right fist raised forward at chest height, fist pushed forward with arm stretched, recover).\nRow 3: getting hit: 2 frames (flinch back, recover).\nRow 4: knocked out: 3 frames (stagger, kneel, lying on the ground).\nSame size in every cell, feet on one line, evenly spaced, cells not touching.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. NO weapon, nothing in the hands, no motion lines, no effects. No floor tile, no shadow. Plain flat magenta background (#FF00FF), no text.",
+     "after": "Danach denselben Prompt noch einmal, „all frames facing down-right\" ersetzt durch „all frames facing up-right, seen from behind\"."
+    }
+   ]
+  },
+  {
+   "id": "warrior_f",
+   "branch": "warrior",
+   "class": "warrior",
+   "gender": "f",
+   "name": "Kriegerin",
+   "check": {
+    "layers": [
+     "ai_warrior_f"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_warrior_f_reference.jpg"
+   ],
+   "note": "Zeichnet Arons fertige Sheets Pose für Pose nach, damit die Kriegerin Arons Griffpunkte übernimmt.",
+   "steps": [
+    {
+     "title": "1. Referenz",
+     "attach": "Arons Referenz ohne Waffe",
+     "text": "Using the attached male warrior as exact reference for size, proportions, pose, outfit design, colours and pixel style, draw his FEMALE counterpart: same class, same outfit design and colours, a young woman with a determined face and her hair tied back. Long hair stays BEHIND the shoulders.\nSame height (about 3 heads tall), same foot position and EXACTLY the same pose. NO weapon: her RIGHT hand is a closed fist with a small gap, as if gripping an invisible handle. Hands, sleeves and hair never overlap.\nShow her twice side by side: facing down-right and facing up-right (seen from behind), both standing in the same relaxed ready pose as the attached male.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No floor tile, no shadow, no effects. Plain flat magenta background (#FF00FF), no text."
+    },
+    {
+     "title": "2. Laufen",
+     "attach": "Arons Lauf-Sheet + Referenz aus Schritt 1",
+     "text": "Using the attached male warrior sheet as an exact POSE TEMPLATE and the attached female reference for her look, redraw the WHOLE sheet with the female warrior: same grid, same number of rows and cells, and in every cell EXACTLY the same pose, arm and hand position, foot position and size as the male in that cell. Only face, hair and body shape change.\nNO weapon: her RIGHT hand is a closed fist with a small gap, as if gripping an invisible handle. Long hair never covers the hands or arms.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No floor tile, no shadow, no effects. Plain flat magenta background (#FF00FF), no text."
+    },
+    {
+     "title": "3. Kampf von vorn",
+     "attach": "Arons Kampf-Sheet von vorn + Referenz",
+     "text": "Using the attached male warrior sheet as an exact POSE TEMPLATE and the attached female reference for her look, redraw the WHOLE sheet with the female warrior: same grid, same number of rows and cells, and in every cell EXACTLY the same pose, arm and hand position, foot position and size as the male in that cell. Only face, hair and body shape change.\nNO weapon: her RIGHT hand is a closed fist with a small gap, as if gripping an invisible handle. Long hair never covers the hands or arms.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No floor tile, no shadow, no effects. Plain flat magenta background (#FF00FF), no text."
+    },
+    {
+     "title": "4. Kampf von hinten",
+     "attach": "Arons Kampf-Sheet von hinten + Referenz",
+     "text": "Using the attached male warrior sheet as an exact POSE TEMPLATE and the attached female reference for her look, redraw the WHOLE sheet with the female warrior: same grid, same number of rows and cells, and in every cell EXACTLY the same pose, arm and hand position, foot position and size as the male in that cell. Only face, hair and body shape change.\nNO weapon: her RIGHT hand is a closed fist with a small gap, as if gripping an invisible handle. Long hair never covers the hands or arms.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No floor tile, no shadow, no effects. Plain flat magenta background (#FF00FF), no text."
+    }
+   ]
+  },
+  {
+   "id": "mage_m",
+   "branch": "mage",
+   "class": "mage",
+   "gender": "m",
+   "name": "Edrin",
+   "pair": true,
+   "check": {
+    "layers": [
+     "ai_mage_edrin_bare"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_mage_pair_reference.jpg"
+   ],
+   "note": "Paar-Prompts: jedes Bild enthält Edrin und die Magierin, Pose für Pose untereinander.",
+   "steps": [
+    {
+     "title": "0. Referenz beide",
+     "attach": "Edrins Referenz",
+     "text": "Pixel art character reference, classic 16-bit RPG style, isometric 3/4 view, plain flat light-grey background, no floor, no shadow, no effects, no text.\nTwo mage characters of the SAME class, drawn as a matching pair: TOP ROW the male mage (Edrin from the attached image: silver hair, round glasses, green scholar robe with gold trim, brown belt and boots), BOTTOM ROW a female mage in the same outfit design: green scholar robe with the same gold trim, belt and boots, long silver hair tied back so it falls BEHIND the shoulders, round glasses.\nEach row: left = facing down-right (front view), right = facing up-right (back view).\nBOTH figures: exactly the same height (about 3 heads tall), same foot position, same arm pose. NO weapon: the right hand is a closed fist with a small hole, ready to hold a wand; the left hand is relaxed and open. Hands, sleeves and hair must not overlap. Crisp pixels, dark outline, detailed shading."
+    },
+    {
+     "title": "1. Laufen",
+     "attach": "Referenz beide",
+     "text": "Pixel art sprite sheet, classic 16-bit RPG style, isometric 3/4 view, plain flat light-grey background, no floor, no shadow, no effects, no text, no weapon. Use the attached reference: the male mage and the female mage.\nGrid of 4 rows x 5 columns, equal cells, one figure per cell, all feet on the same baseline of their cell.\nRow 1: male mage walking facing down-right. Row 2: female mage walking facing down-right, EXACTLY the same pose as the cell above in every column.\nRow 3: male mage walking facing up-right (seen from behind). Row 4: female mage, same poses as row 3.\nColumn 1 of every row = standing pose from the reference. Columns 2-5 = a 4-step walk cycle.\nIn every cell: the right hand is an empty closed fist (ready to hold a wand) at the same spot for both figures, the left hand open. Same height for both. Hair and sleeves never cover the hands."
+    },
+    {
+     "title": "2. Kampf vorn: Angriff + Zauber",
+     "attach": "Referenz + Lauf-Sheet",
+     "text": "Pixel art sprite sheet, classic 16-bit RPG style, isometric 3/4 view, all figures facing down-right, plain flat light-grey background, no floor, no shadow, no effects, no text, no weapon. Use the attached reference and walk sheet: the male mage and the female mage, exactly the same design, colours and size.\nGrid of 4 rows x 5 columns, equal cells, one figure per cell, all feet on the same baseline.\nRow 1: male mage ATTACK: a quick flick of the right fist as if swinging a wand forward (wind-up, strike, follow-through). Row 2: female mage, EXACTLY the same poses column by column.\nRow 3: male mage CAST: both arms raised forward channelling a spell. Row 4: female mage, same poses.\nColumn 1 of every row = standing pose from the reference. Unused cells stay empty.\nThe right hand is always an empty closed fist at the same spot for both figures. The shoulder bag stays at the hip and never covers the left hand. Hair and sleeves never cover the hands."
+    },
+    {
+     "title": "3. Kampf vorn: Treffer + K.o.",
+     "attach": "Referenz + Lauf-Sheet",
+     "text": "Pixel art sprite sheet, classic 16-bit RPG style, isometric 3/4 view, all figures facing down-right, plain flat light-grey background, no floor, no shadow, no effects, no text, no weapon. Use the attached reference and walk sheet: the male mage and the female mage, exactly the same design, colours and size.\nGrid of 4 rows x 5 columns, equal cells, one figure per cell, all feet on the same baseline.\nRow 1: male mage HIT: flinching back from a blow (2 frames). Row 2: female mage, EXACTLY the same poses column by column.\nRow 3: male mage DEATH: staggering, falling to the knees, lying on the ground (3 frames). Row 4: female mage, same poses.\nColumn 1 of every row = standing pose from the reference. Unused cells stay empty.\nThe right hand is always an empty closed fist at the same spot for both figures. The shoulder bag stays at the hip and never covers the left hand. Hair and sleeves never cover the hands."
+    },
+    {
+     "title": "4. Kampf hinten: Angriff + Zauber",
+     "attach": "Referenz + Lauf-Sheet",
+     "text": "Pixel art sprite sheet, classic 16-bit RPG style, isometric 3/4 view, all figures facing up-right, seen from behind (attacking toward the upper right), plain flat light-grey background, no floor, no shadow, no effects, no text, no weapon. Use the attached reference and walk sheet: the male mage and the female mage, exactly the same design, colours and size.\nGrid of 4 rows x 5 columns, equal cells, one figure per cell, all feet on the same baseline.\nRow 1: male mage ATTACK: a quick flick of the right fist as if swinging a wand forward (wind-up, strike, follow-through). Row 2: female mage, EXACTLY the same poses column by column.\nRow 3: male mage CAST: both arms raised forward channelling a spell. Row 4: female mage, same poses.\nColumn 1 of every row = standing back-view pose from the reference. Unused cells stay empty.\nThe right hand is always an empty closed fist at the same spot for both figures. The shoulder bag stays at the hip and never covers the left hand. The female's long hair stays on her back and never covers the hands or arms."
+    },
+    {
+     "title": "5. Kampf hinten: Treffer + K.o.",
+     "attach": "Referenz + Lauf-Sheet",
+     "text": "Pixel art sprite sheet, classic 16-bit RPG style, isometric 3/4 view, all figures facing up-right, seen from behind (attacking toward the upper right), plain flat light-grey background, no floor, no shadow, no effects, no text, no weapon. Use the attached reference and walk sheet: the male mage and the female mage, exactly the same design, colours and size.\nGrid of 4 rows x 5 columns, equal cells, one figure per cell, all feet on the same baseline.\nRow 1: male mage HIT: flinching back from a blow (2 frames). Row 2: female mage, EXACTLY the same poses column by column.\nRow 3: male mage DEATH: staggering, falling to the knees, lying on the ground (3 frames). Row 4: female mage, same poses.\nColumn 1 of every row = standing back-view pose from the reference. Unused cells stay empty.\nThe right hand is always an empty closed fist at the same spot for both figures. The shoulder bag stays at the hip and never covers the left hand. The female's long hair stays on her back and never covers the hands or arms."
+    }
+   ]
+  },
+  {
+   "id": "mage_f",
+   "branch": "mage",
+   "class": "mage",
+   "gender": "f",
+   "name": "Magierin",
+   "pair": true,
+   "background": true,
+   "check": {
+    "layers": [
+     "ai_mage_edrin_f"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_mage_pair_reference.jpg"
+   ],
+   "same_as": "mage_m",
+   "note": "Entsteht mit denselben Paar-Prompts wie Edrin. Im Spiel angelegt, aber noch keine aktive Figur."
+  },
+  {
+   "id": "archer_m",
+   "branch": "archer",
+   "class": "archer",
+   "gender": "m",
+   "name": "Fenn",
+   "check": {
+    "layers": [
+     "ai_archer_fenn_bare"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_archer_fenn_bare_reference.jpg",
+    "assets/sprites/custom/source/ai_archer_fenn_bare_walk.jpg",
+    "assets/sprites/custom/source/ai_archer_fenn_bare_combat_front.jpg",
+    "assets/sprites/custom/source/ai_archer_fenn_bare_combat_back.jpg"
+   ],
+   "steps": [
+    {
+     "title": "1. Referenz ohne Bogen",
+     "attach": "Fenns bisheriges Bild",
+     "text": "Using the attached character as exact reference (same face, hair, clothes, colors, size and proportions), redraw him WITHOUT bow, WITHOUT quiver and WITHOUT arrows.\nHis LEFT hand is a closed fist with a small gap, as if gripping an invisible bow handle, clearly visible and slightly away from the body. His RIGHT hand is relaxed and empty. Nothing on his back, nothing in the hands.\nShow him twice side by side: facing down-right and facing up-right (seen from behind), both standing in a relaxed ready pose.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No floor tile, no shadow. Plain flat magenta background (#FF00FF), no text."
+    },
+    {
+     "title": "2. Laufen",
+     "attach": "Referenz aus Schritt 1",
+     "text": "Using the attached character as exact reference (same face, hair, clothes, colors, size, proportions), create a WALK animation sheet. He holds NO bow: his LEFT hand is always a closed fist with a small gap, as if gripping an invisible bow handle, clearly visible in every frame, never hidden behind the body. Nothing on his back.\n4 rows, 5 cells each. Cell 1 of every row = the standing reference pose, cells 2-5 = walk cycle.\nRow 1: walking down-right (variant A). Row 2: walking down-right (variant B, same motion).\nRow 3: walking up-right, seen from behind (variant A). Row 4: walking up-right, seen from behind (variant B).\nSame size in every cell, feet on one line, evenly spaced, cells not touching.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. NO bow, NO quiver, nothing in the hands. No floor tile, no shadow, no effects. Plain flat magenta background (#FF00FF), no text."
+    },
+    {
+     "title": "3. Kampf von vorn und hinten",
+     "attach": "Referenz aus Schritt 1",
+     "text": "Using the attached character as exact reference (same face, hair, clothes, colors, size, proportions), create a COMBAT animation sheet, all frames facing down-right. He holds NO bow and NO arrow: his LEFT hand is a closed fist with a small gap, as if gripping an invisible bow handle, clearly visible in every frame. Nothing on his back.\n4 rows, cell 1 of every row = the standing reference pose:\nRow 1: shooting an invisible bow: 4 frames (left fist raised forward at shoulder height with the arm straight, right hand pinched at the chest as if holding a string; right hand pulled back to the cheek at full draw; right hand released and open behind the head; recover).\nRow 2: casting: 3 frames (right hand raised forward at chest height, right arm stretched forward, recover).\nRow 3: getting hit: 2 frames (flinch back, recover).\nRow 4: knocked out: 3 frames (stagger, kneel, lying on the ground).\nSame size in every cell, feet on one line, evenly spaced, cells not touching.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. NO bow, NO arrow, NO quiver, no motion lines, no effects. No floor tile, no shadow. Plain flat magenta background (#FF00FF), no text.",
+     "after": "Danach denselben Prompt noch einmal, „all frames facing down-right\" ersetzt durch „all frames facing up-right, seen from behind\"."
+    }
+   ]
+  },
+  {
+   "id": "archer_f",
+   "branch": "archer",
+   "class": "archer",
+   "gender": "f",
+   "name": "Bogenschützin",
+   "check": {
+    "layers": [
+     "ai_archer_f"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_archer_f_reference.jpg"
+   ],
+   "note": "Zeichnet Fenns fertige Sheets Pose für Pose nach, damit die Bogenschützin Fenns Griffpunkte übernimmt.",
+   "steps": [
+    {
+     "title": "1. Referenz",
+     "attach": "Fenns Referenz ohne Bogen",
+     "text": "Using the attached male archer as exact reference for size, proportions, pose, outfit design, colours and pixel style, draw his FEMALE counterpart: same class, same outfit design and colours, a young woman with a ranger look, hair in a braid. Long hair stays BEHIND the shoulders.\nSame height (about 3 heads tall), same foot position and EXACTLY the same pose. NO bow, NO quiver: her LEFT hand is a closed fist with a small gap, as if gripping an invisible bow handle. Hands, sleeves and hair never overlap.\nShow her twice side by side: facing down-right and facing up-right (seen from behind), both standing in the same relaxed ready pose as the attached male.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No floor tile, no shadow, no effects. Plain flat magenta background (#FF00FF), no text."
+    },
+    {
+     "title": "2. Laufen",
+     "attach": "Fenns Lauf-Sheet + Referenz aus Schritt 1",
+     "text": "Using the attached male archer sheet as an exact POSE TEMPLATE and the attached female reference for her look, redraw the WHOLE sheet with the female archer: same grid, same number of rows and cells, and in every cell EXACTLY the same pose, arm and hand position, foot position and size as the male in that cell. Only face, hair and body shape change.\nNO bow, NO quiver: her LEFT hand is a closed fist with a small gap, as if gripping an invisible bow handle. Long hair never covers the hands or arms.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No floor tile, no shadow, no effects. Plain flat magenta background (#FF00FF), no text."
+    },
+    {
+     "title": "3. Kampf von vorn",
+     "attach": "Fenns Kampf-Sheet von vorn + Referenz",
+     "text": "Using the attached male archer sheet as an exact POSE TEMPLATE and the attached female reference for her look, redraw the WHOLE sheet with the female archer: same grid, same number of rows and cells, and in every cell EXACTLY the same pose, arm and hand position, foot position and size as the male in that cell. Only face, hair and body shape change.\nNO bow, NO quiver: her LEFT hand is a closed fist with a small gap, as if gripping an invisible bow handle. Long hair never covers the hands or arms.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No floor tile, no shadow, no effects. Plain flat magenta background (#FF00FF), no text."
+    },
+    {
+     "title": "4. Kampf von hinten",
+     "attach": "Fenns Kampf-Sheet von hinten + Referenz",
+     "text": "Using the attached male archer sheet as an exact POSE TEMPLATE and the attached female reference for her look, redraw the WHOLE sheet with the female archer: same grid, same number of rows and cells, and in every cell EXACTLY the same pose, arm and hand position, foot position and size as the male in that cell. Only face, hair and body shape change.\nNO bow, NO quiver: her LEFT hand is a closed fist with a small gap, as if gripping an invisible bow handle. Long hair never covers the hands or arms.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No floor tile, no shadow, no effects. Plain flat magenta background (#FF00FF), no text."
+    }
+   ]
+  }
+ ],
+ "design": {
+  "title": "Design-Ideen für eine Klasse",
+  "attach": "Arons Referenz",
+  "text": "Using the attached character only as reference for art style, palette, size and proportions, design FOUR clearly different NEW original young fantasy mage characters and show them side by side in one row, evenly spaced, all the same size.\nVary them strongly: 1) classic scholar mage with tall pointed hat and long robe, 2) hooded mage with short cape and no hat, 3) elemental fire mage with lighter clothing and red/orange accents, 4) mystic mage with circlet, long coat and unusual staff or orb. Different hair, colors, silhouettes and staffs, but each must clearly read as a mage at small size.\nEach one about 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above, all facing down-right, standing, staff or focus held in the RIGHT hand.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No floor tile, no shadow. Plain flat magenta background (#FF00FF), no text, no numbers."
+ },
+ "items": [
+  {
+   "id": "swords",
+   "title": "Einhandschwerter (8)",
+   "types": [
+    "one_hand_sword"
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_swords.jpg"
+   ],
+   "steps": [
+    {
+     "title": "Sheet",
+     "attach": "Arons Referenz",
+     "text": "Using the attached character only as reference for art style, palette, outline and pixel size, create a sheet of 8 different ONE-HANDED SWORDS as separate items, arranged in a 4x2 grid with lots of empty space between them.\nFrom simple to precious: rusty old sword, iron sword, steel sword, short sword, curved sabre, knight sword, crystal sword, golden runed sword.\nEvery sword drawn the SAME WAY: diagonal at exactly 45 degrees, handle at the bottom-left, blade tip at the top-right, same length (about as long as the reference character's arm and hand), no hand, no character.\nClassic 16-bit pixel art, detailed shading, dark outline. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No shadow, no glow, no effects. Plain flat magenta background (#FF00FF), no text."
+    }
+   ]
+  },
+  {
+   "id": "wands",
+   "title": "Zauberstäbe (8)",
+   "types": [
+    "rod"
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_wands.jpg"
+   ],
+   "steps": [
+    {
+     "title": "Sheet",
+     "attach": "Arons Referenz",
+     "text": "Using the attached character only as reference for art style, palette, outline and pixel size, create a sheet of 8 different ONE-HANDED MAGIC WANDS as separate items, arranged in a 4x2 grid with lots of empty space between them.\nFrom simple to precious: burnt wooden wand, simple oak wand, bone wand, wand with red fire crystal, wand with blue ice crystal, wand with green wind crystal, silver wand with moon ornament, golden wand with large violet gem.\nEvery wand drawn the SAME WAY: diagonal at exactly 45 degrees, grip at the bottom-left, tip with crystal at the top-right, same length (a bit shorter than the reference character's arm), no hand, no character.\nClassic 16-bit pixel art, detailed shading, dark outline. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No shadow, no glow, no magic effects. Plain flat magenta background (#FF00FF), no text."
+    }
+   ]
+  },
+  {
+   "id": "bows",
+   "title": "Bögen, locker und gespannt (4)",
+   "types": [
+    "bow"
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_bows.jpg"
+   ],
+   "steps": [
+    {
+     "title": "Sheet",
+     "attach": "Arons Referenz",
+     "text": "Using the attached character only as reference for art style, palette, outline and pixel size, create a sheet of 4 different BOWS, each shown TWICE: row 1 = the 4 bows at rest, row 2 = the same 4 bows fully drawn (string pulled back, no arrow). 4x2 grid with lots of empty space, each bow directly above its drawn version.\nBows from simple to precious: plain wooden bow, crooked recurve bow, hunter's longbow, elven bow with silver leaf ornaments.\nEvery bow drawn the SAME WAY: standing upright (vertical), grip in the middle, string on the LEFT side, same height (about as tall as the reference character), no hand, no character, no arrow.\nClassic 16-bit pixel art, detailed shading, dark outline. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No shadow, no effects. Plain flat magenta background (#FF00FF), no text."
+    }
+   ]
+  },
+  {
+   "id": "shields",
+   "title": "Schilde, Vorder- und Innenseite (6)",
+   "types": [
+    "shield"
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_shields.jpg"
+   ],
+   "steps": [
+    {
+     "title": "Sheet",
+     "attach": "Arons Bild ohne Waffe",
+     "text": "Using the attached character only as reference for art style, palette, outline and pixel size, create a sheet of 6 different SHIELDS as separate items. 6x2 grid with lots of empty space between them.\nRow 1: the 6 shields seen from the FRONT side, turned slightly to the right (isometric 3/4 view, as if held by a character facing down-right).\nRow 2: the SAME 6 shields seen from the BACK side (inner side with leather strap and handle visible), turned slightly to the right, each directly below its front version.\nShields from simple to precious: small round wooden buckler, round wooden shield with iron rim, iron kite shield, steel heater shield with red cross, knight tower shield, golden shield with sun emblem.\nAll shields upright, centered in their cell, handle in the middle, sized for a one-handed fighter (the buckler about as big as the reference character's head, the tower shield about half his height). No hand, no character.\nClassic 16-bit pixel art, detailed shading, dark outline. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No shadow, no glow, no effects. Plain flat magenta background (#FF00FF), no text."
+    }
+   ]
+  },
+  {
+   "id": "quivers",
+   "title": "Köcher, hinten und vorne (6)",
+   "types": [
+    "quiver"
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_quivers.jpg"
+   ],
+   "steps": [
+    {
+     "title": "Sheet",
+     "attach": "Fenns Bild ohne Bogen",
+     "text": "Using the attached character only as reference for art style, palette, outline and pixel size, create a sheet of 6 different QUIVERS full of arrows as separate items. 6x2 grid with lots of empty space between them.\nRow 1: the 6 quivers as seen on a character's back FROM BEHIND (quiver body, strap and the arrow fletchings sticking out at the top).\nRow 2: the SAME 6 quivers seen FROM THE FRONT side (the flat side that lies against the back, only the fletchings visible at the top), each directly below its first version.\nQuivers from simple to precious: plain leather quiver, hunter's quiver with fur trim, quiver with red fire-feathered arrows, quiver with icy blue arrows, quiver with green poison-feathered arrows, elven silver quiver with white feathers.\nAll quivers upright, centered in their cell, about as long as the reference character's torso. No character, no bow.\nClassic 16-bit pixel art, detailed shading, dark outline. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No shadow, no glow, no effects. Plain flat magenta background (#FF00FF), no text."
+    }
+   ]
+  },
+  {
+   "id": "headgear",
+   "title": "Hüte und Helme, vorne und hinten (6)",
+   "types": [
+    "helmet",
+    "hat"
+   ],
+   "sources": [
+    "assets/sprites/items/source/ai_headgear.jpg"
+   ],
+   "steps": [
+    {
+     "title": "Sheet",
+     "attach": "Referenzen von Aron, Edrin und Fenn",
+     "text": "Pixel art item sheet, classic 16-bit RPG style, plain flat light-grey background, no characters, no heads, no shadow, no text.\nSix headgear items drawn ALONE (no head inside), each sized to sit on top of the heads of the attached characters (big spiky hair, about 3 heads tall figures). Every item leaves the face free and sits ON the hair, never covering the eyes.\nGrid of 2 rows x 6 columns, equal cells, one item per cell, centred.\nRow 1: each item seen from the front, turned toward the lower right (isometric 3/4 view, like the characters' front view).\nRow 2: the SAME item in the same column, seen from behind, turned toward the upper right (like the characters' back view).\nColumns:\n1. Iron cap: simple rounded steel skullcap with a nose-free rim (warrior).\n2. Horned helm: open-face steel helm with two short horns (warrior).\n3. Pointed wizard hat: tall green cloth hat with a wide brim and gold band (mage).\n4. Silver circlet: thin silver head band with a small blue gem on the forehead (mage).\n5. Feathered hunter cap: brown leather cap with a long green feather (archer).\n6. Ranger bandana: dark green cloth tied around the head, knot and two tails at the back (archer).\nSame pixel scale for all items, crisp pixels, dark outline, detailed shading."
+    }
+   ]
+  },
+  {
+   "id": "armor_icons",
+   "title": "Rüstungs-Icons, 3 Grundformen",
+   "types": [
+    "heavy_armor",
+    "light_armor",
+    "robe"
+   ],
+   "sources": [
+    "assets/sprites/items/source/ai_armor_icons.jpg"
+   ],
+   "note": "Die 11 Rüstungen entstehen im Code durch Umfärben.",
+   "steps": [
+    {
+     "title": "Sheet",
+     "attach": "nichts nötig",
+     "text": "Pixel art inventory icons, classic 16-bit RPG style, plain flat light-grey background, no characters, no shadow, no text.\nGrid of 1 row x 3 columns, equal square cells, one item per cell, centred, seen straight from the front, slightly tilted for depth.\n1. Plate armour chest piece: steel grey-blue with darker plates and silver rivets, small brown leather straps.\n2. Leather armour vest: brown hardened leather with darker stitching and a buckle, short shoulder guards.\n3. Mage robe laid out flat: green cloth with gold trim at collar and hem, a brown belt.\nKeep each item's main colour exactly as described (grey-blue, brown, green), because the colours are swapped later in code. Same pixel scale for all three, readable at 18 x 18 pixels, crisp pixels, dark outline, detailed shading."
+    }
+   ]
+  },
+  {
+   "id": "small_icons",
+   "title": "Handschuhe, Schuhe, Ohrringe, Schmuck (24)",
+   "types": [
+    "cloth_gloves",
+    "leather_gloves",
+    "plate_gloves",
+    "cloth_shoes",
+    "boots",
+    "plate_boots",
+    "earring",
+    "ring",
+    "amulet",
+    "belt"
+   ],
+   "sources": [
+    "assets/sprites/items/source/ai_hands_feet_ears_accessories.jpg"
+   ],
+   "note": "Ein gemeinsames Sheet: nur Inventar-Icons, auf der Figur unsichtbar.",
+   "steps": [
+    {
+     "title": "Sheet",
+     "attach": "nichts nötig",
+     "text": "Pixel art inventory icons, classic 16-bit RPG fantasy style, plain flat light-grey background, no characters, no shadow, no text.\nGrid of 4 rows x 6 columns, equal square cells, one item per cell, centred, seen from the front and slightly tilted for depth. In each row the items go from plain (column 1) to rare and precious (column 6).\nRow 1 GLOVES (one pair each): cloth wraps, brown leather gloves, studded leather bracers, steel gauntlets, green archer gloves with an arm guard, golden enchanted gauntlets with a glowing rune.\nRow 2 BOOTS (one pair each): simple cloth shoes, brown leather boots, tall ranger boots, steel greaves, light blue mage sandals with ribbons, winged golden boots.\nRow 3 EARRINGS (one pair each): copper studs, silver hoops, pearl drops, emerald drops, fire-red ruby earrings, starlight crystal earrings with a soft glow.\nRow 4 ACCESSORIES: wooden bead necklace, silver chain with a blue pendant, iron ring, gold ring with a ruby, leather belt with a brass buckle, ornate amulet with a glowing purple gem.\nSame pixel scale for all items, every item clearly readable at 18 x 18 pixels, crisp pixels, dark outline, detailed shading, rich but not neon colours."
+    }
+   ]
+  }
+ ]
+}

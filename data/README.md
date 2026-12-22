@@ -42,6 +42,13 @@ Die Einträge sind Platzhalter für Stufe 1, Werte sind nicht balanciert.
 `tests/run_tests.gd` prüft, dass alle Verweise (Fusionen, `teaches`, Beute, Gegnergruppen, Start-Slots) auf existierende IDs zeigen.
 Ein Tippfehler in einer ID lässt also den CI-Lauf rot werden, statt still im Spiel zu fehlen.
 
+## Waffen-Bilder (KI)
+
+Waffen haben ein eigenes Bild, getrennt von der Figur (`items` → `art`): `sprite` = Bild in der Hand (1:1, diagonal,
+Griff unten links), `icon` = Inventar-Symbol, `size`, `grip` = erster Schätzwert des Griffpunkts in Pixeln,
+Bögen zusätzlich `drawn` (gespannte Sehne). Import aus einem KI-Sheet (Magenta-Hintergrund, Items in Reihen):
+`python3 tools/ai_weapon_import.py <sheet.jpg> <namen> --size 22 [--grip bow]`, Quellbilder in `assets/sprites/weapons/source/`.
+
 ## Texte und Sprachen (i18n)
 
 Kein spielerseitiger Text steht im Code oder in den Datendateien, alles liegt in `i18n/*.json`:
@@ -65,3 +72,12 @@ Neue Ebenen kommen aus dem [LPC Character Generator](https://github.com/Liberate
 Eintrag in `tools/lpc_manifest.json` ergänzen, dann `python3 tools/lpc_import.py <Pfad zum LPC-Checkout>`.
 Das Skript schreibt die PNGs nach `assets/sprites/lpc/` und aktualisiert `sprite_layers/` und `credits/`.
 Lizenz: CC-BY-SA 3.0 / OGA-BY 3.0 / GPL 3.0, Autoren müssen genannt werden (passiert im Tab Hilfe).
+
+## Rüstungsfarben (KI-Figuren)
+
+Rüstungen (`item_type` heavy_armor / light_armor / robe, erlaubt über `armor_types` der Klasse) färben
+die KI-Figur um, statt eigene Sheets zu brauchen. Das Battle-Sheet in `data/sprite_layers` nennt seine
+Farbgruppen als HSV-Bereiche (`"color_groups": { "armor": { "hue": [von, bis], "sat": [..], "val": [..] } }`),
+das Item sagt, was damit passiert: `"art": { "recolor": { "armor": { "hue": 0.12, "sat": 1.0, "sat_add": 0.45, "val": 1.1 } } }`
+(hue = neuer Farbton 0-1, sat/val = Faktoren, sat_add = Sättigung dazu, nötig für graues Metall).
+Ohne `recolor` bleiben die gezeichneten Farben. Umsetzung: src/core/character/sprite_recolor.gd.

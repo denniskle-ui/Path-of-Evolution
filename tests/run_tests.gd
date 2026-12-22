@@ -51,6 +51,13 @@ func _check_references(registry: Node) -> void:
 	for cat in registry.get_all("item_categories"):
 		var parent := String(cat.get("parent", ""))
 		_check(parent == "" or registry.has_entry("item_categories", parent), "item category '%s': unknown parent" % cat.id)
+	for item in registry.get_all("items"):
+		var art: Dictionary = item.get("art", {})
+		for key in ["sprite", "icon"]:
+			if art.has(key):
+				_check(ResourceLoader.exists(art[key]), "item '%s': art %s missing: %s" % [item.id, key, art[key]])
+		if art.has("drawn"):
+			_check(ResourceLoader.exists(art.drawn.sprite), "item '%s': drawn bow image missing" % item.id)
 	for m in registry.get_all("monsters"):
 		for drop in m.get("loot", []):
 			_check(registry.has_entry("items", drop.get("item", "")), "monster '%s': unknown loot item" % m.id)
@@ -305,24 +312,25 @@ func _check_learning() -> void:
 
 func _check_inventory(gs: Node) -> void:
 	var slots: Array = InventoryModel.build_slots(gs.inventory, gs.equipped_map())
-	_check(slots.size() == 3, "start inventory fills 3 slots")
-	_check(slots.all(func(s): return s.equipped_by != ""), "start weapons are marked as equipped")
+	_check(slots.size() == 19, "start inventory fills 19 slots (3 weapons, 6 armours, 2 shields, 2 quivers, 3 hats, gloves, boots, ring)")
+	_check(slots.filter(func(s): return s.equipped_by != "").size() == 7, "start weapons, the 2 start armours, Aron's buckler and Fenn's quiver are marked as equipped")
 	_check(InventoryModel.filter_slots(slots, "bow").size() == 1, "type filter finds the bow")
 	_check(InventoryModel.filter_slots(slots, "items").is_empty(), "group filter Items is empty at start")
 	_check(gs.add_item("sample_potion", 150) == 150, "potions are added")
 	_check(InventoryModel.slots_for("sample_potion", 150) == 2, "150 potions stack into 2 slots")
 	_check(gs.add_item("sample_iron_sword", 2) == 2, "swords are added")
 	slots = InventoryModel.build_slots(gs.inventory, gs.equipped_map())
-	_check(slots.size() == 7, "3 weapons + 2 potion stacks + 2 swords = 7 slots (got %d)" % slots.size())
+	_check(slots.size() == 23, "19 start items + 2 potion stacks + 2 swords = 23 slots (got %d)" % slots.size())
 	var order := slots.map(func(sl): return InventoryModel.type_of(sl.item))
-	_check(order == ["one_hand_sword", "one_hand_sword", "one_hand_sword", "rod", "bow", "potion", "potion"], "grid is sorted by category: %s" % [order])
+	_check(order == ["one_hand_sword", "one_hand_sword", "one_hand_sword", "rod", "bow", "shield", "shield", "quiver", "quiver", "helmet", "hat", "hat", "heavy_armor", "heavy_armor", "light_armor", "robe", "robe", "robe", "leather_gloves", "boots", "ring", "potion", "potion"], "grid is sorted by category: %s" % [order])
 	_check(InventoryModel.filter_slots(slots, "consumable").size() == 2, "subgroup filter")
-	_check(InventoryModel.count_by_category(slots).get("equipment", 0) == 5, "category counts")
+	_check(InventoryModel.count_by_category(slots).get("equipment", 0) == 21, "category counts")
 	var free: int = InventoryModel.capacity() - InventoryModel.slots_used(gs.inventory)
 	_check(gs.add_item("sample_ring", free + 5) == free, "inventory stops at its slot capacity")
 	_check(gs.add_item("sample_potion", 1) == 1, "a stack with room still takes one more")
 	gs.remove_sample_items()
-	_check(gs.inventory.size() == 3, "test items are removed again")
+	_check(gs.inventory.size() == 19, "test items are removed again")
+	_check_armor(gs)
 	_check(gs.add_sample_items() > 0, "test items can be added")
 
 
@@ -347,3 +355,61 @@ func _check_game_state() -> void:
 	gs.equip(mira, "burnt_wand")
 	_check(mira.weapon_id == "burnt_wand", "wand can be re-equipped")
 	gs.new_game(7)
+
+
+## Body armour: class armor_types, equip slot, stat bonus, armour colour on the AI sheet.
+func _check_armor(gs: Node) -> void:
+	var fenn: CharacterData = gs.roster[2]
+	_check(fenn.offhand_id == "leather_quiver", "Fenn starts with a leather quiver")
+	gs.equip(fenn, "fire_quiver", "offhand")
+	_check(fenn.offhand_id == "fire_quiver", "a bow user can wear a quiver with the two-handed bow")
+	var fenn_unit := CombatantFactory.from_character(fenn)
+	_check(fenn_unit.basic.element == "fire", "fire arrows change the bow's basic shot to fire")
+	_check(fenn_unit.msprite.has("offhand") and fenn_unit.msprite.has("weapon"), "Fenn's sheet carries bow and quiver")
+	gs.equip(fenn, "leather_quiver", "offhand")
+	var helm_wearer: CharacterData = gs.roster[0]
+	_check(not gs.equippable_items(helm_wearer, "head").has("wizard_hat"), "a warrior cannot wear a wizard hat")
+	gs.equip(helm_wearer, "iron_cap", "head")
+	_check(helm_wearer.head_id == "iron_cap", "a warrior wears a helmet")
+	_check(CombatantFactory.from_character(helm_wearer).msprite.has("head"), "the helmet is drawn at the head anchor")
+	gs.equip(helm_wearer, "", "head")
+	_check(gs.equippable_items(helm_wearer, "hands").has("leather_gloves"), "a warrior can wear leather gloves")
+	gs.equip(helm_wearer, "leather_gloves", "hands")
+	gs.equip(helm_wearer, "iron_ring", "ear1")
+	_check(helm_wearer.gear.get("hands", "") == "leather_gloves" and helm_wearer.gear.get("ear1", "") == "", "gloves go on the hands, a ring is no earring")
+	_check(gs.equippable_items(gs.roster[1], "feet").has("leather_boots") and not gs.equippable_items(gs.roster[1], "hands").has("leather_gloves"), "mages wear boots but no leather gloves")
+	var dex_before: float = CombatantFactory.from_character(helm_wearer).stats.dex
+	gs.equip(helm_wearer, "", "hands")
+	_check(CombatantFactory.from_character(helm_wearer).stats.dex < dex_before, "glove stats count in combat")
+	_check(CharacterData.from_dict(helm_wearer.to_dict()).gear == helm_wearer.gear, "gear slots survive save and load")
+	_check(CombatantFactory.from_character(fenn).basic.element == "physical", "plain quivers keep physical arrows")
+	var aron: CharacterData = gs.roster.filter(func(c): return c.id == "aron")[0]
+	_check(aron.armor_id == "iron_plate", "Aron starts in his iron plate")
+	_check(gs.equippable_items(aron, "armor").has("crimson_plate") and not gs.equippable_items(aron, "armor").has("red_robe"), "warrior may wear plate, not robes")
+	var before: float = CombatantFactory.from_character(aron).stats.vit
+	gs.equip(aron, "crimson_plate", "armor")
+	var u := CombatantFactory.from_character(aron)
+	_check(aron.armor_id == "crimson_plate" and u.stats.vit > before, "equipping armour adds its stat bonus")
+	_check(u.msprite.has("recolor") and u.msprite.has("weapon"), "AI sheet carries the armour colours and the weapon")
+	gs.equip(aron, "iron_plate", "armor")
+	_check(aron.offhand_id == "buckler" and CombatantFactory.from_character(aron).msprite.has("offhand"), "Aron starts with a buckler in the left hand")
+	_check(not gs.equippable_items(gs.roster.filter(func(c): return c.id == "lysa")[0], "offhand").has("heater_shield"), "archer cannot take a shield")
+	gs.add_item("sample_claymore", 1, false)
+	gs.equip(aron, "sample_claymore")
+	_check(aron.weapon_id == "sample_claymore" and aron.offhand_id == "", "a two-handed sword takes the shield hand")
+	_check(not gs.equippable_items(aron, "offhand").has("buckler"), "no shield with a two-handed sword")
+	gs.equip(aron, "old_sword")
+	gs.equip(aron, "buckler", "offhand")
+	gs.remove_sample_items()
+	_check(not CombatantFactory.from_character(aron).msprite.has("recolor"), "iron plate keeps the drawn colours")
+	var groups := {"armor": {"hue": [0.5, 0.9], "sat": [0, 0.4], "val": [0.3, 1]}}
+	var gold := {"armor": {"hue": 0.12, "sat_add": 0.45}}
+	var steel := Color("#939fab")
+	var skin := Color("#d2cbc0")
+	var tinted := SpriteRecolor.map_color(steel, groups, gold)
+	_check(absf(tinted.h - 0.12) < 0.01 and tinted.s > 0.5 and absf(tinted.v - steel.v) < 0.01, "grey steel turns gold, brightness kept")
+	_check(SpriteRecolor.map_color(skin, groups, gold) == skin, "colours outside the group stay")
+	for item in DB.get_all("items"):
+		var rc: Dictionary = item.get("art", {}).get("recolor", {})
+		if not rc.is_empty():
+			_check(rc.keys().all(func(k): return k == "armor"), "%s recolours known groups only" % item.id)

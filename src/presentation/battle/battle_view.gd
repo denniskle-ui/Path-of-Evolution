@@ -688,6 +688,8 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: bool, anim_age: float, frames: int, modulate: Color) -> void:
 	var ms: Dictionary = u.msprite
 	var tex := _monster_texture(ms.get("file", "res://assets/sprites/monsters/%s.png" % ms.sheet))
+	if ms.has("recolor") and tex != null:
+		tex = _recolored_texture(ms.get("file", ""), tex, ms.get("color_groups", {}), ms.recolor)
 	if tex == null:
 		return
 	var cell := Vector2(float(ms.cell[0]), float(ms.cell[1]))
@@ -722,7 +724,25 @@ func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: 
 		var k := clampf(anim_age / 0.35, 0, 1)
 		dest = Rect2(dest.position.x - 2 * k, dest.end.y - dest.size.y * (1 - 0.6 * k), dest.size.x + 4 * k, dest.size.y * (1 - 0.6 * k))
 	var src := Rect2(frame * cell.x, row * cell.y, cell.x, cell.y)
-	if u.dir == LayeredSprite.DIR_LEFT:
+	var mirrored: bool = u.dir == LayeredSprite.DIR_LEFT
+	# Held items: [art, grip] for the weapon (right hand / bow hand), the off-hand item (shield in
+	# the left hand, quiver on the back) and the hat / helmet at the head anchor ("headgrips").
+	# Face "in" shows the item's second image: the other side of a shield, quiver or hat ("back"),
+	# a bow's drawn state ("drawn"); off-hand items and hats default to it in the rows seen from behind.
+	var held := []
+	for slot in [["weapon", "grips", false], ["offhand", "offgrips", true], ["head", "headgrips", true]]:
+		var g := _weapon_grip(ms, row_name, frame, slot[0], slot[1])
+		if g.is_empty():
+			continue
+		var art: Dictionary = ms[slot[0]]
+		var face := String(g[4]) if g.size() > 4 else ("in" if slot[2] and row_name.ends_with("_back") else "out")
+		if face == "in":
+			art = _alt_art(art)
+		held.append([art, g])
+	for h in held:
+		if String(h[1][3]) == "back":
+			_draw_weapon(h[0], h[1], dest, scale, mirrored, modulate)
+	if mirrored:
 		# Mirror around the sprite's centre line.
 		var cx := dest.get_center().x
 		_xf(_draw_offset + Vector2(2.0 * cx, 0), Vector2(-1, 1))
@@ -730,6 +750,68 @@ func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: 
 		_xf(_draw_offset)
 	else:
 		_draw_outlined(tex, dest, src, modulate)
+	for h in held:
+		if String(h[1][3]) != "back":
+			_draw_weapon(h[0], h[1], dest, scale, mirrored, modulate)
+
+
+## Swappable weapons: a sheet drawn without weapon has "grips" { row: [[x, y, angle, layer] or null per
+## frame] } (hand position in cell pixels, rotation in degrees clockwise from the weapon image's own
+## 45 degree pose, "front"/"back" of the body). The equipped item's "art" arrives as msprite.weapon.
+## "offgrips" (same format) is the left hand for the off-hand item (msprite.offhand, e.g. a shield,
+## angle 0 = upright as drawn). Optional extra entries per frame: [.., face, width, height]:
+## face "out"/"in" = which side of a shield shows (default: inner side in rows seen from behind),
+## width / height in percent = item turned around its upright / cross axis (negative = mirrored).
+## Returns [] when nothing is to be drawn (no weapon, no grip for this frame).
+func _weapon_grip(ms: Dictionary, row_name: String, frame: int, art_key := "weapon", grips_key := "grips") -> Array:
+	if not ms.has(art_key) or not ms.has(grips_key):
+		return []
+	var frames: Array = ms[grips_key].get(row_name, [])
+	if frame >= frames.size() or frames[frame] == null:
+		return []
+	return frames[frame]
+
+
+func _draw_weapon(art: Dictionary, grip: Array, dest: Rect2, scale: float, mirrored: bool, modulate: Color) -> void:
+	var tex := _monster_texture(String(art.get("sprite", "")))
+	if tex == null:
+		return
+	var z := _zoom()
+	var unit := Transform2D(0.0, Vector2(z, z), 0.0, _draw_offset * z)
+	if mirrored:
+		var cx := dest.get_center().x
+		unit = unit * Transform2D(Vector2(-1, 0), Vector2(0, 1), Vector2(2.0 * cx, 0))
+	var hand := dest.position + Vector2(float(grip[0]), float(grip[1])) * scale
+	var wg: Array = art.get("grip", [0, 0])
+	# Optional turn around the item's own axes: width / height in percent (negative = mirrored).
+	var sx := _squash(grip, 5)
+	var sy := _squash(grip, 6)
+	var local := Transform2D(deg_to_rad(float(grip[2])), Vector2(scale, scale), 0.0, hand) \
+		* Transform2D(0.0, Vector2(sx, sy), 0.0, Vector2.ZERO) \
+		* Transform2D(0.0, -Vector2(float(wg[0]) + 0.5, float(wg[1]) + 0.5))
+	draw_set_transform_matrix(unit * local)
+	for o in _outline_offsets():
+		draw_texture(tex, o, _outline_color(modulate))
+	draw_texture(tex, Vector2.ZERO, modulate)
+	_xf(_draw_offset)
+
+
+func _alt_art(art: Dictionary) -> Dictionary:
+	var out := art.duplicate()
+	if art.has("back"):
+		out["sprite"] = art.back
+		out["grip"] = art.get("back_grip", art.get("grip", [0, 0]))
+	elif art.has("drawn"):
+		out["sprite"] = art.drawn.sprite
+		out["grip"] = art.drawn.get("grip", art.get("grip", [0, 0]))
+	return out
+
+
+func _squash(grip: Array, i: int) -> float:
+	if grip.size() <= i:
+		return 1.0
+	var v := float(grip[i]) / 100.0
+	return signf(v) * maxf(absf(v), 0.1) if v != 0.0 else 1.0
 
 
 ## Unit outline (data/balance.json view/outline): the sprite's silhouette drawn in the outline colour
@@ -759,6 +841,15 @@ func _draw_outlined(tex: Texture2D, dest: Rect2, src: Rect2, modulate: Color) ->
 
 
 var _monster_tex := {}
+var _recolor_tex := {}
+
+
+## Armour tint (SpriteRecolor), computed once per sheet and colour scheme.
+func _recolored_texture(path: String, tex: Texture2D, groups: Dictionary, recolor: Dictionary) -> Texture2D:
+	var key := path + JSON.stringify(recolor)
+	if not _recolor_tex.has(key):
+		_recolor_tex[key] = ImageTexture.create_from_image(SpriteRecolor.apply(tex.get_image(), groups, recolor))
+	return _recolor_tex[key]
 
 
 func _monster_texture(path: String) -> Texture2D:

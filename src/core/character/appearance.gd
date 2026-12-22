@@ -33,7 +33,20 @@ static func battle_sheet(c: CharacterData) -> Dictionary:
 	var alt := alt_sprite(c)
 	if not use_ai_sprites or alt == "":
 		return {}
-	return DB.get_entry("sprite_layers", alt).get("battle_sheet", {})
+	return resolved_sheet(alt)
+
+
+## A layer's battle sheet. "grips_from": another layer whose grip points it shares (a female /
+## male pair drawn pose for pose), so they are set only once.
+static func resolved_sheet(layer_id: String) -> Dictionary:
+	var sheet: Dictionary = DB.get_entry("sprite_layers", layer_id).get("battle_sheet", {})
+	if sheet.has("grips_from"):
+		var src: Dictionary = DB.get_entry("sprite_layers", sheet.grips_from).get("battle_sheet", {})
+		sheet = sheet.duplicate()
+		for key in ["grips", "offgrips", "headgrips"]:
+			if src.has(key) and not sheet.has(key):
+				sheet[key] = src[key]
+	return sheet
 
 
 ## Optional full-figure sprite for the active class (e.g. a hand-made/AI figure to compare styles).
