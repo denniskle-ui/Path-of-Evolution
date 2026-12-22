@@ -74,7 +74,7 @@ func _check_i18n(registry: Node) -> void:
 		keys[entry.id] = true
 		for lang in Loc.LANGUAGES:
 			_check(String(entry.get(lang.code, "")) != "", "i18n '%s': missing %s text" % [entry.id, lang.code])
-	for category in ["classes", "skills", "items", "monsters", "areas", "traits", "inherent", "item_categories"]:
+	for category in ["classes", "skills", "items", "monsters", "areas", "traits", "inherent", "item_categories", "formations"]:
 		for entry in registry.get_all(category):
 			_check(keys.has("%s.%s" % [category, entry.id]), "i18n: no name for %s '%s'" % [category, entry.id])
 			_check(not entry.has("name"), "%s '%s': names belong in data/i18n, not in the data file" % [category, entry.id])
@@ -141,6 +141,7 @@ func _check_combat() -> void:
 	_check(wins >= 10, "fresh team wins most starter fights (%d/20)" % wins)
 	_check_flying()
 	_check_battle_map()
+	_check_formations()
 	CombatantFactory.use_ai_monsters = false
 	_check(CombatantFactory.from_monster("slime", 1).msprite.get("sheet", "") == "slime", "classic monster look when AI monsters are off")
 	CombatantFactory.use_ai_monsters = true
@@ -175,6 +176,8 @@ func _check_battle_map() -> void:
 	var hills := 0
 	var raised := 0
 	var layouts := {}
+	var pads_ok := true
+	var narrow := false
 	for s in 40:
 		var m := BattleMap.for_area("green_forest", 500 + s)
 		count += m.obstacles.size()
@@ -191,6 +194,22 @@ func _check_battle_map() -> void:
 		raised += 1 if (m.start_left + m.start_right).all(func(c): return m.level(c) == 0) else 0
 		hills += 1 if m.heights.keys().any(func(c): return m.inside(c) and m.level(c) > 0) else 0
 		layouts[m.layout] = true
+		# Deployment pads: full 6x6 rectangles, flat, free, far enough apart.
+		for pad in [m.pad_left, m.pad_right]:
+			pads_ok = pads_ok and pad.size == Vector2i(6, 6)
+			for y in range(pad.position.y, pad.end.y):
+				for x in range(pad.position.x, pad.end.x):
+					var c := Vector2i(x, y)
+					pads_ok = pads_ok and m.inside(c) and m.level(c) == 0 and not m.obstacles.has(c) and m.start_zone(c)
+		pads_ok = pads_ok and m.pad_right.position.x - m.pad_left.end.x >= 8
+		pads_ok = pads_ok and m.deploy_cell("a", 0, 0) == Vector2i(5, m.pad_left.position.y) and m.deploy_cell("b", 0, 5) == Vector2i(m.pad_right.position.x, m.pad_right.end.y - 1)
+		if m.layout == "narrows":
+			var cols := {}
+			for c in m.cells:
+				cols[c.x] = int(cols.get(c.x, 0)) + 1
+			narrow = narrow or cols.values().min() <= 5
+	_check(pads_ok, "forest maps: 6x6 deployment pads on both sides, flat, without obstacles, 8+ columns apart")
+	_check(narrow, "narrows layout has a pass of 5 rows or fewer")
 	_check(ok, "forest maps: connected path edge to edge (max 1 level per step), free start zones, no sealed pockets by height rules (avg %.1f obstacles)" % (count / 40.0))
 	_check(hills >= 15 and raised == 40, "forest maps have hills (%d/40) and flat start zones" % hills)
 	_check(layouts.size() >= 3, "several forest layouts appear (%s)" % ", ".join(layouts.keys()))
@@ -205,6 +224,36 @@ func _check_battle_map() -> void:
 			if e.type == "move" and obstacles.has(e.to):
 				clean = false
 	_check(clean, "no unit ends a move on an obstacle")
+
+
+## Formations: units start on their slots on the pad, mirrored for the right team; bonus
+## effects reach only the player team.
+func _check_formations() -> void:
+	var m := BattleMap.for_area("green_forest", 77)
+	var d := Formation.cells(m, "a", "diamond", 3)
+	var c := m.deploy_cell("a", 0, 2)
+	_check(d == [c, c + Vector2i(-1, -1), c + Vector2i(-1, 1)], "diamond: front, then left and right one row back (%s)" % [d])
+	var s4: Dictionary = DB.get_entry("formations", "diamond").slots[3]
+	_check(int(s4.rank) == 2 and int(s4.file) == 0, "diamond: 4th place two rows behind the front")
+	_check(Formation.cells(m, "a", "diamond", 5).size() == 4, "diamond holds 4 units")
+	_check(Formation.cells(m, "a", "diamond", 4)[3] == c + Vector2i(-2, 0), "diamond: 4th unit two rows behind the front")
+	_check(Formation.cells(m, "a", "triangle", 5) == d, "triangle: 3 places, front then left and right behind")
+	var b := Formation.cells(m, "b", "column", 3)
+	var cb := m.deploy_cell("b", 0, 2)
+	_check(b == [cb, cb + Vector2i(1, 0), cb + Vector2i(2, 0)], "column on the right side runs away from the enemy (%s)" % [b])
+	var line := Formation.cells(m, "b", "line_across", 3)
+	_check(line[1] == cb + Vector2i(0, 1), "right team's left is +y (mirrored)")
+	var team_a := [CombatantFactory.from_character(_make_char("warrior", "old_sword")),
+		CombatantFactory.from_character(_make_char("archer", "normal_bow"))]
+	var team_b := [CombatantFactory.from_monster("spider", 1), CombatantFactory.from_monster("crow", 1)]
+	var log := CombatSimulator.new().simulate(team_a, team_b, 4242, "green_forest", "column", "line_across").to_dict()
+	var start: Dictionary = log.events[0]
+	var a_pos: Array = start.units.filter(func(u): return u.team == "a").map(func(u): return u.pos)
+	var bm := BattleMap.for_area("green_forest", 4242)
+	_check(a_pos == Formation.cells(bm, "a", "column", 2), "battle starts with the team in its formation")
+	var u := {"stats": {"def": 10, "hp": 50}, "hp": 50, "max_hp": 50}
+	Formation.apply(u, [{"stat": "def", "pct": 20}, {"stat": "hp", "add": 5}, {"kind": "later"}])
+	_check(u.stats.def == 12 and u.max_hp == 55 and u.formation_effects.size() == 1, "formation bonus effects apply to stats (%s)" % [u])
 
 
 func _check_stats() -> void:

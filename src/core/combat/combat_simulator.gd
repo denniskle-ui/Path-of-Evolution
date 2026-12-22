@@ -23,7 +23,9 @@ var _map := BattleMap.new()
 
 ## team_a = player units, team_b = enemies. Returns the full log incl. usage counters.
 ## area_id picks the battle map (size, obstacles, look; see BattleMap); "" = plain default grid.
-func simulate(team_a: Array, team_b: Array, seed_value: int, area_id: String = "") -> BattleLog:
+## formation_a / formation_b: data/formations ids (start positions on the map's deployment
+## pads); only team a gets formation bonuses.
+func simulate(team_a: Array, team_b: Array, seed_value: int, area_id: String = "", formation_a: String = "", formation_b: String = "") -> BattleLog:
 	_log = BattleLog.new()
 	_log.seed_value = seed_value
 	_rng.seed = seed_value
@@ -31,8 +33,8 @@ func simulate(team_a: Array, team_b: Array, seed_value: int, area_id: String = "
 	_w = _map.width
 	_h = _map.height
 	_units = []
-	_place(team_a, "a")
-	_place(team_b, "b")
+	_place(team_a, "a", formation_a)
+	_place(team_b, "b", formation_b)
 	var start_units := []
 	for u in _units:
 		start_units.append({"uid": u.uid, "name": u.name, "label": u.label, "color": u.color, "team": u.team,
@@ -56,11 +58,11 @@ func simulate(team_a: Array, team_b: Array, seed_value: int, area_id: String = "
 	return _log
 
 
-## Units start in their side's start zone (BattleMap), spread over the rows: first every
-## other row, then the gaps.
-func _place(team: Array, side: String) -> void:
+## Units start on their side's deployment pad in their formation (Formation.cells). Without
+## a formation or pads: in the start zone, spread over the rows (every other row, then gaps).
+func _place(team: Array, side: String, formation_id: String = "") -> void:
 	var zone: Array = _map.start_left if side == "a" else _map.start_right
-	var chosen: Array = []
+	var chosen: Array = Formation.cells(_map, side, formation_id, team.size())
 	for gap in [2, 1, 0]:
 		for c in zone:
 			if chosen.size() < team.size() and not chosen.has(c) and chosen.all(func(o): return absi(o.y - c.y) >= gap and o != c):
@@ -72,6 +74,8 @@ func _place(team: Array, side: String) -> void:
 		u.alive = true
 		u.cooldowns = {}
 		u.pos = chosen[i] if i < chosen.size() else Vector2i(0 if side == "a" else _w - 1, i)
+		if side == "a" and formation_id != "":
+			Formation.apply(u, Formation.effects(formation_id, i))
 		_units.append(u)
 
 
