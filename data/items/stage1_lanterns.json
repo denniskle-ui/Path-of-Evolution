@@ -1,0 +1,5 @@
+[
+	{"id": "rusty_lantern", "item_type": "lantern", "art": {"standin": true, "sprite": "res://assets/sprites/weapons/rusty_lantern.png", "icon": "res://assets/sprites/weapons/icons/rusty_lantern.png", "size": [9, 14], "grip": [4, 0]}},
+	{"id": "steel_lantern", "item_type": "lantern", "art": {"standin": true, "sprite": "res://assets/sprites/weapons/steel_lantern.png", "icon": "res://assets/sprites/weapons/icons/steel_lantern.png", "size": [9, 14], "grip": [4, 0]}},
+	{"id": "spirit_lantern", "item_type": "lantern", "art": {"standin": true, "sprite": "res://assets/sprites/weapons/spirit_lantern.png", "icon": "res://assets/sprites/weapons/icons/spirit_lantern.png", "size": [9, 14], "grip": [4, 0]}}
+]

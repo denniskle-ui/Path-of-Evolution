@@ -124,25 +124,25 @@ SAME_PERSON = ("BOTH VIEWS SHOW THE SAME PERSON IN THE SAME POSE: hair, head and
 BACK_START = " and the attached FRONT combat sheet as motion template, create the same COMBAT animation sheet seen from BEHIND: "
 BACK_VIEW = ("EVERY FRAME IS A TRUE BACK VIEW (as important as the sides rule): redraw the whole body from behind in every pose. We see the back of the head, his back, the back of the clothes and the heels, "
              "exactly the parts visible in cell 1 and in the back-view rows of the walk sheet. NEVER visible: face, eyes, mouth, chest, buttons or the front of an apron, coat or belt.\n"
-             "The front combat sheet ONLY tells you the order and energy of the movements. Do NOT copy, trace or recolor its figures and do NOT just cover the face: turn the body around. "
-             "What is on the LEFT side of the image there (right arm, bag, pouch) is on the RIGHT side of the image here.\n"
+             "Bag, pouch and strap stay exactly where they are in cell 1, on the same side of the image in EVERY frame.\n"
              "This also counts for flinching, staggering, kneeling and lying: when he lies down, we see his back and the back of his head.\n")
 BACK_CHECK = "Before you finish, compare every cell with cell 1 of its row: same back, same clothes seen from behind. Redraw every cell that shows the front of the body.\n"
 RACE_SOURCE = "assets/sprites/custom/source/ai_%s_%s_%s.jpg"  # race, class entry id, sheet
 
 
 def strengthen_back_view(entries: list) -> None:
-    """Combat from behind: image models like to trace the front sheet and only hide the face. The walk sheet
-    (its back rows show the right look) is attached as well and the back view is spelled out."""
+    """Combat from behind: image models trace an attached front sheet and only hide the face (happened twice
+    with the Puschel). So the walk sheet, whose back rows show the right look, replaces it, and the text
+    alone describes the movements."""
     for c in entries:
         for s in c.get("steps", []):
             if BACK_START not in s["text"]:
                 continue
-            s["text"] = s["text"].replace(BACK_START, ", the attached WALK sheet (its two lower rows show him correctly from behind) and the attached FRONT combat sheet (only for the timing of the movements), create the COMBAT animation sheet seen from BEHIND: ")
+            s["text"] = s["text"].replace(BACK_START, " and the attached WALK sheet (its two lower rows show him correctly from behind, use ONLY these rows as template for the body), create the COMBAT animation sheet seen from BEHIND: ")
             s["text"] = insert_before(s["text"], "SIDES IN THIS VIEW", BACK_VIEW)
             s["text"] = insert_before(s["text"], "Same size in every cell", BACK_CHECK)
-            s["refs"].insert(1, {"name": "Lauf-Sheet aus Schritt 2", "en": "the walk sheet (its back rows show the correct back view)", "from": c["id"] + "/1"})
-            s["attach"] = "Referenz + Lauf-Sheet + Kampf-Sheet von vorn"
+            s["refs"] = [s["refs"][0], {"name": "Lauf-Sheet aus Schritt 2", "en": "the walk sheet (its back rows show the correct back view)", "from": c["id"] + "/1"}]
+            s["attach"] = "Referenz + Lauf-Sheet (das Kampf-Sheet von vorn NICHT anhängen)"
 
 
 def expand_races(lib: dict) -> None:

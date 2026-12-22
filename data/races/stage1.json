@@ -1,0 +1,6 @@
+[
+	{ "id": "human" },
+	{ "id": "fluffling", "figures": { "herbalist": "ai_fluffling_herbalist_m" }, "figure": "ai_fluffling_herbalist_m" },
+	{ "id": "lanternling", "offhand_types": ["lantern"], "two_handed": false,
+		"figures": { "spirit_seer": "ai_lanternling_spirit_seer_m" }, "figure": "ai_lanternling_spirit_seer_m" }
+]

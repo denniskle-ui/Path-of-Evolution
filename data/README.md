@@ -11,6 +11,7 @@ Neue Inhalte = neue Einträge oder neue Dateien, **kein Code nötig**. `DataRegi
 | `fusions/` | Fusionsrezepte (2 Skills → klassengebundener Fusions-Skill) |
 | `items/` | Ausrüstung und Items; `teaches` = Skills, die man darüber lernt. `samples.json` = Test-Items (nur über Einstellungen) |
 | `item_categories/` | Filterbaum des Inventars: Gruppe → Untergruppe (`parent`) → Typ. Items zeigen per `weapon_type` / `item_type` auf einen Typ. `stack`, `color`, `icon` werden vererbt |
+| `races/` | Rassen: `offhand_types` ersetzt die Zweithand-Typen der Klasse, `two_handed: false` sperrt Zweihandwaffen und Klassen, die nur solche haben, `figures` / `figure` = Figur je Klasse / sonst. Item-Typen mit `races` (in `item_categories/`) kann nur diese Rasse tragen |
 | `traits/` | Persönlichkeits-Traits (1 pro Charakter) |
 | `inherent/` | Inherent-Effekte (3 Slots, via Vererbung/Mutation/Events), noch ohne Wirkung |
 | `monsters/` | Gegner: Stat-Skalierung, Element, Angriff, eigener Skill, EP, Beute-Tabelle |

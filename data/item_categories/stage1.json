@@ -1,5 +1,5 @@
 [
-	{ "id": "equipment", "_info": "Filter tree for the inventory: group -> subgroup (parent) -> type (parent). Items point at a type via weapon_type or item_type. hands = 2: two-handed weapon (no off-hand item except anchor back, e.g. quiver). Order here = sort order in the grid. icon = shape drawn in the slot, color = slot tint." },
+	{ "id": "equipment", "_info": "Filter tree for the inventory: group -> subgroup (parent) -> type (parent). Items point at a type via weapon_type or item_type. hands = 2: two-handed weapon (no off-hand item except anchor back, e.g. quiver). races = only these races can equip it (data/races). Order here = sort order in the grid. icon = shape drawn in the slot, color = slot tint." },
 	{ "id": "items" },
 
 	{ "id": "weapon", "parent": "equipment", "color": "#c0503c" },
@@ -29,6 +29,7 @@
 	{ "id": "shield", "parent": "offhand", "icon": "shield" },
 	{ "id": "tome", "parent": "offhand", "icon": "book" },
 	{ "id": "quiver", "parent": "offhand", "icon": "quiver", "anchor": "back" },
+	{ "id": "lantern", "parent": "offhand", "icon": "potion", "races": ["lanternling"] },
 
 	{ "id": "helmet", "parent": "head", "icon": "helmet" },
 	{ "id": "hat", "parent": "head", "icon": "hat" },

@@ -94,10 +94,10 @@ test("combat from behind: true back view with the walk sheet attached, also for 
   const { lib } = await (await post({ action: "config", password: PW })).json();
   let found = 0;
   for (const c of lib.characters) for (const s of c.steps ?? []) {
-    if (!s.text.includes("FRONT combat sheet")) continue;
+    if (!s.text.includes("EVERY FRAME IS A TRUE BACK VIEW")) continue;
     found++;
-    assert.ok(s.text.includes("EVERY FRAME IS A TRUE BACK VIEW") && s.text.includes("compare every cell with cell 1"), s.code);
-    assert.deepEqual(s.refs.map(r => r.en.split(" (")[0]), ["the character reference", "the walk sheet", "the front combat sheet"], s.code);
+    assert.ok(!s.text.includes("FRONT combat sheet") && s.text.includes("compare every cell with cell 1"), s.code);
+    assert.deepEqual(s.refs.map(r => r.en.split(" (")[0]), ["the character reference", "the walk sheet"], s.code);
   }
   assert.ok(found > 15);
 });

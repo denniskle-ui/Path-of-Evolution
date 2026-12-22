@@ -1,19 +1,19 @@
 [
 	{ "id": "ai_fluffling_herbalist_m", "name": "Puschel, Kräuterkundler", "z": 0, "file": "res://assets/sprites/custom/ai_fluffling_herbalist_m.png",
-		"note": "KI-Figur Puschel (Den, 2026-12-22), noch keinem Charakter zugeordnet. 44 px hoch (Menschen 51). Lauf Variante B; vorn ohne Wurfbild 3 und Mischbild 4 (linke statt rechte Hand). Hinten sind Angriff, Zauber und Treffer nur Lauf- und Standbilder, weil das Kampf-Sheet von hinten die Vorderseite zeigte (source/..._combat_back_v1.jpg): nach PU-KK-M.4 neu importieren. Griffpunkte geschätzt.",
+		"note": "KI-Figur Puschel (Den, 2026-12-22), Figur der Rasse (data/races), noch kein spielbarer Charakter. 44 px hoch (Menschen 51). Lauf Variante B; vorn ohne Wurfbild 3 und Mischbild 4 (linke statt rechte Hand). Kampf von hinten aus zwei fehlerhaften KI-Sheets zusammengesetzt: Rücken und Tasche aus dem Standbild, Arme und Beine aus den Aktionsbildern. Griffpunkte geschätzt.",
 		"battle_sheet": { "file": "res://assets/sprites/custom/ai_fluffling_herbalist_m_battle.png", "sheet": "ai_fluffling_herbalist_m_battle",
 			"cell": [96, 64],
-			"rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "cast_front", "hit_front", "death_front", "cast_back", "attack_back", "hit_back", "death_back"],
-			"frames": {"idle_front": 1, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "cast_front": 2, "hit_front": 2, "death_front": 3, "cast_back": 2, "attack_back": 3, "hit_back": 2, "death_back": 2},
+			"rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "cast_front", "hit_front", "death_front", "attack_back", "cast_back", "hit_back", "death_back"],
+			"frames": {"idle_front": 1, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "cast_front": 2, "hit_front": 2, "death_front": 3, "attack_back": 3, "cast_back": 2, "hit_back": 2, "death_back": 3},
 			"hit_frames": { "attack": 1, "cast": 1 }, "idle_time": 0.5, "scale": 1.0, "foot": 64,
 			"grips": {
-				"attack_back": [[56, 49, 0, "back"], [60, 46, 0, "back"], [57, 49, 0, "back"]],
+				"attack_back": [[61, 37, 0, "back"], [65, 38, 0, "back"], [62, 52, 0, "back"]],
 				"attack_front": [[35, 38, 0, "front"], [57, 52, 0, "front"], [37, 47, 0, "front"]],
-				"cast_back": [[56, 49, 0, "back"], [60, 46, 0, "back"]],
+				"cast_back": [[57, 49, 0, "back"], [59, 37, 0, "back"]],
 				"cast_front": [[53, 45, 0, "front"], [37, 37, 0, "front"]],
-				"death_back": [[53, 61, 0, "back"], [47, 62, 0, "back"]],
+				"death_back": [[64, 38, 0, "back"], [53, 61, 0, "back"], [47, 62, 0, "back"]],
 				"death_front": [[36, 49, 0, "front"], [48, 62, 0, "back"], [46, 62, 0, "back"]],
-				"hit_back": [[57, 49, 0, "back"], [57, 49, 0, "back"]],
+				"hit_back": [[58, 42, 0, "back"], [57, 49, 0, "back"]],
 				"hit_front": [[37, 50, 0, "front"], [40, 49, 0, "front"]],
 				"idle_back": [[57, 49, 0, "back"]],
 				"idle_front": [[37, 47, 0, "front"]],
@@ -21,7 +21,7 @@
 				"walk_front": [[37, 49, 0, "front"], [40, 49, 0, "front"], [40, 49, 0, "front"], [40, 49, 0, "front"]]
 			} } },
 	{ "id": "ai_lanternling_spirit_seer_m", "name": "Laternling, Geisterseher", "z": 0, "file": "res://assets/sprites/custom/ai_lanternling_spirit_seer_m.png",
-		"note": "KI-Figur Laternling (Den, 2026-12-22), noch keinem Charakter zugeordnet, die Klasse Geisterseher ist erst geplant. 44 px hoch (Menschen 51). Lauf Variante B, Angriff ohne Bild 4 (vorn zeigt die linke, hinten die rechte Hand). Griffpunkte geschätzt, für die spätere Laterne (I-LA).",
+		"note": "KI-Figur Laternling (Den, 2026-12-22), Figur der Rasse (data/races), noch kein spielbarer Charakter, die Klasse Geisterseher ist erst geplant. 44 px hoch (Menschen 51). Lauf Variante B, Angriff ohne Bild 4 (vorn zeigt die linke, hinten die rechte Hand). Griffpunkte geschätzt: rechts Waffe, links Laterne (offgrips).",
 		"battle_sheet": { "file": "res://assets/sprites/custom/ai_lanternling_spirit_seer_m_battle.png", "sheet": "ai_lanternling_spirit_seer_m_battle",
 			"cell": [96, 64],
 			"rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "cast_front", "hit_front", "death_front", "attack_back", "cast_back", "hit_back", "death_back"],
@@ -40,5 +40,19 @@
 				"idle_front": [[42, 45, 0, "front"]],
 				"walk_back": [[58, 46, 0, "back"], [56, 51, 0, "back"], [60, 45, 0, "back"], [54, 53, 0, "back"]],
 				"walk_front": [[46, 50, 0, "front"], [45, 52, 0, "front"], [37, 51, 0, "front"], [39, 51, 0, "front"]]
+			},
+			"offgrips": {
+				"idle_front": [[57, 48, 0, "front"]],
+				"walk_front": [[57, 50, 0, "front"], [56, 50, 0, "front"], [59, 48, 0, "front"], [60, 49, 0, "front"]],
+				"attack_front": [[60, 45, 0, "front"], [56, 47, 0, "back"], [57, 48, 0, "front"]],
+				"cast_front": [[55, 46, 0, "front"], [52, 43, 0, "front"]],
+				"hit_front": [[60, 41, 0, "front"], [57, 48, 0, "front"]],
+				"death_front": [[60, 40, 0, "front"], null, null],
+				"idle_back": [[40, 50, 0, "back"]],
+				"walk_back": [[40, 50, 0, "back"], [40, 50, 0, "back"], [38, 50, 0, "back"], [41, 50, 0, "back"]],
+				"attack_back": [[37, 45, 0, "back"], [38, 46, 0, "back"], [39, 49, 0, "back"]],
+				"cast_back": [[41, 46, 0, "back"], [40, 48, 0, "back"]],
+				"hit_back": [[37, 47, 0, "back"], [39, 49, 0, "back"]],
+				"death_back": [[36, 51, 0, "back"], null, null]
 			} } }
 ]

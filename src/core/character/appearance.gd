@@ -51,9 +51,13 @@ static func resolved_sheet(layer_id: String) -> Dictionary:
 
 ## Optional full-figure sprite for the active class (e.g. a hand-made/AI figure to compare styles).
 ## Set per character in data/characters: "alt_sprites": { class_id: sprite_layer_id }; otherwise the
-## class's own "figure" (data/classes), used by everyone who has no personal sprite for that class.
+## figure of the race (data/races "figures" per class, else "figure"), otherwise the class's own
+## "figure" (data/classes), used by everyone who has no personal sprite for that class.
 static func alt_sprite(c: CharacterData) -> String:
 	var id: String = DB.get_entry("characters", c.id).get("alt_sprites", {}).get(c.active_class_id, "")
+	if id == "":
+		var race := RaceRules.race(c)
+		id = race.get("figures", {}).get(c.active_class_id, race.get("figure", ""))
 	if id == "":
 		id = DB.get_entry("classes", c.active_class_id).get("figure", "")
 	return id if DB.has_entry("sprite_layers", id) else ""

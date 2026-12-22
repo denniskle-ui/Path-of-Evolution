@@ -83,7 +83,7 @@ func _check_i18n(registry: Node) -> void:
 		keys[entry.id] = true
 		for lang in Loc.LANGUAGES:
 			_check(String(entry.get(lang.code, "")) != "", "i18n '%s': missing %s text" % [entry.id, lang.code])
-	for category in ["classes", "skills", "items", "monsters", "areas", "traits", "inherent", "item_categories", "formations"]:
+	for category in ["classes", "skills", "items", "monsters", "areas", "traits", "inherent", "item_categories", "formations", "races"]:
 		for entry in registry.get_all(category):
 			_check(keys.has("%s.%s" % [category, entry.id]), "i18n: no name for %s '%s'" % [category, entry.id])
 			_check(not entry.has("name"), "%s '%s': names belong in data/i18n, not in the data file" % [category, entry.id])
@@ -634,6 +634,30 @@ func _check_game_state() -> void:
 	gs.equip(archer, "longbow")
 	_check(archer.active_slots().size() == 5 and not archer.active_slots().any(func(s): return s.skill == "arrow_volley"), "full slots stay as they are")
 	gs.new_game(7)
+	_check_races(gs)
+	gs.new_game(7)
+
+
+## Lanternlings hold only lanterns in the off-hand, nobody else can, and two-handed weapons are out.
+func _check_races(gs: Node) -> void:
+	for id in ["rusty_lantern", "steel_lantern", "sample_claymore"]:
+		gs.add_item(id, 1, false)
+	var c: CharacterData = gs.roster[0]
+	_check(c.race_id == "human" and not gs.equippable_items(c, "offhand").has("rusty_lantern"), "humans can't carry a lantern")
+	c.id = "test_lanternling"
+	c.race_id = "lanternling"
+	c.offhand_id = ""
+	_check(gs.equippable_items(c, "offhand") == ["rusty_lantern", "steel_lantern"], "a lanternling takes lanterns only, no shield")
+	_check(not gs.equippable_items(c).has("sample_claymore"), "a lanternling can't hold a two-handed sword")
+	gs.equip(c, "rusty_lantern", "offhand")
+	var open: Array = DB.registry.get_all("classes").filter(func(cls): return RaceRules.can_take_class(c, cls.id)).map(func(cls): return cls.id)
+	_check(open == ["warrior", "mage", "thief", "herbalist", "fencer", "axeman", "trapper"], "classes open to lanternlings: %s" % [open])
+	gs.switch_class(c, "spearman")
+	_check(c.active_class_id == "warrior", "a lanternling can't become a spearman")
+	gs.switch_class(c, "thief")
+	_check(c.active_class_id == "thief" and c.offhand_id == "rusty_lantern", "the lantern stays when the class changes")
+	_check(CombatantFactory.from_character(c).msprite.has("offhand"), "the lantern is drawn in the left hand")
+	_check(CharacterData.from_dict(c.to_dict()).race_id == "lanternling", "the race is saved")
 
 
 ## Body armour: class armor_types, equip slot, stat bonus, armour colour on the AI sheet.

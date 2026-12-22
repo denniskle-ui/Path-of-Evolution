@@ -5,6 +5,8 @@ extends Resource
 
 var id: String = ""
 var display_name: String = ""
+## data/races id; decides off-hand items, two-handed weapons and the figure (RaceRules).
+var race_id: String = RaceRules.DEFAULT_RACE
 ## Look: body type ("male"/"female") and hair sprite layer ids. Outfit comes from the class, weapon from the item.
 var body: String = "male"
 var hair: Array = []
@@ -81,7 +83,7 @@ func basic_slot() -> Dictionary:
 
 func to_dict() -> Dictionary:
 	return {
-		"id": id, "name": display_name, "body": body, "hair": hair, "xp": xp, "class": active_class_id, "class_xp": class_xp,
+		"id": id, "name": display_name, "race": race_id, "body": body, "hair": hair, "xp": xp, "class": active_class_id, "class_xp": class_xp,
 		"affinity": affinity, "skills": skills, "weapon": weapon_id, "armor": armor_id, "offhand": offhand_id, "head": head_id, "gear": gear, "slots_by_class": slots_by_class, "basic_slots": basic_slots,
 		"passives": passives, "trait": personality_trait_id, "inherent": inherent_ids,
 	}
@@ -93,6 +95,7 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	var template := DB.get_entry("characters", c.id)
 	# Characters from data/characters take name and look from there, so renames reach old saves.
 	c.display_name = template.get("name", d.get("name", c.id))
+	c.race_id = template.get("race", d.get("race", RaceRules.DEFAULT_RACE))
 	c.body = template.get("body", d.get("body", "male"))
 	c.hair = template.get("hair", d.get("hair", [])).duplicate()
 	c.xp = int(d.get("xp", 0))

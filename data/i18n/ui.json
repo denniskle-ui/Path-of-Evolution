@@ -31,6 +31,8 @@
 	{"id": "ui.inv.sample", "en": "Test item (Settings).", "de": "Test-Item (Einstellungen)."},
 	{"id": "ui.team.weapons_for", "en": "Weapons ({class})", "de": "Waffen ({class})"},
 	{"id": "ui.team.title", "en": "{name}   Level {level}   ({into}/{needed} XP)", "de": "{name}   Stufe {level}   ({into}/{needed} EP)"},
+	{"id": "ui.team.class_closed", "en": "{class} (not for {race})", "de": "{class} (nicht für {race})"},
+	{"id": "ui.inv.races", "en": "Only for: {races}", "de": "Nur für: {races}"},
 	{"id": "ui.team.class", "en": "Class:", "de": "Klasse:"},
 	{"id": "ui.team.class_level", "en": "Class level {level} ({into}/{needed})  Scaling +{bonus} %", "de": "Klassenstufe {level} ({into}/{needed})  Skalierung +{bonus} %"},
 	{"id": "ui.team.weapon", "en": "Weapon:", "de": "Waffe:"},

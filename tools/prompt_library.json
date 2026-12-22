@@ -1933,19 +1933,19 @@
   },
   {
    "id": "lanterns",
-   "title": "Geisterlaternen (3)",
+   "title": "Laternen (3)",
    "types": [
     "lantern"
    ],
    "sources": [
     "assets/sprites/weapons/source/ai_lanterns.jpg"
    ],
-   "note": "Für eine geplante Klasse. Die Waffe gibt es im Spiel noch nicht.",
+   "note": "Für die linke Hand, nur für Laternlinge. Im Spiel vorerst mit Platzhalter-Bildern.",
    "steps": [
     {
      "title": "Sheet",
      "attach": "Arons Referenz",
-     "text": "Using the attached character only as reference for art style, palette, outline and pixel size, create a sheet of 3 different hand-held SPIRIT LANTERNS as separate items, arranged in a 3x1 grid with lots of empty space between them.\nFrom simple to precious: rusty iron lantern with a dim candle, dark steel lantern with a pale cyan flame, bone-and-silver lantern with a pale blue spirit flame.\nEvery lantern drawn the SAME WAY: hanging upright, carrying handle at the top, about as tall as the reference character's head is tall, no hand, no character.\nClassic 16-bit pixel art, detailed shading, dark outline. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No shadow, no glow, no effects. Plain flat magenta background (#FF00FF), no text.",
+     "text": "Using the attached character only as reference for art style, palette, outline and pixel size, create a sheet of 3 different hand-held SPIRIT LANTERNS as separate items, arranged in a 3x1 grid with lots of empty space between them.\nFrom simple to precious: rusty iron lantern with a dim candle, dark steel lantern with a pale cyan flame, bone-and-silver lantern with a pale blue spirit flame.\nEvery lantern drawn the SAME WAY: hanging upright, carrying ring at the top centre (the hand holds it there), about as tall as the reference character's head is tall, no hand, no character.\nClassic 16-bit pixel art, detailed shading, dark outline. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No shadow, no glow, no effects. Plain flat magenta background (#FF00FF), no text.",
      "refs": [
       {
        "name": "Arons Referenz",
@@ -2406,11 +2406,6 @@
     "id": "vine_staff",
     "parent": "weapon",
     "name": "Rankenstab"
-   },
-   {
-    "id": "lantern",
-    "parent": "weapon",
-    "name": "Geisterlaterne"
    },
    {
     "id": "stylus",
