@@ -69,7 +69,7 @@ textarea:focus-visible,input:focus-visible,a.btn:focus-visible{outline:3px solid
 <select id="aspect" aria-label="Seitenverhältnis"><option>16:9</option><option>3:2</option><option>4:3</option><option>1:1</option><option>3:4</option><option>2:3</option><option>9:16</option><option>21:9</option></select>
 <select id="size" aria-label="Größe"><option value="2K">2K, etwa 5 US-Cent</option><option value="1K">1K, etwa 3,4 US-Cent</option></select>
 <button id="logout">Abmelden</button></div>
-<div class="tabs" role="tablist"><button id="tc" role="tab">Charaktere</button><button id="ti" role="tab">Items</button></div>
+<div class="tabs" role="tablist"><button id="tc" role="tab">Charaktere</button><button id="ti" role="tab">Items</button><button id="tl" role="tab">Layout</button></div>
 <div id="filters"></div>
 <p class="count" id="count" aria-live="polite"></p>
 <div id="list"></div>
@@ -84,7 +84,7 @@ let L, branches;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const STATE = { built: "✓ eingebaut", received: "Bild da, nicht eingebaut", open: "offen" };
-let st = { tab: "c", branch: "", cls: "", gender: "m", group: "", sub: "", type: "" };
+let st = { tab: "c", branch: "", cls: "", gender: "m", group: "", sub: "", type: "", kind: "", area: "" };
 try { st = { ...st, ...JSON.parse(localStorage.getItem("prompts:filter") || "{}") }; } catch (e) {}
 
 const cat = id => CONFIG.cats.find(c => c.id === id);
@@ -127,8 +127,7 @@ function card(title, state, note, steps, owner, extra = "") {
 
 function render() {
   copyTexts = [];
-  $("tc").className = st.tab === "c" ? "on" : ""; $("ti").className = st.tab === "i" ? "on" : "";
-  $("tc").setAttribute("aria-selected", st.tab === "c"); $("ti").setAttribute("aria-selected", st.tab === "i");
+  for (const t of ["c", "i", "l"]) { $("t" + t).className = st.tab === t ? "on" : ""; $("t" + t).setAttribute("aria-selected", st.tab === t); }
   let f = "", out = "", n = 0, built = 0;
   if (st.tab === "c") {
     if (!branches.includes(st.branch)) st.branch = branches[0];
@@ -149,6 +148,17 @@ function render() {
       out = card(c.name, c.state, c.note, steps, c.steps ? c.id : c.same_as, extra);
     }
     out += card("Design-Ideen (für neue Klassen)", "open", "Erzeugt 4 Entwürfe nebeneinander. Die Zeile mit 1) bis 4) an die Klasse anpassen.", [L.design], "design").replace(`<span class="state open">offen</span>`, "");
+  } else if (st.tab === "l") {
+    const LO = L.layout || { kinds: {}, areas: {} }, all = L.layout_items || [];
+    const areaIds = Object.keys(LO.areas);
+    if (!areaIds.includes(st.area)) st.area = areaIds[0] || "";
+    if (st.kind && !LO.kinds[st.kind]) st.kind = "";
+    f += chips("Art", Object.entries(LO.kinds), st.kind, "kind", "Alle");
+    f += chips("Gebiet", areaIds.map(a => [a, (all.find(e => e.area === a) || {}).area_name || a]), st.area, "area");
+    const items = all.filter(e => e.area === st.area && (!st.kind || e.kind === st.kind));
+    built = items.filter(e => e.state === "built").length; n = items.length;
+    out = items.map(e => card(e.title, e.state, LO.kinds[e.kind] + " · " + e.area_name, e.steps, e.id)).join("")
+      || `<p class="empty">Für diesen Filter gibt es noch keinen Prompt.</p>`;
   } else {
     const groups = kids("");
     if (st.group && !groups.some(g => g.id === st.group)) st.group = "";
@@ -176,7 +186,7 @@ document.addEventListener("click", async e => {
   const pre = e.target.closest("pre");
   if (pre) { pre.classList.toggle("open"); return; }
   if (!b) return;
-  if (b.id === "tc" || b.id === "ti") { st.tab = b.id === "tc" ? "c" : "i"; render(); return; }
+  if (b.id === "tc" || b.id === "ti" || b.id === "tl") { st.tab = b.id.slice(1); render(); return; }
   if (b.dataset.k) { st[b.dataset.k] = b.dataset.v; if (b.dataset.k === "group") { st.sub = ""; st.type = ""; } if (b.dataset.k === "sub") st.type = ""; render(); return; }
   if (b.dataset.save) {
     b.disabled = true;

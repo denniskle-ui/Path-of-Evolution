@@ -51,7 +51,7 @@ test("missing or weak settings keep the tool closed", async () => {
 
 test("every reference in the library is deliverable or comes from an existing earlier step", async () => {
   const config = await (await post({ action: "config", password: PW })).json();
-  const owners = Object.fromEntries([...config.lib.characters, ...config.lib.items].map(e => [e.id, e.steps ?? []]));
+  const owners = Object.fromEntries([...config.lib.characters, ...config.lib.items, ...config.lib.layout_items].map(e => [e.id, e.steps ?? []]));
   for (const [id, steps] of Object.entries({ ...owners, design: [config.lib.design] })) {
     steps.forEach((step, i) => {
       assert.ok(Array.isArray(step.refs), `${id}/${i} has no refs`);

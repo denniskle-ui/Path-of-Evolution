@@ -371,7 +371,7 @@ func _check_armor(gs: Node) -> void:
 	_check(not gs.equippable_items(helm_wearer, "head").has("wizard_hat"), "a warrior cannot wear a wizard hat")
 	gs.equip(helm_wearer, "iron_cap", "head")
 	_check(helm_wearer.head_id == "iron_cap", "a warrior wears a helmet")
-	_check(CombatantFactory.from_character(helm_wearer).msprite.has("head"), "the helmet is drawn at the head anchor")
+	_check(not CombatantFactory.from_character(helm_wearer).msprite.has("head"), "hats are not drawn while view/show_headgear is off")
 	gs.equip(helm_wearer, "", "head")
 	_check(gs.equippable_items(helm_wearer, "hands").has("leather_gloves"), "a warrior can wear leather gloves")
 	gs.equip(helm_wearer, "leather_gloves", "hands")

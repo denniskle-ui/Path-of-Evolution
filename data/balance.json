@@ -77,6 +77,8 @@
 
 	"view": {
 		"_info": "Darstellung im Kampf. outline = einheitliche Umrandung aller Figuren (KI und LPC), width in Spielpixeln (0 = aus), diagonal = auch Ecken füllen (dickerer, runderer Rand).",
-		"outline": { "color": "#000000", "alpha": 1.0, "width": 1, "diagonal": false }
+		"outline": { "color": "#000000", "alpha": 1.0, "width": 1, "diagonal": false },
+		"_show_headgear": "Hüte und Helme auf der Figur zeichnen (headgrips). Aus seit 2026-12-22 (Den): mit Haaren und Kopf schwer zu platzieren, ausrüstbar bleiben sie.",
+		"show_headgear": false
 	}
 }

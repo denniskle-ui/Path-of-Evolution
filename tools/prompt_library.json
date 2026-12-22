@@ -79,11 +79,14 @@
    "name": "Kriegerin",
    "check": {
     "layers": [
-     "ai_warrior_f"
+     "ai_warrior_aron_f"
     ]
    },
    "sources": [
-    "assets/sprites/custom/source/ai_warrior_f_reference.jpg"
+    "assets/sprites/custom/source/ai_warrior_aron_f_reference.jpg",
+    "assets/sprites/custom/source/ai_warrior_aron_f_walk.jpg",
+    "assets/sprites/custom/source/ai_warrior_aron_f_combat_front.jpg",
+    "assets/sprites/custom/source/ai_warrior_aron_f_combat_back.jpg"
    ],
    "note": "Zeichnet Arons fertige Sheets Pose für Pose nach, damit die Kriegerin Arons Griffpunkte übernimmt.",
    "steps": [
@@ -112,7 +115,7 @@
       {
        "name": "Referenz aus Schritt 1",
        "en": "the female reference (her look)",
-       "file": "assets/sprites/custom/source/ai_warrior_f_reference.jpg",
+       "file": "assets/sprites/custom/source/ai_warrior_aron_f_reference.jpg",
        "from": "warrior_f/0"
       }
      ]
@@ -130,7 +133,7 @@
       {
        "name": "Referenz aus Schritt 1",
        "en": "the female reference (her look)",
-       "file": "assets/sprites/custom/source/ai_warrior_f_reference.jpg",
+       "file": "assets/sprites/custom/source/ai_warrior_aron_f_reference.jpg",
        "from": "warrior_f/0"
       }
      ]
@@ -148,7 +151,7 @@
       {
        "name": "Referenz aus Schritt 1",
        "en": "the female reference (her look)",
-       "file": "assets/sprites/custom/source/ai_warrior_f_reference.jpg",
+       "file": "assets/sprites/custom/source/ai_warrior_aron_f_reference.jpg",
        "from": "warrior_f/0"
       }
      ]
@@ -340,7 +343,7 @@
     {
      "title": "3. Kampf von vorn",
      "attach": "Referenz aus Schritt 1",
-     "text": "Using the attached character as exact reference (same face, hair, clothes, colors, size, proportions), create a COMBAT animation sheet, all frames facing down-right. He holds NO bow and NO arrow: his LEFT hand is a closed fist with a small gap, as if gripping an invisible bow handle, clearly visible in every frame. Nothing on his back.\n4 rows, cell 1 of every row = the standing reference pose:\nRow 1: shooting an invisible bow: 4 frames (left fist raised forward at shoulder height with the arm straight, right hand pinched at the chest as if holding a string; right hand pulled back to the cheek at full draw; right hand released and open behind the head; recover).\nRow 2: casting: 3 frames (right hand raised forward at chest height, right arm stretched forward, recover).\nRow 3: getting hit: 2 frames (flinch back, recover).\nRow 4: knocked out: 3 frames (stagger, kneel, lying on the ground).\nSame size in every cell, feet on one line, evenly spaced, cells not touching.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. NO bow, NO arrow, NO quiver, no motion lines, no effects. No floor tile, no shadow. Plain flat magenta background (#FF00FF), no text.",
+     "text": "Using the attached character as exact reference (same face, hair, clothes, colors, size, proportions), create a COMBAT animation sheet, all frames facing down-right. He holds NO bow and NO arrow: his LEFT hand is a closed fist with a small gap, as if gripping an invisible bow handle, clearly visible in every frame. Nothing on his back.\nSides in this view: he faces down-right, so his LEFT arm is on the RIGHT side of the image and his RIGHT arm on the LEFT side of the image.\n4 rows, cell 1 of every row = the standing reference pose:\nRow 1: shooting an invisible bow: 4 frames (left fist raised forward at shoulder height with the arm straight, right hand pinched at the chest as if holding a string; right hand pulled back to the cheek at full draw; right hand released and open behind the head; recover).\nRow 2: casting: 3 frames, cast with the LEFT hand (the bow hand): left hand raised forward at chest height, left arm stretched forward, recover.\nRow 3: getting hit: 2 frames (flinch back, recover).\nRow 4: knocked out: 3 frames (stagger, kneel, lying on the ground).\nSame size in every cell, feet on one line, evenly spaced, cells not touching.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. NO bow, NO arrow, NO quiver, no motion lines, no effects. No floor tile, no shadow. Plain flat magenta background (#FF00FF), no text.",
      "refs": [
       {
        "name": "Referenz aus Schritt 1",
@@ -352,14 +355,19 @@
     },
     {
      "title": "4. Kampf von hinten",
-     "attach": "Referenz aus Schritt 1",
-     "text": "Using the attached character as exact reference (same face, hair, clothes, colors, size, proportions), create a COMBAT animation sheet, all frames facing up-right, seen from behind. He holds NO bow and NO arrow: his LEFT hand is a closed fist with a small gap, as if gripping an invisible bow handle, clearly visible in every frame. Nothing on his back.\n4 rows, cell 1 of every row = the standing reference pose:\nRow 1: shooting an invisible bow: 4 frames (left fist raised forward at shoulder height with the arm straight, right hand pinched at the chest as if holding a string; right hand pulled back to the cheek at full draw; right hand released and open behind the head; recover).\nRow 2: casting: 3 frames (right hand raised forward at chest height, right arm stretched forward, recover).\nRow 3: getting hit: 2 frames (flinch back, recover).\nRow 4: knocked out: 3 frames (stagger, kneel, lying on the ground).\nSame size in every cell, feet on one line, evenly spaced, cells not touching.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. NO bow, NO arrow, NO quiver, no motion lines, no effects. No floor tile, no shadow. Plain flat magenta background (#FF00FF), no text.",
+     "attach": "Referenz aus Schritt 1 + Fenns Kampf-Sheet von vorn",
+     "text": "Using the attached character reference (same face, hair, clothes, colors, size, proportions) and the attached FRONT combat sheet as motion template, create the same COMBAT animation sheet seen from BEHIND: all frames facing up-right, we see his back and the back of his head. He holds NO bow and NO arrow. Nothing on his back.\nSIDES IN THIS VIEW (most important rule): he faces up-right. In this back view the bow is held by the arm on the RIGHT side of the image (near side) in EVERY frame; the arm on the LEFT side of the image only pulls the string. Never swap the hands between frames.\nThe bow hand is a closed fist with a small gap, as if gripping an invisible bow handle, clearly visible in every frame.\n4 rows, cell 1 of every row = the standing reference pose seen from behind:\nRow 1: shooting an invisible bow: 4 frames. (1) The bow arm (image right) is stretched straight forward toward the upper right at shoulder height; the other hand (image left) is pinched at the shoulder as if holding a string. (2) Full draw: the string hand is pulled back to the head on the image left; the bow arm stays straight forward. (3) Release: the string hand opens behind the head; the bow arm stays forward. (4) Recover.\nRow 2: casting: 3 frames, cast with the bow hand (image right): hand raised forward at chest height, arm stretched forward toward the upper right, recover.\nRow 3: getting hit: 2 frames (flinch back, recover).\nRow 4: knocked out: 3 frames (stagger, kneel, lying on the ground), still seen from behind, face not visible.\nSame size in every cell, feet on one line, evenly spaced, cells not touching.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. NO bow, NO arrow, NO quiver, no motion lines, no effects. No floor tile, no shadow. Plain flat magenta background (#FF00FF), no text.",
      "refs": [
       {
        "name": "Referenz aus Schritt 1",
        "en": "the character reference",
        "file": "assets/sprites/custom/source/ai_archer_fenn_bare_reference.jpg",
        "from": "archer_m/0"
+      },
+      {
+       "name": "Fenns Kampf-Sheet von vorn",
+       "en": "the front combat sheet (motion template)",
+       "file": "assets/sprites/custom/source/ai_archer_fenn_bare_combat_front.jpg"
       }
      ]
     }
@@ -373,11 +381,14 @@
    "name": "Bogenschützin",
    "check": {
     "layers": [
-     "ai_archer_f"
+     "ai_archer_fenn_f"
     ]
    },
    "sources": [
-    "assets/sprites/custom/source/ai_archer_f_reference.jpg"
+    "assets/sprites/custom/source/ai_archer_fenn_f_reference.jpg",
+    "assets/sprites/custom/source/ai_archer_fenn_f_walk.jpg",
+    "assets/sprites/custom/source/ai_archer_fenn_f_combat_front.jpg",
+    "assets/sprites/custom/source/ai_archer_fenn_f_combat_back.jpg"
    ],
    "note": "Zeichnet Fenns fertige Sheets Pose für Pose nach, damit die Bogenschützin Fenns Griffpunkte übernimmt.",
    "steps": [
@@ -406,7 +417,7 @@
       {
        "name": "Referenz aus Schritt 1",
        "en": "the female reference (her look)",
-       "file": "assets/sprites/custom/source/ai_archer_f_reference.jpg",
+       "file": "assets/sprites/custom/source/ai_archer_fenn_f_reference.jpg",
        "from": "archer_f/0"
       }
      ]
@@ -414,7 +425,7 @@
     {
      "title": "3. Kampf von vorn",
      "attach": "Fenns Kampf-Sheet von vorn + Referenz",
-     "text": "Using the attached male archer sheet as an exact POSE TEMPLATE and the attached female reference for her look, redraw the WHOLE sheet with the female archer: same grid, same number of rows and cells, and in every cell EXACTLY the same pose, arm and hand position, foot position and size as the male in that cell. Only face, hair and body shape change.\nNO bow, NO quiver: her LEFT hand is a closed fist with a small gap, as if gripping an invisible bow handle. Long hair never covers the hands or arms.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No floor tile, no shadow, no effects. Plain flat magenta background (#FF00FF), no text.",
+     "text": "Using the attached male archer sheet as an exact POSE TEMPLATE and the attached female reference for her look, redraw the WHOLE sheet with the female archer: same grid, same number of rows and cells, and in every cell EXACTLY the same pose, arm and hand position, foot position and size as the male in that cell. Only face, hair and body shape change.\nNO bow, NO quiver: her LEFT hand is a closed fist with a small gap, as if gripping an invisible bow handle. Sides: she faces down-right, so her LEFT arm is on the RIGHT side of the image; the LEFT hand always holds the invisible bow, as in the male sheet.\nLong hair never covers the hands or arms.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No floor tile, no shadow, no effects. Plain flat magenta background (#FF00FF), no text.",
      "refs": [
       {
        "name": "Fenns Kampf-Sheet von vorn",
@@ -424,7 +435,7 @@
       {
        "name": "Referenz aus Schritt 1",
        "en": "the female reference (her look)",
-       "file": "assets/sprites/custom/source/ai_archer_f_reference.jpg",
+       "file": "assets/sprites/custom/source/ai_archer_fenn_f_reference.jpg",
        "from": "archer_f/0"
       }
      ]
@@ -432,7 +443,7 @@
     {
      "title": "4. Kampf von hinten",
      "attach": "Fenns Kampf-Sheet von hinten + Referenz",
-     "text": "Using the attached male archer sheet as an exact POSE TEMPLATE and the attached female reference for her look, redraw the WHOLE sheet with the female archer: same grid, same number of rows and cells, and in every cell EXACTLY the same pose, arm and hand position, foot position and size as the male in that cell. Only face, hair and body shape change.\nNO bow, NO quiver: her LEFT hand is a closed fist with a small gap, as if gripping an invisible bow handle. Long hair never covers the hands or arms.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No floor tile, no shadow, no effects. Plain flat magenta background (#FF00FF), no text.",
+     "text": "Using the attached male archer sheet as an exact POSE TEMPLATE and the attached female reference for her look, redraw the WHOLE sheet with the female archer: same grid, same number of rows and cells, and in every cell EXACTLY the same pose, arm and hand position, foot position and size as the male in that cell. Only face, hair and body shape change.\nNO bow, NO quiver: her LEFT hand is a closed fist with a small gap, as if gripping an invisible bow handle. Sides: she faces up-right; in this back view the bow is held by the arm on the RIGHT side of the image in every frame, exactly as in the male sheet.\nLong hair never covers the hands or arms.\nAbout 3 heads tall, classic 16-bit pixel art, detailed shading, dark outline. Isometric 3/4 view from above.\nSTRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. No floor tile, no shadow, no effects. Plain flat magenta background (#FF00FF), no text.",
      "refs": [
       {
        "name": "Fenns Kampf-Sheet von hinten",
@@ -442,7 +453,7 @@
       {
        "name": "Referenz aus Schritt 1",
        "en": "the female reference (her look)",
-       "file": "assets/sprites/custom/source/ai_archer_f_reference.jpg",
+       "file": "assets/sprites/custom/source/ai_archer_fenn_f_reference.jpg",
        "from": "archer_f/0"
       }
      ]
@@ -667,5 +678,283 @@
     }
    ]
   }
- ]
+ ],
+ "layout": {
+  "_info": "Kartenbau-Prompts. Jeder Eintrag gilt für jedes Gebiet: {desc}, {ground} ... werden aus areas ersetzt, Referenz ist das Tile-Sheet des Gebiets. check.files[Gebiet] = Dateien im Spiel (eingebaut), sources[Gebiet] = gelieferte KI-Bilder.",
+  "kinds": {
+   "tiles": "Tiles",
+   "objects": "Objekte",
+   "obstacles": "Hindernisse"
+  },
+  "areas": {
+   "green_forest": {
+    "ref": "assets/terrain/source/green_forest_tiles.jpg",
+    "desc": "a lush green forest (Greenwood): dark green grass, moss, ferns, roots and brown forest soil",
+    "ground": "dark grass, grass with leaves, moss, moss with tiny mushrooms, roots, leaf litter, brown soil, soil with twigs, mud, old cobbles, old stone slabs, forest floor with ferns, clover, fog over grass, pine needles, flowery grass",
+    "transition": "grass to brown soil, and grass to moss",
+    "water": "a forest stream with stones, a pond edge with reeds, a wooden plank bridge, stepping stones",
+    "small": "grass tufts, clover, tiny ferns, pebbles, twigs, fallen leaves, tiny mushrooms, wildflowers, acorns, pinecones, moss patches, feathers, a puddle, a molehill",
+    "plants": "ferns, bushes, blue berry bush, bluebells, foxgloves, glowing flowers, ivy, nettles, saplings",
+    "props": "a campfire, a tent, a lantern on a post, a wooden signpost, a firewood pile, an axe in a stump, a small shrine, a treasure chest, a beehive, a cobweb",
+    "trees": "oak, birch, pine, young pine, willow, an ancient twisted tree, a dead tree, a tree hit by lightning, a hollow tree with a cave",
+    "special": "giant mushrooms, a fairy ring of mushrooms, glowing moss rocks, a mossy standing stone, a root arch, a spider web between two branches"
+   },
+   "stone_hills": {
+    "ref": "assets/terrain/source/stone_hills_tiles.jpg",
+    "desc": "rocky stone hills: grey stone, gravel, dry yellow-green grass and brown earth",
+    "ground": "grey rock, cracked rock, gravel, dry grass, sparse grass on earth, brown earth, flat stone slabs, mossy rock, scree, pale sand, rock with lichen, earth with pebbles, worn path stones, rocky grass, crumbled stone, dusty ground",
+    "transition": "dry grass to grey rock, and gravel to earth",
+    "water": "a thin mountain stream, a rock pool, a stone bridge, a small waterfall step",
+    "small": "pebbles, gravel piles, dry grass tufts, thistles, small bones, cracked stones, lichen spots, tiny cairns, dry twigs, wild herbs",
+    "plants": "dry shrubs, thistles, heather, mountain flowers, juniper bushes, thorny bushes, edelweiss",
+    "props": "a stone cairn, a mining cart, a pickaxe in the rock, a wooden fence, a wayside shrine, a rope bridge post, an old mine entrance sign",
+    "trees": "lonely pine, wind-bent pine, dead tree, small birch, juniper tree, twisted oak",
+    "special": "crystal clusters, an ore vein rock, a stone pillar, a natural rock arch, a fossil rock, a boulder with runes"
+   },
+   "beach": {
+    "ref": "assets/terrain/source/beach_tiles.jpg",
+    "desc": "a sunny beach: light sand, wet sand, shallow turquoise water, dunes",
+    "ground": "light sand, wet sand, sand with ripples, sand with shells, shallow water, foam edge, dune grass on sand, pebbles on sand, rock flat, tide pool, dark wet rock, sand with footprints, seaweed on sand, coral sand, packed sand path, driftwood sand",
+    "transition": "sand to shallow water, and sand to dune grass",
+    "water": "shallow water, deeper water, a wooden pier, a rope bridge plank, rocks in the surf",
+    "small": "shells, starfish, small crab, seaweed, pebbles, driftwood twigs, coral pieces, a bottle, feathers, small footprints",
+    "plants": "dune grass, beach flowers, small palms, cacti, reeds, sea kale",
+    "props": "a beached rowing boat, a fishing net, barrels, crates, an anchor, a sand castle, a beach umbrella, a lantern post, a treasure chest",
+    "trees": "tall palm, leaning palm, two palms, small palm, coconut palm, dead driftwood tree",
+    "special": "coral rocks, a giant shell, a whale skeleton, a ship wreck piece, a sea stack rock, a message in a bottle"
+   },
+   "volcano": {
+    "ref": "assets/terrain/source/volcano_tiles.jpg",
+    "desc": "a volcano: black basalt, dark ash, red rock and glowing orange lava cracks",
+    "ground": "black basalt, cracked basalt with glowing lava lines, dark ash, red rock, cooled lava, obsidian, ash with embers, sulfur yellow ground, scorched earth, basalt slabs, lava crust, glowing vents, red gravel, ash with bones, smoking ground, black sand",
+    "transition": "ash to basalt, and basalt to lava",
+    "water": "a lava river, a lava pool edge, a stone bridge over lava, cooling lava stepping stones",
+    "small": "embers, small obsidian shards, ash piles, charred twigs, small bones, sulfur crystals, smoking cracks, tiny lava pebbles",
+    "plants": "charred shrubs, fire flowers, dry thorn bushes, ash ferns, glowing fire moss",
+    "props": "a broken cauldron, a fire brazier, a chained gate post, a skull pile, an obsidian altar, a burnt signpost",
+    "trees": "charred dead tree, burning tree, black thorn tree, petrified tree, ash-covered tree",
+    "special": "obsidian spikes, glowing fire crystals, a smoking vent, a lava fountain rock, a basalt column cluster, a dragon skull"
+   }
+  },
+  "entries": [
+   {
+    "id": "ground_blocks",
+    "kind": "tiles",
+    "title": "Bodenblöcke (16)",
+    "text": "Create 16 isometric ground BLOCKS for {desc}, arranged in a 4x4 grid with lots of empty space between them. Every block is a cube: a flat 2:1 diamond top face plus short vertical side walls (left and right) showing earth or rock layers. All blocks exactly the same size and shape, only the top surface changes: {ground}. Top faces are seamless, so neighbouring blocks tile without visible gaps.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
+    "check": {
+     "files": {
+      "green_forest": [
+       "assets/terrain/green_forest_cliffs.png"
+      ]
+     }
+    },
+    "sources": {
+     "green_forest": [
+      "assets/terrain/source/green_forest_ground.jpg"
+     ]
+    }
+   },
+   {
+    "id": "path_tiles",
+    "kind": "tiles",
+    "title": "Wegstücke nach Richtung (12)",
+    "text": "Create 12 isometric ground blocks for {desc}, each with a PATH on its top face, in a 4x3 grid. All blocks the same cube shape and size (2:1 diamond top, short side walls). The path always enters and leaves exactly at the middle of a diamond edge: straight along each of the two diagonals (2 each, slight variation), 4 curves (one per corner), a T-crossing, a cross, a dead end, and a wide open patch.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
+    "check": {
+     "files": {
+      "green_forest": [
+       "assets/terrain/green_forest_cliffs.png"
+      ]
+     }
+    },
+    "sources": {
+     "green_forest": [
+      "assets/terrain/source/green_forest_paths.jpg"
+     ]
+    }
+   },
+   {
+    "id": "transitions",
+    "kind": "tiles",
+    "title": "Übergänge (16)",
+    "text": "Create 16 isometric TRANSITION ground blocks for {desc}: {transition}. All blocks the same cube shape and size (2:1 diamond top, short side walls), in a 4x4 grid. Row 1: the second ground covers one half of the top, cut along each of the 4 diamond edges. Row 2: outer corners (second ground only in one corner, 4 corners). Row 3: inner corners (first ground only in one corner). Row 4: the same for the second pair. Borders are soft and irregular, not straight lines.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
+    "check": {
+     "files": {}
+    },
+    "sources": {}
+   },
+   {
+    "id": "steps",
+    "kind": "tiles",
+    "title": "Stufen und Rampen (8)",
+    "text": "Create 8 isometric STEP pieces for {desc}, in a 4x2 grid, all with the same diamond footprint as one ground block: half-height step up along each diagonal, full stairs up along each diagonal (stone or wood fitting the area), a ramp along each diagonal, and two half-height blocks. Each piece rises exactly one block level.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
+    "check": {
+     "files": {}
+    },
+    "sources": {
+     "green_forest": [
+      "assets/terrain/source/green_forest_steps.jpg"
+     ]
+    }
+   },
+   {
+    "id": "water",
+    "kind": "tiles",
+    "title": "Wasser, Ufer und Brücken (12)",
+    "text": "Create 12 isometric WATER pieces for {desc}: {water}. Every piece has the same diamond footprint as one ground block, in a 4x3 grid: open water block, shore along each of the 4 diamond edges, 2 shore corners, bridge pieces along each diagonal, and 2 water blocks with stones or details. Water surface slightly lower than the ground top.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
+    "check": {
+     "files": {}
+    },
+    "sources": {}
+   },
+   {
+    "id": "walls",
+    "kind": "tiles",
+    "title": "Randwände und Klippen (8)",
+    "text": "Create 8 tall isometric CLIFF and WALL blocks for {desc}, for the border of a battle map, in a 4x2 grid. Each has the same diamond top as one ground block but is two to three levels tall, with detailed rock or earth sides. Variants: plain cliff, cliff with plants, cliff with roots or cracks, corner piece, cliff with a ledge, wall ruin piece, cliff with a cave hole, cliff with a small waterfall or lava drip.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
+    "check": {
+     "files": {
+      "green_forest": [
+       "assets/terrain/green_forest_cliffs.png"
+      ]
+     }
+    },
+    "sources": {
+     "green_forest": [
+      "assets/terrain/source/green_forest_walls.jpg"
+     ]
+    }
+   },
+   {
+    "id": "ground_deco",
+    "kind": "objects",
+    "title": "Bodendeko klein (24)",
+    "text": "Create 24 tiny GROUND DECORATION objects for {desc}, in a 6x4 grid: {small}, plus variations. Each object is small, about a quarter of one ground tile, lies flat on the ground and does not block a character. Same viewing angle for all.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
+    "check": {
+     "files": {
+      "green_forest": [
+       "assets/terrain/green_forest_deco.png"
+      ],
+      "stone_hills": [
+       "assets/terrain/stone_hills_deco.png"
+      ],
+      "beach": [
+       "assets/terrain/beach_deco.png"
+      ],
+      "volcano": [
+       "assets/terrain/volcano_deco.png"
+      ]
+     }
+    },
+    "sources": {
+     "green_forest": [
+      "assets/terrain/source/green_forest_deco.jpg"
+     ],
+     "stone_hills": [
+      "assets/terrain/source/stone_hills_deco.jpg"
+     ],
+     "beach": [
+      "assets/terrain/source/beach_deco.jpg"
+     ],
+     "volcano": [
+      "assets/terrain/source/volcano_deco.jpg"
+     ]
+    }
+   },
+   {
+    "id": "plants",
+    "kind": "objects",
+    "title": "Pflanzen und Blumen (16)",
+    "text": "Create 16 PLANTS for {desc}, in a 4x4 grid, from tiny to knee-high: {plants}, with 2 size variants of the most common ones. Each plant stands on its own base point, fits within one ground tile and is lower than a character's waist.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
+    "check": {
+     "files": {
+      "green_forest": [
+       "assets/terrain/green_forest_deco.png"
+      ]
+     }
+    },
+    "sources": {
+     "green_forest": [
+      "assets/terrain/source/green_forest_deco2.jpg"
+     ]
+    }
+   },
+   {
+    "id": "props",
+    "kind": "objects",
+    "title": "Gegenstände und Lagerplätze (12)",
+    "text": "Create 12 PROPS for {desc}, in a 4x3 grid: {props}. Each fits on one ground tile and is at most as tall as a character. They make the map feel lived in.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
+    "check": {
+     "files": {}
+    },
+    "sources": {}
+   },
+   {
+    "id": "stones",
+    "kind": "obstacles",
+    "title": "Steine (16, klein bis groß)",
+    "text": "Create 16 different STONES and ROCKS for {desc}, in a 4x4 grid, sorted from small to large: row 1 small stones (half a tile wide, knee-high), row 2 medium rocks (one tile, waist-high), row 3 large boulders (one full tile, as tall as a character), row 4 special shapes (split boulder, stacked rocks, rock with plants, flat rock ledge). Vary shapes, cracks and colours within the area palette. Every rock stands on its own, its base fits within ONE ground tile.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
+    "check": {
+     "files": {
+      "green_forest": [
+       "assets/terrain/green_forest_deco_big.png"
+      ]
+     }
+    },
+    "sources": {
+     "green_forest": [
+      "assets/terrain/source/green_forest_stones.jpg"
+     ]
+    }
+   },
+   {
+    "id": "trees",
+    "kind": "obstacles",
+    "title": "Bäume (10)",
+    "text": "Create 10 TREES for {desc}, in a 5x2 grid: {trees}. Each tree stands on one ground tile, trunk base centred on the tile, crown up to about two to three character heights tall, crown not wider than two tiles.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
+    "check": {
+     "files": {
+      "green_forest": [
+       "assets/terrain/green_forest_deco_big.png"
+      ]
+     }
+    },
+    "sources": {
+     "green_forest": [
+      "assets/terrain/source/green_forest_deco3.jpg"
+     ]
+    }
+   },
+   {
+    "id": "logs",
+    "kind": "obstacles",
+    "title": "Stämme, Stümpfe und große Hindernisse (8)",
+    "text": "Create 8 large OBSTACLES for {desc}, in a 4x2 grid: a fallen log lying along the down-right diagonal across exactly TWO ground tiles, the same log along the up-right diagonal, a hollow log, a big stump, a small stump, a pile of logs, a toppled pillar or slab along a diagonal across two tiles, and a big root knot. Two-tile pieces must clearly cover two diamond tiles in a row.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
+    "check": {
+     "files": {}
+    },
+    "sources": {}
+   },
+   {
+    "id": "ruins",
+    "kind": "obstacles",
+    "title": "Ruinen und Bauwerke (10)",
+    "text": "Create 10 RUIN pieces for {desc}, in a 5x2 grid: intact pillar, broken pillar, low broken wall corner, wall piece along each diagonal, a stone arch, a statue, a small altar, a stone well, a fallen statue head. Old and weathered in the colours of the area, each standing on one ground tile (wall pieces and the arch may span two tiles along a diagonal).\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
+    "check": {
+     "files": {}
+    },
+    "sources": {}
+   },
+   {
+    "id": "special",
+    "kind": "obstacles",
+    "title": "Gebietstypisches (10)",
+    "text": "Create 10 SPECIAL OBSTACLES that make {desc} unique, in a 5x2 grid: {special}, plus 4 variations of the most striking ones. Each blocks one ground tile and is waist-high to character-high.\nClassic 16-bit pixel art, detailed shading, dark outline, isometric 3/4 view from above, same style, palette and scale as the attached tile sheet. Every object separate, NOT touching any other, in clean rows. No characters, no text, no shadow on the background, no frame. STRICT PIXEL GRID: every pixel a perfect square block on one strict grid, no anti-aliasing, no blur. Plain flat magenta background (#FF00FF).",
+    "check": {
+     "files": {}
+    },
+    "sources": {}
+   }
+  ]
+ }
 }
