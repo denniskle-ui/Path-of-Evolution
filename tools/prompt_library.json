@@ -2425,7 +2425,7 @@
   ]
  },
  "races": {
-  "_info": "Every race gets the figure prompts of all classes: the class steps of the human figure plus the race texts. 'design' goes into step 1, 'frames' into all other steps. New race = one more entry in 'list' (own short code). 'templates' are the class prompts for classes whose human figure was made in another way.",
+  "_info": "Every race gets the figure prompts of all classes: the class steps of the human figure plus the race texts. 'design' goes into step 1, 'frames' into all other steps. New race = one more entry in 'list' (own short code). 'templates' are the class prompts for classes whose human figure was made in another way. 'stage': 'design' = still being tried out: only step 1 and its alternative are offered; remove it and add 'frames' once the race is chosen. 'body' changes size and proportions.",
   "list": [
    {
     "id": "fox",
@@ -2433,6 +2433,84 @@
     "name": "Fuchsmensch",
     "design": "RACE: he is FOXFOLK, a mostly human fantasy people with only a few fox features. Fully human face with human nose and mouth, human skin, human hands and feet, normal human body.\nFox features, nothing else: two large upright fox ears on top of the head (no human ears), one thick bushy fox tail, slightly slanted amber eyes. Hair, ears and tail share one natural fox color, russet orange with cream-white tips; this replaces any hair color named above. If the outfit has a hat, cap or hood, the ears stick out through it.\nNO snout, no whiskers, no fur on face or body, no paws, no claws: he must read as a person, not as an animal and not as a costume.\nThe body without the ears is as tall as the attached character, the ears come on top. The tail hangs behind the body and never covers a hand.",
     "frames": "He is FOXFOLK: the same two fox ears and the same bushy tail in EVERY frame, same size and color as in the reference, otherwise a fully human face and body. The tail stays behind the body, only sways a little with the motion and never covers a hand or touches the next cell."
+   },
+   {
+    "id": "fluffling",
+    "code": "PU",
+    "name": "Puschel",
+    "stage": "design",
+    "design": "RACE: he is one of the FLUFFLINGS, a small, round, cute people of clever craftsmen.\nRace features: short round body with a big head, soft cream-colored fluff on head, cheeks and neck like a thick collar, a small friendly human-like face with big dark eyes and a tiny nose, two very large soft rounded ears hanging to the sides, one single thin curved antenna on the forehead with a leaf-shaped teal shining tip. Small but clear hands with fingers, short legs with boots. These features win over the hair color and hair style named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nNO snout, no bat wings, no round pompom on the antenna, no paws. He must read as a person of a fantasy people, not as an animal, a monster or a costume. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+    "body": {
+     "heads": "About 2 heads tall",
+     "height": "about two thirds as tall as the attached character (ears and antenna not counted)"
+    }
+   },
+   {
+    "id": "lanternling",
+    "code": "LA",
+    "name": "Laternlinge",
+    "stage": "design",
+    "design": "RACE: he is one of the LANTERNLINGS, a small, gentle people of night wanderers. He is an adult, just small.\nRace features: Fully human face, human skin, human hands and feet. Short slim body, large warm eyes, slightly pointed ears, thick upswept hair in dark blue-grey whose tips shine warm yellow like small lanterns, round softly shining yellow marks on both cheeks. These features win over the hair color and hair style named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nNO insect parts, no wings, no lantern in the hands. He must read as a person of a fantasy people, not as an animal, a monster or a costume. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+    "body": {
+     "heads": "About 2.5 heads tall",
+     "height": "about three quarters as tall as the attached character"
+    }
+   },
+   {
+    "id": "cloudling",
+    "code": "WO",
+    "name": "Wolkenlinge",
+    "stage": "design",
+    "design": "RACE: he is one of the CLOUDLINGS, a light-footed people from the high mountains.\nRace features: Fully human face, human skin, human hands and feet. Slim, light build, full white hair with pale sky-blue shadows shaped like a soft cumulus cloud, sky-blue eyes, two tiny white feathered wings on the upper back, not wider than the shoulders and clearly too small for real flight. These features win over the hair color and hair style named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nNO big angel wings, no halo, no separate floating clouds. He must read as a person of a fantasy people, not as an animal, a monster or a costume. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
+   },
+   {
+    "id": "harefolk",
+    "code": "HA",
+    "name": "Hasenohren-Volk",
+    "stage": "design",
+    "design": "RACE: he is one of the HARE-EARED FOLK, a tall, elegant forest people.\nRace features: Fully human face, human skin, human hands and feet. Slender build with long legs, calm narrow face, two very long upright hare ears on top of the head (no human ears), ash-brown on the outside and cream inside, one ear tip slightly bent, straight ash-brown hair. These features win over the hair color and hair style named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nNO snout, no whiskers, no fur on face or body, no paws, no tail. He must read as a person of a fantasy people, not as an animal, a monster or a costume. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
+   },
+   {
+    "id": "deerfolk",
+    "code": "HI",
+    "name": "Hirschgeweihte",
+    "stage": "design",
+    "design": "RACE: he is one of the ANTLERED FOLK, a quiet people close to nature.\nRace features: Fully human face, human skin, human hands and feet. Small elegant antlers with two or three points each, light bone color, not wider than the shoulders, slightly pointed leaf-shaped ears, chestnut-brown hair, light freckles on the cheeks like the spots of a fawn, gentle dark eyes. These features win over the hair color and hair style named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nNO snout, no fur on face or body, no hooves, no tail. He must read as a person of a fantasy people, not as an animal, a monster or a costume. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
+   },
+   {
+    "id": "moonborn",
+    "code": "MO",
+    "name": "Mondgeborene",
+    "stage": "design",
+    "design": "RACE: he is one of the MOONBORN, a graceful people of the night.\nRace features: Fully human face and body, pale silver-grey skin with a bluish shade, one small bright crescent mark in the middle of the forehead, light ice-blue eyes, long smooth hair in dark midnight blue with silver tips, slender build. These features win over the hair color and hair style named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nNO horns, no pointed elf ears, no wings, no vampire look. He must read as a person of a fantasy people, not as an animal, a monster or a costume. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
+   },
+   {
+    "id": "hornfolk",
+    "code": "HO",
+    "name": "Hornträger",
+    "stage": "design",
+    "design": "RACE: he is one of the HORNED FOLK, a warm-hearted, robust mountain people.\nRace features: Fully human face, human skin, human hands and feet. Strong, broad build, warm copper-brown skin, two small horns that curve back from the forehead close to the head, dark brown with light bands, thick wavy black-brown hair, amber eyes. These features win over the hair color and hair style named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nNO demon look, no red skin, no tail, no hooves, no fangs. He must read as a person of a fantasy people, not as an animal, a monster or a costume. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
+   },
+   {
+    "id": "crystalblood",
+    "code": "KB",
+    "name": "Kristallblütige",
+    "stage": "design",
+    "design": "RACE: he is one of the CRYSTALBLOODS, a people with innate magic.\nRace features: Fully human face, human skin, human hands and feet. One small pointed turquoise crystal in the middle of the forehead, a few short turquoise crystals growing on top of both shoulders, visible through openings in the outfit, fine turquoise lines on the neck, light turquoise eyes, white-blond hair with turquoise strands. These features win over the hair color and hair style named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nNO stone skin, no golem look, no large spikes. He must read as a person of a fantasy people, not as an animal, a monster or a costume. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
+   },
+   {
+    "id": "blossomfolk",
+    "code": "BL",
+    "name": "Blütenvolk",
+    "stage": "design",
+    "design": "RACE: he is one of the BLOSSOM FOLK, a cheerful people bound to plants.\nRace features: Fully human face, human skin, human hands and feet. Hair in fresh leaf green that turns into a few real leaves at the ends, one large sunny-yellow blossom above one ear and two or three small white blossoms in the hair, slightly pointed ears, light green eyes, a thin vine around the neck like a necklace. These features win over the hair color and hair style named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nNO bark skin, no green skin, no tree or plant monster look. He must read as a person of a fantasy people, not as an animal, a monster or a costume. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
+   },
+   {
+    "id": "featherfolk",
+    "code": "FO",
+    "name": "Federohren",
+    "stage": "design",
+    "design": "RACE: he is one of the FEATHER-EARED FOLK, a quick, curious people of travelers.\nRace features: Fully human face, human skin, human hands and feet. Light, agile build, instead of human ears a small fan of three pointed feathers on each side of the head, pointing back and up, in turquoise with orange tips, short spiky hair in turquoise that turns orange at the ends, bright yellow eyes. These features win over the hair color and hair style named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nNO beak, no wings, no feathers on body or arms, no bird feet. He must read as a person of a fantasy people, not as an animal, a monster or a costume. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
    }
   ],
   "templates": [

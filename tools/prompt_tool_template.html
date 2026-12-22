@@ -149,7 +149,7 @@ function render() {
     const all = L.characters.filter(c => (c.race || "") === st.race);
     built = all.filter(c => c.state === "built").length; n = all.length;
     const c = all.find(c => c.class === st.cls && c.gender === st.gender);
-    if (!c) out = `<p class="empty">${st.gender === "f" ? "Die weibliche Figur folgt, wenn die männliche fertig ist." : "Für diese Klasse gibt es noch keinen Prompt."}</p>`;
+    if (!c) out = `<p class="empty">${st.gender === "f" ? (st.race ? "Die weibliche Figur kommt dazu, sobald der männliche Entwurf dieser Rasse feststeht." : "Die weibliche Figur folgt, wenn die männliche fertig ist.") : "Für diese Klasse gibt es noch keinen Prompt."}</p>`;
     else {
       const steps = c.steps || (all.find(o => o.id === c.same_as) || {}).steps || [];
       const extra = c.background ? ` <span class="state received">nur im Hintergrund</span>` : "";

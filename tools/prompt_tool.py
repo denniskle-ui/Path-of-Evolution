@@ -97,7 +97,9 @@ DESIGN = "design a NEW original character: "
 DESIGN_END = " A clearly different person from the attached one, but obviously from the same game.\n"
 ONE_IMAGE = "Using the attached character ONLY"
 FIRST_IMAGE = "Using the character in the FIRST attached image ONLY"  # when a second image may be attached
-STYLE_START = "About 3 heads tall, classic 16-bit pixel art"
+HEADS = "About 3 heads tall"
+STYLE_START = HEADS + ", classic 16-bit pixel art"
+SAME_BODY = [", pixel size, head-to-body proportions and body height,", ", same height as the attached character."]  # step 1
 
 
 def insert_before(text: str, anchor: str, extra: str) -> str:
@@ -124,6 +126,10 @@ def expand_races(lib: dict) -> None:
             c["check"] = {"layers": [name]}
             c["sources"] = ["assets/sprites/custom/source/" + name + "_" + s + ".jpg" for s in ("reference", "walk", "combat_front", "combat_back")]
             c["note"] = "Rasse in Planung, noch nicht im Spiel. Die weibliche Figur folgt, wenn die männliche fertig ist."
+            trial = race.get("stage") == "design"
+            if trial:
+                c["steps"] = c["steps"][:1]
+                c["note"] = "Rasse zum Testen. Gefällt sie dir, schick den Entwurf, dann kommen Laufen, Kampf und die weibliche Figur dazu."
             for i, s in enumerate(c["steps"]):
                 for ref in s["refs"]:
                     if "from" in ref:
@@ -141,8 +147,22 @@ def expand_races(lib: dict) -> None:
                         s["text"] = s["text"].replace(ONE_IMAGE, FIRST_IMAGE)
                 else:
                     s["text"] = insert_before(s["text"], STYLE_START, race["frames"] + "\n")
+                if "body" in race:
+                    s["text"] = other_body(s["text"], race["body"], i == 0)
             lib["characters"].append(c)
     lib["races"] = [{"id": "", "name": "Mensch"}] + [{"id": r["id"], "name": r["name"]} for r in races.get("list", [])]
+
+
+def other_body(text: str, body: dict, design: bool) -> str:
+    """Small or tall races: replaces the size and proportions of the human figures."""
+    changes = [(HEADS, body["heads"])]
+    if design:
+        changes += [(SAME_BODY[0], " and pixel size (NOT for body size and proportions),"), (SAME_BODY[1], ", " + body["height"] + ".")]
+    for old, new in changes:
+        if text.count(old) != 1:
+            sys.exit("prompt text needs exactly one '" + old + "': " + text[:120])
+        text = text.replace(old, new)
+    return text
 
 
 def reference_files(human: dict) -> list:
@@ -173,7 +193,7 @@ def add_alternatives(lib: dict) -> None:
                 + "My wishes for the new design (they win over the first idea): {wish}\n"
                 + DESIGN_END.strip() + "\n" + rules,
             "refs": [first["refs"][0], {"name": "bisheriger Entwurf", "en": "my earlier design (make the new one different)", "from": c["id"] + "/0", "optional": True}],
-            "after": "Eigenständig, also am besten in einem neuen Chat. Gefällt dir das Ergebnis, nimm es ab Schritt 2 als Referenz aus Schritt 1.",
+            "after": "Eigenständig, also am besten in einem neuen Chat." + (" Gefällt dir das Ergebnis, nimm es ab Schritt 2 als Referenz aus Schritt 1." if len(steps) > 1 else ""),
         })
 
 
