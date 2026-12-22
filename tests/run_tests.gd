@@ -68,6 +68,8 @@ func _check_references(registry: Node) -> void:
 	for cls in registry.get_all("classes"):
 		for slot in cls.get("default_slots", []):
 			_check(registry.has_entry("skills", slot.get("skill", "")), "class '%s': unknown default slot skill" % cls.id)
+		var basic: Dictionary = registry.get_entry("skills", cls.get("basic_skill", ""))
+		_check(basic.get("kind", "") == "basic" and int(basic.get("cooldown", 0)) == 0, "class '%s': needs a basic skill without cooldown" % cls.id)
 	for d in registry.get_all("characters"):
 		_check(registry.has_entry("classes", d.get("class", "")), "character '%s': unknown class" % d.id)
 		_check(registry.has_entry("items", d.get("weapon", "")), "character '%s': unknown weapon" % d.id)
@@ -146,6 +148,7 @@ func _check_combat() -> void:
 			wins += 1
 	print("Level-1 team vs 3 level-1 monsters: %d/20 wins" % wins)
 	_check(wins >= 10, "fresh team wins most starter fights (%d/20)" % wins)
+	_check_basic_skill()
 	_check_flying()
 	_check_battle_map()
 	_check_formations()
@@ -153,6 +156,32 @@ func _check_combat() -> void:
 	_check(CombatantFactory.from_monster("slime", 1).msprite.get("sheet", "") == "slime", "classic monster look when AI monsters are off")
 	CombatantFactory.use_ai_monsters = true
 	_check(CombatantFactory.from_monster("slime", 1).msprite.get("sheet", "") == "ai_slime", "AI monster look by default")
+
+
+## The basic skill fills the turns in which no slot is ready, obeys its own condition, earns no
+## XP and is changed by the weapon; its rule survives save and load.
+func _check_basic_skill() -> void:
+	var c := _make_char("warrior", "old_sword")
+	var unit := CombatantFactory.from_character(c)
+	_check(unit.basic.name == "Strike" and unit.basic.element == "neutral" and is_equal_approx(unit.basic.scaling.base, 0.7), "warrior's basic skill is a neutral 70 % strike")
+	var foe := CombatantFactory.from_monster("slime", 1)
+	foe.max_hp = 9999
+	foe.hp = 9999
+	var used := func(u: Dictionary) -> Array:
+		return CombatSimulator.new().simulate([u], [foe], 7).events.filter(func(e): return e.type == "action" and e.uid == 0).map(func(e): return e.skill)
+	var order: Array = used.call(unit)
+	_check(order.slice(0, 4) == ["slash", "attack", "attack", "slash"], "strike fills Slash's 2 cooldown rounds (got %s)" % [order])
+	c.basic_slots["warrior"] = {"condition": "target_hp_below", "value": 0, "target": "nearest"}
+	var strict := CharacterData.from_dict(JSON.parse_string(JSON.stringify(c.to_dict())))
+	_check(strict.basic_slot().condition == "target_hp_below", "basic skill rule survives save and load")
+	var log_skills: Array = used.call(CombatantFactory.from_character(strict))
+	_check(log_skills.has("slash") and not log_skills.has("attack"), "basic skill is not used while its condition fails")
+	_check(not LearningSystem.usable_skills(c, "active").has("basic_strike"), "basic skills can't be put into the 5 slots")
+	c.weapon_id = "crystal_sword"
+	var crystal: Dictionary = CombatantFactory.from_character(c).basic
+	_check(crystal.element == "water" and crystal.scaling.base > 0.7, "weapons change element and strength of the basic skill")
+	c.weapon_id = ""
+	_check(CombatantFactory.from_character(c).basic.name == Loc.t("attack.unarmed"), "no weapon: punch instead of the basic skill")
 
 
 ## Monsters with "flying" pass over other units when moving; walkers are blocked.
@@ -396,7 +425,7 @@ func _check_armor(gs: Node) -> void:
 	gs.equip(helm_wearer, "", "hands")
 	_check(CombatantFactory.from_character(helm_wearer).stats.dex < dex_before, "glove stats count in combat")
 	_check(CharacterData.from_dict(helm_wearer.to_dict()).gear == helm_wearer.gear, "gear slots survive save and load")
-	_check(CombatantFactory.from_character(fenn).basic.element == "physical", "plain quivers keep physical arrows")
+	_check(CombatantFactory.from_character(fenn).basic.element == "neutral", "plain quivers keep neutral arrows")
 	var aron: CharacterData = gs.roster.filter(func(c): return c.id == "aron")[0]
 	_check(aron.armor_id == "iron_plate", "Aron starts in his iron plate")
 	_check(gs.equippable_items(aron, "armor").has("crimson_plate") and not gs.equippable_items(aron, "armor").has("red_robe"), "warrior may wear plate, not robes")

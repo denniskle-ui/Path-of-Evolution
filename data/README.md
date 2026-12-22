@@ -36,6 +36,10 @@ Neue Inhalte = neue Einträge oder neue Dateien, **kein Code nötig**. `DataRegi
 | Klassen-Skalierung, Waffen, Start-Slots | `classes/*.json` |
 | Monster-Stärke und Drop-Chancen | `monsters/*.json` → `stat_scaling`, `hp_multiplier`, `loot` |
 
+Grundskill: jede Klasse hat mit `basic_skill` einen schwachen, neutralen Skill ohne Abklingzeit (`skills/basic.json`, `kind: basic`),
+der nicht zu den 5 Slots zählt. Waffen verändern ihn über `items` → `attack`: `power` multipliziert den Skill-%, `range` ersetzt
+die Reichweite, ein `element` ungleich `physical` färbt ihn ein (Köcher: `arrow_element`). Bei Monstern ist `attack` der Grundskill selbst.
+
 Flächen: `single`, `square_3x3`, `plus`. Bedingungen und Zielwahl der Slots stehen in `src/core/combat/battle_rules.gd`.
 
 Die Einträge sind Platzhalter für Stufe 1, Werte sind nicht balanciert.

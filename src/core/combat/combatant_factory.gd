@@ -3,6 +3,9 @@ extends RefCounted
 ## Turns characters and monsters into plain combat units (Dictionaries) for the simulator.
 ## Characters and monsters end up in the same format.
 
+## Skill id of every basic skill in combat units and logs: gains no XP, shows no skill name.
+const BASIC_ID := "attack"
+
 
 static func _attack_from(data: Dictionary, attack_name: String) -> Dictionary:
 	var a: Dictionary = data
@@ -11,12 +14,35 @@ static func _attack_from(data: Dictionary, attack_name: String) -> Dictionary:
 		attack_name = Loc.t("attack.unarmed")
 	var r: Array = a.get("range", [1, 1])
 	return {
-		"id": "attack", "name": attack_name, "kind": "active",
+		"id": BASIC_ID, "name": attack_name, "kind": "active",
 		"damage_type": a.get("damage_type", "physical"), "element": a.get("element", "physical"),
 		"scaling": {"stat": a.get("stat", "str"), "base": float(a.get("power", 1.0)), "per_level": 0.0},
 		"range": [int(r[0]), int(r[1])], "area": "single", "cooldown": 0,
 		"anim": a.get("anim", ""), "projectile": a.get("projectile", ""), "impact": a.get("impact", ""),
 	}
+
+
+## The active class's basic skill: weak, no cooldown, outside the 5 slots (class "basic_skill").
+## Items modify it: weapon attack.power multiplies the skill %, attack.range replaces the range,
+## an elemental weapon or quiver ("arrow_element", bows) changes the element.
+## Without a weapon it is the punch from balance combat/unarmed_attack.
+static func basic_skill_for(c: CharacterData) -> Dictionary:
+	var skill_id: String = DB.get_entry("classes", c.active_class_id).get("basic_skill", "")
+	var item: Dictionary = DB.get_entry("items", c.weapon_id)
+	var attack: Dictionary = item.get("attack", {})
+	if skill_id == "" or attack.is_empty():
+		return _attack_from(attack, Loc.name_of("items", c.weapon_id))
+	var s := _named_skill(skill_id)
+	s["id"] = BASIC_ID
+	s["scaling"] = s.scaling.duplicate()
+	s.scaling["base"] = float(s.scaling.base) * float(attack.get("power", 1.0))
+	s["range"] = attack.get("range", s.range)
+	if attack.get("element", "physical") != "physical":
+		s["element"] = attack.element
+	var arrow: String = DB.get_entry("items", c.offhand_id).get("arrow_element", "")
+	if arrow != "" and item.get("weapon_type", "") == "bow":
+		s["element"] = arrow
+	return s
 
 
 static func from_character(c: CharacterData) -> Dictionary:
@@ -55,18 +81,16 @@ static func from_character(c: CharacterData) -> Dictionary:
 			"value": float(slot.get("value", 0)),
 			"target": slot.get("target", "nearest"),
 		})
-	var attack_name := Loc.name_of("items", c.weapon_id) if not item.is_empty() else Loc.t("attack.default")
-	var basic := _attack_from(item.get("attack", {}), attack_name)
-	# Quivers with special arrows ("arrow_element") change the element of the bow's basic shot.
-	if offhand.has("arrow_element") and item.get("weapon_type", "") == "bow":
-		basic["element"] = offhand.arrow_element
+	var basic_slot := c.basic_slot()
 	return {
 		"name": c.display_name, "char_id": c.id, "label": c.display_name.substr(0, 1),
 		"sprite": Appearance.layers_for(c), "msprite": _with_gear(Appearance.battle_sheet(c), item, armor, offhand, head),
 		"color": cls.get("color", "#4a7bd0"), "element": "neutral",
 		"stats": stats, "hp": stats.hp, "max_hp": stats.hp,
 		"weapon_type": item.get("weapon_type", ""), "crit_bonus": crit_bonus,
-		"basic": basic, "slots": slots,
+		"basic": basic_skill_for(c), "slots": slots,
+		"basic_rule": {"condition": basic_slot.get("condition", "always"), "value": float(basic_slot.get("value", 0)),
+			"target": basic_slot.get("target", "nearest")},
 	}
 
 

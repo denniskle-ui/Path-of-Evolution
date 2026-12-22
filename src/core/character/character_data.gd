@@ -39,6 +39,8 @@ func gear_ids() -> Array:
 ## Active slots per class (templates): class_id -> Array of
 ## { "skill": id, "condition": id, "value": number, "target": id }
 var slots_by_class: Dictionary = {}
+## Rule for the class's basic skill (the grey extra slot): class_id -> { "condition", "value", "target" }.
+var basic_slots: Dictionary = {}
 ## Equipped passive skill ids.
 var passives: Array = []
 var personality_trait_id: String = ""
@@ -73,10 +75,14 @@ func active_slots() -> Array:
 	return slots_by_class[active_class_id]
 
 
+func basic_slot() -> Dictionary:
+	return basic_slots.get(active_class_id, {"condition": "always", "value": 0, "target": "nearest"})
+
+
 func to_dict() -> Dictionary:
 	return {
 		"id": id, "name": display_name, "body": body, "hair": hair, "xp": xp, "class": active_class_id, "class_xp": class_xp,
-		"affinity": affinity, "skills": skills, "weapon": weapon_id, "armor": armor_id, "offhand": offhand_id, "head": head_id, "gear": gear, "slots_by_class": slots_by_class,
+		"affinity": affinity, "skills": skills, "weapon": weapon_id, "armor": armor_id, "offhand": offhand_id, "head": head_id, "gear": gear, "slots_by_class": slots_by_class, "basic_slots": basic_slots,
 		"passives": passives, "trait": personality_trait_id, "inherent": inherent_ids,
 	}
 
@@ -99,6 +105,7 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	c.head_id = d.get("head", template.get("head", ""))
 	c.gear = d.get("gear", template.get("gear", {})).duplicate()
 	c.slots_by_class = d.get("slots_by_class", {}).duplicate(true)
+	c.basic_slots = d.get("basic_slots", {}).duplicate(true)
 	c.passives = d.get("passives", []).duplicate()
 	c.personality_trait_id = d.get("trait", "")
 	c.inherent_ids = d.get("inherent", []).duplicate()

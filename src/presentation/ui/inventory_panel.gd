@@ -169,7 +169,7 @@ func _show_details(index: int) -> void:
 	var attack: Dictionary = item.get("attack", {})
 	if not attack.is_empty():
 		var rng: Array = attack.get("range", [1, 1])
-		_add_line(Loc.t("ui.inv.attack", {"power": roundi(float(attack.get("power", 1.0)) * 100), "stat": Loc.t("stat." + String(attack.get("stat", "str"))), "min": int(rng[0]), "max": int(rng[1])}))
+		_add_line(Loc.t("ui.inv.attack", {"power": roundi(float(attack.get("power", 1.0)) * 100), "min": int(rng[0]), "max": int(rng[1])}))
 	if item.has("crit_chance"):
 		_add_line(Loc.t("ui.inv.crit", {"crit": roundi(float(item.crit_chance) * 100)}))
 	var teaches: Array = item.get("teaches", [])

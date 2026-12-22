@@ -6,10 +6,11 @@ extends RefCounted
 ##
 ## Per round every living unit acts once, fastest (AGI) first:
 ## 1. pick a plan: first slot (priority order) that is off cooldown, whose conditions hold
-##    for some enemy; otherwise the weapon's basic attack on the nearest enemy.
+##    for some enemy; otherwise the basic skill (no cooldown, own condition and target).
+##    If that has no valid target either, walk towards the nearest enemy.
 ## 2. move up to `move` tiles until the plan's target is within the skill range
 ##    (melee walks in, ranged keeps its minimum distance).
-## 3. act: first slot that is ready and has a valid target in range, else basic attack.
+## 3. act: first slot that is ready and has a valid target in range, else the basic skill, else wait.
 ## No friendly fire. Units are Dictionaries from CombatantFactory.
 
 var _rng := RandomNumberGenerator.new()
@@ -108,7 +109,8 @@ func _take_turn(u: Dictionary) -> void:
 	# 1. plan (ignoring range)
 	var plan_skill: Dictionary = u.basic
 	var plan_target: Dictionary = _pick(u, enemies, "nearest", u.basic)
-	for slot in u.slots:
+	var options: Array = u.slots + [_basic_slot(u)]  # basic skill last: only when no slot fits
+	for slot in options:
 		var cands := _valid_targets(u, slot, enemies, false)
 		if not cands.is_empty():
 			plan_skill = slot.skill
@@ -117,16 +119,19 @@ func _take_turn(u: Dictionary) -> void:
 	# 2. move
 	_move_into_range(u, plan_target.pos, int(plan_skill.range[0]), int(plan_skill.range[1]))
 	# 3. act
-	for slot in u.slots:
+	for slot in options:
 		var cands := _valid_targets(u, slot, enemies, true)
 		if not cands.is_empty():
 			_execute(u, slot.skill, int(slot.level), _pick(u, cands, slot.target, slot.skill))
 			return
-	var in_range := enemies.filter(func(e): return _in_range(u.pos, e.pos, u.basic))
-	if not in_range.is_empty():
-		_execute(u, u.basic, 1, _pick(u, in_range, "nearest", u.basic))
-	else:
-		_log.add(_round, "wait", {"uid": u.uid})
+	_log.add(_round, "wait", {"uid": u.uid})
+
+
+## The basic skill as a slot; "basic_rule" (condition, value, target) is optional on units.
+func _basic_slot(u: Dictionary) -> Dictionary:
+	var slot := {"skill": u.basic, "level": 1, "condition": "always", "value": 0.0, "target": "nearest"}
+	slot.merge(u.get("basic_rule", {}), true)
+	return slot
 
 
 func _valid_targets(u: Dictionary, slot: Dictionary, enemies: Array, need_range: bool) -> Array:
@@ -261,7 +266,7 @@ func _execute(u: Dictionary, skill: Dictionary, level: int, target: Dictionary) 
 	if int(skill.get("cooldown", 0)) > 0:
 		# +1 because the unit's own next turn start ticks once before it may act again.
 		u.cooldowns[skill.id] = int(skill.cooldown) + 1
-	if u.has("char_id") and skill.id != "attack":
+	if u.has("char_id") and skill.id != CombatantFactory.BASIC_ID:
 		_log.count_use(u.char_id, skill.id)
 	var magic: bool = skill.get("damage_type", "physical") == "magic"
 	for t in _hits(u, skill, target.pos):
