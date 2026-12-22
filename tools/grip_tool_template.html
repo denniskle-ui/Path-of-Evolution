@@ -90,7 +90,12 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;backgr
 const C = /*CONFIG*/null;
 const [CW, CH] = C.cell;
 const list = [];
-C.rows.forEach((r, ri) => { for (let f = 0; f < (C.frames[r] || 1); f++) list.push({ r, ri, f }); });
+// Each animation seen from the front, then the same one from behind (idle front, idle back, walk front ...).
+const base = r => r.replace(/_(front|back)$/, "");
+const bases = [...new Set(C.rows.map(base))];
+const ordered = C.rows.map((r, ri) => ({ r, ri })).sort((a, b) =>
+  bases.indexOf(base(a.r)) - bases.indexOf(base(b.r)) || (a.r.endsWith("_back") - b.r.endsWith("_back")) || a.ri - b.ri);
+ordered.forEach(({ r, ri }) => { for (let f = 0; f < (C.frames[r] || 1); f++) list.push({ r, ri, f }); });
 // Two hands: "grips" = right hand (weapon), "offgrips" = left hand (shield etc., angle 0 = upright).
 const HAS_OFF = (C.offhands || []).length > 0;
 let data = { grips: JSON.parse(JSON.stringify(C.grips || {})), offgrips: JSON.parse(JSON.stringify(C.offgrips || {})) };
