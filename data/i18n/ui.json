@@ -13,6 +13,8 @@
 	{"id": "ui.settings.sample_remove", "en": "Remove test items", "de": "Test-Items entfernen"},
 	{"id": "ui.settings.sample_note", "en": "Fills the inventory with random test items to try the grid and its filters. Not part of the real game.", "de": "Füllt das Inventar mit zufälligen Test-Items, um Raster und Filter auszuprobieren. Nicht Teil des echten Spiels."},
 	{"id": "ui.team.inventory", "en": "Inventory", "de": "Inventar"},
+	{"id": "ui.team.formation", "en": "Formation", "de": "Formation"},
+	{"id": "ui.team.formation_tooltip", "en": "Start positions in battle. The first character takes the first place, and so on.", "de": "Startaufstellung im Kampf. Die erste Figur steht auf dem ersten Platz usw."},
 	{"id": "ui.team.new_game", "en": "New Game", "de": "Neues Spiel"},
 	{"id": "ui.team.char_button", "en": "{name}  Lv {level}\n{class}", "de": "{name}  Lv {level}\n{class}"},
 	{"id": "ui.team.free_total", "en": "(free/total)", "de": "(frei/gesamt)"},

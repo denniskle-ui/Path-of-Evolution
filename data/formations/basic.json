@@ -1,0 +1,31 @@
+[
+	{
+		"_info": "Formation: slots = Plätze auf der Aufstellungsfläche. rank = Reihe von vorn (0 = vorderste, zum Gegner), file = seitlich (negativ = links in Blickrichtung). Die Reihenfolge der slots ist die Belegung: Team-Mitglied 1 auf Platz 1 usw. max_units = höchstens so viele Figuren. users = wer sie nutzt (team, monsters). bonus.all = Effekte für alle, bonus.slots = Effekte je Platz (gleiche Reihenfolge); Effekt z. B. {\"stat\": \"def\", \"pct\": 10}. Monster bekommen keine Boni.",
+		"id": "diamond",
+		"max_units": 4,
+		"users": ["team", "monsters"],
+		"slots": [{"rank": 0, "file": 0}, {"rank": 1, "file": -1}, {"rank": 1, "file": 1}, {"rank": 2, "file": 0}],
+		"bonus": {"all": [], "slots": [[], [], [], []]}
+	},
+	{
+		"id": "triangle",
+		"max_units": 3,
+		"users": ["team", "monsters"],
+		"slots": [{"rank": 0, "file": 0}, {"rank": 1, "file": -1}, {"rank": 1, "file": 1}],
+		"bonus": {"all": [], "slots": [[], [], []]}
+	},
+	{
+		"id": "line_across",
+		"max_units": 3,
+		"users": ["team", "monsters"],
+		"slots": [{"rank": 0, "file": 0}, {"rank": 0, "file": -1}, {"rank": 0, "file": 1}],
+		"bonus": {"all": [], "slots": [[], [], []]}
+	},
+	{
+		"id": "column",
+		"max_units": 3,
+		"users": ["team", "monsters"],
+		"slots": [{"rank": 0, "file": 0}, {"rank": 1, "file": 0}, {"rank": 2, "file": 0}],
+		"bonus": {"all": [], "slots": [[], [], []]}
+	}
+]
