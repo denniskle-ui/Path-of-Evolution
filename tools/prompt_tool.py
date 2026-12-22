@@ -26,6 +26,7 @@ Characters: main branch (class "branch", default its own id) > class, plus a mal
 """
 import json
 import os
+import re
 import shutil
 import sys
 
@@ -70,11 +71,29 @@ def build_config() -> dict:
         built = all(with_art.get(t, 0) > 0 for t in e["types"])
         e["state"] = "built" if built else ("received" if has_sources(e) else "open")
     lib["layout_items"] = expand_layout(lib.get("layout", {}), de)
+    add_codes(lib)
     return {
         "lib": lib,
         "cats": [{"id": c["id"], "parent": c.get("parent", ""), "name": de.get("item_categories." + c["id"], c["id"])} for c in cats],
         "classes": [{"id": c["id"], "branch": c.get("branch", c["id"]), "name": de.get("classes." + c["id"], c["id"])} for c in classes],
     }
+
+
+def add_codes(lib: dict) -> None:
+    """Short ids to talk about prompts: entry "code" (layout: area code + "-" + entry code), each step
+    "<code>.<n>" counted from 1. Single objects of a sheet are "<code>.<n>" read row by row (layout)."""
+    seen = set()
+    entries = lib["characters"] + lib["items"] + lib["layout_items"] + [lib["design"]]
+    for e in entries:
+        code = e.get("code", "")
+        if not code or code in seen:
+            sys.exit("prompt code missing or used twice: " + str(code) + " (" + str(e.get("id", e.get("title"))) + ")")
+        seen.add(code)
+        steps = e.get("steps", [])
+        for i, s in enumerate(steps):
+            s["title"] = re.sub(r"^\d+\.\s*", "", s["title"])
+            s["code"] = code + "." + str(i + 1) if len(steps) > 1 else code
+    lib["design"]["title"] = re.sub(r"^\d+\.\s*", "", lib["design"]["title"])
 
 
 def expand_layout(layout: dict, de: dict) -> list:
@@ -90,8 +109,10 @@ def expand_layout(layout: dict, de: dict) -> list:
             state = "built" if exists(files) else ("received" if exists(sources) else "open")
             text = e["text"]
             for key, value in area.items():
+                if key == "code":
+                    continue
                 text = text.replace("{" + key + "}", value)
-            out.append({"id": area_id + "_" + e["id"], "kind": e["kind"], "area": area_id, "area_name": name,
+            out.append({"id": area_id + "_" + e["id"], "code": area.get("code", area_id) + "-" + e.get("code", e["id"]), "kind": e["kind"], "area": area_id, "area_name": name,
                         "title": e["title"], "state": state, "sources": sources,
                         "steps": [{"title": "Sheet", "attach": "Tile-Sheet " + name, "text": text,
                                    "refs": [{"name": "Tile-Sheet " + name, "en": "the tile sheet of this area (style, palette and scale reference)",
