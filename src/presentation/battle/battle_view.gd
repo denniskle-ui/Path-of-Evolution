@@ -428,7 +428,7 @@ func _apply_action(e: Dictionary) -> float:
 		var radius_mult := 1.8 if e.tiles.size() > 1 else 1.0
 		_fx.append({"kind": "burst", "def": impact, "t0": impact_t, "dur": float(impact.get("duration", 0.4)),
 			"pos": to_px, "radius_mult": radius_mult, "seed": e.uid * 31 + int(_clock * 100)})
-	if e.skill != "attack":
+	if e.skill != CombatantFactory.BASIC_ID:
 		_float(u.pos, e.skill_name, Color.WHITE, 0.9)
 	var anim_rest := maxf(0.0, frames * FRAME_TIME - hit_t) * 0.3
 	return hit_t + travel + anim_rest + 0.04

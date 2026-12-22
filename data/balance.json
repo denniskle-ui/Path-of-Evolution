@@ -41,7 +41,8 @@
 		"jump_down": 2,
 		"hit_per_level": 0.05,
 		"range_per_levels": 2,
-		"unarmed_attack": { "stat": "str", "power": 0.6, "range": [1, 1], "damage_type": "physical", "element": "physical" }
+		"_unarmed_attack": "Ohne Waffe ersetzt der Faustschlag den Grundskill der Klasse.",
+		"unarmed_attack": { "stat": "str", "power": 0.5, "range": [1, 1], "damage_type": "physical", "element": "physical" }
 	},
 	"learning": {
 		"_info": "Skill-Lernen: uses/count steht beim Skill. Hier: XP pro Einsatz und XP pro Skillstufe je Skill-Rang.",

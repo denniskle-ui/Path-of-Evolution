@@ -1,6 +1,7 @@
 extends HBoxContainer
 ## "Team" tab: pick a character, switch class, equip a weapon, see skills and learning
-## progress, fuse skills, set the 5 active slots (skill + condition + target) and passives.
+## progress, fuse skills, set the basic skill's rule, the 5 active slots (skill + condition +
+## target) and passives.
 ## Reads state from GameState and only calls GameState to change it.
 
 var _selected := 0
@@ -261,12 +262,13 @@ func _build_slots(c: CharacterData) -> void:
 	var usable := LearningSystem.usable_skills(c, "active")
 	var slots := c.active_slots()
 	var count := int(DataRegistry.get_entry("classes", c.active_class_id).get("active_slots", 5))
+	_build_basic_slot(c)
 	for i in count:
 		var slot: Dictionary = slots[i] if i < slots.size() else {"skill": "", "condition": "always", "value": 0, "target": "nearest"}
 		var row := _row()
 		_small(row, "%d." % (i + 1))
 		var skill_opt := OptionButton.new()
-		skill_opt.custom_minimum_size.x = 120
+		skill_opt.custom_minimum_size.x = 94
 		skill_opt.clip_text = true
 		skill_opt.fit_to_longest_item = false
 		skill_opt.add_item(Loc.t("ui.slot.empty"))
@@ -283,46 +285,80 @@ func _build_slots(c: CharacterData) -> void:
 			if sid == slot.skill:
 				skill_opt.select(skill_opt.item_count - 1)
 		row.add_child(skill_opt)
-		var cond_opt := OptionButton.new()
-		cond_opt.custom_minimum_size.x = 100
-		cond_opt.clip_text = true
-		cond_opt.fit_to_longest_item = false
-		for cd in BattleRules.CONDITIONS:
-			cond_opt.add_item(Loc.t("cond." + cd.id))
-			cond_opt.set_item_metadata(cond_opt.item_count - 1, cd.id)
-			if cd.id == slot.get("condition", "always"):
-				cond_opt.select(cond_opt.item_count - 1)
-		row.add_child(cond_opt)
-		var value := SpinBox.new()
-		value.min_value = 0
-		value.max_value = 100
-		value.step = 1
-		value.custom_minimum_size.x = 40
-		value.value = float(slot.get("value", 0))
-		value.visible = BattleRules.condition_def(slot.get("condition", "always")).has_value
-		row.add_child(value)
-		var target_opt := OptionButton.new()
-		target_opt.custom_minimum_size.x = 76
-		target_opt.clip_text = true
-		target_opt.fit_to_longest_item = false
-		for t in BattleRules.TARGETS:
-			target_opt.add_item(Loc.t("target." + t.id))
-			target_opt.set_item_metadata(target_opt.item_count - 1, t.id)
-			if t.id == slot.get("target", "nearest"):
-				target_opt.select(target_opt.item_count - 1)
-		row.add_child(target_opt)
-		var commit := func(_x = null):
-			var cond: String = cond_opt.get_item_metadata(cond_opt.selected)
-			var v := value.value
-			if cond != slot.get("condition", "always"):
-				v = BattleRules.condition_def(cond).default
-			GameState.set_slot(c, i, {"skill": skill_opt.get_item_metadata(skill_opt.selected), "condition": cond,
-				"value": v, "target": target_opt.get_item_metadata(target_opt.selected)})
-		skill_opt.item_selected.connect(commit)
-		cond_opt.item_selected.connect(commit)
-		target_opt.item_selected.connect(commit)
-		value.value_changed.connect(commit)
+		var rule := _add_rule(row, slot, func(r: Dictionary):
+			r["skill"] = skill_opt.get_item_metadata(skill_opt.selected)
+			GameState.set_slot(c, i, r))
+		skill_opt.item_selected.connect(func(_x): rule.call())
 	_label(Loc.t("ui.slot.note"), 7, Color(0.7, 0.7, 0.7))
+
+
+## The basic skill: grey extra row above the numbered slots, fixed skill, own condition and target.
+func _build_basic_slot(c: CharacterData) -> void:
+	var panel := PanelContainer.new()
+	var grey := StyleBoxFlat.new()
+	grey.bg_color = Color(0.42, 0.42, 0.45)
+	grey.set_corner_radius_all(2)
+	grey.expand_margin_top = 1
+	grey.expand_margin_bottom = 1
+	panel.add_theme_stylebox_override("panel", grey)
+	_content.add_child(panel)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 3)
+	panel.add_child(row)
+	_small(row, "–")
+	var skill := CombatantFactory.basic_skill_for(c)
+	var text := Label.new()
+	text.text = "%s %d %% %s" % [skill.name, roundi(100.0 * float(skill.scaling.base)), Loc.t("stat." + skill.scaling.stat)]
+	text.tooltip_text = Loc.t("ui.slot.basic_tooltip")
+	text.mouse_filter = Control.MOUSE_FILTER_PASS
+	text.custom_minimum_size.x = 94
+	text.clip_text = true
+	text.add_theme_font_size_override("font_size", 7)
+	row.add_child(text)
+	_add_rule(row, c.basic_slot(), func(r: Dictionary): GameState.set_basic_slot(c, r))
+
+
+## Adds condition, value and target controls to a slot row. save gets {condition, value, target}
+## on every change; the returned Callable triggers the same save.
+func _add_rule(row: HBoxContainer, slot: Dictionary, save: Callable) -> Callable:
+	var cond_opt := OptionButton.new()
+	cond_opt.custom_minimum_size.x = 86
+	cond_opt.clip_text = true
+	cond_opt.fit_to_longest_item = false
+	for cd in BattleRules.CONDITIONS:
+		cond_opt.add_item(Loc.t("cond." + cd.id))
+		cond_opt.set_item_metadata(cond_opt.item_count - 1, cd.id)
+		if cd.id == slot.get("condition", "always"):
+			cond_opt.select(cond_opt.item_count - 1)
+	row.add_child(cond_opt)
+	var value := SpinBox.new()
+	value.min_value = 0
+	value.max_value = 100
+	value.step = 1
+	value.custom_minimum_size.x = 40
+	value.value = float(slot.get("value", 0))
+	value.visible = BattleRules.condition_def(slot.get("condition", "always")).has_value
+	row.add_child(value)
+	var target_opt := OptionButton.new()
+	target_opt.custom_minimum_size.x = 76
+	target_opt.clip_text = true
+	target_opt.fit_to_longest_item = false
+	for t in BattleRules.TARGETS:
+		target_opt.add_item(Loc.t("target." + t.id))
+		target_opt.set_item_metadata(target_opt.item_count - 1, t.id)
+		if t.id == slot.get("target", "nearest"):
+			target_opt.select(target_opt.item_count - 1)
+	row.add_child(target_opt)
+	var commit := func(_x = null):
+		var cond: String = cond_opt.get_item_metadata(cond_opt.selected)
+		var v := value.value
+		if cond != slot.get("condition", "always"):
+			v = BattleRules.condition_def(cond).default
+		save.call({"condition": cond, "value": v, "target": target_opt.get_item_metadata(target_opt.selected)})
+	cond_opt.item_selected.connect(commit)
+	target_opt.item_selected.connect(commit)
+	value.value_changed.connect(commit)
+	return commit
 
 
 func _build_passives(c: CharacterData) -> void:

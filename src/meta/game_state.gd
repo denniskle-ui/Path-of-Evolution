@@ -206,6 +206,12 @@ func set_slot(c: CharacterData, index: int, slot: Dictionary) -> void:
 	_after_change()
 
 
+## Condition and target of the active class's basic skill: { "condition", "value", "target" }.
+func set_basic_slot(c: CharacterData, slot: Dictionary) -> void:
+	c.basic_slots[c.active_class_id] = slot
+	_after_change()
+
+
 func toggle_passive(c: CharacterData, skill_id: String, on: bool) -> void:
 	if on and not c.passives.has(skill_id):
 		c.passives.append(skill_id)

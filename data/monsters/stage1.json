@@ -7,7 +7,7 @@
 		"element": "water",
 		"stat_scaling": { "str": 0.6, "int": 0.3, "dex": 0.5, "vit": 0.8, "agi": 0.4 },
 		"hp_multiplier": 0.8,
-		"attack": { "stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "water" },
+		"attack": { "stat": "str", "power": 0.70, "range": [1, 1], "damage_type": "physical", "element": "water" },
 		"xp": 4,
 		"class_xp": 3,
 		"loot": [{ "item": "burnt_wand", "chance": 0.1 }, { "item": "bone_wand", "chance": 0.04 }, { "item": "cloth_wraps", "chance": 0.05 }]
@@ -20,7 +20,7 @@
 		"element": "wind",
 		"stat_scaling": { "str": 0.8, "int": 0.2, "dex": 0.7, "vit": 0.6, "agi": 1.0 },
 		"hp_multiplier": 0.7,
-		"attack": { "stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical" },
+		"attack": { "stat": "str", "power": 0.70, "range": [1, 1], "damage_type": "physical", "element": "physical" },
 		"xp": 5,
 		"class_xp": 4,
 		"loot": [{ "item": "old_sword", "chance": 0.1 }, { "item": "iron_sword", "chance": 0.05 }, { "item": "round_shield", "chance": 0.04 }, { "item": "crystal_sword", "chance": 0.01 }, { "item": "leather_armor", "chance": 0.04 }, { "item": "cloth_shoes", "chance": 0.05 }]
@@ -33,7 +33,7 @@
 		"element": "earth",
 		"stat_scaling": { "str": 0.5, "int": 0.3, "dex": 0.8, "vit": 0.6, "agi": 0.7 },
 		"hp_multiplier": 0.7,
-		"attack": { "stat": "dex", "power": 0.9, "range": [2, 4], "damage_type": "physical", "element": "physical", "anim": "shoot", "projectile": "arrow" },
+		"attack": { "stat": "dex", "power": 0.63, "range": [2, 4], "damage_type": "physical", "element": "physical", "anim": "shoot", "projectile": "arrow" },
 		"xp": 6,
 		"class_xp": 5,
 		"loot": [{ "item": "crooked_bow", "chance": 0.08 }, { "item": "normal_bow", "chance": 0.05 }, { "item": "longbow", "chance": 0.04 }, { "item": "hunter_quiver", "chance": 0.04 }, { "item": "poison_quiver", "chance": 0.02 }, { "item": "copper_studs", "chance": 0.05 }, { "item": "leather_gloves", "chance": 0.03 }]
@@ -46,7 +46,7 @@
 		"element": "earth",
 		"stat_scaling": { "str": 0.8, "int": 0.2, "dex": 0.6, "vit": 0.7, "agi": 0.6 },
 		"hp_multiplier": 0.9,
-		"attack": { "stat": "str", "power": 1.1, "range": [1, 1], "damage_type": "physical", "element": "physical" },
+		"attack": { "stat": "str", "power": 0.77, "range": [1, 1], "damage_type": "physical", "element": "physical" },
 		"xp": 6,
 		"class_xp": 5,
 		"loot": [{ "item": "old_sword", "chance": 0.08 }, { "item": "steel_sword", "chance": 0.05 }, { "item": "kite_shield", "chance": 0.03 }, { "item": "knight_sword", "chance": 0.02 }, { "item": "dark_plate", "chance": 0.02 }, { "item": "bead_necklace", "chance": 0.05 }, { "item": "leather_boots", "chance": 0.03 }]
@@ -58,7 +58,7 @@
 		"element": "earth",
 		"stat_scaling": { "str": 0.6, "int": 0.2, "dex": 0.7, "vit": 0.5, "agi": 0.9 },
 		"hp_multiplier": 0.6,
-		"attack": { "stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical" },
+		"attack": { "stat": "str", "power": 0.70, "range": [1, 1], "damage_type": "physical", "element": "physical" },
 		"xp": 4,
 		"class_xp": 3,
 		"loot": [{ "item": "crooked_bow", "chance": 0.08 }, { "item": "short_sword", "chance": 0.05 }, { "item": "poison_quiver", "chance": 0.03 }, { "item": "iron_cap", "chance": 0.05 }, { "item": "silver_hoops", "chance": 0.03 }, { "item": "steel_gauntlets", "chance": 0.02 }, { "item": "silver_circlet", "chance": 0.02 }]
@@ -70,7 +70,7 @@
 		"element": "earth",
 		"stat_scaling": { "str": 0.6, "int": 0.4, "dex": 0.4, "vit": 0.9, "agi": 0.3 },
 		"hp_multiplier": 0.9,
-		"attack": { "stat": "str", "power": 0.9, "range": [1, 1], "damage_type": "physical", "element": "earth" },
+		"attack": { "stat": "str", "power": 0.63, "range": [1, 1], "damage_type": "physical", "element": "earth" },
 		"xp": 3,
 		"class_xp": 3,
 		"loot": [{ "item": "burnt_wand", "chance": 0.08 }, { "item": "oak_wand", "chance": 0.05 }, { "item": "sand_robe", "chance": 0.03 }, { "item": "leather_belt", "chance": 0.05 }, { "item": "silver_pendant", "chance": 0.03 }, { "item": "steel_greaves", "chance": 0.02 }, { "item": "archer_gloves", "chance": 0.02 }]
@@ -82,7 +82,7 @@
 		"element": "earth",
 		"stat_scaling": { "str": 0.6, "int": 0.4, "dex": 0.5, "vit": 0.9, "agi": 0.4 },
 		"hp_multiplier": 0.9,
-		"attack": { "stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "earth" },
+		"attack": { "stat": "str", "power": 0.70, "range": [1, 1], "damage_type": "physical", "element": "earth" },
 		"xp": 5,
 		"class_xp": 4,
 		"loot": [{ "item": "burnt_wand", "chance": 0.08 }, { "item": "fire_wand", "chance": 0.04 }, { "item": "iron_ring", "chance": 0.03 }, { "item": "mage_sandals", "chance": 0.02 }]
@@ -94,7 +94,7 @@
 		"element": "water",
 		"stat_scaling": { "str": 0.6, "int": 0.5, "dex": 0.5, "vit": 0.9, "agi": 0.4 },
 		"hp_multiplier": 0.9,
-		"attack": { "stat": "int", "power": 1.0, "range": [1, 2], "damage_type": "magic", "element": "water", "anim": "spellcast", "projectile": "magic_bolt" },
+		"attack": { "stat": "int", "power": 0.70, "range": [1, 2], "damage_type": "magic", "element": "water", "anim": "spellcast", "projectile": "magic_bolt" },
 		"xp": 6,
 		"class_xp": 5,
 		"loot": [{ "item": "burnt_wand", "chance": 0.1 }, { "item": "ice_wand", "chance": 0.05 }, { "item": "black_robe", "chance": 0.02 }, { "item": "hunter_cap", "chance": 0.03 }, { "item": "emerald_earrings", "chance": 0.02 }]
@@ -107,7 +107,7 @@
 		"element": "wind",
 		"stat_scaling": { "str": 0.6, "int": 0.2, "dex": 0.8, "vit": 0.4, "agi": 1.1 },
 		"hp_multiplier": 0.6,
-		"attack": { "stat": "dex", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "wind" },
+		"attack": { "stat": "dex", "power": 0.70, "range": [1, 1], "damage_type": "physical", "element": "wind" },
 		"xp": 5,
 		"class_xp": 4,
 		"loot": [{ "item": "crooked_bow", "chance": 0.08 }, { "item": "wind_wand", "chance": 0.03 }, { "item": "ice_quiver", "chance": 0.03 }, { "item": "ranger_bandana", "chance": 0.03 }, { "item": "ruby_earrings", "chance": 0.02 }, { "item": "arcane_amulet", "chance": 0.01 }]
@@ -120,7 +120,7 @@
 		"element": "dark",
 		"stat_scaling": { "str": 0.6, "int": 0.4, "dex": 0.7, "vit": 0.5, "agi": 1.1 },
 		"hp_multiplier": 0.6,
-		"attack": { "stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "dark" },
+		"attack": { "stat": "str", "power": 0.70, "range": [1, 1], "damage_type": "physical", "element": "dark" },
 		"xp": 6,
 		"class_xp": 5,
 		"loot": [{ "item": "normal_bow", "chance": 0.06 }, { "item": "elven_bow", "chance": 0.03 }, { "item": "elven_quiver", "chance": 0.01 }, { "item": "moon_wand", "chance": 0.02 }, { "item": "studded_bracers", "chance": 0.03 }, { "item": "ruby_ring", "chance": 0.02 }, { "item": "starlight_earrings", "chance": 0.01 }]
@@ -133,7 +133,7 @@
 		"element": "earth",
 		"stat_scaling": { "str": 1.0, "int": 0.2, "dex": 0.5, "vit": 1.0, "agi": 0.5 },
 		"hp_multiplier": 1.3,
-		"attack": { "stat": "str", "power": 1.2, "range": [1, 1], "damage_type": "physical", "element": "physical" },
+		"attack": { "stat": "str", "power": 0.84, "range": [1, 1], "damage_type": "physical", "element": "physical" },
 		"xp": 9,
 		"class_xp": 7,
 		"loot": [{ "item": "old_sword", "chance": 0.12 }, { "item": "sabre", "chance": 0.04 }, { "item": "tower_shield", "chance": 0.02 }, { "item": "sun_shield", "chance": 0.01 }, { "item": "golden_sword", "chance": 0.02 }, { "item": "golden_plate", "chance": 0.01 }, { "item": "ranger_boots", "chance": 0.03 }, { "item": "horned_helm", "chance": 0.02 }, { "item": "winged_boots", "chance": 0.01 }]
@@ -145,7 +145,7 @@
 		"element": "fire",
 		"stat_scaling": { "str": 0.3, "int": 1.0, "dex": 0.6, "vit": 0.6, "agi": 0.6 },
 		"hp_multiplier": 0.8,
-		"attack": { "stat": "int", "power": 0.9, "range": [2, 4], "damage_type": "magic", "element": "fire", "anim": "spellcast", "projectile": "fireball", "impact": "fire_burst" },
+		"attack": { "stat": "int", "power": 0.63, "range": [2, 4], "damage_type": "magic", "element": "fire", "anim": "spellcast", "projectile": "fireball", "impact": "fire_burst" },
 		"xp": 8,
 		"class_xp": 6,
 		"loot": [{ "item": "burnt_wand", "chance": 0.12 }, { "item": "arcane_wand", "chance": 0.03 }, { "item": "violet_robe", "chance": 0.01 }, { "item": "pearl_earrings", "chance": 0.03 }, { "item": "wizard_hat", "chance": 0.02 }, { "item": "golden_gauntlets", "chance": 0.01 }]

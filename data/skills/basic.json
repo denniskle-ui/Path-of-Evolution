@@ -1,0 +1,39 @@
+[
+	{
+		"id": "basic_strike",
+		"kind": "basic",
+		"damage_type": "physical",
+		"element": "neutral",
+		"scaling": { "stat": "str", "base": 0.70, "per_level": 0.0 },
+		"range": [1, 1],
+		"area": "single",
+		"cooldown": 0,
+		"anim": "slash",
+		"impact": "slash_spark"
+	},
+	{
+		"id": "basic_spark",
+		"kind": "basic",
+		"damage_type": "magic",
+		"element": "neutral",
+		"scaling": { "stat": "int", "base": 0.70, "per_level": 0.0 },
+		"range": [1, 3],
+		"area": "single",
+		"cooldown": 0,
+		"anim": "spellcast",
+		"projectile": "magic_bolt",
+		"impact": "magic_spark"
+	},
+	{
+		"id": "basic_shot",
+		"kind": "basic",
+		"damage_type": "physical",
+		"element": "neutral",
+		"scaling": { "stat": "dex", "base": 0.70, "per_level": 0.0 },
+		"range": [2, 5],
+		"area": "single",
+		"cooldown": 0,
+		"anim": "shoot",
+		"projectile": "arrow"
+	}
+]

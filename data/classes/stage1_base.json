@@ -11,6 +11,7 @@
 		"hands_types": ["leather_gloves", "plate_gloves"],
 		"feet_types": ["boots", "plate_boots"],
 		"offhand_types": ["shield"],
+		"basic_skill": "basic_strike",
 		"active_slots": 5,
 		"passive_slots": 5,
 		"default_slots": [
@@ -30,6 +31,7 @@
 		"hands_types": ["cloth_gloves"],
 		"feet_types": ["cloth_shoes", "boots"],
 		"offhand_types": ["tome"],
+		"basic_skill": "basic_spark",
 		"active_slots": 5,
 		"passive_slots": 5,
 		"default_slots": [
@@ -49,6 +51,7 @@
 		"hands_types": ["cloth_gloves", "leather_gloves"],
 		"feet_types": ["cloth_shoes", "boots"],
 		"offhand_types": ["quiver"],
+		"basic_skill": "basic_shot",
 		"active_slots": 5,
 		"passive_slots": 5,
 		"default_slots": [
