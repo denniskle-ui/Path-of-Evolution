@@ -151,8 +151,17 @@ func _name(uid: int) -> String:
 func _log_event(e: Dictionary) -> void:
 	match e.type:
 		"action":
+			if e.get("repeat", false):
+				return
 			_log.append_text(Loc.t("log.action", {"unit": _name(e.uid), "skill": e.skill_name}) + "\n")
+		"status":
+			_log.append_text(Loc.t("log.status", {"unit": _name(e.uid), "status": Loc.name_of("status", e.status)}) + "\n")
+		"heal":
+			_log.append_text(Loc.t("log.heal", {"unit": _name(e.uid), "amount": e.amount}) + "\n")
 		"damage":
+			if e.get("status", "") == "poison":
+				_log.append_text(Loc.t("log.poison", {"unit": _name(e.uid), "amount": e.amount}) + "\n")
+				return
 			var extra := ""
 			if e.crit:
 				extra += Loc.t("log.crit")

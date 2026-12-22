@@ -106,8 +106,11 @@ static func from_monster(monster_id: String, level: int) -> Dictionary:
 	var stats := StatCalculator.compute_stats(level, {}, m.get("stat_scaling", {}), 1, {}, float(m.get("hp_multiplier", 1.0)))
 	var monster_name := Loc.name_of("monsters", monster_id)
 	var slots := []
-	for skill_id in m.get("skills", []):
-		slots.append({"skill": _named_skill(skill_id), "level": 1, "condition": "always", "value": 0.0, "target": "nearest"})
+	# "skills": skill ids, or { "skill", "condition", "value", "target" } like a character's slot.
+	for entry in m.get("skills", []):
+		var rule: Dictionary = entry if entry is Dictionary else {"skill": entry}
+		slots.append({"skill": _named_skill(rule.skill), "level": 1, "condition": rule.get("condition", "always"),
+			"value": float(rule.get("value", 0)), "target": rule.get("target", "nearest")})
 	return {
 		"name": Loc.t("unit.monster", {"name": monster_name, "level": level}), "monster_id": monster_id, "level": level,
 		"label": monster_name.substr(0, 1), "color": m.get("color", "#c04040"),

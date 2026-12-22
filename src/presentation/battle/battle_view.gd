@@ -27,6 +27,9 @@ const TEAM_COLORS := {"a": Color("#7fb2ff"), "b": Color("#ff7f7f")}
 const SPRITE_SCALE := 1.0
 const FRAME_TIME := 0.07
 const MOVE_TIME := 0.22
+## Height of a leap's arc (skills with "leap") in pixels.
+const LEAP_PX := 16.0
+const STATUS_COLORS := {"poison": Color("#c070f0"), "slow": Color("#7ddc6a"), "corroded": Color("#4ad0b0")}
 
 var grid_w := 10
 var grid_h := 7
@@ -96,7 +99,7 @@ func setup(start_event: Dictionary) -> void:
 			"dir": LayeredSprite.DIR_RIGHT if u.team == "a" else LayeredSprite.DIR_LEFT,
 			"facing": Vector2i(1, 0) if u.team == "a" else Vector2i(-1, 0),
 			"from": Vector2(u.pos), "move_t0": -10.0, "anim": "", "anim_t0": 0.0, "anim_hold": false,
-			"lunge_to": Vector2.ZERO, "flash_until": 0.0, "shake_until": 0.0}
+			"lunge_to": Vector2.ZERO, "leap": false, "statuses": [], "flash_until": 0.0, "shake_until": 0.0}
 	_fx.clear()
 	_floaters.clear()
 	_highlight = []
@@ -346,8 +349,9 @@ func _hidden_by_ground(cell: Vector2i) -> bool:
 ## Applies one log event. Returns the pause (view seconds) before the next event.
 func apply_event(e: Dictionary) -> float:
 	match e.type:
-		"move":
+		"move", "leap":
 			var u: Dictionary = units[e.uid]
+			u.leap = e.type == "leap"
 			_face(u, e.to - e.from)
 			u.from = Vector2(e.from)
 			u.move_t0 = _clock
@@ -366,11 +370,24 @@ func apply_event(e: Dictionary) -> float:
 			if not skip_fx:
 				u.flash_until = _clock + 0.12
 				u.shake_until = _clock + 0.2
-				_float(u.pos, str(e.amount) + ("!" if e.crit else ""), Color(1, 0.9, 0.2) if e.crit else Color(1, 0.45, 0.45), 1.15 if e.crit else 1.0)
+				var tint: Color = STATUS_COLORS.get(e.get("status", ""), Color(1, 0.45, 0.45))
+				_float(u.pos, str(e.amount) + ("!" if e.crit else ""), Color(1, 0.9, 0.2) if e.crit else tint, 1.15 if e.crit else 1.0)
 				if e.crit:
 					_screen_shake_until = _clock + 0.25
 					_screen_shake_amp = 2.5
+			return 0.3 if e.has("status") else 0.12
+		"heal":
+			units[e.uid].hp = e.hp
+			if not skip_fx:
+				_float(units[e.uid].pos, "+%d" % e.amount, Color(0.5, 1, 0.5))
 			return 0.12
+		"status":
+			if not units[e.uid].statuses.has(e.status):
+				units[e.uid].statuses.append(e.status)
+			return 0.0
+		"status_end":
+			units[e.uid].statuses.erase(e.status)
+			return 0.0
 		"miss":
 			if not skip_fx:
 				_float(units[e.uid].pos, Loc.t("battle.miss"), Color(0.85, 0.85, 0.85))
@@ -412,7 +429,8 @@ func _apply_action(e: Dictionary) -> float:
 	var travel := 0.0
 	var proj := DataRegistry.get_entry("effects", e.get("projectile", ""))
 	var from_px := _tile_center(u.pos) + Vector2(0, -10)
-	var to_px := _tile_center(target) + Vector2(0, -6)
+	var center: Vector2i = e.get("center", target)
+	var to_px := _tile_center(center) + Vector2(0, -6)
 	if not proj.is_empty():
 		travel = from_px.distance_to(to_px) / (float(proj.get("speed", 12)) * UNIT_BOX)
 	var impact_t := _clock + hit_t + travel
@@ -422,13 +440,15 @@ func _apply_action(e: Dictionary) -> float:
 	_highlight_until = impact_t + 0.1
 	_highlight_color = Color(1, 0.5, 0.15, 0.55) if e.get("element", "") == "fire" else Color(1, 1, 0.6, 0.35)
 	if not proj.is_empty():
-		_fx.append({"kind": "projectile", "def": proj, "t0": _clock + hit_t, "dur": travel, "from": from_px, "to": to_px})
+		# "per_tile": one projectile for every tile of the area (arrow rain).
+		for t in (e.tiles if proj.get("per_tile", false) else [center]):
+			_fx.append({"kind": "projectile", "def": proj, "t0": _clock + hit_t, "dur": travel, "from": from_px, "to": to_px + _tile_center(t) - _tile_center(center)})
 	var impact := DataRegistry.get_entry("effects", e.get("impact", ""))
 	if not impact.is_empty():
 		var radius_mult := 1.8 if e.tiles.size() > 1 else 1.0
 		_fx.append({"kind": "burst", "def": impact, "t0": impact_t, "dur": float(impact.get("duration", 0.4)),
 			"pos": to_px, "radius_mult": radius_mult, "seed": e.uid * 31 + int(_clock * 100)})
-	if e.skill != CombatantFactory.BASIC_ID:
+	if e.skill != CombatantFactory.BASIC_ID and not e.get("repeat", false):
 		_float(u.pos, e.skill_name, Color.WHITE, 0.9)
 	var anim_rest := maxf(0.0, frames * FRAME_TIME - hit_t) * 0.3
 	return hit_t + travel + anim_rest + 0.04
@@ -640,6 +660,8 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 	var tp := _unit_tile_pos(u)
 	var walk := clampf((_clock - u.move_t0) / MOVE_TIME, 0.0, 1.0)
 	var foot := _iso(tp) - Vector2(0, LEVEL_PX * lerpf(_stand(Vector2i(u.from.round())), _stand(u.pos), walk))
+	if u.leap and walk < 1.0:
+		foot.y -= LEAP_PX * 4.0 * walk * (1.0 - walk)
 	var tile := Rect2(foot.x - UNIT_BOX / 2.0, foot.y + 3 - UNIT_BOX, UNIT_BOX, UNIT_BOX)
 	var center := tile.get_center()
 	var anim_age: float = _clock - u.anim_t0
@@ -685,6 +707,11 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 		var frac := clampf(float(u.hp) / u.max_hp, 0, 1)
 		draw_rect(Rect2(tile.position.x + 3, tile.end.y + 1, UNIT_BOX - 6, 2), Color(0.15, 0.15, 0.15))
 		draw_rect(Rect2(tile.position.x + 3, tile.end.y + 1, (UNIT_BOX - 6) * frac, 2), TEAM_COLORS[u.team])
+		# One coloured dot per active status below the HP bar.
+		for i in u.statuses.size():
+			var dot := Rect2(tile.position.x + 3 + i * 5, tile.end.y + 4, 4, 3)
+			draw_rect(dot.grow(1), Color(0, 0, 0, 0.7))
+			draw_rect(dot, STATUS_COLORS.get(u.statuses[i], Color.WHITE))
 
 
 ## Single-sheet units (data/monsters "sprite", or a character's "battle_sheet"): one row per animation,
@@ -707,7 +734,7 @@ func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: 
 	elif anim_running and _sheet_has(ms, u.anim):
 		anim = u.anim
 	elif _clock - u.move_t0 < MOVE_TIME:
-		anim = "walk"
+		anim = "attack" if u.leap else "walk"
 	var row_name := _sheet_row(u, anim)
 	var n := int(ms.frames.get(row_name, 1))
 	var frame := 0
@@ -715,6 +742,8 @@ func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: 
 		frame = int((_clock - u.move_t0) / MOVE_TIME * float(n)) % n
 	elif anim == "idle":
 		frame = int(_clock / float(ms.get("idle_time", 0.15))) % n
+	elif u.leap and u.alive and not anim_running:
+		frame = mini(int(ms.get("hit_frames", {}).get("attack", 1)), n - 1)  # stretched pose in the air
 	else:
 		frame = mini(int(anim_age / FRAME_TIME), n - 1)
 	var row := row_names.find(row_name)

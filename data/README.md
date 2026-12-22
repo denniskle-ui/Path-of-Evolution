@@ -13,7 +13,7 @@ Neue Inhalte = neue Einträge oder neue Dateien, **kein Code nötig**. `DataRegi
 | `item_categories/` | Filterbaum des Inventars: Gruppe → Untergruppe (`parent`) → Typ. Items zeigen per `weapon_type` / `item_type` auf einen Typ. `stack`, `color`, `icon` werden vererbt |
 | `traits/` | Persönlichkeits-Traits (1 pro Charakter) |
 | `inherent/` | Inherent-Effekte (3 Slots, via Vererbung/Mutation/Events), noch ohne Wirkung |
-| `monsters/` | Gegner: Stat-Skalierung, Element, Angriff, EP, Beute-Tabelle |
+| `monsters/` | Gegner: Stat-Skalierung, Element, Angriff, eigener Skill, EP, Beute-Tabelle |
 | `areas/` | Jagdgebiete: Stufenbereich, Gegnergruppen mit Gewichtung |
 | `characters/` | Start-Team: Name, Klasse, Waffe, Affinität |
 | `sprite_layers/` | Grafik-Ebenen (vom Import-Skript erzeugt): id + Zeichenreihenfolge `z` |
@@ -39,6 +39,19 @@ Neue Inhalte = neue Einträge oder neue Dateien, **kein Code nötig**. `DataRegi
 Grundskill: jede Klasse hat mit `basic_skill` einen schwachen, neutralen Skill ohne Abklingzeit (`skills/basic.json`, `kind: basic`),
 der nicht zu den 5 Slots zählt. Waffen verändern ihn über `items` → `attack`: `power` multipliziert den Skill-%, `range` ersetzt
 die Reichweite, ein `element` ungleich `physical` färbt ihn ein (Köcher: `arrow_element`). Bei Monstern ist `attack` der Grundskill selbst.
+
+Monster-Skills (`skills/monsters.json`, `kind: monster`, nicht lernbar): `monsters` → `skills` nennt Skill-IDs oder
+`{ "skill", "condition", "value", "target" }`. Zusätzliche Skill-Felder, die auch Klassen-Skills nutzen können:
+
+| Feld | Wirkung |
+|---|---|
+| `leap: true` | springt erst auf ein freies Feld neben dem Ziel (`range` = Sprungweite) |
+| `hits: 2` | mehrere Schläge hintereinander, jeder würfelt Treffer und Krit einzeln |
+| `drain: 0.6` | heilt den Angreifer um 60 % des Schadens |
+| `center: "self"` | Fläche liegt um den Angreifer statt um das Ziel |
+| `status` | `{ "id", "rounds", "stat", "pct" oder "add" }` ändert einen Wert, `{ "id", "rounds", "damage": 0.25 }` kostet pro Zug 25 % des Skill-Werts (z. B. STR) an LP. `rounds` = Züge des Ziels, gleicher Status stapelt nicht. Name: `i18n` → `status.<id>` |
+
+Projektile (`effects/`) mit `per_tile: true` fliegen auf jedes Feld der Fläche (Pfeilregen).
 
 Flächen: `single`, `square_3x3`, `plus`. Bedingungen und Zielwahl der Slots stehen in `src/core/combat/battle_rules.gd`.
 

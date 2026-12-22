@@ -188,5 +188,20 @@
 	{"id": "items.moon_wand", "en": "Moon Wand", "de": "Mondstab"},
 	{"id": "items.arcane_wand", "en": "Arcane Wand", "de": "Arkaner Stab"},
 	{"id": "items.longbow", "en": "Hunter's Longbow", "de": "Jäger-Langbogen"},
-	{"id": "items.elven_bow", "en": "Elven Bow", "de": "Elfenbogen"}
+	{"id": "items.elven_bow", "en": "Elven Bow", "de": "Elfenbogen"},
+	{"id": "skills.sticky_goo", "en": "Sticky Goo", "de": "Klebschleim"},
+	{"id": "skills.pounce", "en": "Pounce", "de": "Sprungangriff"},
+	{"id": "skills.arrow_rain", "en": "Arrow Rain", "de": "Pfeilregen"},
+	{"id": "skills.double_smash", "en": "Double Smash", "de": "Doppelhieb"},
+	{"id": "skills.venom_bite", "en": "Venom Bite", "de": "Giftbiss"},
+	{"id": "skills.spore_cloud", "en": "Spore Cloud", "de": "Sporenwolke"},
+	{"id": "skills.acid_spit", "en": "Acid Spit", "de": "Säurespucke"},
+	{"id": "skills.water_burst", "en": "Water Burst", "de": "Wasserschwall"},
+	{"id": "skills.dive", "en": "Dive", "de": "Sturzflug"},
+	{"id": "skills.blood_drain", "en": "Blood Drain", "de": "Blutsauger"},
+	{"id": "skills.ground_slam", "en": "Ground Slam", "de": "Bodenschlag"},
+	{"id": "skills.flame_burst", "en": "Flame Burst", "de": "Flammenstoß"},
+	{"id": "status.slow", "en": "Slowed", "de": "Verlangsamt"},
+	{"id": "status.poison", "en": "Poisoned", "de": "Vergiftet"},
+	{"id": "status.corroded", "en": "Corroded", "de": "Verätzt"}
 ]

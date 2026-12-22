@@ -6,5 +6,17 @@
 	{ "id": "fireball", "kind": "projectile", "shape": "orb", "color": "#ffb040", "size": 4.5, "speed": 9, "arc": 10, "trail": "#ff5010" },
 	{ "id": "fire_burst", "kind": "burst", "color": "#ff9030", "color2": "#ffe070", "particles": 14, "radius": 14, "duration": 0.45 },
 	{ "id": "slash_spark", "kind": "burst", "color": "#ffffff", "color2": "#c0d8ff", "particles": 6, "radius": 7, "duration": 0.2 },
-	{ "id": "magic_spark", "kind": "burst", "color": "#9fe8ff", "color2": "#ffffff", "particles": 8, "radius": 8, "duration": 0.3 }
+	{ "id": "magic_spark", "kind": "burst", "color": "#9fe8ff", "color2": "#ffffff", "particles": 8, "radius": 8, "duration": 0.3 },
+	{ "id": "goo_blob", "kind": "projectile", "shape": "orb", "color": "#7ddc6a", "size": 3.5, "speed": 9, "arc": 14, "trail": "#4aa840" },
+	{ "id": "acid_blob", "kind": "projectile", "shape": "orb", "color": "#4ad0b0", "size": 3.5, "speed": 9, "arc": 14, "trail": "#1f8a80" },
+	{ "id": "water_ball", "kind": "projectile", "shape": "orb", "color": "#6ac0ff", "size": 4.5, "speed": 10, "arc": 10, "trail": "#3a80e0" },
+	{ "id": "rain_arrow", "kind": "projectile", "shape": "arrow", "color": "#e8d8b0", "size": 7, "speed": 9, "arc": 48, "per_tile": true },
+	{ "id": "goo_splash", "kind": "burst", "color": "#4aa840", "color2": "#b0f090", "particles": 10, "radius": 9, "duration": 0.4 },
+	{ "id": "acid_splash", "kind": "burst", "color": "#1f8a80", "color2": "#90f0d8", "particles": 10, "radius": 9, "duration": 0.4 },
+	{ "id": "water_splash", "kind": "burst", "color": "#3a80e0", "color2": "#c0e8ff", "particles": 14, "radius": 13, "duration": 0.45 },
+	{ "id": "poison_puff", "kind": "burst", "color": "#8a40c0", "color2": "#c890f0", "particles": 9, "radius": 9, "duration": 0.45 },
+	{ "id": "spore_burst", "kind": "burst", "color": "#a860c8", "color2": "#f0d8a0", "particles": 22, "radius": 17, "duration": 0.8 },
+	{ "id": "feather_burst", "kind": "burst", "color": "#30303c", "color2": "#c8d8e8", "particles": 8, "radius": 9, "duration": 0.35 },
+	{ "id": "blood_spark", "kind": "burst", "color": "#a01030", "color2": "#ff7080", "particles": 8, "radius": 8, "duration": 0.35 },
+	{ "id": "dust_ring", "kind": "burst", "color": "#8a6a48", "color2": "#e0c8a0", "particles": 20, "radius": 17, "duration": 0.5 }
 ]
