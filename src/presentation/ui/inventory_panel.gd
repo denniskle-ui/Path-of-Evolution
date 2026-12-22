@@ -175,9 +175,6 @@ func _show_details(index: int) -> void:
 	var teaches: Array = item.get("teaches", [])
 	if not teaches.is_empty():
 		_add_line(Loc.t("ui.team.teaches", {"skills": ", ".join(teaches.map(func(id): return Loc.name_of("skills", id)))}))
-	var races: Array = InventoryModel.category_value(s.item, "races", [])
-	if not races.is_empty():
-		_add_line(Loc.t("ui.inv.races", {"races": ", ".join(races.map(func(id): return Loc.name_of("races", id)))}), Color("#ffb38a"))
 	if String(s.equipped_by) != "":
 		_add_line(Loc.t("ui.inv.equipped_by", {"name": s.equipped_by}), Color("#ffd75e"))
 	if path.has("equipment") and not item.has("weapon_type") and not path.has("body") and not path.has("offhand") and not path.has("head") and not path.has("hands") and not path.has("feet") \

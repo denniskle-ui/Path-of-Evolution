@@ -208,29 +208,10 @@ def flask(glass, liquid, cork, round_body=True):
     return img, (4, 6)
 
 
-def lantern(metal, light, crown=False):
-    """Hangs from the hand: grip = top of the handle."""
-    img = Image.new("RGBA", (9, 14), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    d.arc([2, 0, 6, 6], 180, 360, fill=metal[1])
-    d.polygon([(4, 3), (1, 5), (7, 5)], fill=metal[2], outline=metal[0])
-    d.rectangle([1, 6, 7, 11], fill=light[0], outline=metal[0])
-    d.rectangle([3, 7, 5, 11], fill=light[1])
-    d.line([(4, 8), (4, 10)], fill=light[2])
-    d.rectangle([0, 12, 8, 13], fill=metal[1], outline=metal[0])
-    if crown:
-        for x in (0, 8):
-            d.line([(x, 4), (x, 6)], fill=metal[2])
-    return img, (4, 0)
-
-
 GREEN = ("#1f6a3a", "#4fc06a", "#b0ffc0")
 ACID = ("#1f6a68", "#4ad0b0", "#c0fff0")
 VIOLET = ("#4a2470", "#a060d8", "#e8c0ff")
 RED = ("#6a1820", "#d04848", "#ffb0a0")
-CANDLE = ("#6a3c18", "#e09038", "#ffe8a0")
-SPIRIT = ("#1c4a5c", "#58c8d8", "#e0ffff")
-BONE = ("#6a6070", "#c8c0b8", "#fffcf0")
 HOLY = ("#b07820", "#ffe27a", "#ffffff")
 
 ITEMS = {
@@ -262,9 +243,6 @@ ITEMS = {
     "glass_vial": lambda: flask(GLASS, GREEN, WOOD, False),
     "acid_bottle": lambda: flask(GLASS, ACID, WOOD),
     "brass_flask": lambda: flask(GOLD, VIOLET, WOOD),
-    "rusty_lantern": lambda: lantern(RUST, CANDLE),
-    "steel_lantern": lambda: lantern(IRON, SPIRIT),
-    "spirit_lantern": lambda: lantern(BONE, SPIRIT, True),
 }
 
 

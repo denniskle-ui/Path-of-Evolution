@@ -131,9 +131,6 @@ func _build_character(c: CharacterData) -> void:
 	for cls in DataRegistry.get_all("classes"):
 		class_opt.add_item(Loc.name_of("classes", cls.id))
 		class_opt.set_item_metadata(class_opt.item_count - 1, cls.id)
-		if not RaceRules.can_take_class(c, cls.id):
-			class_opt.set_item_text(class_opt.item_count - 1, Loc.t("ui.team.class_closed", {"class": Loc.name_of("classes", cls.id), "race": Loc.name_of("races", c.race_id)}))
-			class_opt.set_item_disabled(class_opt.item_count - 1, true)
 		if cls.id == c.active_class_id:
 			class_opt.select(class_opt.item_count - 1)
 	class_opt.item_selected.connect(func(i): GameState.switch_class(c, class_opt.get_item_metadata(i)))
@@ -157,8 +154,7 @@ func _build_character(c: CharacterData) -> void:
 			["hands", "hands_types", "ui.team.hands", c.gear.get("hands", "")], ["feet", "feet_types", "ui.team.feet", c.gear.get("feet", "")],
 			["ear1", "", "ui.team.ear1", c.gear.get("ear1", "")], ["ear2", "", "ui.team.ear2", c.gear.get("ear2", "")],
 			["neck", "", "ui.team.neck", c.gear.get("neck", "")], ["belt", "", "ui.team.belt", c.gear.get("belt", "")]]:
-		var types: Array = RaceRules.offhand_types(c) if slot[0] == "offhand" else DataRegistry.get_entry("classes", c.active_class_id).get(slot[1], [])
-		if slot[1] != "" and types.is_empty():
+		if slot[1] != "" and DataRegistry.get_entry("classes", c.active_class_id).get(slot[1], []).is_empty():
 			continue
 		row = _row()
 		_small(row, Loc.t(slot[2]))

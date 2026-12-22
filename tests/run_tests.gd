@@ -638,25 +638,13 @@ func _check_game_state() -> void:
 	gs.new_game(7)
 
 
-## Lanternlings hold only lanterns in the off-hand, nobody else can, and two-handed weapons are out.
+## A race sets the figure (its own per class, else its general one) and is saved; it has no rules yet.
 func _check_races(gs: Node) -> void:
-	for id in ["rusty_lantern", "steel_lantern", "sample_claymore"]:
-		gs.add_item(id, 1, false)
 	var c: CharacterData = gs.roster[0]
-	_check(c.race_id == "human" and not gs.equippable_items(c, "offhand").has("rusty_lantern"), "humans can't carry a lantern")
-	c.id = "test_lanternling"
+	_check(c.race_id == "human", "characters are human by default")
+	c.id = "test_race"
 	c.race_id = "lanternling"
-	c.offhand_id = ""
-	_check(gs.equippable_items(c, "offhand") == ["rusty_lantern", "steel_lantern"], "a lanternling takes lanterns only, no shield")
-	_check(not gs.equippable_items(c).has("sample_claymore"), "a lanternling can't hold a two-handed sword")
-	gs.equip(c, "rusty_lantern", "offhand")
-	var open: Array = DB.registry.get_all("classes").filter(func(cls): return RaceRules.can_take_class(c, cls.id)).map(func(cls): return cls.id)
-	_check(open == ["warrior", "mage", "thief", "herbalist", "fencer", "axeman", "trapper"], "classes open to lanternlings: %s" % [open])
-	gs.switch_class(c, "spearman")
-	_check(c.active_class_id == "warrior", "a lanternling can't become a spearman")
-	gs.switch_class(c, "thief")
-	_check(c.active_class_id == "thief" and c.offhand_id == "rusty_lantern", "the lantern stays when the class changes")
-	_check(CombatantFactory.from_character(c).msprite.has("offhand"), "the lantern is drawn in the left hand")
+	_check(Appearance.alt_sprite(c) == "ai_lanternling_spirit_seer_m", "a lanternling keeps its race's figure in every class")
 	_check(CharacterData.from_dict(c.to_dict()).race_id == "lanternling", "the race is saved")
 
 

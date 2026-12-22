@@ -30,7 +30,7 @@ func new_game(seed_value: int = -1) -> void:
 		var c := CharacterData.new()
 		c.id = d.id
 		c.display_name = d.get("name", d.id)
-		c.race_id = d.get("race", RaceRules.DEFAULT_RACE)
+		c.race_id = d.get("race", CharacterData.DEFAULT_RACE)
 		c.body = d.get("body", "male")
 		c.hair = d.get("hair", []).duplicate()
 		c.active_class_id = d.get("class", "")
@@ -141,12 +141,10 @@ func _offhand_fits(weapon_id: String, offhand_id: String) -> bool:
 func equippable_items(c: CharacterData, slot: String = "weapon") -> Array:
 	var keys: Array = SLOT_KEYS[slot]
 	var types: Array = keys[2] if keys[0] == "" else DataRegistry.get_entry("classes", c.active_class_id).get(keys[0], [])
-	if slot == "offhand":
-		types = RaceRules.offhand_types(c)
 	var result := []
 	for item_id in inventory:
 		var item := DataRegistry.get_entry("items", item_id)
-		if types.has(item.get(keys[1], "")) and int(inventory[item_id]) - equipped_count(item_id, c) > 0 and RaceRules.can_use_item(c, item_id):
+		if types.has(item.get(keys[1], "")) and int(inventory[item_id]) - equipped_count(item_id, c) > 0:
 			if slot != "offhand" or _offhand_fits(c.weapon_id, item_id):
 				result.append(item_id)
 	return result
@@ -172,12 +170,11 @@ func equip(c: CharacterData, item_id: String, slot: String = "weapon") -> void:
 
 
 func switch_class(c: CharacterData, class_id: String) -> void:
-	if not DataRegistry.has_entry("classes", class_id) or not RaceRules.can_take_class(c, class_id):
+	if not DataRegistry.has_entry("classes", class_id):
 		return
 	c.active_class_id = class_id
 	var cls := DataRegistry.get_entry("classes", class_id)
-	if not cls.get("weapon_types", []).has(DataRegistry.get_entry("items", c.weapon_id).get("weapon_type", "")) \
-			or not RaceRules.can_use_item(c, c.weapon_id):
+	if not cls.get("weapon_types", []).has(DataRegistry.get_entry("items", c.weapon_id).get("weapon_type", "")):
 		c.weapon_id = ""
 		var options := equippable_items(c)
 		if not options.is_empty():
@@ -187,7 +184,7 @@ func switch_class(c: CharacterData, class_id: String) -> void:
 		var options := equippable_items(c, "armor")
 		if not options.is_empty():
 			c.armor_id = options[0]
-	if not RaceRules.offhand_types(c).has(DataRegistry.get_entry("items", c.offhand_id).get("item_type", "")) \
+	if not cls.get("offhand_types", []).has(DataRegistry.get_entry("items", c.offhand_id).get("item_type", "")) \
 			or not _offhand_fits(c.weapon_id, c.offhand_id):
 		c.offhand_id = ""
 		if cls.get("auto_offhand", false):  # the class needs its off-hand item (shield bearer)

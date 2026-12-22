@@ -56,7 +56,7 @@ static func resolved_sheet(layer_id: String) -> Dictionary:
 static func alt_sprite(c: CharacterData) -> String:
 	var id: String = DB.get_entry("characters", c.id).get("alt_sprites", {}).get(c.active_class_id, "")
 	if id == "":
-		var race := RaceRules.race(c)
+		var race := DB.get_entry("races", c.race_id)
 		id = race.get("figures", {}).get(c.active_class_id, race.get("figure", ""))
 	if id == "":
 		id = DB.get_entry("classes", c.active_class_id).get("figure", "")

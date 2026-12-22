@@ -3,10 +3,12 @@ extends Resource
 ## Character module: one playable character. Holds state only; rules live in
 ## StatCalculator / LearningSystem. Saved as plain JSON via to_dict()/from_dict().
 
+const DEFAULT_RACE := "human"
+
 var id: String = ""
 var display_name: String = ""
-## data/races id; decides off-hand items, two-handed weapons and the figure (RaceRules).
-var race_id: String = RaceRules.DEFAULT_RACE
+## data/races id; decides the figure (Appearance.alt_sprite).
+var race_id: String = DEFAULT_RACE
 ## Look: body type ("male"/"female") and hair sprite layer ids. Outfit comes from the class, weapon from the item.
 var body: String = "male"
 var hair: Array = []
@@ -95,7 +97,7 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	var template := DB.get_entry("characters", c.id)
 	# Characters from data/characters take name and look from there, so renames reach old saves.
 	c.display_name = template.get("name", d.get("name", c.id))
-	c.race_id = template.get("race", d.get("race", RaceRules.DEFAULT_RACE))
+	c.race_id = template.get("race", d.get("race", DEFAULT_RACE))
 	c.body = template.get("body", d.get("body", "male"))
 	c.hair = template.get("hair", d.get("hair", [])).duplicate()
 	c.xp = int(d.get("xp", 0))
