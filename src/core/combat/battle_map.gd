@@ -593,7 +593,7 @@ func _make_water(cfg: Dictionary, rng: RandomNumberGenerator) -> void:
 			var size: Array = cfg.get("size", [4, 8])
 			var before := water.duplicate()
 			for c in _blob(start, rng.randi_range(int(size[0]), int(size[1])), rng):
-				if not path.has(c):
+				if not path.has(c) and not start_zone(c):
 					water[c] = true
 			if not _free_tiles_connected():
 				water = before
