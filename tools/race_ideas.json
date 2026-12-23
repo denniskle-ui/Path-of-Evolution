@@ -258,8 +258,20 @@
    "status": "new",
    "start": "tracker",
    "body": "tall",
-   "design": "he is one of the LYNXEARS, proud border watchers of the high forests.\nRace features: human face with bronze skin, sharp light-yellow eyes with a dark lower lid line and a serious mouth. Two HIGH POINTED EARS on top of the head, sand-colored with long black tufts at the tips. A long, thick silver-white mane runs from the forehead over the back down to the hips, with a few dark spots. Short silver sideburns, athletic slim body, strong long legs. No muzzle, no rabbit ears, no tail, no claws.",
-   "about": "Stolze Grenzwächter der Hochwälder. Hohe Ohren mit schwarzen Pinseln und eine lange silberweiße Mähne."
+   "design": "he is one of the LYNXEARS, proud border watchers of the high forests.\nRace features: proud, calm, adult face with bronze skin, sharp light-yellow eyes with narrow upright pupils, dark lower lid lines and a small, flat, dark nose tip, but NO muzzle. Two HIGH POINTED EARS on top of the head, sand-colored with long black tufts at the tips; NO human ears at the sides. A pointed silver-white CHEEK RUFF like that of a lynx grows from both cheeks below the jaw, each side ending in one dark tip. A long, thick silver-white mane runs from the forehead over the back down to the hips, with a few clear dark spots. Forearms and backs of the hands are covered with short sand-colored fur with dark spots, the hands are strong with dark fingertips. A SHORT, thick, sand-colored bobtail with a black tip, seen only from behind. Athletic slim body, strong long legs. Clothing: light border watcher gear in the colors of the class, leather and only few metal parts, a short silver fur trim at the shoulders. No rabbit ears, no long cat tail, no bare claws, no full fur on the face.",
+   "about": "Stolze Grenzwächter der Hochwälder. Hohe Ohren mit schwarzen Pinseln, silberner Backenbart, gefleckte Fellarme und ein Stummelschwanz.",
+   "fix": {
+    "class": "warrior",
+    "keep": "the high sand-colored ears with long black tufts, the long silver-white mane, the bronze skin, the light-yellow eyes, the serious proud expression, the tall slim athletic body, the pose, both views, the pixel size, the pixel style and the plain background",
+    "list": [
+     "CHEEK RUFF: a pointed silver-white ruff like that of a lynx grows from both cheeks and frames the jaw, each side ends in one dark tip. It is fur, not a human beard: chin and mouth stay free.",
+     "FACE: narrow upright pupils, dark lower lid lines and a small, flat, dark nose tip. NO muzzle, no whiskers, the face stays handsome and readable.",
+     "MANE: a few clear dark spots in the lower half of the silver mane, drawn as groups of 2 to 4 pixels. Remove the single stray dots. No human ear at the side of the head.",
+     "ARMS: the bare forearms and the backs of the hands get short sand-colored fur with dark spots, the fingertips are dark. No long claws.",
+     "TAIL: a SHORT, thick, sand-colored bobtail with a black tip, visible only in the back view, just above the red cloth. It never reaches the knees.",
+     "ARMOR: lighter than now, he is a fast border watcher. ONE steel plate on his RIGHT shoulder, a steel chest plate over brown leather, a short silver fur trim at the neck instead of the red scarf, red cloth at the hips, leather leg guards with steel knees."
+    ]
+   }
   },
   {
    "id": "heronfolk",
@@ -313,20 +325,20 @@
    "id": "nutling",
    "code": "NU",
    "name": "Nusslinge",
-   "info": "Walnussmaske, Blätterumhang, großer Rucksack",
-   "kind": "Kleine Händler mit Masken",
+   "info": "Walnusshelm, Blätterumhang, großer Rucksack",
+   "kind": "Kleine Händler",
    "status": "new",
    "start": "trapper",
    "body": "small",
-   "design": "he is one of the NUTLINGS, tiny traders who haggle about everything.\nRace features: the whole face is covered by half a WALNUT SHELL as mask, light brown with clear furrows and two round dark eye holes with shining yellow eyes. Under it a small moss-green body. A cape of three big overlapping autumn leaves in orange and yellow. On the back a woven BACKPACK bigger than himself, with a rolled blanket and small jars tied to it. Fingers in constant trading gesture, but both hands stay free. No squirrel, no human face, no skull.",
-   "about": "Winzige Händler, die um alles feilschen. Walnussschale als Maske, Blätterumhang und ein Rucksack, größer als sie selbst."
+   "design": "he is one of the NUTLINGS, tiny traders who haggle about everything.\nRace features: a big half WALNUT SHELL sits on the head like a helmet, light brown with clear furrows, its rim ends above the brows so that the WHOLE FACE is visible: moss-green skin, big shining yellow eyes, a broad flat nose, a sly wide grin and long pointed ears hanging sideways out of the shell. Small moss-green body with a round belly and big hands. A cape of three big overlapping autumn leaves in orange and yellow. On the back a woven BACKPACK bigger than himself, with a rolled blanket and small jars tied to it. Fingers in constant trading gesture, but both hands stay free. No mask, no covered face, no squirrel, no human face.",
+   "about": "Winzige Händler, die um alles feilschen. Walnussschale als Helm, darunter ein verschmitztes grünes Gesicht, Blätterumhang und ein Rucksack, größer als sie selbst."
   },
   {
    "id": "moodmask",
    "code": "LM",
    "name": "Launenmasken",
    "info": "Große bemalte Rindenmaske, Ersatzmasken am Gürtel",
-   "kind": "Kleine Händler mit Masken",
+   "kind": "Kleine Händler",
    "status": "new",
    "start": "thief",
    "body": "small",
@@ -337,13 +349,13 @@
    "id": "shelltrader",
    "code": "MU",
    "name": "Muschelhändler",
-   "info": "Muschelmaske, Mantel aus Meerglas",
-   "kind": "Kleine Händler mit Masken",
+   "info": "Muschelfächer am Kopf, Mantel aus Meerglas",
+   "kind": "Kleine Händler",
    "status": "new",
    "start": "herbalist",
    "body": "small",
-   "design": "he is one of the SHELLTRADERS, little beach collectors who trade sea glass for stories.\nRace features: the face is covered by a big ribbed SCALLOP SHELL in cream and sand tones, standing upright like a fan, with two round dark holes and calm light-blue eyes in them. Sand-colored smooth small body. A stiff short coat covered with rounded pieces of SEA GLASS in green, blue and amber, drawn as clear 2x2 pixel tiles. A small net bag at his LEFT hip. No crab, no claws, no mermaid, no pink shell.",
-   "about": "Kleine Strandsammler, die Meerglas gegen Geschichten tauschen. Eine Muschel verdeckt das Gesicht, der Mantel schimmert bunt."
+   "design": "he is one of the SHELLTRADERS, little beach collectors who trade sea glass for stories.\nRace features: a big ribbed SCALLOP SHELL in cream and sand tones grows from the back of the head and stands upright behind it like a fan. In front of it the WHOLE FACE is visible: smooth sand-colored skin with small darker freckles, large calm light-blue eyes far apart, no nose bridge, a small curious smile, two short soft feelers instead of brows. Sand-colored smooth small body with wide webbed feet. A stiff short coat covered with rounded pieces of SEA GLASS in green, blue and amber, drawn as clear 2x2 pixel tiles. A small net bag at his LEFT hip. No mask, no covered face, no crab, no claws, no mermaid, no pink shell.",
+   "about": "Kleine Strandsammler, die Meerglas gegen Geschichten tauschen. Hinter dem neugierigen Gesicht steht eine Muschel wie ein Fächer, der Mantel schimmert bunt."
   },
   {
    "id": "dreamtrunk",

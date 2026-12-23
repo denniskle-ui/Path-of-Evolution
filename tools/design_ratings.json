@@ -20,5 +20,8 @@
  "sprayrunner_warrior_m": {"rating": "good", "said": "Designtechnisch super, noch mehr nicht menschliche Merkmale"},
  "hearthfolk_warrior_m": {"rating": "top", "said": "Super, Favorit für größere Rassen. Mit den Erzbärten zu einem Design verbinden"},
  "cauldronbelly_warrior_m": {"rating": "out", "said": "Nicht gut, sehen aus wie Oger"},
- "budknight_warrior_m": {"rating": "rework", "said": "Idee nicht schlecht, aber ausbaufähig. Nur mit Blume zu niedlich"}
+ "budknight_warrior_m": {"rating": "rework", "said": "Idee nicht schlecht, aber ausbaufähig. Nur mit Blume zu niedlich"},
+ "collarmage_warrior_m": {"rating": "reserve", "said": "Wieder Alien. Schal und Kragen sind gut, aber an einer anderen Figur besser aufgehoben"},
+ "moodmask_warrior_m": {"rating": "out", "said": "Mit der Maske mehr Monster. Der Charakter geht durch das Verdecken verloren"},
+ "lynxear_warrior_m": {"rating": "top", "said": "Großer Favorit für eine neue Rasse. Vielleicht noch optimieren"}
 }

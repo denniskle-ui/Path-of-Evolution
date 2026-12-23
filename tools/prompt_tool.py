@@ -228,11 +228,16 @@ def add_idea_fixes(lib: dict) -> None:
         step = correction_step(figure, fix["list"], image, fix["keep"])
         for other in fix.get("also", []):
             o = next(x for x in lib["races"] if x["id"] == other["race"])
-            step["refs"].append({"name": o["name"] + " (zweiter Entwurf)", "en": "the second design to merge", "file": o["pics"][0]["file"]})
-            step["text"] = insert_before(step["text"], SAME_PERSON, other["text"] + "\n")
+            borrow_from(step, o["name"] + " (zweiter Entwurf)", o["pics"][0]["file"], other["text"])
         slot_traits(step, "design")
         step["code"] = figure["code"] + "." + step.pop("number")
         r["fix"] = {"class": fix["class"], "step": step}
+
+
+def borrow_from(step: dict, name: str, image: str, text: str) -> None:
+    """Attaches a second design as third image; the text says which parts of it are taken over."""
+    step["refs"].append({"name": name, "en": "the second design to merge", "file": image})
+    step["text"] = insert_before(step["text"], SAME_PERSON, text + "\n")
 
 
 def exists(path: str) -> bool:
@@ -312,6 +317,8 @@ def race_figure(race: dict, template: dict, human: dict, start_name: str) -> dic
         for ref in [r for s in c["steps"] for r in s["refs"] if r.get("from") == c["id"] + "/0" and "file" not in r]:
             ref["name"] = "überarbeiteter Entwurf (Schritt Überarbeitung)" if delivered.get("rework") else "korrigierter Entwurf (Schritt Korrektur)"
         c["steps"].append(correction_step(c, delivered["fix"], design_image, delivered.get("rework", "")))
+        for other in delivered.get("also", []):
+            borrow_from(c["steps"][-1], other["name"], other["image"], other["text"])
     return c
 
 
