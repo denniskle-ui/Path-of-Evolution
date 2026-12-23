@@ -160,8 +160,13 @@ def expand_races(lib: dict) -> None:
         for t in templates:
             c = race_figure(race, t, humans[t["id"]], names.get(race.get("reference"), ""))
             lib["characters"].append(c)
+            figures = [c]
             if race.get("stage") != "design":
-                lib["characters"].append(female_figure(c, race.get("female", FEMALE_LOOK)))
+                figures.append(female_figure(c, race.get("female", FEMALE_LOOK)))
+                lib["characters"].append(figures[1])
+            if race.get("back_item"):  # the class prompts forbid everything on the back, meant for weapons
+                for s in [s for f in figures for s in f["steps"]]:
+                    s["text"] = s["text"].replace("nothing in the hands or on the back", "nothing in the hands").replace("Nothing on his back.", "Nothing on his back except the backpack.")
     lib["races"] = [{"id": "", "name": "Mensch"}] + [{"id": r["id"], "name": r["name"], "idea": r.get("stage") == "design"} for r in races.get("list", [])]
     lib["builds"] = races.get("builds", [])
 
@@ -271,6 +276,8 @@ def female_figure(male: dict, look: str) -> dict:
     style = re.sub(r"NO [^.]*nothing in the hands[^.]*\. ", "", style)
     race_line = next(l for l in rules.split("\n") if l.startswith("He is ")).replace("He is", "She is", 1)
     race_line = race_line.replace("as in the reference", "as in the attached images")
+    for he, she in (("he", "she"), ("He", "She"), ("his", "her"), ("His", "Her"), ("him", "her")):
+        race_line = re.sub(r"\b%s\b" % he, she, race_line)
     extra = [male["frames"].replace("his ", "her ").replace("when he ", "when she ").replace("on her RIGHT", "on her RIGHT")] if male.get("frames") else []
     same = "Her race features, body size and proportions, outfit design and colors are the same as his. "
 
