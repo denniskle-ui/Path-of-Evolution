@@ -176,7 +176,7 @@ def expand_races(lib: dict) -> None:
             if race.get("back_item"):  # the class prompts forbid everything on the back, meant for weapons
                 for s in [s for f in figures for s in f["steps"]]:
                     s["text"] = s["text"].replace("nothing in the hands or on the back", "nothing in the hands").replace("Nothing on his back.", "Nothing on his back except the backpack.")
-    lib["races"] = [{"id": "", "name": "Mensch", "status": "made"}] + [race_entry(r, names) for r in races.get("list", [])] + idea_entries(templates)
+    lib["races"] = [{"id": "", "name": "Mensch", "status": "made", "about": "Das vertraute Volk der Stadt. Die Klasse allein bestimmt Aussehen und Kleidung."}] + [race_entry(r, names) for r in races.get("list", [])] + idea_entries(templates)
 
 
 # Stands for every proposed race; the page fills in the braces (figureOf in prompt_tool_template.html).
@@ -185,7 +185,7 @@ IDEA = {"id": "idea", "code": "{code}", "name": "{race}", "stage": "design", "de
 
 def race_entry(race: dict, names: dict) -> dict:
     """Name, filter status and picture of a race; the picture is the first delivered design."""
-    r = {"id": race["id"], "name": race["name"], "idea": race.get("stage") == "design"}
+    r = {"id": race["id"], "name": race["name"], "about": race["about"], "idea": race.get("stage") == "design"}
     for entry in [race.get("reference")] + [e for e in names if e != race.get("reference")]:
         for sheet in ("reference", "design"):
             path = RACE_SOURCE % (race["id"], entry, sheet)
@@ -199,7 +199,7 @@ def idea_entries(templates: list) -> list:
     starts = {t["class"]: t["name"] for t in templates}
     out = []
     for i in ideas["list"]:
-        out.append({"id": i["id"], "name": i["name"], "idea": True, "status": i["status"], "kind": i["kind"], "info": i["info"], "start": i["start"],
+        out.append({"id": i["id"], "name": i["name"], "idea": True, "status": i["status"], "kind": i["kind"], "info": i["info"], "about": i["about"], "start": i["start"],
                     "fill": {"code": i["code"], "race": i["name"], "info": i["info"], "design": i["design"] + " " + ideas["rules"], "start": starts[i["start"]], **ideas["bodies"][i["body"]]}})
     return out
 

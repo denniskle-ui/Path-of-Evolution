@@ -176,6 +176,7 @@ test("proposed races: complete texts, one shared figure per class, own codes", a
   const { lib, classes } = await (await post({ action: "config", password: PW })).json();
   const ideas = lib.races.filter(r => r.fill);
   assert.ok(ideas.length > 0);
+  assert.ok(lib.races.every(r => r.about && r.about.length < 170));
   assert.ok(lib.races.every(r => ["made", "open", "new", "own"].includes(r.status)));
   for (const c of classes) {
     const f = lib.idea_figures.filter(f => f.class === c.id);
