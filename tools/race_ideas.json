@@ -1,5 +1,5 @@
 {
- "_info": "Race proposals for the prompt page: one text per race, combined with the class prompts on the page itself (idea_* figures, prompt_tool.py), so the page stays small. 'status': 'new' = latest round of proposals, 'open' = earlier ones; when a new round comes, set the old ones to 'open'. 'info' = short German line on the page, 'about' = one or two German sentences above the properties, 'start' = class that suits the first design, 'body' = key in 'bodies'. Den picks a race: move it to races.list in prompt_library.json with the same id and code, add 'frames', delete it here.",
+ "_info": "Race proposals for the prompt page: one text per race, combined with the class prompts on the page itself (idea_* figures, prompt_tool.py), so the page stays small. 'status': 'new' = latest round of proposals, 'open' = earlier ones; when a new round comes, set the old ones to 'open'. 'info' = short German line on the page, 'about' = one or two German sentences above the properties, 'start' = class that suits the first design, 'body' = key in 'bodies'. Den picks a race: move it to races.list in prompt_library.json with the same id and code, add 'frames', delete it here. 'fix' = the delivered design is nearly right: step .1C changes only 'list' and keeps 'keep' (like 'rework' in prompt_library.json).",
  "bodies": {
   "human": {
    "heads": "About 3 heads tall",
@@ -37,20 +37,20 @@
    "status": "new",
    "start": "mage",
    "body": "slim",
-   "design": "he is one of the BELLWISE, scholars who have never shown anyone what lives under their bell.\nRace features: instead of a head he has a tall, slightly dented COPPER BELL that covers him down to the shoulders, warm copper with a green patina rim and one engraved band. In the front of the bell sits one horizontal dark slit with TWO small round amber lights as eyes. A small bronze loop on top. No face, no neck, no hair. Very long wide sleeves out of which two dark-blue gloved hands look, a long robe-like hem and tiny round shoes. Calm, a little stiff, dignified. No robot, no knight's helmet, no diving helmet.",
+   "design": "he is one of the BELLWISE, scholars who have never shown anyone what lives under their bell.\nRace features: instead of a head he has a very tall, CROOKED COPPER BELL that covers him down to the shoulders, leans clearly to one side, is dented and pulled out into a long bent tip, nothing about it is symmetrical, warm copper with a green patina rim and one engraved band. In the front of the bell sits one horizontal dark slit with TWO small round amber lights as eyes. A small bronze loop on top. No face, no neck, no hair. Very long wide sleeves out of which two dark-blue gloved hands look, a long robe-like hem and tiny round shoes. Calm, a little stiff, dignified. No robot, no knight's helmet, no diving helmet.",
    "about": "Rätselhafte Gelehrte unter einer hohen Kupferglocke. Aus dem Schlitz schauen nur zwei Lichter, was darunter lebt, weiß niemand."
   },
   {
    "id": "beakhelm",
    "code": "FM",
    "name": "Federhelme",
-   "info": "Hoher Schnabelhelm aus Holz, Federkragen",
+   "info": "Krumm gewachsener Wurzelhelm, Mantel aus Federn",
    "kind": "Verhüllte Gelehrte",
    "status": "new",
    "start": "tracker",
    "body": "slim",
-   "design": "he is one of the FEATHERHELMS, wandering archivists whose real face nobody knows.\nRace features: the whole head is hidden in a tall, carved WOODEN HELMET with a long, downward curved beak, painted with two simple teal bands; two round openings with calm pale-yellow eyes. A thick collar of layered slate-grey and cream feathers lies around neck and shoulders, two long feathers stand up at the back of the helmet. Slender dark-grey hands with four fingers. No plague doctor, no real bird, no leather mask, no wings.",
-   "about": "Wandernde Archivare mit geschnitztem Schnabelhelm und dichtem Federkragen. Ihr Gesicht hat noch keiner gesehen."
+   "design": "he is one of the FEATHERHELMS, wandering archivists whose real face nobody knows; their helmets are not carved, they GROW crooked like old roots.\nRace features: the whole head is hidden in a huge, strangely CROOKED HELMET grown from one twisted piece of dark wood, as high as his torso. It leans far backwards, narrows upwards and its tip curls over sideways like a bent horn; nothing about it is straight or symmetrical. The long beak is bent downwards and slightly to one side like a knotted root. TWO small round eye holes sit at DIFFERENT heights, one bigger than the other, with calm pale-yellow light behind them. Growth rings and two crooked teal bands follow the twist, a few slate-grey feathers sprout from cracks in the wood like leaves. Under it NO armor and no visible body: a bell-shaped coat of many layered slate-grey and cream FEATHERS from the neck to the ankles, very long hanging sleeves, only slender dark-grey four-fingered hands and tiny feet look out. The class shows in a few pieces worn over the feathers. No plague doctor, no knight's helmet, no round head, no real bird, no wings.",
+   "about": "Wandernde Archivare mit riesigen, krumm gewachsenen Helmen aus Wurzelholz. Darunter sieht man nur einen langen Federmantel, das Gesicht kennt niemand."
   },
   {
    "id": "collarmage",
@@ -68,13 +68,25 @@
    "id": "sprayrunner",
    "code": "GI",
    "name": "Gischtläufer",
-   "info": "Meergrünes Wellenhaar, Flossen am Unterarm",
+   "info": "Wellenhaar, Flossen statt Ohren, türkise Hände und Füße",
    "kind": "Flink und frei",
    "status": "new",
    "start": "thief",
    "body": "human",
-   "design": "he is one of the SPRAYRUNNERS, carefree beach people who live from boat to boat.\nRace features: human face with sun-tanned brown skin, bright turquoise eyes and a bold grin. Thick SEA-GREEN HAIR that sweeps back in three big curled waves like a breaking surf, with nearly white tips. Small translucent-looking teal fins on both forearms and one behind each ear. A light stripe pattern over the nose, a cord with a shell around the neck, bare feet with ankle bands. No fish tail, no scales, no fish face.",
-   "about": "Unbeschwerte Küstenleute mit gebräunter Haut. Das meergrüne Haar rollt wie eine Welle, an den Unterarmen sitzen kleine Flossen."
+   "design": "he is one of the SPRAYRUNNERS, carefree people of surf and tide, half at home on land and half in the sea.\nRace features: warm brown skin on face, chest and upper arms that turns into TEAL, smooth, shiny skin on the forearms, hands, lower legs and feet, with a row of light spots along the border. Thick SEA-GREEN HAIR that sweeps back in three big curled waves like breaking surf, with nearly white tips, and grows down the neck as a crest. NO human ears: two big, fan-shaped teal FINS with light rays stand out at the sides of the head. Large turquoise eyes, bold grin with two small pointed teeth, light stripes over nose and cheeks, two dark gill lines on each side of the neck. A big fin on each forearm and calf, webbed fingers and toes, long bare feet. Light, loose clothing or armor from shells, driftwood, rope and pieces of net. No fish tail, no scales, no fish face, no elf.",
+   "about": "Unbeschwertes Volk zwischen Brandung und Land. Das Haar rollt wie eine Welle, dazu Flossen statt Ohren, Schwimmhäute und türkis auslaufende Haut.",
+   "fix": {
+    "class": "warrior",
+    "keep": "the wave-shaped sea-green hair with its nearly white curled tips, the warm brown skin of the face, the bold grin, the turquoise eyes, the light marks on the nose, the shell necklace, the bare feet, the red cloth with gold border, the pose, both views, the pixel size, the pixel style and the plain background",
+    "list": [
+     "EARS: the pointed elf ears disappear. In their place two big, fan-shaped teal FINS with light rays stand out at the sides of the head, clearly visible in both views.",
+     "SKIN: from the elbows down to the hands and from the knees down to the feet the brown skin turns into smooth, shiny TEAL skin, with a row of small light spots along the border.",
+     "HANDS AND FEET: webbed fingers and long, broad feet with webbed toes.",
+     "FINS: the fins on the forearms become twice as big with clear light rays, a second pair grows at the back of the calves. In both views they sit at the same place.",
+     "NECK AND FACE: two dark gill lines on each side of the neck, two small pointed teeth in the grin, slightly larger eyes. The hair continues down the neck as a narrow crest.",
+     "ARMOR: no copied knight's armor. The breastplate and ONE shoulder plate (on his RIGHT shoulder) look like big ribbed shells in cream and grey-blue, held by rope; the leg armor is replaced by short wrapped cloth, so that the teal lower legs stay visible."
+    ]
+   }
   },
   {
    "id": "ringtail",

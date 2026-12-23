@@ -14,5 +14,8 @@
  "featherfolk_spearman_m": {"rating": "reserve"},
  "grainfolk_warrior_m": {"rating": "reserve", "said": "Unauffällig, wenig eigenständig gegenüber dem Menschen"},
  "badgerbeard_warrior_m": {"rating": "rework", "said": "Gute Statur für zwergenähnlich, sonst mittel interessant, weil sehr menschennah"},
- "acornling_warrior_m": {"rating": "rework", "said": "Gutes Konzept, aber nur mit Eichel als Kopf zu wenig einzigartig gegenüber dem Menschen"}
+ "acornling_warrior_m": {"rating": "rework", "said": "Gutes Konzept, aber nur mit Eichel als Kopf zu wenig einzigartig gegenüber dem Menschen"},
+ "orebeard_warrior_m": {"rating": "good", "said": "Besser als die Dachsbärte, gute Alternative"},
+ "beakhelm_warrior_m": {"rating": "rework", "said": "Nett, aber noch nicht gut. Der Helm darf krummer und fremdartiger sein"},
+ "sprayrunner_warrior_m": {"rating": "good", "said": "Designtechnisch super, noch mehr nicht menschliche Merkmale"}
 }

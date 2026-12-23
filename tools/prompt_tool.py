@@ -105,6 +105,7 @@ def build_config() -> dict:
     add_codes(lib)
     lib["idea_figures"] = [c for c in lib["characters"] if c.get("race") == IDEA["id"]]
     lib["characters"] = [c for c in lib["characters"] if c.get("race") != IDEA["id"]]
+    add_idea_fixes(lib)
     return {
         "lib": lib,
         "cats": [{"id": c["id"], "parent": c.get("parent", ""), "name": de.get("item_categories." + c["id"], c["id"])} for c in cats] + planned_cats,
@@ -215,6 +216,19 @@ def idea_entries(templates: list, names: dict) -> list:
         out.append({"id": i["id"], "name": i["name"], "about": i["about"], "info": i["info"], "kind": i["kind"], "start": i["start"], **race_status(i["id"], names, i["start"] + "_m", i["status"]),
                     "fill": {"code": i["code"], "race": i["name"], "info": i["info"], "design": i["design"] + " " + ideas["rules"], "start": starts[i["start"]], **ideas["bodies"][i["body"]]}})
     return out
+
+
+def add_idea_fixes(lib: dict) -> None:
+    """Step .1C of a proposed race whose first design is nearly right ("fix" in tools/race_ideas.json)."""
+    fixes = {i["id"]: i["fix"] for i in load("tools/race_ideas.json")["list"] if "fix" in i}
+    for r in [r for r in lib["races"] if r["id"] in fixes]:
+        fix = fixes[r["id"]]
+        figure = next(c for c in lib["idea_figures"] if c["class"] == fix["class"])
+        image = next(p["file"] for p in r["pics"] if p["class"] == fix["class"])
+        step = correction_step(figure, fix["list"], image, fix["keep"])
+        slot_traits(step, "design")
+        step["code"] = figure["code"] + "." + step.pop("number")
+        r["fix"] = {"class": fix["class"], "step": step}
 
 
 def exists(path: str) -> bool:
@@ -411,12 +425,16 @@ def add_trait_slots(lib: dict) -> None:
         for i, s in enumerate(c.get("steps", [])):
             if s["title"] == "Korrektur":
                 continue  # repairs a delivered design, changes nothing else
-            s["traits"] = "design" if i == 0 or s.get("wish") or s.get("number") == "1C" else "keep"
-            if "{traits}" in s["text"]:
-                continue
-            style = re.search(r"^.*classic 16-bit pixel art", s["text"], re.M | re.I)
-            at = style.start() if style else len(s["text"])
-            s["text"] = s["text"][:at] + ("" if at == 0 or s["text"][at - 1] == "\n" else "\n") + "{traits}" + s["text"][at:]
+            slot_traits(s, "design" if i == 0 or s.get("wish") or s.get("number") == "1C" else "keep")
+
+
+def slot_traits(s: dict, kind: str) -> None:
+    s["traits"] = kind
+    if "{traits}" in s["text"]:
+        return
+    style = re.search(r"^.*classic 16-bit pixel art", s["text"], re.M | re.I)
+    at = style.start() if style else len(s["text"])
+    s["text"] = s["text"][:at] + ("" if at == 0 or s["text"][at - 1] == "\n" else "\n") + "{traits}" + s["text"][at:]
 
 
 def add_codes(lib: dict) -> None:
@@ -474,7 +492,7 @@ def copy_refs(config: dict, folder: str) -> dict:
     lib = config["lib"]
     entries = lib["characters"] + lib["idea_figures"] + lib["items"] + lib.get("layout_items", [])
     refs = {}
-    for step in [s for e in entries for s in e.get("steps", [])] + [lib["design"]]:
+    for step in [s for e in entries for s in e.get("steps", [])] + [r["fix"]["step"] for r in lib["races"] if "fix" in r] + [lib["design"]]:
         for ref in step.get("refs", []):
             path = ref.get("file")
             if not path:
