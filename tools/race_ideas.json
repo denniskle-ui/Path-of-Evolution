@@ -193,13 +193,26 @@
    "id": "springkeeper",
    "code": "QH",
    "name": "Quellhüter",
-   "info": "Wasserblaue Strähnen, Tropfenmal auf der Stirn",
+   "info": "Aus dem Stirntropfen fließt ein Muster über den ganzen Körper",
    "kind": "Sanft und bodenständig",
    "status": "new",
    "start": "healer",
-   "body": "human",
-   "design": "he is one of the SPRINGKEEPERS, calm people who guard the clean springs.\nRace features: human face with light sand-colored skin, long eyelids and calm deep-blue eyes. Smooth chin-long hair in dark ink blue with broad WATER-BLUE STRANDS that run down like small streams and curl up at the ends. A clear drop-shaped blue mark on the forehead, two smaller ones under the outer corners of the eyes. A wide light collar in the shape of water rings around the shoulders. No fins, no elf, no dripping water.",
-   "about": "Ruhige Hüter reiner Quellen. Dunkelblaues Haar mit hellen Wassersträhnen und ein Tropfenmal auf der Stirn."
+   "body": "slim",
+   "design": "he is one of the SPRINGKEEPERS, calm people who guard the clean springs. ONE idea shapes the whole figure: the drop on his forehead is the SPRING, and from there everything flows down to the feet.\nRace features: smooth, cool, pale grey-blue skin like a wet river stone. A clear, bright DROP-SHAPED mark on the forehead. From it ONE bright water-blue line runs down each side of the face, over the neck and the outside of the arms to the back of the hands, and down the legs to the feet, always the same width, ending in small rings on the hands and feet. Smooth hair in dark ink blue that falls like a WATERFALL over the back down to the hips, with broad water-blue strands and white, curled-up ends. NO human ears: two slender, backward-pointing drop shapes in the color of the skin. Long eyelids, calm deep-blue eyes without white, no eyebrows. A wide collar of three water rings lies around the shoulders, the same RINGS return smaller at both wrists and ankles. Slim, upright, calm posture, bare feet. The clothing of the class is cut in long, smooth layers that fall like cascades, dark ink blue at the top and nearly white at the hems, armor parts only small, rounded and polished like river stones. No fins, no gills, no scales, no elf ears, no dripping water, no transparent body.",
+   "about": "Ruhige Hüter reiner Quellen. Vom Tropfen auf der Stirn fließen Linien, Haar und Kleidung bis zu den Füßen.",
+   "fix": {
+    "class": "warrior",
+    "keep": "the smooth dark ink-blue hair color with its broad water-blue strands and curled ends, the drop mark on the forehead, the deep-blue eyes, the calm serious expression, the collar of light water rings around the shoulders, the pose, both views, the pixel size, the pixel style and the plain background",
+    "list": [
+     "ONE CONCEPT: the drop on the forehead is a spring, and everything flows from it down to the feet. Hair, skin lines, rings and clothing belong together and use only ink blue, water blue, pale grey-blue and white.",
+     "SKIN: smooth, cool, pale grey-blue like a wet river stone instead of human skin, on face, arms, hands and feet.",
+     "LINES: from the drop ONE bright water-blue line runs down each side of the face, over the neck and the outside of both arms to the back of the hands, and down the lower legs to the feet, always the same width.",
+     "HAIR: much longer, it falls like a waterfall over the back down to the hips, with white curled-up ends.",
+     "HEAD: the human ears disappear, in their place two slender, backward-pointing drop shapes in the color of the skin. No eyebrows, eyes completely deep blue without white.",
+     "RINGS: the same water rings as in the collar return smaller at both wrists and both ankles. Bare feet.",
+     "ARMOR: no copied knight's armor and nothing red. A long, smooth cloth in cascading layers falls from the belt to the shins, ink blue at the top and nearly white at the hem, open at the front so that the legs stay visible. The breastplate is small, rounded and polished like a river stone, no shoulder plates."
+    ]
+   }
   },
   {
    "id": "pouchling",
