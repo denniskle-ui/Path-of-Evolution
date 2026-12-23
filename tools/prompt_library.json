@@ -2635,7 +2635,7 @@
     "id": "lightbearer",
     "code": "LT",
     "name": "Lichtträger",
-    "design": "RACE: he is one of the LIGHTBEARERS, a tall people like living shadows who carry a warm light in the chest. They warm freezing travelers with it and keep memories inside.\nRace features: very tall and thin, smooth body in deep blue-black, drawn with 4 clear tones from almost black to slate blue and a thin lighter slate-blue line along the lit edges, so that arms, legs and hands stay readable against the dark outline. A smooth, long, hairless head without nose and mouth, only two small, soft, warm-white eyes. In the middle of the chest one oval opening, about as wide as his hand, with a warm glowing inside: amber edge, golden yellow, nearly white center. Slender hands with four fingers. He wears light-colored, simple clothing of his class (class colors in brighter shades), cut open at the chest so that the light stays visible. From behind the chest light is NOT visible. No flames, no lantern, no smoke, no demon, no horns, no hole through the body. IGNORE hair, beard, glasses, skin and facial expression in the class description above and in any attached picture of a human, take only the clothing from there. These features win over face, hair and build named above.\nAt first glance he looks strange and a little eerie, at second glance clearly gentle, calm and helpful: soft rounded lines, open unthreatening stance, NO claws, NO fangs, NO blood, NO torn clothes, no monster, no undead.\nHe stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+    "design": "RACE: he is one of the LIGHTBEARERS, a tall people like living shadows who carry a warm light in the chest. They warm freezing travelers with it and keep memories inside.\nRace features: very tall and thin, smooth body in deep blue-black, drawn with 4 clear tones from almost black to slate blue and a thin lighter slate-blue line along the lit edges, so that arms, legs and hands stay readable against the dark outline. A smooth, evenly rounded, hairless head with small rounded ears and two small, soft, warm-white eyes; no nose, the mouth only a tiny, barely visible darker line. In the middle of the chest one oval opening, about as wide as his hand, with a warm glowing inside: amber edge, golden yellow, nearly white center. Slender hands with four fingers. He wears light-colored, simple clothing of his class (class colors in brighter shades), cut open at the chest so that the light stays visible. From behind the chest light is NOT visible. No flames, no lantern, no smoke, no demon, no horns, no hole through the body. IGNORE hair, beard, glasses, skin and facial expression in the class description above and in any attached picture of a human, take only the clothing from there. These features win over face, hair and build named above.\nAt first glance he looks strange and a little eerie, at second glance clearly gentle, calm and helpful: soft rounded lines, open unthreatening stance, NO claws, NO fangs, NO blood, NO torn clothes, no monster, no undead.\nHe stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
     "body": {
      "heads": "Tall and very thin: about 4.5 heads tall with a small head, long neck, long arms and long legs",
      "height": "same total height as the attached character (he is made taller later). His great size shows ONLY in the proportions: small head, narrow shoulders, very long thin limbs. Arms and legs stay at least 3 pixels wide, big clear shapes, no tiny details",
@@ -2643,7 +2643,13 @@
     },
     "reference": "shieldbearer_m",
     "female": "with a softer, narrower head, slightly larger warm-white eyes, a slimmer body and a long smooth shadow-colored crest that flows from the back of the head down to the shoulder blades, NO human hair",
-    "frames": "He is a LIGHTBEARER: in EVERY frame the same smooth blue-black body with the thin slate-blue light edge, the same two small warm-white eyes, no nose and no mouth, and in every front view the same oval golden light in the middle of the chest with the same size and brightness. From behind neither eyes nor chest light are visible. The light never spreads, flickers or lights up the surroundings. Same size and colors as in the reference. The long arms never touch the next cell."
+    "frames": "He is a LIGHTBEARER: in EVERY frame the same smooth blue-black body with the thin slate-blue light edge, the same smooth head with small rounded ears, the same two small warm-white eyes, no nose, the mouth only a tiny darker line, and in every front view the same oval golden light in the middle of the chest with the same size and brightness. From behind neither eyes nor chest light are visible. The light never spreads, flickers or lights up the surroundings. Same size and colors as in the reference. The long arms never touch the next cell.",
+    "designs": {
+     "shieldbearer_m": {
+      "note": "Geprüft: Rüstung, Gürtel und Haltung stimmen vorn und hinten überein. Die linke Hand ist von hinten verdeckt, das passt zur Schildhaltung.",
+      "frames": "The oval light sits in the middle of the silver breastplate, drawn with crisp solid pixels: amber edge, yellow, nearly white center, no soft halo on the metal. The back of the torso is plain dark blue without plates and without light. Brown belt, dark-blue loincloth with a light-grey border in front and at the back, silver shoulder plates, bracers, knee plates and boots stay the same in every frame."
+     }
+    }
    },
    {
     "id": "candlewarden",
@@ -2655,9 +2661,15 @@
      "height": "same total height as the attached character (he is made taller later). His great size shows ONLY in the proportions: small head, narrow shoulders, very long thin limbs. Arms and legs stay at least 3 pixels wide, big clear shapes, no tiny details",
      "sheet": "Proportions exactly as in the attached reference (tall and very thin, small head, long limbs)"
     },
-    "reference": "healer_m",
+    "reference": "mage_m",
     "female": "with a softer, narrower wax face, longer lashes, a gentle smile and long hardened wax strands that run smoothly from the top of the head down to the back of the neck, NO human hair",
-    "frames": "He is a CANDLEWARDEN: in EVERY frame the same ivory-colored wax body, the same hairless head with the short dark wick, ONE small teardrop-shaped flame directly on it and the same four hardened wax drops. The flame leans a little against the motion, but keeps its size and color and stays on the wick, also when he is hit or lies down. No falling wax, no smoke, no sparks. Same size and colors as in the reference. The long arms never touch the next cell."
+    "frames": "He is a CANDLEWARDEN: in EVERY frame the same ivory-colored wax body, the same hairless head with the short dark wick, ONE small teardrop-shaped flame directly on it and the same four hardened wax drops. The flame leans a little against the motion, but keeps its size and color and stays on the wick, also when he is hit or lies down. No falling wax, no smoke, no sparks. Same size and colors as in the reference. The long arms never touch the next cell.",
+    "designs": {
+     "mage_m": {
+      "note": "Geprüft, ohne Fehler. In Reserve: Das Design ist schwächer als der Laternling.",
+      "frames": "The hood of the green robe always lies down behind the neck, never on the head. The brown belt pouch hangs on his RIGHT hip: LEFT side of the image when he faces down-right, RIGHT side of the image when seen from behind. The robe is open at the front below the belt and closed at the back, with the same gold border."
+     }
+    }
    },
    {
     "id": "fox",
