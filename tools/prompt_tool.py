@@ -226,6 +226,10 @@ def add_idea_fixes(lib: dict) -> None:
         figure = next(c for c in lib["idea_figures"] if c["class"] == fix["class"])
         image = next(p["file"] for p in r["pics"] if p["class"] == fix["class"])
         step = correction_step(figure, fix["list"], image, fix["keep"])
+        for other in fix.get("also", []):
+            o = next(x for x in lib["races"] if x["id"] == other["race"])
+            step["refs"].append({"name": o["name"] + " (zweiter Entwurf)", "en": "the second design to merge", "file": o["pics"][0]["file"]})
+            step["text"] = insert_before(step["text"], SAME_PERSON, other["text"] + "\n")
         slot_traits(step, "design")
         step["code"] = figure["code"] + "." + step.pop("number")
         r["fix"] = {"class": fix["class"], "step": step}

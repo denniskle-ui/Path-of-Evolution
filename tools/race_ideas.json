@@ -1,5 +1,5 @@
 {
- "_info": "Race proposals for the prompt page: one text per race, combined with the class prompts on the page itself (idea_* figures, prompt_tool.py), so the page stays small. 'status': 'new' = latest round of proposals, 'open' = earlier ones; when a new round comes, set the old ones to 'open'. 'info' = short German line on the page, 'about' = one or two German sentences above the properties, 'start' = class that suits the first design, 'body' = key in 'bodies'. Den picks a race: move it to races.list in prompt_library.json with the same id and code, add 'frames', delete it here. 'fix' = the delivered design is nearly right: step .1C changes only 'list' and keeps 'keep' (like 'rework' in prompt_library.json).",
+ "_info": "Race proposals for the prompt page: one text per race, combined with the class prompts on the page itself (idea_* figures, prompt_tool.py), so the page stays small. 'status': 'new' = latest round of proposals, 'open' = earlier ones; when a new round comes, set the old ones to 'open'. 'info' = short German line on the page, 'about' = one or two German sentences above the properties, 'start' = class that suits the first design, 'body' = key in 'bodies'. Den picks a race: move it to races.list in prompt_library.json with the same id and code, add 'frames', delete it here. 'fix' = the delivered design is nearly right: step .1C changes only 'list' and keeps 'keep' (like 'rework' in prompt_library.json). 'also' in 'fix' = further designs to merge, attached as third image.",
  "bodies": {
   "human": {
    "heads": "About 3 heads tall",
@@ -128,13 +128,13 @@
    "id": "budknight",
    "code": "KP",
    "name": "Knospenritter",
-   "info": "Kopf in einer gelben Blütenknospe",
+   "info": "Geschlossene Knospe als Visier, Rankenkörper, Dornen",
    "kind": "Klein und kriegerisch",
    "status": "new",
    "start": "fencer",
-   "body": "small",
-   "design": "he is one of the BUDKNIGHTS, small chivalrous plant folk whose bud opens only for joy.\nRace features: a soft light-green round face with full cheeks, big leaf-green eyes and a tiny serious mouth looks out of a large, closed FLOWER BUD: five thick pointed petals in warm yellow with orange edges surround the head like a hood and meet in one tip above it, held below by a green calyx like a collar. Leaf-shaped short cape at the back. Sturdy little legs. No open blossom, no pink petals, no fairy, no wings.",
-   "about": "Kleine, ritterliche Pflanzenwesen. Eine gelbe Knospe umschließt den Kopf und öffnet sich nur vor Freude."
+   "body": "slim",
+   "design": "he is one of the BUDKNIGHTS, proud, thorny wardens of old gardens; as long as the bud is closed, nobody jokes with them.\nRace features: lean, sinewy body of twisted dark-green STEMS like braided vines, clearly not human: narrow waist, long arms, legs that end in root-like feet with three broad toes. The head is a large, long, CLOSED BUD like a pointed helmet, leaning slightly forward: hard, dark rust-red petals with golden edges overlap like armor plates. Only a narrow dark gap between two petals is open, in it TWO slanted, shining yellow eyes, no mouth, no cheeks, no visible face. A jagged collar of dry, dark-green sepals. Big, sharp, light THORNS grow in rows on shoulders, forearms and shins. His armor is grown, not forged: overlapping hard petals and bark plates, held by thin vines, a torn long cape of one big leaf. Upright, stern, chivalrous posture. Not cute: no round face, no big child eyes, no blushing, no open blossom, no yellow flower, no fairy, no wings, no pink petals.",
+   "about": "Strenge, dornige Wächter alter Gärten. Harte Blütenblätter umschließen den Kopf wie ein Visier, der Körper besteht aus geflochtenen Ranken."
   },
   {
    "id": "thistling",
@@ -164,13 +164,30 @@
    "id": "hearthfolk",
    "code": "HL",
    "name": "Herdleute",
-   "info": "Kräftig, Haar und Bart glimmen an den Spitzen",
+   "info": "Große Schmiede mit Kupferbart, Steinhaut und Glut",
    "kind": "Sanft und bodenständig",
    "status": "new",
    "start": "shieldbearer",
    "body": "broad",
-   "design": "he is one of the HEARTHFOLK, warm-hearted hosts in whose hands bread never gets cold.\nRace features: broad, soft, strong human build with dark warm-brown skin and a round friendly face. Thick curly dark-brown hair and a short full beard, whose TIPS GLOW like embers in clear orange and yellow pixels. The hands get lighter towards the fingertips and end in glowing orange. Laugh lines, heavy apron-like cloth belt. No flames, no smoke, no demon, no lava cracks.",
-   "about": "Kräftige, herzliche Gastgeber. Die Spitzen von Haar und Bart glimmen wie Glut, die Hände sind immer warm."
+   "design": "he is one of the HEARTHFOLK, big, warm-hearted smiths and hosts from the mountain, in whose bodies the fire of the first hearth still glows.\nRace features: tall, massive build with huge shoulders and forearms. Dark warm-brown skin that turns into dark, rough STONE on brow, shoulders, elbows and the back of the hands, with fine copper-colored ore veins. Curly dark-brown hair and heavy brows of thick COPPER STRANDS whose TIPS GLOW like embers in orange and yellow pixels. A mighty chest-long BEARD of the same copper strands, braided into three heavy plaits with dark iron rings, the ends of the plaits glow brightest. Calm, deep-set amber eyes, broad angular nose. The hands get lighter towards the fingers and end in glowing orange fingertips. A few small copper-green CRYSTALS grow out of the stone skin of his bare RIGHT shoulder. His clothing is made by smiths: dark hammered iron and copper plates, a thick leather apron, a broad belt. No flames, no smoke, no demon, no lava cracks, no small dwarf, no viking horns.",
+   "about": "Große, herzliche Schmiede und Gastgeber aus dem Berg. Steinige Haut mit Kupferadern, geflochtener Kupferbart und Finger, die wie Glut leuchten.",
+   "fix": {
+    "class": "warrior",
+    "also": [
+     {
+      "race": "orebeard",
+      "text": "The THIRD attached image shows the second design to merge: take ONLY its braided metal beard with rings, the stone-like skin and the shoulder crystals, NOT its small dwarf body, its face or its armor."
+     }
+    ],
+    "keep": "the tall, massive body with its size and proportions, the dark warm-brown skin, the curly hair with glowing ember tips, the glowing fingers, the calm friendly face, the brown leather apron, the belt, the pose, both views, the pixel size, the pixel style and the plain background",
+    "list": [
+     "BEARD: the short beard becomes a mighty chest-long beard of thick, shining COPPER strands like in the third image, braided into three heavy plaits with dark iron rings. The ends of the plaits glow in orange and yellow.",
+     "SKIN: brow, elbows and the back of the hands turn into dark, rough stone with fine copper-colored ore veins. The rest stays warm brown.",
+     "CRYSTALS: a group of copper-green crystals grows directly out of the stone skin of his bare RIGHT shoulder, clearly visible in both views at the same place (LEFT side of the image in the front view, RIGHT side in the back view).",
+     "EYES: deep-set, calm amber eyes under heavy copper brows, a broader, more angular nose.",
+     "ARMOR: no copied knight's armor. Dark hammered iron plates with copper rivets and copper edges, ONE big round shoulder plate on his LEFT shoulder, his RIGHT shoulder is bare stone skin with the crystals; bare forearms, heavy boots with iron caps."
+    ]
+   }
   },
   {
    "id": "springkeeper",
