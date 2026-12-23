@@ -82,7 +82,7 @@ test("race prompts: delivered design with errors gets a correction, notes fit th
   const { lib } = await (await post({ action: "config", password: PW })).json();
   for (const c of lib.characters.filter(c => c.race)) {
     for (const s of c.steps) {
-      assert.equal(s.text.includes("{build}"), s.title === "Referenz" && c.gender === "m" || !!s.wish, s.code);
+      assert.equal(s.text.split("{traits}").length, s.code.endsWith(".1C") ? 1 : 2, s.code);
       if (s.wish) assert.ok(!/human version|same people:/.test(s.text), s.code);
     }
   }
@@ -97,6 +97,18 @@ test("races without hair or a normal face: no prompt asks for them, a back item 
   }
   const pack = lib.characters.filter(c => c.race === "buttonling").flatMap(c => c.steps);
   assert.ok(pack.length && !pack.some(s => /nothing in the hands or on the back|Nothing on his back\./.test(s.text)));
+});
+
+test("properties to click: every group and option is complete, no background color", async () => {
+  const { lib } = await (await post({ action: "config", password: PW })).json();
+  for (const g of lib.traits) {
+    assert.ok(g.name && g.en && g.options.length > 2);
+    assert.equal(new Set(g.options.map(o => o.name)).size, g.options.length, g.name);
+    for (const o of g.options) {
+      assert.ok(o.name && o.en, g.name);
+      assert.ok(!/(?<!no )(pink|(?<!far away from )magenta)/.test(o.en), o.name);
+    }
+  }
 });
 
 test("combat from behind: true back view with the walk sheet attached, also for the races", async () => {

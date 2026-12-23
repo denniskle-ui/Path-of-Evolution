@@ -44,6 +44,9 @@ pre.open{max-height:none}
 .prog b{font-size:16px}.prog{font-size:12px;color:var(--mute);white-space:nowrap}.prog.built{color:var(--ok)}.prog.received,.prog.design{color:var(--got)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .row select{max-width:100%}.pair select{flex:1 1 150px}
+details{border-top:1px solid var(--line)}summary{min-height:44px;display:flex;align-items:center;gap:4px;cursor:pointer;font-weight:600}summary::before{content:"+";width:1em;color:var(--mute)}details[open]>summary::before{content:"–"}
+summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}summary span{color:var(--got)}
+.picks{margin:10px 0}#picker label{display:block;margin-top:10px}#free{min-height:5em;font:15px/1.45 Inter,system-ui,sans-serif}
 .empty{color:var(--mute);padding:16px 0}
 .live{margin-top:8px;display:grid;gap:8px}
 .refs,.results{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
@@ -119,22 +122,81 @@ function attachHtml(s) {
 }
 let canSave = null;
 
-// "{wish}" in a prompt: free text of the user, typed above the prompt.
-const NO_WISH = "none, surprise me";
-const fill = (text, wish = "", build = "") => text.replace("{wish}", () => wish.trim() || NO_WISH).replace("{build}", () => build && build + "\n");
+// ---- Properties to click plus free text; they are written into all prompts of the figure ----
+let picks = {};
+try { picks = JSON.parse(localStorage.getItem("prompts:traits") || "{}"); } catch (e) {}
+// One set per race and class, shared by the male and female figure; the own race is the same for all classes.
+const pickKey = () => st.race === "custom" ? "custom" : st.race + "/" + st.cls;
+const myPick = () => picks[pickKey()] || { on: [], free: "" };
+const traitId = (g, o) => g.name + "|" + o.name;
+function chosenTraits() {
+  const on = new Set(myPick().on);
+  return L.traits.map(g => ({ ...g, options: g.options.filter(o => on.has(traitId(g, o))) })).filter(g => g.options.length);
+}
+const DESIGN_HEAD = "MY OWN CHOICES (they win over every other statement about the look in this prompt; the rules for hands, sides, pixel grid and background still count):";
+const DESIGN_FOOT = "Combine all of these choices into ONE coherent character. Each choice must be recognizable at small size and look the same from the front and from behind. No glow around the figure, no pink or magenta.";
+const KEEP_HEAD = "SPECIAL FEATURES of this character, the same in EVERY frame, exactly as in the attached images (they win over every other statement about the look in this prompt):";
+function traitText(kind) {
+  const free = myPick().free.trim().replace(/\s+/g, " ");
+  const lines = chosenTraits().map(g => `- ${g.en}: ${g.options.map(o => o.en).join("; ")}`);
+  if (free) lines.push(`- In my own words (may be German): ${free}`);
+  if (!lines.length) return "";
+  return [kind === "keep" ? KEEP_HEAD : DESIGN_HEAD, ...lines, ...(kind === "keep" ? [] : [DESIGN_FOOT])].join("\n") + "\n";
+}
+const fill = s => {
+  const own = s.traits && !LIVE ? traitText(s.traits) : "";
+  const size = own && chosenTraits().flatMap(g => g.options).find(o => o.heads);
+  const text = size ? s.text.replace(/(about) [\d.]+ heads tall/gi, (_, w) => `${w} ${size.heads} heads tall`) : s.text;
+  return text.replace("{wish}", () => own ? "see MY OWN CHOICES below" : "none, surprise me").replace("{traits}", () => own);
+};
+function pickSummary() {
+  const names = chosenTraits().flatMap(g => g.options.map(o => [traitId(g, o), o.name]));
+  return names.length ? names.map(([id, n]) => `<button class="on" data-trait="${esc(id)}" aria-label="${esc(n)} entfernen">${esc(n)} ×</button>`).join("") + `<button data-clear>Alles zurücksetzen</button>`
+    : `<span class="note">Noch nichts gewählt. Tippe unten auf eine Gruppe.</span>`;
+}
+const groupCount = g => { const n = (chosenTraits().find(x => x.name === g.name) || { options: [] }).options.length; return n ? ` (${n})` : ""; };
+function pickPanel() {
+  const on = new Set(myPick().on);
+  return `<div class="card" id="picker"><h2>Eigenschaften</h2>
+    <p class="note">Alles, was du wählst, steht sofort in den Prompts unten${st.race === "custom" ? ". Bei der eigenen Rasse gilt die Auswahl für alle Klassen" : ""}.</p>
+    <div class="row picks" id="picks" aria-live="polite">${pickSummary()}</div>
+    ${L.traits.map((g, i) => `<details data-group="${i}"><summary>${esc(g.name)}<span>${groupCount(g)}</span></summary><div class="row">${g.options.map(o => {
+      const id = traitId(g, o);
+      return `<button data-trait="${esc(id)}" class="${on.has(id) ? "on" : ""}" aria-pressed="${on.has(id)}">${esc(o.name)}</button>`;
+    }).join("")}</div></details>`).join("")}
+    <label class="attach" for="free">Eigene Worte (Deutsch geht)</label>
+    <textarea id="free" maxlength="1000" placeholder="z. B. trägt immer eine Teekanne am Gürtel, linkes Ohr eingerissen">${esc(myPick().free)}</textarea></div>`;
+}
+// Redraws only what depends on the choice, so open groups, scroll position and the cursor stay.
+function savePick(p) {
+  if (p.on.length || p.free.trim()) picks[pickKey()] = p; else delete picks[pickKey()];
+  try { localStorage.setItem("prompts:traits", JSON.stringify(picks)); } catch (e) {}
+  const on = new Set(p.on);
+  $("picks").innerHTML = pickSummary();
+  document.querySelectorAll("#picker details").forEach(d => {
+    d.querySelector("summary span").textContent = groupCount(L.traits[+d.dataset.group]);
+    d.querySelectorAll("[data-trait]").forEach(b => { const x = on.has(b.dataset.trait); b.className = x ? "on" : ""; b.setAttribute("aria-pressed", x); });
+  });
+  shown.forEach((s, i) => { copyTexts[i] = fill(s); const pre = document.querySelector(`pre[data-i="${i}"]`); if (pre) pre.textContent = copyTexts[i]; });
+}
+function toggleTrait(id) {
+  const p = myPick(), g = L.traits.find(g => id.startsWith(g.name + "|"));
+  const on = p.on.includes(id) ? p.on.filter(x => x !== id) : [...p.on.filter(x => !g.single || !x.startsWith(g.name + "|")), id];
+  savePick({ ...p, on });
+}
 function stepHtml(s, i, key, code = "") {
   if (LIVE) return `<div class="step" data-step="${esc(key)}"><h3><span>${s.code && s.code !== code ? `<span class="code">${esc(s.code)}</span>` : ""}${esc(s.title)}</span><button data-copy="${i}">Kopieren</button></h3>
-    <textarea data-prompt aria-label="Prompt ${esc(s.title)}" spellcheck="false">${esc(drafts[key] ?? fill(s.text))}</textarea>
+    <textarea data-prompt aria-label="Prompt ${esc(s.title)}" spellcheck="false">${esc(drafts[key] ?? fill(s))}</textarea>
     ${s.after ? `<p class="note">${esc(s.after)}</p>` : ""}<div class="live">${liveHtml(key)}</div></div>`;
   return `<div class="step"><h3><span>${s.code && s.code !== code ? `<span class="code">${esc(s.code)}</span>` : ""}${esc(s.title)}</span><button data-copy="${i}">Kopieren</button></h3>
-    ${attachHtml(s)}${s.text.includes("{build}") ? `<label class="attach">Alter und Statur<select data-build="${i}">${L.builds.map(b => `<option value="${esc(b.en)}">${esc(b.name)}</option>`).join("")}</select></label>` : ""}${s.wish ? `<label class="attach">Was soll anders sein? (freiwillig, Deutsch geht auch)<input type="text" data-wish="${i}" placeholder="z. B. älter, mit Bart, dunklere Farben"></label>` : ""}<pre tabindex="0" title="Tippen zum Aufklappen">${esc(fill(s.text))}</pre>
+    ${attachHtml(s)}<pre tabindex="0" data-i="${i}" title="Tippen zum Aufklappen">${esc(fill(s))}</pre>
     ${s.after ? `<p class="note">${esc(s.after)}</p>` : ""}</div>`;
 }
-let copyTexts = [], templates = [];
+let copyTexts = [], shown = [];  // same index: finished prompt and its step
 function card(code, title, state, note, steps, owner, extra = "") {
   const base = copyTexts.length;
-  templates.push(...steps.map(s => s.text));
-  copyTexts.push(...steps.map(s => fill(s.text)));
+  shown.push(...steps);
+  copyTexts.push(...steps.map(fill));
   steps.forEach((s, i) => stepsByKey[owner + "/" + i] = s);
   return `<div class="card"><h2>${code ? `<span class="code">${esc(code)}</span>` : ""}${esc(title)} <span class="state ${state}">${STATE[state]}</span>${extra}</h2>
     ${note ? `<p class="note">${esc(note)}</p>` : ""}${steps.map((s, i) => [s.place ?? i, stepHtml(s, base + i, owner + "/" + i, code)]).sort((a, b) => a[0] - b[0]).map(x => x[1]).join("")}</div>`;
@@ -177,11 +239,11 @@ function figurePage() {
   if (!c) return [f, `<p class="empty">${st.gender === "f" ? (st.race ? "Die weibliche Figur kommt dazu, sobald der männliche Entwurf dieser Rasse feststeht." : "Die weibliche Figur folgt, wenn die männliche fertig ist.") : "Für diese Klasse gibt es noch keinen Prompt."}</p>`, 0, 0];
   const steps = c.steps || (L.characters.find(o => o.id === c.same_as) || {}).steps || [];
   const extra = c.background ? ` <span class="state received">nur im Hintergrund</span>` : "";
-  return [f, card(c.code, c.name, c.state, c.note, steps, c.steps ? c.id : c.same_as, extra), 0, 0];
+  return [f, (LIVE || !steps.some(s => s.traits) ? "" : pickPanel()) + card(c.code, c.name, c.state, c.note, steps, c.steps ? c.id : c.same_as, extra), 0, 0];
 }
 
 function render() {
-  copyTexts = []; templates = [];
+  copyTexts = []; shown = [];
   for (const t of ["c", "i", "l"]) { $("t" + t).className = st.tab === t ? "on" : ""; $("t" + t).setAttribute("aria-selected", st.tab === t); }
   let f = "", out = "", n = 0, built = 0;
   if (st.tab === "c") {
@@ -230,6 +292,8 @@ document.addEventListener("click", async e => {
   if (b.id === "tc" || b.id === "ti" || b.id === "tl") { st.tab = b.id.slice(1); render(); return; }
   if (b.classList.contains("tile")) { st.race = b.dataset.race; st.cls = b.dataset.cls; st.gender = "m"; st.open = true; render(); scrollTo(0, 0); return; }
   if ("back" in b.dataset) { st.open = false; render(); return; }
+  if (b.dataset.trait) { toggleTrait(b.dataset.trait); return; }
+  if ("clear" in b.dataset) { $("free").value = ""; savePick({ on: [], free: "" }); return; }
   if (b.dataset.k) { st[b.dataset.k] = b.dataset.v; if (b.dataset.k === "group") { st.sub = ""; st.type = ""; } if (b.dataset.k === "sub") st.type = ""; render(); return; }
   if (b.dataset.save) {
     b.disabled = true;
@@ -250,13 +314,7 @@ document.addEventListener("click", async e => {
     setTimeout(() => b.textContent = "Kopieren", 1500);
   }
 });
-document.addEventListener("input", e => {
-  const i = +(e.target.dataset.wish ?? e.target.dataset.build ?? -1);
-  if (i < 0) return;
-  const step = e.target.closest(".step"), value = q => (step.querySelector(q) || { value: "" }).value;
-  copyTexts[i] = fill(templates[i], value("[data-wish]"), value("[data-build]"));
-  step.querySelector("pre").textContent = copyTexts[i];
-});
+document.addEventListener("input", e => { if (e.target.id === "free") savePick({ ...myPick(), free: e.target.value }); });
 document.addEventListener("change", e => { if (["cls", "race"].includes(e.target.id)) { st[e.target.id] = e.target.value; render(); } });
 function start(config) {
   CONFIG = config;

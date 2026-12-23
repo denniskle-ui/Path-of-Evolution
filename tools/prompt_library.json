@@ -2425,8 +2425,17 @@
   ]
  },
  "races": {
-  "_info": "Every race gets the figure prompts of all classes: the class steps of the human figure plus the race texts. 'design' goes into step 1, 'frames' into all other steps. New race = one more entry in 'list' (own short code). 'stage': 'design' = idea: only step 1 and its alternative are offered; remove it and add 'frames' once the race is chosen. 'body' changes the proportions ('heads', 'height' in step 1, 'sheet' in the sheets); small races are drawn as large as humans and get their size at the import (ai_sheet_import.py --height, humans 51, small races about 44, the tall thin ones about 58). 'designs' = delivered images per class entry (assets/sprites/custom/source/ai_<race>_<class>_m_design.jpg): 'note' = what the check found, 'fix' = list for the correction prompt, 'frames' = extra line for the sheets. A design without errors is saved as ..._reference.jpg and is attached to steps 2 to 4 by itself. 'reference' = class entry whose finished reference shows the race to all other classes. 'female' = her look in step 1 of the female figure, for races without hair or a normal face. 'back_item': true = the race carries something on its back, so the prompts must not forbid it. 'builds' = choice of age and build in step 1. 'templates' are the class prompts for classes whose human figure was made in another way.",
+  "_info": "Every race gets the figure prompts of all classes: the class steps of the human figure plus the race texts. 'design' goes into step 1, 'frames' into all other steps. New race = one more entry in 'list' (own short code). 'stage': 'design' = idea: only step 1 and its alternative are offered; remove it and add 'frames' once the race is chosen. 'body' changes the proportions ('heads', 'height' in step 1, 'sheet' in the sheets); small races are drawn as large as humans and get their size at the import (ai_sheet_import.py --height, humans 51, small races about 44, the tall thin ones about 58). 'designs' = delivered images per class entry (assets/sprites/custom/source/ai_<race>_<class>_m_design.jpg): 'note' = what the check found, 'fix' = list for the correction prompt, 'frames' = extra line for the sheets. A design without errors is saved as ..._reference.jpg and is attached to steps 2 to 4 by itself. 'reference' = class entry whose finished reference shows the race to all other classes. 'female' = her look in step 1 of the female figure, for races without hair or a normal face. 'back_item': true = the race carries something on its back, so the prompts must not forbid it. The choice of size, build, surface and so on comes from tools/prompt_traits.json; the race 'custom' consists only of these choices. 'templates' are the class prompts for classes whose human figure was made in another way.",
   "list": [
+   {
+    "id": "custom",
+    "code": "EI",
+    "name": "Eigene Rasse",
+    "design": "RACE: he belongs to a NEW fantasy people that I have put together myself. Its body, skin, head and colors come from MY OWN CHOICES in the list below. If there is no list, invent an unusual, friendly fantasy people with one clear trademark.\nThese features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+    "reference": "warrior_m",
+    "female": "with her own face and slightly softer features that fit the race features of the attached character",
+    "frames": "He is one of a NEW people: in EVERY frame the same body shape, skin, head, features and colors as in the reference. Loose parts like ears, tail or hair only sway a little and never cover a hand or touch the next cell."
+   },
    {
     "id": "fluffling",
     "code": "PU",
@@ -2882,32 +2891,6 @@
      }
     ],
     "code": "BS-M"
-   }
-  ],
-  "builds": [
-   {
-    "name": "Wie bei der Rasse beschrieben",
-    "en": ""
-   },
-   {
-    "name": "Alt und gebeugt",
-    "en": "AGE AND BUILD (wins over everything above): an OLD person, stooped back, wrinkles, bushy brows, grey or faded hair, calm careful stance."
-   },
-   {
-    "name": "Breit und schwer",
-    "en": "AGE AND BUILD (wins over everything above): middle-aged, broad and heavy, wide shoulders, thick neck and arms, big hands, short legs."
-   },
-   {
-    "name": "Rundlich",
-    "en": "AGE AND BUILD (wins over everything above): middle-aged, stout and round, big belly, short arms and legs, good-natured."
-   },
-   {
-    "name": "Groß und hager",
-    "en": "AGE AND BUILD (wins over everything above): adult, tall and gaunt, long arms and legs, narrow face, slightly bent forward."
-   },
-   {
-    "name": "Jung und schlank",
-    "en": "AGE AND BUILD (wins over everything above): a young adult, slim and agile."
    }
   ]
  }

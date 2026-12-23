@@ -28,6 +28,8 @@ obstacles) that is filled in for every area; state per area from check.files / s
 "races": every race gets the figure prompts of all classes, built here from the human ones plus the race
 texts (expand_races). Every step 1 that designs a new figure also gets a stand-alone prompt for an
 alternative design (add_alternatives, code "<code>.1B"); {wish} in it is filled in on the page.
+The page also has a set of properties to click and a free text (tools/prompt_traits.json); they are written
+into all steps of the figure where "{traits}" stands (add_trait_slots).
 Characters: overview of all classes of one race or all races of one class, each tile shows how many sheets
 are there; a tile opens the prompts of that figure with a male / female switch.
 """
@@ -78,6 +80,8 @@ def build_config() -> dict:
             if DESIGN in s["text"]:
                 s["text"] = s["text"].replace("Show him twice side by side", SAME_PERSON + "Show him twice side by side")
     add_alternatives(lib)
+    add_trait_slots(lib)
+    lib["traits"] = load("tools/prompt_traits.json")["groups"]
     for c in lib["characters"]:
         built = all(l in layers for l in c.get("check", {}).get("layers", []))
         if c.get("race") and not has_sources(c):
@@ -168,7 +172,6 @@ def expand_races(lib: dict) -> None:
                 for s in [s for f in figures for s in f["steps"]]:
                     s["text"] = s["text"].replace("nothing in the hands or on the back", "nothing in the hands").replace("Nothing on his back.", "Nothing on his back except the backpack.")
     lib["races"] = [{"id": "", "name": "Mensch"}] + [{"id": r["id"], "name": r["name"], "idea": r.get("stage") == "design"} for r in races.get("list", [])]
-    lib["builds"] = races.get("builds", [])
 
 
 def exists(path: str) -> bool:
@@ -230,7 +233,7 @@ def race_figure(race: dict, template: dict, human: dict, start_name: str) -> dic
                         s["refs"][-1]["file"] = path
             if len(s["refs"]) > 1:
                 s["text"] = s["text"].replace(ONE_IMAGE, FIRST_IMAGE)
-            s["text"] = s["text"].replace(DESIGN_END, DESIGN_END + race["design"] + "\n" + extra + "{build}").replace(DESIGN + "a young ", DESIGN + "an adult ")
+            s["text"] = s["text"].replace(DESIGN_END, DESIGN_END + race["design"] + "\n" + extra + "{traits}").replace(DESIGN + "a young ", DESIGN + "an adult ")
         else:
             design = c["frames"] = delivered.get("frames", "")
             s["text"] = insert_before(s["text"], STYLE_START, race["frames"] + "\n" + (design + "\n" if design else ""))
@@ -347,6 +350,21 @@ def add_alternatives(lib: dict) -> None:
             "refs": [first["refs"][0], {**({"file": c["design_image"]} if "design_image" in c else {"file": c["sources"][0]} if c.get("race") and exists(c["sources"][0]) else {}), "name": "bisheriger Entwurf", "en": "my earlier design (make the new one different)", "from": c["id"] + "/0", "optional": True}],
             "after": "Eigenständig, also am besten in einem neuen Chat." + (" Gefällt dir das Ergebnis, nimm es ab Schritt 2 als Referenz aus Schritt 1." if len(steps) > 1 else ""),
         })
+
+
+def add_trait_slots(lib: dict) -> None:
+    """"{traits}" in every figure prompt = place for the properties picked on the page (tools/prompt_traits.json).
+    "traits" of the step: "design" = the figure is being designed, "keep" = a sheet that must keep them."""
+    for c in lib["characters"]:
+        for i, s in enumerate(c.get("steps", [])):
+            if s.get("number") == "1C":
+                continue  # repairs a delivered design, changes nothing else
+            s["traits"] = "design" if i == 0 or s.get("wish") else "keep"
+            if "{traits}" in s["text"]:
+                continue
+            style = re.search(r"^.*classic 16-bit pixel art", s["text"], re.M)
+            at = style.start() if style else len(s["text"])
+            s["text"] = s["text"][:at] + ("" if at == 0 or s["text"][at - 1] == "\n" else "\n") + "{traits}" + s["text"][at:]
 
 
 def add_codes(lib: dict) -> None:
