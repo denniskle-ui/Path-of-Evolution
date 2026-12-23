@@ -155,12 +155,13 @@ def expand_races(lib: dict) -> None:
     templates = races.get("templates", [])
     known = {t["id"] for t in templates}
     templates = templates + [c for c in lib["characters"] if c["id"] not in known and c.get("steps") and DESIGN in c["steps"][0]["text"]]
+    names = {t["id"]: t["name"] for t in templates}
     for race in races.get("list", []):
         for t in templates:
-            c = race_figure(race, t, humans[t["id"]])
+            c = race_figure(race, t, humans[t["id"]], names.get(race.get("reference"), ""))
             lib["characters"].append(c)
             if race.get("stage") != "design":
-                lib["characters"].append(female_figure(c))
+                lib["characters"].append(female_figure(c, race.get("female", FEMALE_LOOK)))
     lib["races"] = [{"id": "", "name": "Mensch"}] + [{"id": r["id"], "name": r["name"], "idea": r.get("stage") == "design"} for r in races.get("list", [])]
     lib["builds"] = races.get("builds", [])
 
@@ -169,7 +170,7 @@ def exists(path: str) -> bool:
     return bool(path) and os.path.exists(os.path.join(ROOT, path))
 
 
-def race_figure(race: dict, template: dict, human: dict) -> dict:
+def race_figure(race: dict, template: dict, human: dict, start_name: str) -> dict:
     c = copy.deepcopy(template)
     c["id"] = race["id"] + "_" + template["id"]
     c["race"] = race["id"]
@@ -193,6 +194,9 @@ def race_figure(race: dict, template: dict, human: dict) -> dict:
         c["note"] = "Dein Entwurf liegt vor und hängt schon an. Weiter geht es mit Schritt 2."
     else:
         c["note"] = "Noch nicht im Spiel. Beginne mit Schritt 1, die weibliche Figur folgt danach."
+        first = race.get("reference", template["id"])
+        if first != template["id"] and not exists(RACE_SOURCE % (race["id"], first, "reference")):
+            c["note"] += " Am besten zeichnest du zuerst die Klasse " + start_name + ", dann dient sie hier als Vorbild für die Rasse."
     if delivered.get("note"):
         c["note"] += " " + delivered["note"]
     if exists(design_image):
@@ -251,7 +255,10 @@ def correction_step(c: dict, fixes: list, image: str) -> dict:
     }
 
 
-def female_figure(male: dict) -> dict:
+FEMALE_LOOK = "with her own friendly, confident face, slightly softer features and a slightly longer hairstyle that stays BEHIND the shoulders"
+
+
+def female_figure(male: dict, look: str) -> dict:
     """The female figure of a race copies the finished male sheets pose by pose, so that she shares his grip points."""
     f = {k: male[k] for k in ("race", "class")}
     f.update({"gender": "f", "id": male["id"][:-1] + "f", "code": male["code"][:-1] + "W", "name": male["name"] + " (weiblich)"})
@@ -278,7 +285,7 @@ def female_figure(male: dict) -> dict:
         own["file"] = f["sources"][0]
     f["steps"] = [{
         "title": "1. Referenz", "attach": "Männlicher Entwurf",
-        "text": "Using the attached male character as exact reference for size, proportions, pose, race, outfit design, colors and pixel style, draw his FEMALE counterpart: an adult woman of the same people and the same class, with her own friendly, confident face, slightly softer features and a slightly longer hairstyle that stays BEHIND the shoulders.\n"
+        "text": "Using the attached male character as exact reference for size, proportions, pose, race, outfit design, colors and pixel style, draw his FEMALE counterpart: an adult woman of the same people and the same class, " + look + ".\n"
             + same + "EXACTLY the same pose and foot position. " + hand + " Hands, sleeves and hair never overlap.\n"
             + "Show her twice side by side: facing down-right and facing up-right (seen from behind), like the attached image.\n"
             + "\n".join([race_line] + extra) + "\n" + style,
