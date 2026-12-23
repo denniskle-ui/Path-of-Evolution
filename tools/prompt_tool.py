@@ -30,6 +30,9 @@ texts (expand_races). Every step 1 that designs a new figure also gets a stand-a
 alternative design (add_alternatives, code "<code>.1B"); {wish} in it is filled in on the page.
 The page also has a set of properties to click and a free text (tools/prompt_traits.json); they are written
 into all steps of the figure where "{traits}" stands (add_trait_slots).
+Proposals for races (tools/race_ideas.json) are not multiplied with the classes here: one figure per class
+with {design}, {heads} ... ("idea_figures") is filled in on the page, else the page would double in size.
+Every race has a status for the filter: "made" = at least one image is there, "open", "new".
 Characters: overview of all classes of one race or all races of one class, each tile shows how many sheets
 are there; a tile opens the prompts of that figure with a male / female switch.
 """
@@ -99,6 +102,8 @@ def build_config() -> dict:
         e["state"] = "built" if built else ("received" if has_sources(e) else "open")
     lib["layout_items"] = expand_layout(lib.get("layout", {}), de)
     add_codes(lib)
+    lib["idea_figures"] = [c for c in lib["characters"] if c.get("race") == IDEA["id"]]
+    lib["characters"] = [c for c in lib["characters"] if c.get("race") != IDEA["id"]]
     return {
         "lib": lib,
         "cats": [{"id": c["id"], "parent": c.get("parent", ""), "name": de.get("item_categories." + c["id"], c["id"])} for c in cats] + planned_cats,
@@ -160,7 +165,7 @@ def expand_races(lib: dict) -> None:
     known = {t["id"] for t in templates}
     templates = templates + [c for c in lib["characters"] if c["id"] not in known and c.get("steps") and DESIGN in c["steps"][0]["text"]]
     names = {t["id"]: t["name"] for t in templates}
-    for race in races.get("list", []):
+    for race in races.get("list", []) + [IDEA]:
         for t in templates:
             c = race_figure(race, t, humans[t["id"]], names.get(race.get("reference"), ""))
             lib["characters"].append(c)
@@ -171,7 +176,32 @@ def expand_races(lib: dict) -> None:
             if race.get("back_item"):  # the class prompts forbid everything on the back, meant for weapons
                 for s in [s for f in figures for s in f["steps"]]:
                     s["text"] = s["text"].replace("nothing in the hands or on the back", "nothing in the hands").replace("Nothing on his back.", "Nothing on his back except the backpack.")
-    lib["races"] = [{"id": "", "name": "Mensch"}] + [{"id": r["id"], "name": r["name"], "idea": r.get("stage") == "design"} for r in races.get("list", [])]
+    lib["races"] = [{"id": "", "name": "Mensch", "status": "made"}] + [race_entry(r, names) for r in races.get("list", [])] + idea_entries(templates)
+
+
+# Stands for every proposed race; the page fills in the braces (figureOf in prompt_tool_template.html).
+IDEA = {"id": "idea", "code": "{code}", "name": "{race}", "stage": "design", "design": "RACE: {design}", "body": {"heads": "{heads}", "height": "{height}"}}
+
+
+def race_entry(race: dict, names: dict) -> dict:
+    """Name, filter status and picture of a race; the picture is the first delivered design."""
+    r = {"id": race["id"], "name": race["name"], "idea": race.get("stage") == "design"}
+    for entry in [race.get("reference")] + [e for e in names if e != race.get("reference")]:
+        for sheet in ("reference", "design"):
+            path = RACE_SOURCE % (race["id"], entry, sheet)
+            if exists(path):
+                return {**r, "status": "made", "pic": path, "pic_name": names[entry]}
+    return {**r, "status": "own" if race["id"] == "custom" else "open"}
+
+
+def idea_entries(templates: list) -> list:
+    ideas = load("tools/race_ideas.json")
+    starts = {t["class"]: t["name"] for t in templates}
+    out = []
+    for i in ideas["list"]:
+        out.append({"id": i["id"], "name": i["name"], "idea": True, "status": i["status"], "kind": i["kind"], "info": i["info"], "start": i["start"],
+                    "fill": {"code": i["code"], "race": i["name"], "info": i["info"], "design": i["design"] + " " + ideas["rules"], "start": starts[i["start"]], **ideas["bodies"][i["body"]]}})
+    return out
 
 
 def exists(path: str) -> bool:
@@ -187,10 +217,15 @@ def race_figure(race: dict, template: dict, human: dict, start_name: str) -> dic
     c["check"] = {"layers": ["ai_" + c["id"]]}
     c["sources"] = [RACE_SOURCE % (race["id"], template["id"], s) for s in SHEETS]
     delivered = race.get("designs", {}).get(template["id"], {})
+    if race is IDEA:
+        for s in c["steps"]:  # shells, wings and backpacks belong to some races
+            s["text"] = s["text"].replace("nothing in the hands or on the back", "nothing in the hands, no weapon on the back").replace("Nothing on his back.", "Nothing on his back except what belongs to his race.")
     design_image = c["sources"][0].replace("_reference.jpg", "_design.jpg")
     if race.get("stage") == "design":
         c["steps"] = c["steps"][:1]
         c["note"] = "Rasse als Idee gemerkt. Wählst du sie später aus, kommen Laufen, Kampf und die weibliche Figur dazu."
+        if race is IDEA:
+            c["note"] = "{info}. Für den ersten Entwurf passt die Klasse {start} gut. Gefällt dir das Bild, schick es mir, dann kommen Laufen, Kampf und die weibliche Figur dazu."
     elif delivered.get("fix") and not exists(c["sources"][0]):
         c["note"] = "Dein Entwurf liegt vor, hat aber Fehler. Mach mit dem Schritt „Korrektur“ weiter und nimm das Ergebnis als Referenz." if not delivered.get("rework") else "Mach mit dem Schritt „Überarbeitung“ weiter, dein Entwurf hängt dort schon an."
     elif all(exists(p) for p in c["sources"]):
@@ -421,7 +456,7 @@ def copy_refs(config: dict, folder: str) -> dict:
     """Copies the reference images of all steps to folder; returns {repository path: file name}."""
     os.makedirs(folder, exist_ok=True)
     lib = config["lib"]
-    entries = lib["characters"] + lib["items"] + lib.get("layout_items", [])
+    entries = lib["characters"] + lib["idea_figures"] + lib["items"] + lib.get("layout_items", [])
     refs = {}
     for step in [s for e in entries for s in e.get("steps", [])] + [lib["design"]]:
         for ref in step.get("refs", []):

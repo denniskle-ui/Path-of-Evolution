@@ -68,7 +68,7 @@ test("every reference in the library is deliverable or comes from an existing ea
 
 test("every race offers every class, and every new design has a stand-alone alternative", async () => {
   const { lib, classes } = await (await post({ action: "config", password: PW })).json();
-  for (const race of lib.races.filter(r => r.id)) {
+  for (const race of lib.races.filter(r => r.id && !r.fill)) {
     for (const c of classes) assert.ok(lib.characters.some(f => f.race === race.id && f.class === c.id), `${race.id}: ${c.id}`);
   }
   for (const c of lib.characters.filter(c => c.steps?.[0].text.includes("design a NEW original character"))) {
@@ -169,5 +169,27 @@ test("Gemini problems become clear messages, without retry", async () => {
     answer = a;
     assert.deepEqual(await code(await gen()), [status, c]);
     assert.equal(calls.length, 1);
+  }
+});
+
+test("proposed races: complete texts, one shared figure per class, own codes", async () => {
+  const { lib, classes } = await (await post({ action: "config", password: PW })).json();
+  const ideas = lib.races.filter(r => r.fill);
+  assert.ok(ideas.length > 0);
+  assert.ok(lib.races.every(r => ["made", "open", "new", "own"].includes(r.status)));
+  for (const c of classes) {
+    const f = lib.idea_figures.filter(f => f.class === c.id);
+    assert.equal(f.length, 1, c.id);
+    const text = f[0].steps.map(s => s.text).join("");
+    for (const key of ["{design}", "{heads}", "{height}"]) assert.equal(text.split(key).length, 3, `${c.id} ${key}`);
+    assert.ok(f[0].code.startsWith("{code}-") && f[0].note.includes("{start}"));
+  }
+  const taken = new Set(lib.characters.filter(c => c.race).map(c => c.code.split("-")[0]));
+  for (const { id, kind, start, fill } of ideas) {
+    assert.ok(!taken.has(fill.code) && !lib.characters.some(c => c.race === id), id);
+    taken.add(fill.code);
+    assert.ok(kind && classes.some(c => c.id === start) && fill.heads && fill.height, id);
+    assert.ok(!/[{}]/.test(Object.values(fill).join("")), id);
+    assert.ok(!/(?<!no |No |or )\b(pink|magenta)\b/.test(fill.design), id);
   }
 });

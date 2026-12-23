@@ -1,0 +1,571 @@
+{
+ "_info": "Race proposals for the prompt page: one text per race, combined with the class prompts on the page itself (idea_* figures, prompt_tool.py), so the page stays small. 'status': 'new' = latest round of proposals, 'open' = earlier ones; when a new round comes, set the old ones to 'open'. 'info' = short German line on the page, 'start' = class that suits the first design, 'body' = key in 'bodies'. Den picks a race: move it to races.list in prompt_library.json with the same id and code, add 'frames', delete it here.",
+ "bodies": {
+  "human": {
+   "heads": "About 3 heads tall",
+   "height": "same total height as the attached character"
+  },
+  "slim": {
+   "heads": "Slim build, about 3.5 heads tall",
+   "height": "same total height as the attached character. Narrow shoulders and long limbs, arms and legs at least 3 pixels wide, big clear shapes"
+  },
+  "tall": {
+   "heads": "Tall and very thin: about 4.5 heads tall with a small head, long neck, long arms and long legs",
+   "height": "same total height as the attached character (he is made taller later). His great size shows ONLY in the proportions: small head, very long thin limbs. Arms and legs stay at least 3 pixels wide, big clear shapes, no tiny details"
+  },
+  "broad": {
+   "heads": "Massive and very broad: about 3 heads tall, body almost twice as wide as the attached character, short thick legs",
+   "height": "same total height as the attached character. His size shows in the width: huge torso, thick arms, small distance between head and shoulders. Big clear shapes, no tiny details"
+  },
+  "dwarf": {
+   "heads": "Short and broad: about 2.5 heads tall, wide shoulders, short thick legs, big hands",
+   "height": "drawn as large as the attached character (he is made smaller later). His short build shows ONLY in the proportions. Big clear shapes, no tiny details"
+  },
+  "small": {
+   "heads": "Small and round: about 2 heads tall",
+   "height": "drawn as large as the attached character (he is made smaller later). His small size shows ONLY in the proportions: very big head, short round body, short arms and legs. Big clear shapes, no tiny details"
+  }
+ },
+ "rules": "IGNORE hair, beard, glasses, skin and facial expression in the class description above and in any attached picture of a human, take only the clothing from there. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, leave it out or let it lie down behind the neck, so that the head of the race stays fully visible.\nThe race must be recognizable at first glance by its outline alone, he must NEVER look like a bald human, an alien or a human in a costume. He stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal or a monster. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+ "list": [
+  {
+   "id": "bellwise",
+   "code": "GL",
+   "name": "Glockenweise",
+   "info": "Kupferglocke statt Kopf, zwei Lichter im Schlitz",
+   "kind": "Verhüllte Gelehrte",
+   "status": "new",
+   "start": "mage",
+   "body": "slim",
+   "design": "he is one of the BELLWISE, scholars who have never shown anyone what lives under their bell.\nRace features: instead of a head he has a tall, slightly dented COPPER BELL that covers him down to the shoulders, warm copper with a green patina rim and one engraved band. In the front of the bell sits one horizontal dark slit with TWO small round amber lights as eyes. A small bronze loop on top. No face, no neck, no hair. Very long wide sleeves out of which two dark-blue gloved hands look, a long robe-like hem and tiny round shoes. Calm, a little stiff, dignified. No robot, no knight's helmet, no diving helmet."
+  },
+  {
+   "id": "beakhelm",
+   "code": "FM",
+   "name": "Federhelme",
+   "info": "Hoher Schnabelhelm aus Holz, Federkragen",
+   "kind": "Verhüllte Gelehrte",
+   "status": "new",
+   "start": "tracker",
+   "body": "slim",
+   "design": "he is one of the FEATHERHELMS, wandering archivists whose real face nobody knows.\nRace features: the whole head is hidden in a tall, carved WOODEN HELMET with a long, downward curved beak, painted with two simple teal bands; two round openings with calm pale-yellow eyes. A thick collar of layered slate-grey and cream feathers lies around neck and shoulders, two long feathers stand up at the back of the helmet. Slender dark-grey hands with four fingers. No plague doctor, no real bird, no leather mask, no wings."
+  },
+  {
+   "id": "collarmage",
+   "code": "KG",
+   "name": "Kragenmagier",
+   "info": "Riesiger Stehkragen, darin nur Dunkel und Augen",
+   "kind": "Verhüllte Gelehrte",
+   "status": "new",
+   "start": "rune_scribe",
+   "body": "slim",
+   "design": "he is one of the COLLARED, quiet spell scholars made of cloth and darkness.\nRace features: the head is only a soft round shape of deep midnight-blue darkness with two large, slanted, pale-gold eyes, sitting in a HUGE stiff stand-up collar that opens like a flower cup and is higher than the eyes at the back. The collar has the main color of the class and a bright trim. Two wide cloth ribbons with pointed ends hang from the back of the collar down to the knees. Hands in light gloves. No hat, no straw hat, no ghost, no vampire, no visible mouth."
+  },
+  {
+   "id": "sprayrunner",
+   "code": "GI",
+   "name": "Gischtläufer",
+   "info": "Meergrünes Wellenhaar, Flossen am Unterarm",
+   "kind": "Flink und frei",
+   "status": "new",
+   "start": "thief",
+   "body": "human",
+   "design": "he is one of the SPRAYRUNNERS, carefree beach people who live from boat to boat.\nRace features: human face with sun-tanned brown skin, bright turquoise eyes and a bold grin. Thick SEA-GREEN HAIR that sweeps back in three big curled waves like a breaking surf, with nearly white tips. Small translucent-looking teal fins on both forearms and one behind each ear. A light stripe pattern over the nose, a cord with a shell around the neck, bare feet with ankle bands. No fish tail, no scales, no fish face."
+  },
+  {
+   "id": "ringtail",
+   "code": "RI",
+   "name": "Ringelschweife",
+   "info": "Streifenhaar, Ringelschwanz, Fellstiefel",
+   "kind": "Flink und frei",
+   "status": "new",
+   "start": "thief",
+   "body": "human",
+   "design": "he is one of the RINGTAILS, nimble treasure seekers who take life easy.\nRace features: human face with a sly friendly look, amber eyes and a dark band painted across both eyes. Short wild hair with broad stripes in dark brown and cream, a long, thick, bushy RINGED TAIL with four clear dark rings that rises behind him to shoulder height. Fur boots and a short fur collar in the same cream color. No animal ears, no muzzle, no animal nose, no paws."
+  },
+  {
+   "id": "windbraid",
+   "code": "WZ",
+   "name": "Windzöpfe",
+   "info": "Zwei sehr lange Zöpfe mit Federn",
+   "kind": "Flink und frei",
+   "status": "new",
+   "start": "fencer",
+   "body": "slim",
+   "design": "he is one of the WINDBRAIDS, acrobats who balance with their hair.\nRace features: human face with warm light-brown skin, narrow green eyes and a calm half smile. TWO very long, thick braids of copper-red hair start high at the back of the head and hang down to the calves, each held by three light-blue bands with a white feather at the end. The braids swing outwards in a light arc and never cover the hands. A fine blue line tattoo runs from brow to cheek. Long slim limbs. No animal features, no wings."
+  },
+  {
+   "id": "acornling",
+   "code": "EL",
+   "name": "Eichlinge",
+   "info": "Eichelkappe als Helm, volle Backen",
+   "kind": "Klein und kriegerisch",
+   "status": "new",
+   "start": "warrior",
+   "body": "small",
+   "design": "he is one of the ACORNLINGS, tiny, proud defenders of the old oaks.\nRace features: round, smooth, hazelnut-brown face with full cheeks, tiny determined dark eyes, thick brows and a very small nose. On the head sits a large ACORN CAP with a clear scale pattern and a short curved stem, it is part of the body and works as helmet. Two small green oak leaves stick out under the cap at the back like a neck guard. Short sturdy arms and legs, big hands, chest pushed out proudly. No squirrel, no onion shape, no hair, no human child."
+  },
+  {
+   "id": "budknight",
+   "code": "KP",
+   "name": "Knospenritter",
+   "info": "Kopf in einer gelben Blütenknospe",
+   "kind": "Klein und kriegerisch",
+   "status": "new",
+   "start": "fencer",
+   "body": "small",
+   "design": "he is one of the BUDKNIGHTS, small chivalrous plant folk whose bud opens only for joy.\nRace features: a soft light-green round face with full cheeks, big leaf-green eyes and a tiny serious mouth looks out of a large, closed FLOWER BUD: five thick pointed petals in warm yellow with orange edges surround the head like a hood and meet in one tip above it, held below by a green calyx like a collar. Leaf-shaped short cape at the back. Sturdy little legs. No open blossom, no pink petals, no fairy, no wings."
+  },
+  {
+   "id": "thistling",
+   "code": "DS",
+   "name": "Distellinge",
+   "info": "Blaue Distelmähne, kurzer Geduldsfaden",
+   "kind": "Klein und kriegerisch",
+   "status": "new",
+   "start": "brawler",
+   "body": "small",
+   "design": "he is one of the THISTLINGS, small folk with a very short temper and a very big heart.\nRace features: round sage-green face with a wrinkled nose, thick angry-looking brows, bright yellow eyes and one lower tooth showing. A high, wild MANE of stiff blue thistle spikes stands straight up from the head, twice as wide as the face, dark blue below and light blue at the tips. Small green thorns on shoulders and forearms, a collar of jagged leaves. No hedgehog, no violet or pink, no goblin."
+  },
+  {
+   "id": "grainfolk",
+   "code": "AE",
+   "name": "Ährenvolk",
+   "info": "Weizenblondes Haar mit echten Ähren",
+   "kind": "Sanft und bodenständig",
+   "status": "new",
+   "start": "healer",
+   "body": "human",
+   "design": "he is one of the GRAINFOLK, gentle farmers who share every loaf.\nRace features: human face with many freckles, warm brown eyes and an open kind smile. Thick shoulder-long hair in deep wheat gold, out of which real EARS OF GRAIN grow: a full crown of upright ears around the back of the head and two bending ones beside the temples. Short leaf-green blades mix into the hair at the neck. Strong tanned forearms with fine golden lines like stalks. No straw hat, no scarecrow, no elf ears."
+  },
+  {
+   "id": "hearthfolk",
+   "code": "HL",
+   "name": "Herdleute",
+   "info": "Kräftig, Haar und Bart glimmen an den Spitzen",
+   "kind": "Sanft und bodenständig",
+   "status": "new",
+   "start": "shieldbearer",
+   "body": "broad",
+   "design": "he is one of the HEARTHFOLK, warm-hearted hosts in whose hands bread never gets cold.\nRace features: broad, soft, strong human build with dark warm-brown skin and a round friendly face. Thick curly dark-brown hair and a short full beard, whose TIPS GLOW like embers in clear orange and yellow pixels. The hands get lighter towards the fingertips and end in glowing orange. Laugh lines, heavy apron-like cloth belt. No flames, no smoke, no demon, no lava cracks."
+  },
+  {
+   "id": "springkeeper",
+   "code": "QH",
+   "name": "Quellhüter",
+   "info": "Wasserblaue Strähnen, Tropfenmal auf der Stirn",
+   "kind": "Sanft und bodenständig",
+   "status": "new",
+   "start": "healer",
+   "body": "human",
+   "design": "he is one of the SPRINGKEEPERS, calm people who guard the clean springs.\nRace features: human face with light sand-colored skin, long eyelids and calm deep-blue eyes. Smooth chin-long hair in dark ink blue with broad WATER-BLUE STRANDS that run down like small streams and curl up at the ends. A clear drop-shaped blue mark on the forehead, two smaller ones under the outer corners of the eyes. A wide light collar in the shape of water rings around the shoulders. No fins, no elf, no dripping water."
+  },
+  {
+   "id": "pouchling",
+   "code": "TL",
+   "name": "Taschlinge",
+   "info": "Eiförmig, Bauchbeutel voller Werkzeug",
+   "kind": "Klein und flauschig",
+   "status": "new",
+   "start": "herbalist",
+   "body": "small",
+   "design": "he is one of the POUCHLINGS, round tinkerers who have the right tool for everything.\nRace features: egg-shaped body with short dense honey-colored fur and a cream belly, wide flat face with small round ears, a broad dark nose and curious round eyes. In the middle of the belly a big natural POUCH like a pocket, out of which a wooden handle, a brass cogwheel and a rolled cord look. A thick flat tail on which he can sit. Short arms with nimble hands, rolled-up sleeves. No kangaroo, no plush toy, no bobble on the head, no wings."
+  },
+  {
+   "id": "puffling",
+   "code": "PL",
+   "name": "Pustlinge",
+   "info": "Gesicht in einer großen Pusteblume",
+   "kind": "Klein und flauschig",
+   "status": "new",
+   "start": "mage",
+   "body": "small",
+   "design": "he is one of the DANDELINGS, easily startled, cheerful fluff folk.\nRace features: small round light-green face with huge dark eyes and a tiny mouth in the middle of one big, perfectly round DANDELION BALL: a wide white crown of fine seed umbrellas, drawn as clear star-shaped pixel groups with light-grey shadows, twice as wide as the face. Two single seed umbrellas float directly at the edge of the ball and touch it. Slim stalk-green body, leaf-shaped collar, tiny feet. No sheep, no hair, no dust cloud."
+  },
+  {
+   "id": "whiskerling",
+   "code": "SB",
+   "name": "Schnurrbartlinge",
+   "info": "Fellkugel mit riesigem Schnurrbart",
+   "kind": "Klein und flauschig",
+   "status": "new",
+   "start": "fencer",
+   "body": "small",
+   "design": "he is one of the WHISKERLINGS, cosy little gentlemen who value good manners.\nRace features: almost ball-shaped body with thick chestnut-brown fur and a lighter belly, the head without neck, small half-closed friendly eyes, a round dark nose and two gigantic, elegantly twirled cream WHISKERS that reach far beyond the face on both sides and curl up at the ends. Tiny round ears, a short puff tail, very small feet. No walrus, no cat, no hamster cheeks, no bobble on the head."
+  },
+  {
+   "id": "willowfolk",
+   "code": "WE",
+   "name": "Weidenleute",
+   "info": "Hängende Blattohren, Haar wie Weidenzweige",
+   "kind": "Groß und elegant",
+   "status": "new",
+   "start": "archer",
+   "body": "tall",
+   "design": "he is one of the WILLOWFOLK, patient watchers of riverbanks.\nRace features: narrow calm face with light olive-brown skin, long lashes and silver-green eyes. Two very LONG LEAF-SHAPED EARS hang down beside the head to the waist, light green outside and cream inside, with a fine middle vein. Straight pale-green hair falls in many thin strands like willow branches down the back. Fine bark-brown pattern on hands and temples. Upright, elegant posture. No rabbit ears, no upright ears, no tree, no elf."
+  },
+  {
+   "id": "lynxear",
+   "code": "LU",
+   "name": "Luchsohren",
+   "info": "Hohe Pinselohren, lange Silbermähne",
+   "kind": "Groß und elegant",
+   "status": "new",
+   "start": "tracker",
+   "body": "tall",
+   "design": "he is one of the LYNXEARS, proud border watchers of the high forests.\nRace features: human face with bronze skin, sharp light-yellow eyes with a dark lower lid line and a serious mouth. Two HIGH POINTED EARS on top of the head, sand-colored with long black tufts at the tips. A long, thick silver-white mane runs from the forehead over the back down to the hips, with a few dark spots. Short silver sideburns, athletic slim body, strong long legs. No muzzle, no rabbit ears, no tail, no claws."
+  },
+  {
+   "id": "heronfolk",
+   "code": "RL",
+   "name": "Reiherleute",
+   "info": "Schmuckfedern statt Ohren, sehr lange Beine",
+   "kind": "Groß und elegant",
+   "status": "new",
+   "start": "spearman",
+   "body": "tall",
+   "design": "he is one of the HERONFOLK, still, elegant messengers of the marshes.\nRace features: narrow face with pale warm-grey skin, large orange eyes, dark-blue eye line that runs to the temples, and a small pointed nose. Instead of ears TWO LONG ORNAMENTAL FEATHERS, dark blue with white tips, sweep backwards in an elegant curve far beyond the head. Smooth white hair combed back, a chest collar of hanging narrow grey feathers. Extremely long slim legs with wrapped orange stockings. No beak, no wings, no bird feet."
+  },
+  {
+   "id": "orebeard",
+   "code": "EZ",
+   "name": "Erzbärte",
+   "info": "Geflochtener Bart aus Kupfersträngen",
+   "kind": "Klein und breit",
+   "status": "new",
+   "start": "axeman",
+   "body": "dwarf",
+   "design": "he is one of the OREBEARDS, mountain folk whose beard shows which vein they come from.\nRace features: wide square face with stone-grey skin, a big angular nose, deep-set bright-blue eyes and heavy brows. A mighty chest-long BEARD of thick metal strands in shining COPPER, drawn with 4 clear metal tones, braided into three heavy plaits with dark iron rings. Hair and brows are of the same metal. Small ore crystals in copper-green on the shoulders. Huge forearms. No golem, no normal hair, no viking horns."
+  },
+  {
+   "id": "mossbeard",
+   "code": "MB",
+   "name": "Moosbärte",
+   "info": "Moosbart mit Blüten, Pilzen und Schnecke",
+   "kind": "Klein und breit",
+   "status": "new",
+   "start": "naturalist",
+   "body": "dwarf",
+   "design": "he is one of the MOSSBEARDS, old gardeners who carry their garden with them.\nRace features: broad friendly face with earth-brown wrinkled skin, a big round nose and small twinkling dark eyes. A huge, round, belly-long BEARD OF THICK GREEN MOSS in which three small white blossoms, two orange mushrooms and a snail sit. Moss brows and a flat moss cap of hair with a small sprout on top. Round back, big soil-colored hands. No tree, no garden gnome, no red pointed hat."
+  },
+  {
+   "id": "badgerbeard",
+   "code": "DB",
+   "name": "Dachsbärte",
+   "info": "Schwarz-weiß gestreifter Bart, Grabhände",
+   "kind": "Klein und breit",
+   "status": "new",
+   "start": "trapper",
+   "body": "dwarf",
+   "design": "he is one of the BADGERBEARDS, hard-working diggers who are awake before the sun.\nRace features: broad human-like face with a long flat nose and small black eyes. Hair, brows and the wide, square BEARD show strong STRIPES: a white middle stripe from the forehead over the head, black stripes over both eyes, a white beard with two black stripes. Small round ears. Very big hands with short, blunt, dark nails, strong round shoulders, a small brass belt buckle. No muzzle, no animal, no tail, no mole."
+  },
+  {
+   "id": "nutling",
+   "code": "NU",
+   "name": "Nusslinge",
+   "info": "Walnussmaske, Blätterumhang, großer Rucksack",
+   "kind": "Kleine Händler mit Masken",
+   "status": "new",
+   "start": "trapper",
+   "body": "small",
+   "design": "he is one of the NUTLINGS, tiny traders who haggle about everything.\nRace features: the whole face is covered by half a WALNUT SHELL as mask, light brown with clear furrows and two round dark eye holes with shining yellow eyes. Under it a small moss-green body. A cape of three big overlapping autumn leaves in orange and yellow. On the back a woven BACKPACK bigger than himself, with a rolled blanket and small jars tied to it. Fingers in constant trading gesture, but both hands stay free. No squirrel, no human face, no skull."
+  },
+  {
+   "id": "moodmask",
+   "code": "LM",
+   "name": "Launenmasken",
+   "info": "Große bemalte Rindenmaske, Ersatzmasken am Gürtel",
+   "kind": "Kleine Händler mit Masken",
+   "status": "new",
+   "start": "thief",
+   "body": "small",
+   "design": "he is one of the MOODMASKS, small showmen and traders who change their mask with their mood.\nRace features: the head is a large, flat, oval BARK MASK, higher than wide, painted with clear shapes in white, ocher and blue: big curved eye slits with light behind them and a wide friendly painted smile. Around the mask a fan of dried grass and short blue leaves. Two smaller masks, one sad and one angry, hang on the belt at his LEFT hip. Dark-brown wiry little body, bright woven poncho. Not the mask of any real culture, no skull, no human face."
+  },
+  {
+   "id": "shelltrader",
+   "code": "MU",
+   "name": "Muschelhändler",
+   "info": "Muschelmaske, Mantel aus Meerglas",
+   "kind": "Kleine Händler mit Masken",
+   "status": "new",
+   "start": "herbalist",
+   "body": "small",
+   "design": "he is one of the SHELLTRADERS, little beach collectors who trade sea glass for stories.\nRace features: the face is covered by a big ribbed SCALLOP SHELL in cream and sand tones, standing upright like a fan, with two round dark holes and calm light-blue eyes in them. Sand-colored smooth small body. A stiff short coat covered with rounded pieces of SEA GLASS in green, blue and amber, drawn as clear 2x2 pixel tiles. A small net bag at his LEFT hip. No crab, no claws, no mermaid, no pink shell."
+  },
+  {
+   "id": "dreamtrunk",
+   "code": "TR",
+   "name": "Traumrüssel",
+   "info": "Schwer und schläfrig, kurzer Rüssel",
+   "kind": "Massig und derb",
+   "status": "new",
+   "start": "spirit_seer",
+   "body": "broad",
+   "design": "he is one of the DREAMTRUNKS, heavy, sleepy folk who eat bad dreams.\nRace features: big round body with smooth, thick skin, dark indigo-grey at head, arms and legs and a broad light-grey saddle around the belly. A long gentle head with a SHORT, flexible, downward curved TRUNK, small round ears with white rims, half-closed golden eyes with heavy lids. A few small pale-yellow star-like dots on the back. Slow, soft, kind posture. No elephant, no tusks, no big ears, no pig."
+  },
+  {
+   "id": "cauldronbelly",
+   "code": "KE",
+   "name": "Kesselbäuche",
+   "info": "Olivgrün, riesiger Bauch, Unterbiss",
+   "kind": "Massig und derb",
+   "status": "new",
+   "start": "brawler",
+   "body": "broad",
+   "design": "he is one of the CAULDRONBELLIES, loud giants of the kitchen and the best cooks of the world.\nRace features: massive build with olive-green, slightly warty skin, a gigantic round BELLY that hangs over a wide leather belt, thick arms and short legs. Small head with a black top knot, tiny merry eyes, a flat nose and a strong UNDERBITE with two short blunt teeth. An iron ladle hangs on the belt at his LEFT hip, a stained cream cloth over the shoulder. No pig, no ogre club, no evil look, no goblin ears."
+  },
+  {
+   "id": "blunthorn",
+   "code": "SO",
+   "name": "Stumpfhörner",
+   "info": "Hautfalten wie Panzerplatten, stumpfes Horn",
+   "kind": "Massig und derb",
+   "status": "new",
+   "start": "shieldbearer",
+   "body": "broad",
+   "design": "he is one of the BLUNTHORNS, giant softies who cry at every wedding.\nRace features: massive body with thick blue-grey skin that lies in big overlapping FOLDS LIKE ARMOR PLATES on shoulders, upper arms and thighs. A long heavy head with ONE short, blunt, light-cream HORN on the nose, small round ears that stick out and big moist dark-brown eyes under worried brows. Broad three-fingered hands, wide feet. No realistic rhinoceros, no pointed horn, no metal armor, no aggression."
+  },
+  {
+   "id": "dragonling",
+   "code": "DR",
+   "name": "Drachlinge",
+   "info": "Rundlicher Drache mit winzigen Flügeln",
+   "kind": "Klein",
+   "status": "open",
+   "start": "mage",
+   "body": "small",
+   "design": "he is one of the DRAGONLINGS, small round dragons who collect stories and odds and ends.\nRace features: chubby body with smooth moss-green scales and a big cream belly with three clear bands. Large round head with a short blunt snout, huge golden eyes and a crown of five short, rounded, ivory HORNS. Far TOO SMALL orange WINGS on the back, a thick short tail with an arrow-shaped tip. A cord with small treasures around the neck: a key, a button, a coin. No realistic lizard, no fire, no sharp teeth, no baby animal."
+  },
+  {
+   "id": "mandrakeling",
+   "code": "AL",
+   "name": "Alraunlinge",
+   "info": "Mürrische Wurzel mit Blattschopf",
+   "kind": "Klein",
+   "status": "open",
+   "start": "herbalist",
+   "body": "small",
+   "design": "he is one of the MANDRAKELINGS, always slightly grumpy root folk.\nRace features: knobbly pear-shaped body like a warm light-brown ROOT with a few clear rings, a thick bulb nose, small dark eyes under a wrinkled forehead and a wide sulky mouth. On top of the head a lush TUFT of five big dark-green leaves with one small yellow blossom. Arms and legs end in root-like but clear fingers and toes, two thin rootlets as chin beard. No screaming, no potato, no baby, no tree."
+  },
+  {
+   "id": "jugkeeper",
+   "code": "KH",
+   "name": "Krughüter",
+   "info": "Rauchgeist, der aus einem Tonkrug wächst",
+   "kind": "Klein",
+   "status": "open",
+   "start": "spirit_seer",
+   "body": "human",
+   "design": "he is one of the JUGKEEPERS, friendly smoke spirits who live in clay jugs.\nRace features: strong upper body of dense teal-blue SMOKE drawn as solid, clearly outlined shapes, broad shoulders, a round head with a curled smoke tuft, light-yellow eyes and a wide smile. From the waist down the body narrows into ONE smoke stream that ends in the neck of a small, round, ocher CLAY JUG with a dark pattern. The jug floats just above the ground, he has NO LEGS and no feet. Golden bracelets. No transparent parts, no lamp, no turban, no legs, no shoes."
+  },
+  {
+   "id": "houseshell",
+   "code": "HT",
+   "name": "Hausträger",
+   "info": "Alte Schneckenleute mit Haus auf dem Rücken",
+   "kind": "Breit oder alt",
+   "status": "open",
+   "start": "healer",
+   "body": "broad",
+   "design": "he is one of the HOUSEBEARERS, old snail people who offer every wanderer a roof.\nRace features: bent old figure with soft, wrinkled, warm grey-beige skin, two long FEELERS with round friendly eyes at their ends, a wide toothless smile and a short white chin beard. On the back a large, spiral SNAIL SHELL in reddish brown, turned into a tiny HOUSE: one small round door, two square windows with warm yellow light and a crooked chimney. From behind the shell with its spiral, one window and the chimney is the main thing to see. Two legs in soft slippers. No slime, no snail body on the ground, no smoke."
+  },
+  {
+   "id": "whalebeard",
+   "code": "WB",
+   "name": "Walbärte",
+   "info": "Seefahrer mit Stoßzähnen und Zopfbart",
+   "kind": "Breit oder alt",
+   "status": "open",
+   "start": "spearman",
+   "body": "broad",
+   "design": "he is one of the WALRUSBEARDS, loud and warm-hearted seafarers.\nRace features: huge barrel-shaped old body with thick, smooth slate-grey skin and a lighter throat, a broad flat face with small bright eyes, TWO short, thick, ivory TUSKS and an enormous white MOUSTACHE braided into two plaits with blue beads that reach the chest. A few old scars and a simple anchor tattoo on the upper arm. Broad five-fingered hands. No realistic walrus, no fins, no viking helmet."
+  },
+  {
+   "id": "shaggiant",
+   "code": "ZR",
+   "name": "Zottelriesen",
+   "info": "Moosiges Zottelfell, nur die Nase schaut heraus",
+   "kind": "Breit oder alt",
+   "status": "open",
+   "start": "axeman",
+   "body": "broad",
+   "design": "he is one of the SHAGGIANTS, very strong and very shy giants.\nRace features: a mountain of long, heavy, hanging FUR in moss green and brown, drawn in broad clear strands that reach down to the knees. The fur covers the eyes completely; only a big round dark-grey NOSE, a careful little smile, two leathery grey hands and big feet look out. TWO short, thick, curved light horns. A small yellow blossom and a twig are stuck in the fur on the LEFT side of the head. No yeti, no ape, no visible eyes, no fangs."
+  },
+  {
+   "id": "strawwarden",
+   "code": "SW",
+   "name": "Strohwächter",
+   "info": "Sackleinengesicht, Knopfaugen, Strohmähne",
+   "kind": "Groß und leicht unheimlich",
+   "status": "open",
+   "start": "tracker",
+   "body": "tall",
+   "design": "he is one of the STRAWWARDENS, scarecrows who guard fields and lost children at night.\nRace features: very thin, long-limbed figure. The head is a stuffed, slightly crooked SACKCLOTH head in warm beige, tied at the neck with a cord, with TWO different BUTTON eyes, dark blue and amber, and a gentle stitched smile that is slightly too long. A thick golden STRAW MANE stands out around the back of the head, straw bundles look out of collar and cuffs. A small black bird sits on his LEFT shoulder. Patched long coat over the class clothing. No pumpkin, no evil grin, no cross pole, no blood, no torn body."
+  },
+  {
+   "id": "nightwing",
+   "code": "NS",
+   "name": "Nachtschwingen",
+   "info": "Riesige Ohren, Flügel als Umhang",
+   "kind": "Groß und leicht unheimlich",
+   "status": "open",
+   "start": "fencer",
+   "body": "tall",
+   "design": "he is one of the NIGHTWINGS, polite, slightly old-fashioned bat folk.\nRace features: slim tall body with short charcoal-grey fur, a lighter grey face with a short flat nose, big warm orange eyes and a polite closed smile. Two HUGE upright EARS, as high as the head, dark outside and light grey-brown inside. Folded leathery WINGS in dark blue-grey lie around the shoulders like an elegant cape and are closed at the chest by a silver clasp; both arms are free in front of the wings. Straight, courteous posture. No vampire, no fangs, no evil look, no spread wings, no claws."
+  },
+  {
+   "id": "shellback",
+   "code": "PR",
+   "name": "Panzerrücken",
+   "info": "Alt und breit, moosbewachsener Panzer",
+   "kind": "Breit oder alt",
+   "status": "open",
+   "start": "shieldbearer",
+   "body": "broad",
+   "design": "he is one of the SHELLBACKS, ancient, unhurried keepers of old paths.\nRace features: very broad, old, slightly bent body with wrinkled olive-brown skin, a long neck fold, a blunt beak-like mouth and wise small amber eyes with white bushy brows. On the back a big domed SHELL of large dark hexagon plates, overgrown with MOSS, two small ferns and a few pebbles. Strong four-fingered hands. A walking-worn cloth over the chest. No realistic turtle, no ninja look, no mask."
+  },
+  {
+   "id": "embernewt",
+   "code": "GM",
+   "name": "Glutmolche",
+   "info": "Schwarzer Molch mit leuchtenden Flecken",
+   "kind": "Breit oder alt",
+   "status": "open",
+   "start": "brawler",
+   "body": "dwarf",
+   "design": "he is one of the EMBERNEWTS, stocky forge folk from warm caves.\nRace features: stocky body with smooth, matte black skin and large, clearly bounded glowing ORANGE SPOTS on back, arms and tail. Wide flat round head with a very broad good-natured mouth, big yellow eyes placed far apart and three short feathery GILL BRANCHES in bright orange on each side of the head. A thick flat tail, short strong legs, four round fingers. No flames, no lava, no pink gills, no lizard scales."
+  },
+  {
+   "id": "mothfolk",
+   "code": "MV",
+   "name": "Mottenvolk",
+   "info": "Pelzkragen, Fühler, Flügel wie ein Mantel",
+   "kind": "Groß und elegant",
+   "status": "open",
+   "start": "healer",
+   "body": "slim",
+   "design": "he is one of the MOTHFOLK, soft-spoken night weavers who follow every light.\nRace features: slim figure with a thick white-grey FUR COLLAR around neck and shoulders, a light-grey velvet face with large, completely dark, shining round eyes and a tiny mouth. TWO big feathery ANTENNAE in golden brown. Four dusty WINGS in cream and brown with two round eye spots hang closed down the back like a long coat to the calves. Slender furry hands. No butterfly fairy, no colorful wings, no insect mouth, no extra arms."
+  },
+  {
+   "id": "rootelder",
+   "code": "WA",
+   "name": "Wurzelalte",
+   "info": "Gebeugt, Rindenhaut, Bart aus Wurzeln",
+   "kind": "Breit oder alt",
+   "status": "open",
+   "start": "naturalist",
+   "body": "dwarf",
+   "design": "he is one of the ROOTELDERS, bent old keepers of the forest floor.\nRace features: very bent, old, knotted body of dark brown BARK with lighter wood at hands and face, a long crooked nose like a branch stump, deep-set green eyes under mossy brows. A long BEARD of many thin hanging ROOTS down to the belt with a few small red berries. Two short branches with a few leaves grow like thinning hair at the back of the head. No big tree, no evil face, no hollow eyes, no giant."
+  },
+  {
+   "id": "burrowfolk",
+   "code": "GR",
+   "name": "Grabbler",
+   "info": "Runder Gräber mit Schaufelhänden und Brille",
+   "kind": "Klein und breit",
+   "status": "open",
+   "start": "trapper",
+   "body": "dwarf",
+   "design": "he is one of the BURROWFOLK, nearly blind diggers with the finest noses.\nRace features: round, low body with very dense, short, blue-black velvet fur, no visible neck, a long pointed light nose with a small STAR-like tip in warm orange-beige, tiny closed eyes behind round brass GLASSES. Enormous light SHOVEL HANDS with five short blunt nails turned outwards. A leather belt with a small brass lamp that is off at his LEFT hip. No realistic mole, no pink nose or hands, no helmet."
+  },
+  {
+   "id": "deepfolk",
+   "code": "TV",
+   "name": "Tiefenvolk",
+   "info": "Tiefblaue Haut, Tentakel statt Haar",
+   "kind": "Groß und leicht unheimlich",
+   "status": "open",
+   "start": "mage",
+   "body": "tall",
+   "design": "he is one of the DEEPFOLK, calm memory keepers of the dark sea.\nRace features: slim tall body with smooth deep-blue skin and lighter turquoise belly side, a calm noble face with large pale-yellow eyes with horizontal pupils, no nose, a small mouth. Instead of hair EIGHT thick, smooth TENTACLES fall from the head over shoulders and back, with light-blue undersides and rolled-up tips. A row of small bright cyan dots along brows, neck and forearms. No beard of tentacles, no evil look, no slime, no fish tail."
+  },
+  {
+   "id": "cragbuck",
+   "code": "FB",
+   "name": "Felsböcke",
+   "info": "Zottelfell und gewundene Hörner",
+   "kind": "Breit oder alt",
+   "status": "open",
+   "start": "axeman",
+   "body": "broad",
+   "design": "he is one of the CRAGBUCKS, stubborn mountain guides with calm voices.\nRace features: massive chest and shoulders with long, shaggy cream and grey WOOL like a natural cape, a long broad face with a dark flat nose, calm amber eyes with horizontal pupils and a braided grey chin beard. TWO huge, thick, ringed HORNS coil in a full spiral beside the head. Strong furry legs that end in dark HOOVES, human-like hands. No demon, no sheep toy, no minotaur, no satyr flute."
+  },
+  {
+   "id": "stiltling",
+   "code": "SZ",
+   "name": "Stelzlinge",
+   "info": "Sehr lange Beine, Schnabel, Federmantel",
+   "kind": "Groß und leicht unheimlich",
+   "status": "open",
+   "start": "spearman",
+   "body": "tall",
+   "design": "he is one of the STILTLINGS, extremely tall marsh walkers who carry lost travelers through the water.\nRace features: very tall on extremely long, thin, wrapped dark legs, a small round head with a long, thin, slightly curved ocher BEAK and two round, calm, wide-open white-rimmed eyes. A long, loose COAT OF BLACK AND WHITE FEATHERS hangs from the shoulders to the hips, with hands of dark leathery skin in front of it. Three thin upright feathers on the head. Head slightly tilted, curious. No plague doctor, no wings, no evil look, no costume."
+  },
+  {
+   "id": "murmurer",
+   "code": "MR",
+   "name": "Murmler",
+   "info": "Schlappohren, Rüsselnase, Gebetskette",
+   "kind": "Klein und flauschig",
+   "status": "open",
+   "start": "healer",
+   "body": "small",
+   "design": "he is one of the MURMURERS, round contemplative folk who hum before every answer.\nRace features: round soft body with short beige-grey fur, a big head with long, soft FLOPPY EARS down to the belly, a short thick TRUNK-LIKE NOSE that rests on the chest, and calm closed-looking eyes with long white brows. A long chain of big wooden PRAYER BEADS lies around neck and shoulders. Wide sleeves, small sandals, dignified posture. No elephant, no dog, no plush toy, no monk of a real religion."
+  },
+  {
+   "id": "stoutbeak",
+   "code": "SD",
+   "name": "Dickschnäbel",
+   "info": "Kugelrund, riesiger Schnabel, frecher Schopf",
+   "kind": "Klein und flauschig",
+   "status": "open",
+   "start": "warrior",
+   "body": "small",
+   "design": "he is one of the STOUTBEAKS, small, round and braver than anybody else.\nRace features: almost ball-shaped body with dense, short petrol-blue feathers and a cream chest, a huge, thick, short orange-yellow BEAK, big determined brown eyes with a white brow stripe and a cheeky crest of three short feathers. Small wing arms that end in three clear, finger-like feathers which can hold a weapon, sturdy orange legs. No chicken, no yellow riding bird, no parrot, no duck, no flying."
+  },
+  {
+   "id": "emberfox",
+   "code": "GF",
+   "name": "Glutfuchs",
+   "info": "Rauchgrauer Fuchs mit Glutschweif",
+   "kind": "Klein",
+   "status": "open",
+   "start": "thief",
+   "body": "small",
+   "design": "he is one of the EMBERFOXES, clever little night wanderers.\nRace features: small slender body with short SMOKE-GREY fur, a real, narrow FOX MUZZLE with a dark nose, big alert orange eyes, large pointed ears with black tips. A very big bushy TAIL that changes from smoke grey over dark red to glowing orange and yellow at the tip, in clear pixel steps. Dark paws like gloves with clear fingers, lively attentive posture. No human face, no orange fur on the body, no flames, no nine tails."
+  },
+  {
+   "id": "starling",
+   "code": "SE",
+   "name": "Sternlinge",
+   "info": "Haut wie der Nachthimmel",
+   "kind": "Geheimnisvoll",
+   "status": "open",
+   "start": "rune_scribe",
+   "body": "slim",
+   "design": "he is one of the NIGHTLINGS, quiet people whose skin shows the night sky.\nRace features: slim smooth body in deep midnight blue that turns into dark teal at hands and feet, strewn with small white and pale-yellow DOTS as fixed star patterns, always at the same place, with three thin lines that connect some of them on chest and forehead. A smooth calm face with crescent-shaped pale-gold eyes and no mouth. HAIR like a soft, solid dark cloud band with a few light dots, blowing backwards. No transparent body, no violet or pink, no planets, no space suit, no glow."
+  },
+  {
+   "id": "inkling",
+   "code": "TN",
+   "name": "Tintlinge",
+   "info": "Lebende Tinte im Papiergewand",
+   "kind": "Geheimnisvoll",
+   "status": "open",
+   "start": "rune_scribe",
+   "body": "slim",
+   "design": "he is one of the INKBORN, living ink that has read every book.\nRace features: smooth, flowing body of shiny BLACK-BLUE INK with 4 clear tones and light-blue highlights. The head ends at the back in one curled drop like a pen stroke, two simple white shining eyes, no mouth. He wears a stiff ROBE OF CREAM PAPER with clear folds and rows of tiny black strokes over the class clothing, the collar like an opened book page. Fingertips long and pointed like quills. No dripping, no puddle, no squid, no readable letters, no ghost."
+  },
+  {
+   "id": "maskfolk",
+   "code": "MK",
+   "name": "Maskenvolk",
+   "info": "Porzellanmaske vor verhülltem Dunkel",
+   "kind": "Geheimnisvoll",
+   "status": "open",
+   "start": "spirit_seer",
+   "body": "tall",
+   "design": "he is one of the MASKBORN, polite beings of cloth who choose their face every morning.\nRace features: under a long, dark petrol-green hooded CLOTH there is no body to see, only soft darkness. In front of the hood sits a smooth white PORCELAIN MASK with two calm crescent eye slits, a small red dot on the forehead and one fine golden crack, it touches the hood. Two more masks, one laughing and one sleeping, are fixed on the chest cord. Two elegant hands in long white gloves come out of the cloth. No theater costume, no skull, no evil grin, no horns, no known film character."
+  }
+ ]
+}
