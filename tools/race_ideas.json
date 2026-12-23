@@ -26,7 +26,7 @@
    "height": "drawn as large as the attached character (he is made smaller later). His small size shows ONLY in the proportions: very big head, short round body, short arms and legs. Big clear shapes, no tiny details"
   }
  },
- "rules": "IGNORE hair, beard, glasses, skin and facial expression in the class description above and in any attached picture of a human, take only the clothing from there. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, leave it out or let it lie down behind the neck, so that the head of the race stays fully visible.\nThe race must be recognizable at first glance by its outline alone, he must NEVER look like a bald human, an alien or a human in a costume. He stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal or a monster. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+ "rules": "IGNORE hair, beard, glasses, skin and facial expression in the class description above and in any attached picture of a human, take only the kind of clothing and its colors from there. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, leave it out or let it lie down behind the neck, so that the head of the race stays fully visible.\nThe race must be recognizable at first glance by its outline alone, he must NEVER look like a bald human, an alien or a human in a costume. Make the race features bigger and bolder than you would expect: they shape the head, the body AND the hands or limbs. The clothing is made by this people: keep only the job and the main colors of the class, but change cut, material and ornaments so that they fit the body and the home of the race. He stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal or a monster. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
  "list": [
   {
    "id": "bellwise",
@@ -104,13 +104,13 @@
    "id": "acornling",
    "code": "EL",
    "name": "Eichlinge",
-   "info": "Eichelkappe als Helm, volle Backen",
+   "info": "Eine Eichel mit Zweigarmen, Schuppenkappe und Blattumhang",
    "kind": "Klein und kriegerisch",
    "status": "new",
    "start": "warrior",
    "body": "small",
-   "design": "he is one of the ACORNLINGS, tiny, proud defenders of the old oaks.\nRace features: round, smooth, hazelnut-brown face with full cheeks, tiny determined dark eyes, thick brows and a very small nose. On the head sits a large ACORN CAP with a clear scale pattern and a short curved stem, it is part of the body and works as helmet. Two small green oak leaves stick out under the cap at the back like a neck guard. Short sturdy arms and legs, big hands, chest pushed out proudly. No squirrel, no onion shape, no hair, no human child.",
-   "about": "Winzige, stolze Verteidiger alter Eichen. Volle Backen, entschlossener Blick und eine Eichelkappe als Helm."
+   "design": "he is one of the ACORNLINGS, tiny, proud defenders of the old oaks.\nRace features: his WHOLE BODY is an acorn, not only the head. One compact, barrel-shaped nut without neck and without waist: glossy, warm hazelnut-brown shell with darker lengthwise lines and one bright highlight band, running to a small rounded point at the bottom. The face sits directly in the upper part of the shell: big determined black eyes, thick leaf-green brows, two brown bulging cheeks, a tiny mouth, no nose, NO human skin anywhere. On top a huge ACORN CAP with big, clear overlapping scales and a curved stem, twice as wide as the face. Short, knotty TWIG ARMS with bark and big bark-brown four-fingered hands, very short root-like legs with broad feet. The clothing of his class is made of oak: armor plates from cap scales and bark, straps from grass, a short cape of two big green oak leaves at the back, only one small metal part. No squirrel, no onion shape, no hair, no ears, no human child, no human in a hat.",
+   "about": "Winzige, stolze Verteidiger alter Eichen. Der ganze Körper ist eine glänzende Eichel, dazu Zweigarme und eine Rüstung aus Rinde und Kappenschuppen."
   },
   {
    "id": "budknight",
@@ -272,13 +272,13 @@
    "id": "badgerbeard",
    "code": "DB",
    "name": "Dachsbärte",
-   "info": "Schwarz-weiß gestreifter Bart, Grabhände",
+   "info": "Zwergenstatur, gestreiftes Dachsgesicht, mächtiger Bart",
    "kind": "Klein und breit",
    "status": "new",
    "start": "trapper",
    "body": "dwarf",
-   "design": "he is one of the BADGERBEARDS, hard-working diggers who are awake before the sun.\nRace features: broad human-like face with a long flat nose and small black eyes. Hair, brows and the wide, square BEARD show strong STRIPES: a white middle stripe from the forehead over the head, black stripes over both eyes, a white beard with two black stripes. Small round ears. Very big hands with short, blunt, dark nails, strong round shoulders, a small brass belt buckle. No muzzle, no animal, no tail, no mole.",
-   "about": "Fleißige Gräber, die vor der Sonne wach sind. Schwarz-weiß gestreifter Bart, kleine Ohren und sehr große Hände."
+   "design": "he is one of the BADGERBEARDS, hard-working diggers who are awake before the sun.\nRace features: heavy, low dwarf build with enormous round shoulders and forearms, no visible neck. The WHOLE head is covered with short dense fur, NO human skin: a white face with TWO BROAD BLACK STRIPES that run from the nose over the eyes to the small round ears, a long flat face with a broad black nose and tiny bright eyes in the black stripes. From the cheeks grows a huge, wide, square BEARD in thick bundles, white in the middle and grey at the sides, braided into two short plaits with brass clasps. Silver-grey shaggy fur on neck, shoulders and forearms bursts out of the clothing. Very big dark SHOVEL HANDS with five clear fingers and short blunt light nails. The clothing of his class is heavy and patched: thick leather, brass rivets, a wide belt. He is an old, upright, dignified craftsman. No normal animal, no walking on four legs, no long muzzle, no human face, no viking.",
+   "about": "Fleißige Gräber, die vor der Sonne wach sind. Breite Zwergenstatur, schwarz-weiß gestreiftes Dachsgesicht, geflochtener Bart und riesige Grabhände."
   },
   {
    "id": "nutling",

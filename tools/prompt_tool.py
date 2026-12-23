@@ -184,6 +184,11 @@ def expand_races(lib: dict) -> None:
 IDEA = {"id": "idea", "code": "{code}", "name": "{race}", "stage": "design", "design": "RACE: {design}", "body": {"heads": "{heads}", "height": "{height}"}}
 
 
+# The first designs traced the attached human (his body, skin and armor) and only added a hat or a beard.
+IDEA_FIRST = ("MOST IMPORTANT: this is a fantasy PEOPLE, not a human with an accessory. Do NOT trace, recolor or reuse the attached human: his body outline, leg shape, face, skin color and armor must not appear again. "
+              "He only shows pixel size, outline, shading and the two viewing directions. First build the body of the race from the text below, then dress it.\n")
+
+
 def race_status(race_id: str, names: dict, first: str, none: str) -> dict:
     """Delivered designs of a race with Den's rating (tools/design_ratings.json), the one of the start class first,
     and its status for the filter: "game" = a figure is built in, "draft" = designs only, else the given one."""
@@ -226,6 +231,7 @@ def race_figure(race: dict, template: dict, human: dict, start_name: str) -> dic
     c["sources"] = [RACE_SOURCE % (race["id"], template["id"], s) for s in SHEETS]
     delivered = race.get("designs", {}).get(template["id"], {})
     if race is IDEA:
+        c["steps"][0]["text"] = IDEA_FIRST + c["steps"][0]["text"]
         for s in c["steps"]:  # shells, wings and backpacks belong to some races
             s["text"] = s["text"].replace("nothing in the hands or on the back", "nothing in the hands, no weapon on the back").replace("Nothing on his back.", "Nothing on his back except what belongs to his race.")
     design_image = c["sources"][0].replace("_reference.jpg", "_design.jpg")
@@ -270,6 +276,8 @@ def race_figure(race: dict, template: dict, human: dict, start_name: str) -> dic
             else:
                 extra = HUMAN_NOTE + ": take over its outfit and outfit colors, but give this character a different face.\n"
                 path = next((p for p in reference_files(human) if exists(p)), "")
+                if race is IDEA:
+                    extra = HUMAN_NOTE + ": it only shows the job and the main colors, do NOT copy its body, face or the cut of its clothes.\n"
                 if path != s["refs"][0]["file"]:
                     s["refs"].append({"name": "Mensch dieser Klasse", "en": "the human version of this class (outfit only)", "optional": True})
                     if path:

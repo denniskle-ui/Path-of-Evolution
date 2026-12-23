@@ -11,5 +11,8 @@
  "cloudling_brawler_m": {"rating": "reserve"},
  "moonborn_healer_m": {"rating": "reserve"},
  "blossomfolk_trapper_m": {"rating": "reserve"},
- "featherfolk_spearman_m": {"rating": "reserve"}
+ "featherfolk_spearman_m": {"rating": "reserve"},
+ "grainfolk_warrior_m": {"rating": "reserve", "said": "Unauffällig, wenig eigenständig gegenüber dem Menschen"},
+ "badgerbeard_warrior_m": {"rating": "rework", "said": "Gute Statur für zwergenähnlich, sonst mittel interessant, weil sehr menschennah"},
+ "acornling_warrior_m": {"rating": "rework", "said": "Gutes Konzept, aber nur mit Eichel als Kopf zu wenig einzigartig gegenüber dem Menschen"}
 }
