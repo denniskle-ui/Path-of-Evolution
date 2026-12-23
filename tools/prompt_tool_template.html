@@ -41,6 +41,9 @@ pre.open{max-height:none}
 .tile .pic{grid-column:1/-1;height:96px;border-radius:6px;background:var(--bg);overflow:hidden}
 .tile img{width:100%;height:96px;object-fit:contain}
 .tname{grid-column:1/-1;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.said{grid-column:1/-1;font-size:12.5px;line-height:1.35;color:var(--got)}.about .said{margin:0 0 6px;font-size:14px}
+.gal .pic,.gal .pic img{height:118px}.gal .pic img{object-fit:cover}.big img{display:block;width:100%;border-radius:6px;margin-bottom:8px}
+.col .colhead:not(:first-child){margin-top:10px}
 .from{grid-column:1/-1;font-size:12px;color:var(--mute)}
 .prog b{font-size:16px}.prog{font-size:12px;color:var(--mute);white-space:nowrap}.prog.built{color:var(--ok)}.prog.received,.prog.design{color:var(--got)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -57,7 +60,7 @@ summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}summary sp
 .collist button{width:100%;min-height:32px;padding:3px 6px;font-size:13px;text-align:left;overflow-wrap:anywhere;hyphens:auto}
 .line{display:flex;justify-content:space-between;align-items:center;gap:3px}.line span{font-size:11px;color:var(--got);white-space:nowrap}.line .built{color:var(--ok)}
 .picker{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 8px;margin:0 0 6px}.picker .cols{padding-bottom:8px}
-.picker .collist{max-height:min(46vh,380px);overflow:auto;overscroll-behavior:auto}#picker label{display:block;margin-top:10px}#free{min-height:5em;font:15px/1.45 Inter,system-ui,sans-serif}
+.picker .collist{max-height:none}.picker .col{max-height:min(46vh,380px);overflow:auto}#picker label{display:block;margin-top:10px}#free{min-height:5em;font:15px/1.45 Inter,system-ui,sans-serif}
 .empty{color:var(--mute);padding:16px 0}
 .live{margin-top:8px;display:grid;gap:8px}
 .refs,.results{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
@@ -166,7 +169,8 @@ function pickSummary() {
     : `<span class="note">Noch nichts gewählt.</span>`;
 }
 const groupCount = g => { const n = (chosenTraits().find(x => x.name === g.name) || { options: [] }).options.length; return n ? ` (${n})` : ""; };
-const aboutHtml = () => `<div class="about"><b>${esc(raceOf(st.race).name)}</b><p>${esc(raceOf(st.race).about)}</p></div>`;
+const ownPic = () => (raceOf(st.race).pics.find(p => p.class === st.cls && st.gender === "m") || {});
+const aboutHtml = () => `<div class="about">${ownPic().file ? `<span class="big">${picHtml(ownPic().file)}</span>` : ""}${ownPic().said ? `<p class="said">„${esc(ownPic().said)}“</p>` : ""}<b>${esc(raceOf(st.race).name)}</b><p>${esc(raceOf(st.race).about)}</p></div>`;
 function pickPanel() {
   const on = new Set(myPick().on);
   return `<div class="card" id="picker">${aboutHtml()}<h2>Eigenschaften</h2>
@@ -223,24 +227,29 @@ function figureOf(race, cls, gender) {
   if (!own) return L.characters.find(c => (c.race || "") === race && c.class === cls && c.gender === gender);
   const base = L.idea_figures.find(c => c.class === cls && c.gender === gender);
   if (!base) return undefined;
-  return ideas[race + "/" + base.id] ||= { ...JSON.parse(JSON.stringify(base), (k, v) => typeof v !== "string" ? v
-    : v.replace(/\{(code|race|info|design|heads|height|start)\}/g, (_, key) => own[key]).replace(/^idea_/, race + "_")), race };
+  // a delivered design of this class: shown on the page and attached to "Anderes Design" as the earlier one
+  const made = raceOf(race).pics.find(p => p.class === cls);
+  const drawn = f => made ? { ...f, state: "design", design_image: made.file, steps: f.steps.map(s => s.wish ? { ...s, refs: s.refs.map(r => r.from ? { ...r, file: made.file } : r) } : s) } : f;
+  return ideas[race + "/" + base.id] ||= drawn({ ...JSON.parse(JSON.stringify(base), (k, v) => typeof v !== "string" ? v
+    : v.replace(/\{(code|race|info|design|heads|height|start)\}/g, (_, key) => own[key]).replace(/^idea_/, race + "_")), race });
 }
 const selectHtml = (id, label, opts, value) => `<select id="${id}" aria-label="${label}">${opts.map(([v, n]) =>
   `<option value="${esc(v)}"${v === value ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
 const classSelect = () => selectHtml("cls", "Klasse", CONFIG.classes.map(c => [c.id, c.name]), st.cls);
-const STATUS = { made: "Erstellt", open: "Offen", new: "Neu" };
+const STATUS = { game: "Im Spiel", draft: "Entwürfe", open: "Offen", new: "Neu" };
 const inStatus = (r, s) => !s || r.status === s;
 const statusChips = () => chips("Rassen", Object.entries(STATUS).map(([k, n]) => [k, `${n} (${L.races.filter(r => inStatus(r, k)).length})`]), st.status, "status", "Alle");
 // All races as three lists side by side; a heading shows its status alone with pictures (view "Nach Klasse").
 const byName = (a, b) => (b.id === "") - (a.id === "") || (b.id === "custom") - (a.id === "custom") || a.name.localeCompare(b.name, "de");
 function raceLists(rowHtml, heads) {
-  return `<div class="cols">${Object.entries(STATUS).map(([k, n]) => {
+  const part = k => {
+    const n = STATUS[k];
     const list = L.races.filter(r => r.status === k || (k === "open" && r.status === "own")).sort(byName);
     const title = `${n} <span>${L.races.filter(r => r.status === k).length}</span>`;
-    return `<div class="col">${heads ? `<button class="colhead" data-k="status" data-v="${k}" aria-label="Nur ${n} zeigen">${title}</button>` : `<div class="colhead">${title}</div>`}
-      <div class="collist">${list.map(rowHtml).join("")}</div></div>`;
-  }).join("")}</div>`;
+    return `${heads ? `<button class="colhead" data-k="status" data-v="${k}" aria-label="Nur ${n} zeigen">${title}</button>` : `<div class="colhead">${title}</div>`}
+      <div class="collist">${list.map(rowHtml).join("")}</div>`;
+  };
+  return `<div class="cols">${[["game", "draft"], ["open"], ["new"]].map(col => `<div class="col">${col.map(part).join("")}</div>`).join("")}</div>`;
 }
 const raceButton = r => `<button data-pick="${esc(r.id)}" class="${r.id === st.race ? "on" : ""}" aria-pressed="${r.id === st.race}">${esc(r.name)}</button>`;
 const racePicker = () => `<details class="picker" id="racePicker"${st.pick ? " open" : ""}><summary>Rasse: ${esc(raceOf(st.race).name)}</summary>${raceLists(raceButton, false)}</details>`;
@@ -252,14 +261,27 @@ function tile(race, cls, name) {
   const r = raceOf(race);
   const own = [m, w].flatMap(c => c ? [c.design_image, (c.sources || [])[0]] : []).find(p => p && CONFIG.refs[p]);
   // no image of this class yet: in the list of races the race is shown with its first design
-  const pic = own || (st.view === "class" && CONFIG.refs[r.pic] ? r.pic : "");
+  const pic = own || (st.view === "class" && r.pics[0] ? r.pics[0].file : "");
   return `<button class="tile" data-race="${esc(race)}" data-cls="${esc(cls)}">
     ${pic ? `<span class="pic"><img alt="" loading="lazy" ${LIVE ? `data-file="${esc(pic)}"` : `src="refs/${esc(CONFIG.refs[pic])}"`}></span>` : ""}
-    <span class="tname">${esc(name)}</span>${r.info && st.view === "class" ? `<span class="from">${esc(r.info)}</span>` : ""}${pic && !own ? `<span class="from">Bild: ${esc(r.pic_name)}</span>` : ""}${progress(m, "♂", "männlich")}${progress(w, "♀", "weiblich")}</button>`;
+    <span class="tname">${esc(name)}</span>${r.info && st.view === "class" ? `<span class="from">${esc(r.info)}</span>` : ""}${pic && !own ? `<span class="from">Bild: ${esc(r.pics[0].name)}</span>` : ""}${progress(m, "♂", "männlich")}${progress(w, "♀", "weiblich")}</button>`;
+}
+// ---- Gallery: all delivered designs with Den's rating, finished figures apart from the ideas ----
+const RATING = { "": "Noch ohne Wertung", top: "Favoriten", good: "Gefällt", rework: "Überarbeiten", reserve: "Reserve", out: "Abgelehnt" };
+const picHtml = file => `<img alt="" loading="lazy" ${LIVE ? `data-file="${esc(file)}"` : `src="refs/${esc(CONFIG.refs[file])}"`}>`;
+function gallery() {
+  const all = L.races.flatMap(r => r.pics.map(p => ({ ...p, race: r })));
+  const show = (title, list) => list.length ? `<h2 class="group">${title} <span>${list.length}</span></h2><div class="tiles gal">${list.map(p =>
+    `<button class="tile" data-race="${esc(p.race.id)}" data-cls="${esc(p.class)}"><span class="pic">${picHtml(p.file)}</span>
+      <span class="tname">${esc(p.race.name)}</span><span class="from">${esc(p.name)}</span>${p.said ? `<span class="said">„${esc(p.said)}“</span>` : ""}</button>`).join("")}</div>` : "";
+  const drafts = all.filter(p => p.race.status !== "game");
+  return [drafts.length, Object.entries(RATING).map(([k, n]) => show(n, drafts.filter(p => (p.rating || "") === k))).join("")
+    + show("Schon im Spiel", all.filter(p => p.race.status === "game"))];
 }
 function figureOverview() {
   const byClass = st.view === "class";
-  let f = chips("Ansicht", [["race", "Nach Rasse"], ["class", "Nach Klasse"]], byClass ? "class" : "race", "view");
+  let f = chips("Ansicht", [["race", "Rassen"], ["class", "Klassen"], ["gallery", "Galerie"]], ["class", "gallery"].includes(st.view) ? st.view : "race", "view");
+  if (st.view === "gallery") { const [n, html] = gallery(); return [f, html, 0, 0, `${n} Entwürfe, nach deiner Wertung sortiert`]; }
   if (byClass && st.status) f += statusChips();
   if (byClass) f += `<div class="row"><span class="lbl">Klasse</span>${classSelect()}</div>`;
   else f += racePicker();
@@ -292,12 +314,12 @@ function figurePage() {
 function render() {
   copyTexts = []; shown = [];
   for (const t of ["c", "i", "l"]) { $("t" + t).className = st.tab === t ? "on" : ""; $("t" + t).setAttribute("aria-selected", st.tab === t); }
-  let f = "", out = "", n = 0, built = 0;
+  let f = "", out = "", n = 0, built = 0, text = "";
   if (st.tab === "c") {
     if (!L.races.some(r => r.id === st.race)) st.race = "";
     if (st.status && !STATUS[st.status]) st.status = "";
     if (!CONFIG.classes.some(c => c.id === st.cls)) st.cls = CONFIG.classes[0].id;
-    [f, out, built, n] = st.open ? figurePage() : figureOverview();
+    [f, out, built, n, text = ""] = st.open ? figurePage() : figureOverview();
   } else if (st.tab === "l") {
     const LO = L.layout || { kinds: {}, areas: {} }, all = L.layout_items || [];
     const areaIds = Object.keys(LO.areas);
@@ -327,7 +349,7 @@ function render() {
   }
   $("filters").innerHTML = f;
   $("count").hidden = st.tab === "c" && st.open;
-  $("count").textContent = `${built} von ${n} ${st.tab === "c" ? "Figuren" : "Prompts"} eingebaut`;
+  $("count").textContent = text || `${built} von ${n} ${st.tab === "c" ? "Figuren" : "Prompts"} eingebaut`;
   $("list").innerHTML = out;
   if (LIVE) loadThumbs();
   try { localStorage.setItem("prompts:filter", JSON.stringify(st)); } catch (e) {}

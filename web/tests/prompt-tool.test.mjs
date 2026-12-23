@@ -1,7 +1,7 @@
 // node --test web/tests/*.test.mjs   (no real Gemini call: fetch is replaced)
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, beforeEach, test } from "node:test";
@@ -177,7 +177,7 @@ test("proposed races: complete texts, one shared figure per class, own codes", a
   const ideas = lib.races.filter(r => r.fill);
   assert.ok(ideas.length > 0);
   assert.ok(lib.races.every(r => r.about && r.about.length < 170));
-  assert.ok(lib.races.every(r => ["made", "open", "new", "own"].includes(r.status)));
+  assert.ok(lib.races.every(r => ["game", "draft", "open", "new", "own"].includes(r.status)));
   for (const c of classes) {
     const f = lib.idea_figures.filter(f => f.class === c.id);
     assert.equal(f.length, 1, c.id);
@@ -193,4 +193,15 @@ test("proposed races: complete texts, one shared figure per class, own codes", a
     assert.ok(!/[{}]/.test(Object.values(fill).join("")), id);
     assert.ok(!/(?<!no |No |or )\b(pink|magenta)\b/.test(fill.design), id);
   }
+});
+
+test("gallery: every rating belongs to a delivered design, delivered designs are not listed as open", async () => {
+  const { lib, refs } = await (await post({ action: "config", password: PW })).json();
+  const ratings = JSON.parse(readFileSync(path.join(root, "tools/design_ratings.json"), "utf8"));
+  const pics = lib.races.flatMap(r => r.pics.map(p => ({ ...p, race: r })));
+  for (const p of pics) {
+    assert.ok(refs[p.file] && ["game", "draft"].includes(p.race.status), p.file);
+    assert.ok(["top", "good", "rework", "reserve", "out", undefined].includes(p.rating), p.file);
+  }
+  for (const key of Object.keys(ratings).filter(k => k !== "_info")) assert.ok(pics.some(p => `${p.race.id}_${p.class}_m` === key), key);
 });

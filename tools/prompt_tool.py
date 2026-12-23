@@ -32,7 +32,8 @@ The page also has a set of properties to click and a free text (tools/prompt_tra
 into all steps of the figure where "{traits}" stands (add_trait_slots).
 Proposals for races (tools/race_ideas.json) are not multiplied with the classes here: one figure per class
 with {design}, {heads} ... ("idea_figures") is filled in on the page, else the page would double in size.
-Every race has a status for the filter: "made" = at least one image is there, "open", "new".
+Every race has a status for the filter: "game" = built in, "draft" = at least one design is there, "open", "new".
+A design for a proposal is saved like the others (ai_<race>_<class>_m_reference.jpg, with errors _design.jpg).
 Characters: overview of all classes of one race or all races of one class, each tile shows how many sheets
 are there; a tile opens the prompts of that figure with a male / female switch.
 """
@@ -176,30 +177,37 @@ def expand_races(lib: dict) -> None:
             if race.get("back_item"):  # the class prompts forbid everything on the back, meant for weapons
                 for s in [s for f in figures for s in f["steps"]]:
                     s["text"] = s["text"].replace("nothing in the hands or on the back", "nothing in the hands").replace("Nothing on his back.", "Nothing on his back except the backpack.")
-    lib["races"] = [{"id": "", "name": "Mensch", "status": "made", "about": "Das vertraute Volk der Stadt. Die Klasse allein bestimmt Aussehen und Kleidung."}] + [race_entry(r, names) for r in races.get("list", [])] + idea_entries(templates)
+    lib["races"] = [{"id": "", "name": "Mensch", "status": "game", "pics": [], "about": "Das vertraute Volk der Stadt. Die Klasse allein bestimmt Aussehen und Kleidung."}] + [race_entry(r, names) for r in races.get("list", [])] + idea_entries(templates, names)
 
 
 # Stands for every proposed race; the page fills in the braces (figureOf in prompt_tool_template.html).
 IDEA = {"id": "idea", "code": "{code}", "name": "{race}", "stage": "design", "design": "RACE: {design}", "body": {"heads": "{heads}", "height": "{height}"}}
 
 
+def race_status(race_id: str, names: dict, first: str, none: str) -> dict:
+    """Delivered designs of a race with Den's rating (tools/design_ratings.json), the one of the start class first,
+    and its status for the filter: "game" = a figure is built in, "draft" = designs only, else the given one."""
+    ratings = load("tools/design_ratings.json")
+    pics = []
+    for entry in sorted(names, key=lambda e: e != first):
+        path = next((p for p in (RACE_SOURCE % (race_id, entry, sheet) for sheet in ("reference", "design")) if exists(p)), "")
+        if path:
+            pics.append({"file": path, "class": entry[:-2], "name": names[entry], **ratings.get(race_id + "_" + entry, {})})
+    built = any(l["id"].startswith("ai_" + race_id + "_") for l in load_all("sprite_layers"))
+    return {"status": "game" if built else "draft" if pics else none, "pics": pics}
+
+
 def race_entry(race: dict, names: dict) -> dict:
-    """Name, filter status and picture of a race; the picture is the first delivered design."""
-    r = {"id": race["id"], "name": race["name"], "about": race["about"], "idea": race.get("stage") == "design"}
-    for entry in [race.get("reference")] + [e for e in names if e != race.get("reference")]:
-        for sheet in ("reference", "design"):
-            path = RACE_SOURCE % (race["id"], entry, sheet)
-            if exists(path):
-                return {**r, "status": "made", "pic": path, "pic_name": names[entry]}
-    return {**r, "status": "own" if race["id"] == "custom" else "open"}
+    return {"id": race["id"], "name": race["name"], "about": race["about"],
+            **race_status(race["id"], names, race.get("reference", ""), "own" if race["id"] == "custom" else "open")}
 
 
-def idea_entries(templates: list) -> list:
+def idea_entries(templates: list, names: dict) -> list:
     ideas = load("tools/race_ideas.json")
     starts = {t["class"]: t["name"] for t in templates}
     out = []
     for i in ideas["list"]:
-        out.append({"id": i["id"], "name": i["name"], "idea": True, "status": i["status"], "kind": i["kind"], "info": i["info"], "about": i["about"], "start": i["start"],
+        out.append({"id": i["id"], "name": i["name"], "about": i["about"], "info": i["info"], "kind": i["kind"], "start": i["start"], **race_status(i["id"], names, i["start"] + "_m", i["status"]),
                     "fill": {"code": i["code"], "race": i["name"], "info": i["info"], "design": i["design"] + " " + ideas["rules"], "start": starts[i["start"]], **ideas["bodies"][i["body"]]}})
     return out
 
@@ -469,6 +477,8 @@ def copy_refs(config: dict, folder: str) -> dict:
                 del ref["file"]  # not in the repository yet, only the result of the earlier step exists
             else:
                 sys.exit("missing reference image: " + path)
+    for path in [p["file"] for r in lib["races"] for p in r["pics"]]:
+        refs[path] = os.path.basename(path)
     if len(set(refs.values())) != len(refs):
         sys.exit("two reference images share a file name")
     for path, name in refs.items():
