@@ -82,7 +82,7 @@ test("race prompts: delivered design with errors gets a correction, notes fit th
   const { lib } = await (await post({ action: "config", password: PW })).json();
   for (const c of lib.characters.filter(c => c.race)) {
     for (const s of c.steps) {
-      assert.equal(s.text.split("{traits}").length, s.code.endsWith(".1C") ? 1 : 2, s.code);
+      assert.equal(s.text.split("{traits}").length, s.title === "Korrektur" ? 1 : 2, s.code);
       if (s.wish) assert.ok(!/human version|same people:/.test(s.text), s.code);
     }
   }

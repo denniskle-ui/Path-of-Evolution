@@ -192,7 +192,7 @@ def race_figure(race: dict, template: dict, human: dict, start_name: str) -> dic
         c["steps"] = c["steps"][:1]
         c["note"] = "Rasse als Idee gemerkt. Wählst du sie später aus, kommen Laufen, Kampf und die weibliche Figur dazu."
     elif delivered.get("fix") and not exists(c["sources"][0]):
-        c["note"] = "Dein Entwurf liegt vor, hat aber Fehler. Mach mit dem Schritt „Korrektur“ weiter und nimm das Ergebnis als Referenz."
+        c["note"] = "Dein Entwurf liegt vor, hat aber Fehler. Mach mit dem Schritt „Korrektur“ weiter und nimm das Ergebnis als Referenz." if not delivered.get("rework") else "Mach mit dem Schritt „Überarbeitung“ weiter, dein Entwurf hängt dort schon an."
     elif all(exists(p) for p in c["sources"]):
         c["note"] = "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur."
     elif exists(c["sources"][1]):
@@ -241,19 +241,20 @@ def race_figure(race: dict, template: dict, human: dict, start_name: str) -> dic
             s["text"] = other_body(s["text"], race["body"], i == 0)
     if delivered.get("fix") and exists(design_image) and not exists(c["sources"][0]):
         for ref in [r for s in c["steps"] for r in s["refs"] if r.get("from") == c["id"] + "/0" and "file" not in r]:
-            ref["name"] = "korrigierter Entwurf (Schritt Korrektur)"
-        c["steps"].append(correction_step(c, delivered["fix"], design_image))
+            ref["name"] = "überarbeiteter Entwurf (Schritt Überarbeitung)" if delivered.get("rework") else "korrigierter Entwurf (Schritt Korrektur)"
+        c["steps"].append(correction_step(c, delivered["fix"], design_image, delivered.get("rework", "")))
     return c
 
 
-def correction_step(c: dict, fixes: list, image: str) -> dict:
-    """Repairs a delivered design instead of designing it again. Shown after step 1 like the alternative design."""
+def correction_step(c: dict, fixes: list, image: str, keep: str) -> dict:
+    """Repairs a delivered design instead of designing it again; with "keep" everything except that is designed anew. Shown after step 1 like the alternative design."""
     first = c["steps"][0]
     style = first["text"][first["text"].index(", classic 16-bit pixel art") + 2:]
-    hand = next(l for l in first["text"].split("\n") if " hand is " in l or "hands are" in l)
+    hand = next(l for l in first["text"].split("\n") if l.startswith(("His ", "Both ")) and (" hand is " in l or "hands are" in l))
     return {
-        "title": "Korrektur", "number": "1C", "place": 0.3, "attach": "Dein Entwurf + Arons Referenz",
-        "text": "Redraw the character from the FIRST attached image as a CORRECTED version of the same design. Keep face, expression, clothes, colors, pixel style, both views and the plain background exactly, change ONLY the points in this list:\n"
+        "title": "Überarbeitung" if keep else "Korrektur", "number": "1C", "place": 0.3, "attach": "Dein Entwurf + Arons Referenz",
+        "text": ("Redraw the character from the FIRST attached image as a clearly NEW design. KEEP exactly: " + keep + ". REDESIGN boldly everything in this list, the old look of these parts must be gone:\n" if keep else
+            "Redraw the character from the FIRST attached image as a CORRECTED version of the same design. Keep face, expression, clothes, colors, pixel style, both views and the plain background exactly, change ONLY the points in this list:\n")
             + "\n".join(str(n) + ") " + f for n, f in enumerate(fixes, 1)) + "\n"
             + "The SECOND attached image is only there to compare the body height and the pixel size, copy nothing else from it.\n"
             + SAME_PERSON + hand + "\n"
@@ -357,12 +358,12 @@ def add_trait_slots(lib: dict) -> None:
     "traits" of the step: "design" = the figure is being designed, "keep" = a sheet that must keep them."""
     for c in lib["characters"]:
         for i, s in enumerate(c.get("steps", [])):
-            if s.get("number") == "1C":
+            if s["title"] == "Korrektur":
                 continue  # repairs a delivered design, changes nothing else
-            s["traits"] = "design" if i == 0 or s.get("wish") else "keep"
+            s["traits"] = "design" if i == 0 or s.get("wish") or s.get("number") == "1C" else "keep"
             if "{traits}" in s["text"]:
                 continue
-            style = re.search(r"^.*classic 16-bit pixel art", s["text"], re.M)
+            style = re.search(r"^.*classic 16-bit pixel art", s["text"], re.M | re.I)
             at = style.start() if style else len(s["text"])
             s["text"] = s["text"][:at] + ("" if at == 0 or s["text"][at - 1] == "\n" else "\n") + "{traits}" + s["text"][at:]
 
