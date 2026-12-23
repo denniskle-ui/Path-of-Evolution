@@ -1,5 +1,5 @@
 {
- "_info": "Race proposals for the prompt page: one text per race, combined with the class prompts on the page itself (idea_* figures, prompt_tool.py), so the page stays small. 'status': 'new' = latest round of proposals, 'open' = earlier ones; when a new round comes, set the old ones to 'open'. 'info' = short German line on the page, 'about' = one or two German sentences above the properties, 'start' = class that suits the first design, 'body' = key in 'bodies'. Den picks a race: move it to races.list in prompt_library.json with the same id and code, add 'frames', delete it here. 'fix' = the delivered design is nearly right: step .1C changes only 'list' and keeps 'keep' (like 'rework' in prompt_library.json). 'also' in 'fix' = further designs to merge, attached as third image.",
+ "_info": "Race proposals for the prompt page: one text per race, combined with the class prompts on the page itself (idea_* figures, prompt_tool.py), so the page stays small. 'status': 'new' = latest round of proposals, 'open' = earlier ones; when a new round comes, set the old ones to 'open'. 'info' = short German line on the page, 'about' = one or two German sentences above the properties, 'start' = class that suits the first design, 'body' = key in 'bodies'. Den picks a race: move it to races.list in prompt_library.json with the same id and code, add 'frames', delete it here. 'fix' = the delivered design is nearly right: step .1C changes only 'list' and keeps 'keep' (like 'rework' in prompt_library.json). 'also' in 'fix' = further designs to merge, attached as third image. 'variants' in 'fix' instead of 'keep' and 'list' = several versions to try, each with 'name', 'keep', 'list' (steps .1C, .1D, .1E).",
  "bodies": {
   "human": {
    "heads": "About 3 heads tall",
@@ -92,13 +92,24 @@
    "id": "ringtail",
    "code": "RI",
    "name": "Ringelschweife",
-   "info": "Streifenhaar, Ringelschwanz, Fellstiefel",
+   "info": "Fellgesicht mit Augenbinde, Ringelschwanz, Ringe an Armen und Beinen",
    "kind": "Flink und frei",
    "status": "new",
    "start": "thief",
    "body": "human",
-   "design": "he is one of the RINGTAILS, nimble treasure seekers who take life easy.\nRace features: human face with a sly friendly look, amber eyes and a dark band painted across both eyes. Short wild hair with broad stripes in dark brown and cream, a long, thick, bushy RINGED TAIL with four clear dark rings that rises behind him to shoulder height. Fur boots and a short fur collar in the same cream color. No animal ears, no muzzle, no animal nose, no paws.",
-   "about": "Flinke Schatzsucher, die das Leben leicht nehmen. Menschliches Gesicht, Streifenhaar und ein buschiger Ringelschwanz."
+   "design": "he is one of the RINGTAILS, nimble treasure seekers who take life easy.\nRace features: short cream-colored FUR on the whole face with a slightly protruding short muzzle, a small dark nose and a sly crooked smile. A band of dark-brown fur runs across the bright amber eyes to a point at both cheeks, two pointed fur tufts stand out at each side of the jaw. Wild hair with broad stripes in dark brown and cream, two short, round, dark ears with cream rims half hidden in it, NO human ears. A long, thick, bushy RINGED TAIL with four clear dark rings rises beside him to shoulder height, the same RINGS return on forearms and lower legs. Dark, slender, very nimble hands and dark bare feet. Clothing: light, patched gear of a treasure seeker with crossed straps and small finds like coins, a key and a shard. No human skin, no long snout, no fox, no cat, no plush toy.",
+   "about": "Flinke Schatzsucher, die das Leben leicht nehmen. Fellgesicht mit dunkler Augenbinde, Streifenhaar und überall Ringe.",
+   "fix": {
+    "class": "warrior",
+    "keep": "the brown hair with its broad cream stripes, the long bushy ringed tail with its size, rings and position, the cream fur collar, the nimble slim build, the pose, both views, the pixel size, the pixel style and the plain background",
+    "list": [
+     "FACE: no human skin. Short cream-colored FUR covers the whole face, the dark band across the eyes is real dark-brown fur that runs to a point at both cheeks, above it two light brow spots. A slightly protruding short muzzle with a small dark nose, bright amber eyes and a sly crooked smile.",
+     "EARS: the human ears disappear. Two short, round, dark ears with cream rims stand at the sides of the top of the head, half hidden in the striped hair.",
+     "ARMS AND LEGS: short brown fur with two dark RINGS on each forearm and each lower leg, matching the tail. Dark, slender, very nimble hands and dark bare feet.",
+     "CHEEKS: the fur stands out in two pointed tufts at each side of the jaw, so that the outline of the head is clearly not human.",
+     "ARMOR: no copied knight's armor. Light, patched gear of a treasure seeker: a small dented steel breastplate over brown leather, ONE steel plate on his RIGHT shoulder, a red cloth at the hips, crossed straps with small finds like coins, a key and a shard, knees and feet free."
+    ]
+   }
   },
   {
    "id": "windbraid",
@@ -379,8 +390,47 @@
    "status": "new",
    "start": "spirit_seer",
    "body": "broad",
-   "design": "he is one of the DREAMTRUNKS, heavy, sleepy folk who eat bad dreams.\nRace features: big round body with smooth, thick skin, dark indigo-grey at head, arms and legs and a broad light-grey saddle around the belly. A long gentle head with a SHORT, flexible, downward curved TRUNK, small round ears with white rims, half-closed golden eyes with heavy lids. A few small pale-yellow star-like dots on the back. Slow, soft, kind posture. No elephant, no tusks, no big ears, no pig.",
-   "about": "Schwere, schläfrige Wesen mit kurzem Rüssel und goldenen Augen. Sie fressen schlechte Träume."
+   "design": "he is one of the DREAMTRUNKS, heavy, sleepy folk who eat bad dreams.\nRace features: big round body with smooth, thick skin, dark indigo-grey at head, arms and legs and a broad light-grey belly. A long gentle head with a SHORT, flexible, downward curved TRUNK, small round ears with white rims, half-closed golden eyes with heavy lids, one pale-yellow crescent moon on the forehead. A few clear pale-yellow stars on the skin of shoulders and back, never on the clothing. Broad hands with three thick fingers and a thumb, bare feet with three broad toes. Slow, soft, kind posture. The clothing or armor of the class is thick, padded and QUILTED like bedding, with stitching in big diamonds, cushion-like shoulders and small tassels. No elephant, no tusks, no big ears, no pig.",
+   "about": "Schläfrige Wesen mit weichem Rüssel und goldenen Augen. Sie fressen schlechte Träume und kleiden sich wie in Decken.",
+   "fix": {
+    "class": "warrior",
+    "variants": [
+     {
+      "name": "Klein und rund",
+      "keep": "the long gentle head with a flexible trunk, the round ears with white rims, the half-closed golden eyes with heavy lids, the smooth dark indigo-grey skin with the light-grey belly, the soft sleepy expression, both views, the pixel size, the pixel style and the plain background",
+      "list": [
+       "SIZE: small and round, only about 2 heads tall, a very big head on a short plump body, short arms and legs. Draw him as large as the figure in the second image, his small size shows ONLY in the proportions.",
+       "PATTERN: like a young tapir he has rows of clear cream-colored stripes and dots along the back of the head, the arms and the legs, big enough to be read as clean pixel groups.",
+       "HEAD: the trunk is shorter and turned slightly upwards at the tip as if sniffing, the eyes are bigger, the lids half closed. Curious and drowsy, not a baby and not a plush toy.",
+       "ARMOR: no copied knight's armor. Everything looks soft and warm like bedding: thick QUILTED padded armor in deep red with cream stitching in big diamonds, round cushion-like shoulder pads with a small tassel, only the breastplate of dull steel.",
+       "DETAIL: two small round glass bottles with pale-yellow captured dreams hang on the LEFT side of the belt, away from the hands. Bare feet with three broad toes."
+      ]
+     },
+     {
+      "name": "Groß und hager",
+      "keep": "the long gentle head with a flexible trunk, the round ears with white rims, the half-closed golden eyes with heavy lids, the smooth dark indigo-grey skin with the light-grey belly, the soft sleepy expression, both views, the pixel size, the pixel style and the plain background",
+      "list": [
+       "SIZE: tall, old and lean, about 4 heads tall with a long neck that bends slightly forward, narrow sloping shoulders, long thin arms and legs, only a small loose belly. Same total height as now, limbs at least 3 pixels wide.",
+       "HEAD: a longer, wrinkled trunk that reaches the middle of the chest, drooping ears, white bushy brows and a thin, long, silver-white mane from the back of the head down the spine.",
+       "SKIN: paler at trunk, ears and hands, a few clear folds at neck and elbows.",
+       "CLOTHING: instead of plate armor a long, open, deep-red QUILTED coat with cream stitching in big diamonds that ends at the shins, worn over a narrow steel breastplate. It never covers a hand.",
+       "DETAIL: one crescent moon in pale yellow on the forehead, three small round glass bottles with pale-yellow captured dreams on the LEFT side of the belt. Bare feet with three broad toes."
+      ]
+     },
+     {
+      "name": "Massig mit Nachthimmel",
+      "keep": "the long gentle head with a flexible trunk, the round ears with white rims, the half-closed golden eyes with heavy lids, the smooth dark indigo-grey skin with the light-grey belly, the soft sleepy expression, both views, the pixel size, the pixel style and the plain background, the big heavy body with its size and proportions, the pose",
+      "list": [
+       "NIGHT SKY: head, shoulders, back and upper arms are deep indigo like a night sky with clear pale-yellow stars, each drawn as a cross of 5 pixels or a single dot, the same stars in both views. The stars are ONLY on his skin, never on armor or cloth.",
+       "FOREHEAD: one clear crescent moon in pale yellow.",
+       "TRUNK: longer and stronger, reaching the chest, the tip curled slightly upwards and pale yellow as if it had just touched a dream.",
+       "HANDS AND FEET: broad hands with three thick fingers and a thumb, bare feet with three broad toes.",
+       "ARMOR: no copied knight's armor. Everything looks soft and warm like bedding: thick QUILTED padded armor in deep red with cream stitching in big diamonds, round cushion-like shoulder pads with a small tassel, only the breastplate and a big belt buckle of dull steel. The light belly stays visible.",
+       "DETAIL: a rolled blanket in cream and red hangs at the back of the belt, clearly visible in the back view."
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "cauldronbelly",

@@ -219,19 +219,27 @@ def idea_entries(templates: list, names: dict) -> list:
 
 
 def add_idea_fixes(lib: dict) -> None:
-    """Step .1C of a proposed race whose first design is nearly right ("fix" in tools/race_ideas.json)."""
+    """Step .1C of a proposed race whose first design is nearly right ("fix" in tools/race_ideas.json),
+    or one step per entry of "variants" (.1C, .1D, ...) to try different sizes and details."""
     fixes = {i["id"]: i["fix"] for i in load("tools/race_ideas.json")["list"] if "fix" in i}
     for r in [r for r in lib["races"] if r["id"] in fixes]:
         fix = fixes[r["id"]]
         figure = next(c for c in lib["idea_figures"] if c["class"] == fix["class"])
         image = next(p["file"] for p in r["pics"] if p["class"] == fix["class"])
-        step = correction_step(figure, fix["list"], image, fix["keep"])
+        steps = []
+        for n, variant in enumerate(fix.get("variants", [fix])):
+            step = correction_step(figure, variant["list"], image, variant["keep"])
+            step["title"] = variant.get("name", step["title"])
+            step["place"] += n / 100
+            step["number"] = "1" + chr(ord("C") + n)
+            steps.append(step)
         for other in fix.get("also", []):
             o = next(x for x in lib["races"] if x["id"] == other["race"])
-            borrow_from(step, o["name"] + " (zweiter Entwurf)", o["pics"][0]["file"], other["text"])
-        slot_traits(step, "design")
-        step["code"] = figure["code"] + "." + step.pop("number")
-        r["fix"] = {"class": fix["class"], "step": step}
+            borrow_from(steps[0], o["name"] + " (zweiter Entwurf)", o["pics"][0]["file"], other["text"])
+        for step in steps:
+            slot_traits(step, "design")
+            step["code"] = figure["code"] + "." + step.pop("number")
+        r["fix"] = {"class": fix["class"], "steps": steps}
 
 
 def borrow_from(step: dict, name: str, image: str, text: str) -> None:
@@ -503,7 +511,7 @@ def copy_refs(config: dict, folder: str) -> dict:
     lib = config["lib"]
     entries = lib["characters"] + lib["idea_figures"] + lib["items"] + lib.get("layout_items", [])
     refs = {}
-    for step in [s for e in entries for s in e.get("steps", [])] + [r["fix"]["step"] for r in lib["races"] if "fix" in r] + [lib["design"]]:
+    for step in [s for e in entries for s in e.get("steps", [])] + [s for r in lib["races"] if "fix" in r for s in r["fix"]["steps"]] + [lib["design"]]:
         for ref in step.get("refs", []):
             path = ref.get("file")
             if not path:

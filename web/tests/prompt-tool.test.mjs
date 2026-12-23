@@ -187,7 +187,7 @@ test("proposed races: complete texts, one shared figure per class, own codes", a
   }
   const taken = new Set(lib.characters.filter(c => c.race).map(c => c.code.split("-")[0]));
   for (const { id, fix } of ideas.filter(r => r.fix)) {
-    assert.ok(fix.step.code.endsWith(".1C") && fix.step.text.split("{traits}").length === 2 && /_(reference|design)\.jpg$/.test(fix.step.refs[0].file), id);
+    fix.steps.forEach((s, n) => assert.ok(s.code.endsWith(".1" + "CDEF"[n]) && s.text.split("{traits}").length === 2 && /_(reference|design)\.jpg$/.test(s.refs[0].file), id));
   }
   for (const { id, kind, start, fill } of ideas) {
     assert.ok(!taken.has(fill.code) && !lib.characters.some(c => c.race === id), id);

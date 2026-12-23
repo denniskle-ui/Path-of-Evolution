@@ -230,7 +230,7 @@ function figureOf(race, cls, gender) {
   // a delivered design of this class: shown on the page and attached to "Anderes Design" as the earlier one
   const { fix } = raceOf(race), made = raceOf(race).pics.find(p => p.class === cls);
   const drawn = f => made ? { ...f, state: "design", design_image: made.file, steps: f.steps.map(s => s.wish ? { ...s, refs: s.refs.map(r => r.from ? { ...r, file: made.file } : r) } : s) } : f;
-  return ideas[race + "/" + base.id] ||= drawn({ ...JSON.parse(JSON.stringify(fix && fix.class === cls ? { ...base, steps: [...base.steps, fix.step] } : base), (k, v) => typeof v !== "string" ? v
+  return ideas[race + "/" + base.id] ||= drawn({ ...JSON.parse(JSON.stringify(fix && fix.class === cls ? { ...base, steps: [...base.steps, ...fix.steps] } : base), (k, v) => typeof v !== "string" ? v
     : v.replace(/\{(code|race|info|design|heads|height|start)\}/g, (_, key) => own[key]).replace(/^idea_/, race + "_")), race });
 }
 const selectHtml = (id, label, opts, value) => `<select id="${id}" aria-label="${label}">${opts.map(([v, n]) =>

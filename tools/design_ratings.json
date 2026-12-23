@@ -28,5 +28,9 @@
  "shelltrader_warrior_m": {"rating": "out", "said": "Nichts Besonderes"},
  "nutling_warrior_m": {"rating": "reserve", "said": "Umsetzung gut, aber wenig entwickelbar. Die Nuss überdeckt zu viel"},
  "puffling_warrior_m": {"rating": "reserve", "said": "Zu niedlich, aber gutes Grundkonzept. Derzeit nicht geeignet"},
- "springkeeper_warrior_m": {"rating": "good", "said": "Cooles Design, eher für eine Wasserklasse. Als Rasse braucht es ein einheitliches Gesamtkonzept"}
+ "springkeeper_warrior_m": {"rating": "good", "said": "Cooles Design, eher für eine Wasserklasse. Als Rasse braucht es ein einheitliches Gesamtkonzept"},
+ "ringtail_warrior_m": {"rating": "good", "said": "Design super, Streifen und Schweif gut. Noch sehr menschlich, Verwendung unklar"},
+ "pouchling_warrior_m": {"rating": "reserve", "said": "Sehr ähnlich zu vorhandenen Entwürfen, aber der Beutel ist ein gutes Detail"},
+ "dreamtrunk_warrior_m": {"rating": "good", "said": "Gut, mal was anderes. Mit anderen Größen und Details probieren"},
+ "windbraid_warrior_m": {"rating": "reserve", "said": "Zöpfe super, passen gut zu anderen Rassen. Sonst zu nah am Menschen"}
 }
