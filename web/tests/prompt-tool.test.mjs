@@ -1,7 +1,7 @@
 // node --test web/tests/*.test.mjs   (no real Gemini call: fetch is replaced)
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, beforeEach, test } from "node:test";
@@ -68,7 +68,7 @@ test("every reference in the library is deliverable or comes from an existing ea
 
 test("every race offers every class, and every new design has a stand-alone alternative", async () => {
   const { lib, classes } = await (await post({ action: "config", password: PW })).json();
-  for (const race of lib.races.filter(r => r.id)) {
+  for (const race of lib.races.filter(r => r.id && !r.fill)) {
     for (const c of classes) assert.ok(lib.characters.some(f => f.race === race.id && f.class === c.id), `${race.id}: ${c.id}`);
   }
   for (const c of lib.characters.filter(c => c.steps?.[0].text.includes("design a NEW original character"))) {
@@ -82,12 +82,33 @@ test("race prompts: delivered design with errors gets a correction, notes fit th
   const { lib } = await (await post({ action: "config", password: PW })).json();
   for (const c of lib.characters.filter(c => c.race)) {
     for (const s of c.steps) {
-      assert.equal(s.text.includes("{build}"), s.title === "Referenz" && c.gender === "m" || !!s.wish, s.code);
+      assert.equal(s.text.split("{traits}").length, s.title === "Korrektur" ? 1 : 2, s.code);
       if (s.wish) assert.ok(!/human version|same people:/.test(s.text), s.code);
     }
   }
   const fix = lib.characters.find(c => c.id === "lanternling_spirit_seer_m").steps.find(s => s.code.endsWith(".1C"));
   if (fix) assert.match(fix.refs[0].file, /_design\.jpg$/);
+});
+
+test("races without hair or a normal face: no prompt asks for them, a back item stays allowed", async () => {
+  const { lib } = await (await post({ action: "config", password: PW })).json();
+  for (const c of lib.characters.filter(c => c.gender === "f" && ["clayling", "mirrorfolk", "foldwise", "hollowknight", "veilfolk", "threadkeeper", "stillfolk", "lightbearer", "candlewarden"].includes(c.race))) {
+    assert.ok(!/confident face|longer hairstyle|\b[Hh]e\b is a/.test(c.steps[0].text), c.id);
+  }
+  const pack = lib.characters.filter(c => c.race === "buttonling").flatMap(c => c.steps);
+  assert.ok(pack.length && !pack.some(s => /nothing in the hands or on the back|Nothing on his back\./.test(s.text)));
+});
+
+test("properties to click: every group and option is complete, no background color", async () => {
+  const { lib } = await (await post({ action: "config", password: PW })).json();
+  for (const g of lib.traits) {
+    assert.ok(g.name && g.en && g.options.length > 2);
+    assert.equal(new Set(g.options.map(o => o.name)).size, g.options.length, g.name);
+    for (const o of g.options) {
+      assert.ok(o.name && o.en, g.name);
+      assert.ok(!/(?<!no )(pink|(?<!far away from )magenta)/.test(o.en), o.name);
+    }
+  }
 });
 
 test("combat from behind: true back view with the walk sheet attached, also for the races", async () => {
@@ -149,4 +170,41 @@ test("Gemini problems become clear messages, without retry", async () => {
     assert.deepEqual(await code(await gen()), [status, c]);
     assert.equal(calls.length, 1);
   }
+});
+
+test("proposed races: complete texts, one shared figure per class, own codes", async () => {
+  const { lib, classes } = await (await post({ action: "config", password: PW })).json();
+  const ideas = lib.races.filter(r => r.fill);
+  assert.ok(ideas.length > 0);
+  assert.ok(lib.races.every(r => r.about && r.about.length < 170));
+  assert.ok(lib.races.every(r => ["game", "draft", "open", "new", "own"].includes(r.status)));
+  for (const c of classes) {
+    const f = lib.idea_figures.filter(f => f.class === c.id);
+    assert.equal(f.length, 1, c.id);
+    const text = f[0].steps.map(s => s.text).join("");
+    for (const key of ["{design}", "{heads}", "{height}"]) assert.equal(text.split(key).length, 3, `${c.id} ${key}`);
+    assert.ok(f[0].code.startsWith("{code}-") && f[0].note.includes("{start}"));
+  }
+  const taken = new Set(lib.characters.filter(c => c.race).map(c => c.code.split("-")[0]));
+  for (const { id, fix } of ideas.filter(r => r.fix)) {
+    fix.steps.forEach((s, n) => assert.ok(s.code.endsWith(".1" + "CDEF"[n]) && s.text.split("{traits}").length === 2 && /_(reference|design)\.jpg$/.test(s.refs[0].file), id));
+  }
+  for (const { id, kind, start, fill } of ideas) {
+    assert.ok(!taken.has(fill.code) && !lib.characters.some(c => c.race === id), id);
+    taken.add(fill.code);
+    assert.ok(kind && classes.some(c => c.id === start) && fill.heads && fill.height, id);
+    assert.ok(!/[{}]/.test(Object.values(fill).join("")), id);
+    assert.ok(!/(?<!no |No |or )\b(pink|magenta)\b/.test(fill.design), id);
+  }
+});
+
+test("gallery: every rating belongs to a delivered design, delivered designs are not listed as open", async () => {
+  const { lib, refs } = await (await post({ action: "config", password: PW })).json();
+  const ratings = JSON.parse(readFileSync(path.join(root, "tools/design_ratings.json"), "utf8"));
+  const pics = lib.races.flatMap(r => r.pics.map(p => ({ ...p, race: r })));
+  for (const p of pics) {
+    assert.ok(refs[p.file] && ["game", "draft"].includes(p.race.status), p.file);
+    assert.ok(["top", "good", "rework", "reserve", "out", undefined].includes(p.rating), p.file);
+  }
+  for (const key of Object.keys(ratings).filter(k => k !== "_info")) assert.ok(pics.some(p => `${p.race.id}_${p.class}_m` === key), key);
 });

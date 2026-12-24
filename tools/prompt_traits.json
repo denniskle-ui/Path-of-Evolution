@@ -1,0 +1,288 @@
+{
+ "_info": "Baukasten im Prompt-Tool: Eigenschaften zum Anklicken. 'name' = Knopf, 'en' = Text im Prompt, 'single' = nur eine Auswahl in der Gruppe, 'heads' = ersetzt die Angabe 'About N heads tall'. Kein Rosa/Magenta (Hintergrundfarbe).",
+ "groups": [
+  {
+   "name": "Größe",
+   "en": "Size",
+   "single": true,
+   "options": [
+    {"name": "Winzig", "heads": "2", "en": "TINY adult: very big head, short body, very short arms and legs (drawn as large as the attached character, the size shows ONLY in the proportions)"},
+    {"name": "Klein", "heads": "2.5", "en": "SMALL adult: rather big head, short body, short legs (drawn as large as the attached character, the size shows ONLY in the proportions)"},
+    {"name": "Mittelgroß", "heads": "3", "en": "medium height, normal proportions"},
+    {"name": "Groß", "heads": "4", "en": "TALL: smaller head, long legs (drawn as large as the attached character, the size shows ONLY in the proportions)"},
+    {"name": "Riesig", "heads": "5", "en": "GIANT: small head, long body, very long arms and legs (drawn as large as the attached character, the size shows ONLY in the proportions)"}
+   ]
+  },
+  {
+   "name": "Statur",
+   "en": "Build",
+   "options": [
+    {"name": "Dünn", "en": "very thin, narrow limbs, but at least 3 pixels wide"},
+    {"name": "Schlank", "en": "slim"},
+    {"name": "Zierlich", "en": "delicate, fine-boned"},
+    {"name": "Athletisch", "en": "athletic"},
+    {"name": "Muskulös", "en": "muscular, strong arms and chest"},
+    {"name": "Breit", "en": "broad and wide, big shoulders"},
+    {"name": "Kräftig", "en": "sturdy and heavy-boned"},
+    {"name": "Dick", "en": "fat, big belly, thick arms and legs"},
+    {"name": "Rundlich", "en": "round, soft, plump"},
+    {"name": "Kantig", "en": "angular, blocky shapes"}
+   ]
+  },
+  {
+   "name": "Proportionen",
+   "en": "Proportions",
+   "options": [
+    {"name": "Großer Kopf", "en": "noticeably big head"},
+    {"name": "Kleiner Kopf", "en": "noticeably small head"},
+    {"name": "Langer Hals", "en": "long neck"},
+    {"name": "Breite Schultern", "en": "very broad shoulders"},
+    {"name": "Schmale Taille", "en": "narrow waist"},
+    {"name": "Lange Arme", "en": "very long arms"},
+    {"name": "Große Hände", "en": "big hands with clear fingers"},
+    {"name": "Lange Beine", "en": "very long legs"},
+    {"name": "Kurze Beine", "en": "very short legs"},
+    {"name": "Große Füße", "en": "big feet"}
+   ]
+  },
+  {
+   "name": "Alter",
+   "en": "Age",
+   "single": true,
+   "options": [
+    {"name": "Jugendlich", "en": "a very young adult"},
+    {"name": "Jung", "en": "a young adult"},
+    {"name": "Mittleres Alter", "en": "middle-aged"},
+    {"name": "Alt", "en": "old, wrinkles, bushy brows"},
+    {"name": "Uralt", "en": "ancient, deep wrinkles, dignified"},
+    {"name": "Alterslos", "en": "ageless, no sign of age"}
+   ]
+  },
+  {
+   "name": "Haltung",
+   "en": "Posture",
+   "options": [
+    {"name": "Aufrecht", "en": "upright and proud"},
+    {"name": "Gebeugt", "en": "stooped, round back"},
+    {"name": "Lässig", "en": "relaxed, casual"},
+    {"name": "Sprungbereit", "en": "tense, ready to jump"},
+    {"name": "Schwerfällig", "en": "heavy and slow"},
+    {"name": "Anmutig", "en": "graceful"},
+    {"name": "Steif", "en": "stiff, formal"},
+    {"name": "Geduckt", "en": "crouching slightly, careful"}
+   ]
+  },
+  {
+   "name": "Ausstrahlung",
+   "en": "Mood and charm",
+   "options": [
+    {"name": "Hübsch", "en": "good-looking, harmonious face"},
+    {"name": "Niedlich", "en": "cute, big eyes, round shapes"},
+    {"name": "Edel", "en": "noble, elegant"},
+    {"name": "Freundlich", "en": "friendly, warm smile"},
+    {"name": "Weise", "en": "wise, calm look"},
+    {"name": "Mutig", "en": "brave, determined"},
+    {"name": "Frech", "en": "cheeky grin"},
+    {"name": "Verwegen", "en": "daring, roguish"},
+    {"name": "Verträumt", "en": "dreamy, far-away look"},
+    {"name": "Schüchtern", "en": "shy, gentle"},
+    {"name": "Müde", "en": "tired, half-closed eyes"},
+    {"name": "Grimmig", "en": "grim, serious"},
+    {"name": "Stolz", "en": "proud, chin raised"},
+    {"name": "Geheimnisvoll", "en": "mysterious"},
+    {"name": "Unheimlich, aber lieb", "en": "a little eerie at first sight, clearly gentle at second sight"},
+    {"name": "Majestätisch", "en": "majestic"},
+    {"name": "Verrückt", "en": "slightly mad, wild look"},
+    {"name": "Tollpatschig", "en": "clumsy, good-natured"}
+   ]
+  },
+  {
+   "name": "Oberfläche",
+   "en": "Skin and surface",
+   "options": [
+    {"name": "Schimmernd (sparkly)", "en": "sparkling: a few single bright white highlight pixels spread over the skin like glitter, the same places in every image, no glow and no stars around the figure"},
+    {"name": "Glänzend", "en": "glossy, clear light reflections"},
+    {"name": "Perlmuttartig", "en": "mother-of-pearl, soft shifts between cream, mint and pale blue"},
+    {"name": "Matt", "en": "matte, no highlights"},
+    {"name": "Sandig", "en": "made of fine sand: warm sand tones, grainy texture, soft crumbly edges, no falling sand"},
+    {"name": "Steinig", "en": "rough stone with clear facets"},
+    {"name": "Lehmig", "en": "smooth clay"},
+    {"name": "Hölzern", "en": "wood with a few clear grain lines"},
+    {"name": "Rindig", "en": "rough tree bark"},
+    {"name": "Metallisch", "en": "polished metal in clear cool tones, never reflecting the background"},
+    {"name": "Rostig", "en": "weathered metal with rust-brown patches"},
+    {"name": "Kristallin", "en": "crystal with few big facets and bright edges"},
+    {"name": "Gläsern", "en": "like colored glass, light edges, opaque so that the background never shines through"},
+    {"name": "Eisig", "en": "ice, pale blue with white edges"},
+    {"name": "Wächsern", "en": "smooth wax with rounded edges"},
+    {"name": "Porzellanartig", "en": "smooth white porcelain"},
+    {"name": "Schuppig", "en": "scales, drawn as few clear rows"},
+    {"name": "Pelzig", "en": "short dense fur"},
+    {"name": "Flauschig", "en": "thick soft fluff with an uneven edge"},
+    {"name": "Gefiedert", "en": "dense plumage, few big clear feathers"},
+    {"name": "Ledrig", "en": "leathery skin"},
+    {"name": "Faltig", "en": "few big clear skin folds"},
+    {"name": "Rissig", "en": "few bold cracks, nothing crumbles"},
+    {"name": "Schleimig", "en": "smooth, wet and jelly-like, firm shape, opaque"},
+    {"name": "Moosig", "en": "patches of green moss on shoulders and head"},
+    {"name": "Blättrig", "en": "covered with overlapping leaves"},
+    {"name": "Papieren", "en": "folded paper with sharp edges"},
+    {"name": "Stoffartig", "en": "woven cloth with a few visible seams"},
+    {"name": "Rauchig", "en": "dense dark smoke with soft edges, firm shape, opaque"},
+    {"name": "Wolkig", "en": "dense white cloud with puffy edges, opaque"}
+   ]
+  },
+  {
+   "name": "Muster",
+   "en": "Markings",
+   "options": [
+    {"name": "Gestreift", "en": "clear stripes"},
+    {"name": "Gefleckt", "en": "few big spots"},
+    {"name": "Gesprenkelt", "en": "small speckles"},
+    {"name": "Marmoriert", "en": "marble veins"},
+    {"name": "Gescheckt", "en": "big patches in two colors"},
+    {"name": "Tropfenmal", "en": "one clear drop-shaped blue mark on the forehead and a smaller one under each eye"},
+    {"name": "Goldadern", "en": "bold thin gold veins"},
+    {"name": "Runen", "en": "few simple angular rune signs on the skin"},
+    {"name": "Tätowiert", "en": "bold simple tattoo lines"},
+    {"name": "Gesichtsbemalung", "en": "simple face paint"},
+    {"name": "Sommersprossen", "en": "freckles"},
+    {"name": "Narben", "en": "one clear old scar"},
+    {"name": "Sternzeichen", "en": "few small light dots joined by thin lines"}
+   ]
+  },
+  {
+   "name": "Leuchten und Element",
+   "en": "Light and element",
+   "options": [
+    {"name": "Leuchtende Augen", "en": "eyes shining in one bright solid color"},
+    {"name": "Leuchtende Muster", "en": "markings in a bright shining color"},
+    {"name": "Glut", "en": "dark skin with ember-orange lines"},
+    {"name": "Flammenhaar", "en": "hair shaped like a flame, orange to yellow"},
+    {"name": "Frost", "en": "frost-white hair tips and hands"},
+    {"name": "Blitz", "en": "thin bright yellow zigzag lines on the arms"},
+    {"name": "Wasser", "en": "parts of the body look like flowing clear-blue water, opaque"},
+    {"name": "Schatten", "en": "body in deep blue-black, readable through a lighter edge line"},
+    {"name": "Licht in der Brust", "en": "one oval warm golden light in the middle of the chest"},
+    {"name": "Pflanzen", "en": "small leaves and blossoms growing from hair and shoulders, no pink"},
+    {"name": "Geisterhaft", "en": "pale cool colors, legs fade to light blue-grey, opaque, feet on the ground"}
+   ]
+  },
+  {
+   "name": "Körpermerkmale",
+   "en": "Body features",
+   "options": [
+    {"name": "Kleine Hörner", "en": "two small horns"},
+    {"name": "Große Hörner", "en": "two big curved horns"},
+    {"name": "Geweih", "en": "antlers"},
+    {"name": "Spitze Ohren", "en": "pointed ears"},
+    {"name": "Lange Ohren", "en": "very long upright ears"},
+    {"name": "Hängeohren", "en": "long hanging ears"},
+    {"name": "Schnauze", "en": "a short furry muzzle"},
+    {"name": "Schnabel", "en": "a beak"},
+    {"name": "Rüsselnase", "en": "a short trunk-like nose"},
+    {"name": "Knollennase", "en": "a big bulbous nose"},
+    {"name": "Stoßzähne", "en": "two small tusks at the lower jaw"},
+    {"name": "Fühler", "en": "two thin antennae"},
+    {"name": "Mähne", "en": "a thick mane around head and neck"},
+    {"name": "Schweif", "en": "a long thin tail"},
+    {"name": "Buschiger Schweif", "en": "a big bushy tail"},
+    {"name": "Ringelschweif", "en": "a long, thick, bushy tail with four clear dark rings, rising beside the body to shoulder height"},
+    {"name": "Bauchbeutel", "en": "a big natural pouch like a pocket in the middle of the belly, with a few tools of the class looking out"},
+    {"name": "Federschopf", "en": "a crest of long feathers"},
+    {"name": "Kleine Flügel", "en": "two small wings on the back, folded"},
+    {"name": "Rückenkamm", "en": "a row of short plates along the back"},
+    {"name": "Panzer", "en": "a rounded shell on the back"},
+    {"name": "Vier Arme", "en": "exactly four arms: the upper two do everything, all hand rules mean only these, the lower two always rest folded in front of the belly"},
+    {"name": "Drittes Auge", "en": "a third eye on the forehead"},
+    {"name": "Ein Auge", "en": "exactly one big eye in the middle of the face"},
+    {"name": "Kein Mund", "en": "no mouth"},
+    {"name": "Ohne Gesicht", "en": "a smooth blank face, only two simple eyes"},
+    {"name": "Hufe", "en": "hooves instead of feet, no boots"},
+    {"name": "Barfuß", "en": "bare feet"}
+   ]
+  },
+  {
+   "name": "Haare und Gesicht",
+   "en": "Hair and face",
+   "options": [
+    {"name": "Große Augen", "en": "big expressive eyes"},
+    {"name": "Schmale Augen", "en": "narrow eyes"},
+    {"name": "Kahl", "en": "bald, no hair"},
+    {"name": "Kurze Haare", "en": "short hair"},
+    {"name": "Lange Haare", "en": "long hair that stays BEHIND the shoulders and never covers a hand"},
+    {"name": "Wilde Haare", "en": "wild, spiky hair"},
+    {"name": "Lockig", "en": "curly hair"},
+    {"name": "Zopf", "en": "one thick braid at the back"},
+    {"name": "Windzöpfe", "en": "TWO very long, thick braids in the hair color of the race (without hair: of yarn, bast or fur) that start at the back of the head, swing outwards and reach the calves, each held by light-blue bands with one white feather at the end, never covering a hand"},
+    {"name": "Hochgesteckt", "en": "hair tied up in a knot"},
+    {"name": "Bart", "en": "a full beard"},
+    {"name": "Schnurrbart", "en": "a moustache"},
+    {"name": "Buschige Brauen", "en": "bushy brows"},
+    {"name": "Brille", "en": "round glasses"},
+    {"name": "Augenklappe", "en": "an eye patch"},
+    {"name": "Maske", "en": "a simple mask over the upper half of the face"},
+    {"name": "Schleier", "en": "a thin veil over the lower half of the face"}
+   ]
+  },
+  {
+   "name": "Farben",
+   "en": "Main colors",
+   "options": [
+    {"name": "Rot", "en": "deep red"},
+    {"name": "Orange", "en": "warm orange"},
+    {"name": "Gelb", "en": "sunny yellow"},
+    {"name": "Gold", "en": "gold"},
+    {"name": "Grün", "en": "leaf green"},
+    {"name": "Mint", "en": "mint green"},
+    {"name": "Türkis", "en": "turquoise"},
+    {"name": "Hellblau", "en": "light blue"},
+    {"name": "Dunkelblau", "en": "navy blue"},
+    {"name": "Blauviolett", "en": "dark blue-violet, clearly far away from magenta"},
+    {"name": "Braun", "en": "brown"},
+    {"name": "Beige", "en": "sand beige"},
+    {"name": "Weiß", "en": "white"},
+    {"name": "Grau", "en": "grey"},
+    {"name": "Schwarz", "en": "black, drawn with readable dark blue-grey tones"},
+    {"name": "Silber", "en": "silver"},
+    {"name": "Kupfer", "en": "copper"},
+    {"name": "Pastell", "en": "soft pastel tones, no pink"},
+    {"name": "Kräftig", "en": "strong saturated tones, no pink"},
+    {"name": "Gedämpft", "en": "muted, earthy tones"},
+    {"name": "Warm", "en": "warm tones"},
+    {"name": "Kühl", "en": "cool tones"}
+   ]
+  },
+  {
+   "name": "Kleidung",
+   "en": "Clothing",
+   "options": [
+    {"name": "Schlicht", "en": "plain and simple"},
+    {"name": "Prunkvoll", "en": "precious, with gold trim"},
+    {"name": "Abgetragen", "en": "worn and patched"},
+    {"name": "Schwer gerüstet", "en": "heavy plate armor parts"},
+    {"name": "Leicht gerüstet", "en": "light leather armor"},
+    {"name": "Lange Robe", "en": "a long robe"},
+    {"name": "Kurz und praktisch", "en": "short, practical work clothes"},
+    {"name": "Umhang", "en": "a cape that never covers a hand"},
+    {"name": "Kapuze", "en": "a hood lying down behind the neck"},
+    {"name": "Hut", "en": "a hat that fits the class"},
+    {"name": "Schal", "en": "a thick scarf"},
+    {"name": "Wasserring-Kragen", "en": "a wide round collar shaped like light-blue water rings, lying on the shoulders"},
+    {"name": "Riesenkragen", "en": "a HUGE stiff stand-up collar, wide like an open flower cup, higher at the back, with a bright trim; the face stays visible"},
+    {"name": "Kragenbänder", "en": "two wide cloth ribbons with forked ends and a bright trim, hanging from the back of the neck down to the knees"},
+    {"name": "Schürze", "en": "an apron"},
+    {"name": "Viele Taschen", "en": "many small pouches on the belt"},
+    {"name": "Schmuck", "en": "simple jewelry"},
+    {"name": "Pelzbesatz", "en": "fur trim"},
+    {"name": "Winterlich", "en": "warm winter clothes"},
+    {"name": "Nomadisch", "en": "layered nomad clothes, wrapped cloth"},
+    {"name": "Feierlich", "en": "ceremonial festival clothes"},
+    {"name": "Seemännisch", "en": "sailor-like clothes"},
+    {"name": "Gelehrt", "en": "scholarly clothes with a book pouch"},
+    {"name": "Stammeskleidung", "en": "tribal clothes with wood and bone beads"},
+    {"name": "Blumenschmuck", "en": "small blossoms on the clothes, no pink"}
+   ]
+  }
+ ]
+}

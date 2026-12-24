@@ -1680,7 +1680,7 @@
    "sources": [
     "assets/sprites/weapons/source/ai_spears.jpg"
    ],
-   "note": "Im Spiel stehen bis dahin einfache, selbst gezeichnete Platzhalter.",
+   "note": "Bilder am 22.12. geliefert und eingebaut.",
    "steps": [
     {
      "title": "Sheet",
@@ -1706,7 +1706,7 @@
    "sources": [
     "assets/sprites/weapons/source/ai_staves.jpg"
    ],
-   "note": "Im Spiel stehen bis dahin einfache, selbst gezeichnete Platzhalter.",
+   "note": "Bilder am 22.12. geliefert und eingebaut.",
    "steps": [
     {
      "title": "Sheet",
@@ -1732,7 +1732,7 @@
    "sources": [
     "assets/sprites/weapons/source/ai_daggers.jpg"
    ],
-   "note": "Im Spiel stehen bis dahin einfache, selbst gezeichnete Platzhalter.",
+   "note": "Bilder am 22.12. geliefert und eingebaut.",
    "steps": [
     {
      "title": "Sheet",
@@ -1758,7 +1758,7 @@
    "sources": [
     "assets/sprites/weapons/source/ai_rapiers.jpg"
    ],
-   "note": "Im Spiel stehen bis dahin einfache, selbst gezeichnete Platzhalter.",
+   "note": "Bilder am 22.12. geliefert und eingebaut.",
    "steps": [
     {
      "title": "Sheet",
@@ -1810,7 +1810,7 @@
    "sources": [
     "assets/sprites/weapons/source/ai_flasks.jpg"
    ],
-   "note": "Im Spiel stehen bis dahin einfache, selbst gezeichnete Platzhalter.",
+   "note": "Bilder am 22.12. geliefert und eingebaut.",
    "steps": [
     {
      "title": "Sheet",
@@ -1836,7 +1836,7 @@
    "sources": [
     "assets/sprites/weapons/source/ai_maces.jpg"
    ],
-   "note": "Im Spiel stehen bis dahin einfache, selbst gezeichnete Platzhalter.",
+   "note": "Bilder am 22.12. geliefert und eingebaut.",
    "steps": [
     {
      "title": "Sheet",
@@ -1862,7 +1862,7 @@
    "sources": [
     "assets/sprites/weapons/source/ai_axes.jpg"
    ],
-   "note": "Im Spiel stehen bis dahin einfache, selbst gezeichnete Platzhalter.",
+   "note": "Bilder am 22.12. geliefert und eingebaut.",
    "steps": [
     {
      "title": "Sheet",
@@ -1914,7 +1914,7 @@
    "sources": [
     "assets/sprites/weapons/source/ai_vine_staves.jpg"
    ],
-   "note": "Für eine geplante Klasse. Die Waffe gibt es im Spiel noch nicht.",
+   "note": "Für eine geplante Klasse. Die Bilder sind fertig zugeschnitten, im Spiel erscheinen sie mit der Klasse.",
    "steps": [
     {
      "title": "Sheet",
@@ -1940,7 +1940,7 @@
    "sources": [
     "assets/sprites/weapons/source/ai_lanterns.jpg"
    ],
-   "note": "Für eine geplante Klasse. Die Waffe gibt es im Spiel noch nicht.",
+   "note": "Für eine geplante Klasse. Die Bilder sind fertig zugeschnitten, im Spiel erscheinen sie mit der Klasse.",
    "steps": [
     {
      "title": "Sheet",
@@ -2425,12 +2425,23 @@
   ]
  },
  "races": {
-  "_info": "Every race gets the figure prompts of all classes: the class steps of the human figure plus the race texts. 'design' goes into step 1, 'frames' into all other steps. New race = one more entry in 'list' (own short code). 'stage': 'design' = idea: only step 1 and its alternative are offered; remove it and add 'frames' once the race is chosen. 'body' changes the proportions ('heads', 'height' in step 1, 'sheet' in the sheets); small races are drawn as large as humans and get their size at the import (ai_sheet_import.py --height, humans 51, small races about 44). 'designs' = delivered images per class entry (assets/sprites/custom/source/ai_<race>_<class>_m_design.jpg): 'note' = what the check found, 'fix' = list for the correction prompt, 'frames' = extra line for the sheets. A design without errors is saved as ..._reference.jpg and is attached to steps 2 to 4 by itself. 'reference' = class entry whose finished reference shows the race to all other classes. 'builds' = choice of age and build in step 1. 'templates' are the class prompts for classes whose human figure was made in another way.",
+  "_info": "Every race gets the figure prompts of all classes: the class steps of the human figure plus the race texts. 'about' = short German description on the page (keep it in line with 'design'), 'design' goes into step 1, 'frames' into all other steps. New race = one more entry in 'list' (own short code). 'stage': 'design' = idea: only step 1 and its alternative are offered; remove it and add 'frames' once the race is chosen. 'body' changes the proportions ('heads', 'height' in step 1, 'sheet' in the sheets); small races are drawn as large as humans and get their size at the import (ai_sheet_import.py --height, humans 51, small races about 44, the tall thin ones about 58). 'designs' = delivered images per class entry (assets/sprites/custom/source/ai_<race>_<class>_m_design.jpg): 'note' = what the check found, 'fix' = list for the correction prompt, 'rework' = the list is a new design and only what is named here stays, 'also' = further designs attached to the correction (name, image, text: which parts are taken over), 'frames' = extra line for the sheets. A design without errors is saved as ..._reference.jpg and is attached to steps 2 to 4 by itself. 'reference' = class entry whose finished reference shows the race to all other classes. 'female' = her look in step 1 of the female figure, for races without hair or a normal face. 'back_item': true = the race carries something on its back, so the prompts must not forbid it. The choice of size, build, surface and so on comes from tools/prompt_traits.json; the race 'custom' consists only of these choices. 'templates' are the class prompts for classes whose human figure was made in another way.",
   "list": [
+   {
+    "id": "custom",
+    "code": "EI",
+    "name": "Eigene Rasse",
+    "about": "Ganz deine eigene Rasse. Körper, Kopf, Haut und Farben kommen nur aus den Eigenschaften, die du unten wählst.",
+    "design": "RACE: he belongs to a NEW fantasy people that I have put together myself. Its body, skin, head and colors come from MY OWN CHOICES in the list below. If there is no list, invent an unusual, friendly fantasy people with one clear trademark.\nThese features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+    "reference": "warrior_m",
+    "female": "with her own face and slightly softer features that fit the race features of the attached character",
+    "frames": "He is one of a NEW people: in EVERY frame the same body shape, skin, head, features and colors as in the reference. Loose parts like ears, tail or hair only sway a little and never cover a hand or touch the next cell."
+   },
    {
     "id": "fluffling",
     "code": "PU",
     "name": "Puschel",
+    "about": "Kleine, kluge Handwerker mit cremefarbenem Flausch. Große Hängeohren und ein Fühler mit leuchtender Blattspitze.",
     "design": "RACE: he is one of the FLUFFLINGS, a small, round people of clever craftsmen.\nRace features: short round body with a big head, thick cream-colored fluff that grows directly from head, cheeks and neck like the coat of a lamb, with a soft uneven edge around the face (it is NOT a hood, no seam, no straight border), a small friendly face with big dark eyes and a tiny nose, two very large soft rounded cream-colored ears hanging to the sides, one single thin curved antenna on the forehead with a leaf-shaped teal shining tip, a small colored fringe on the forehead only. From behind the whole head is cream-colored fluff. Small but clear hands with fingers, short legs with boots. No round pompom on the antenna, no bat wings. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
     "body": {
      "heads": "About 2 heads tall",
@@ -2449,6 +2460,7 @@
     "id": "lanternling",
     "code": "LA",
     "name": "Laternlinge",
+    "about": "Kleines Volk mit großen Augen und spitzen Ohren. Die Haarspitzen leuchten warm, auf den Wangen sitzen Lichtpunkte.",
     "design": "RACE: he is one of the LANTERNLINGS, a small, gentle people of night wanderers. He is an adult, just small.\nRace features: small body with a rather big head, large warm eyes that catch the light, long pointed ears hanging slightly outward, thick upswept hair in dark blue-grey like a flame: along the whole upper edge the many hair tips fade softly from blue-grey over amber to bright warm yellow, as if they were lit from inside (NOT single yellow spikes, they must never look like horns), on each cheek one round softly shining spot with a light yellow center and an amber edge. Same hair tips from the front and from behind. No insect parts, no wings, no lantern in the hands. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
     "body": {
      "heads": "About 2.5 heads tall",
@@ -2464,9 +2476,227 @@
     }
    },
    {
+    "id": "clayling",
+    "code": "TO",
+    "name": "Tonlinge",
+    "about": "Breite Gestalten aus Terrakotta mit ruhigem Gesicht. In den dunklen Augen glimmt Licht, alte Risse sind mit Gold gefüllt.",
+    "design": "RACE: he is one of the CLAYLINGS, a patient people shaped from fired clay. When one of them breaks, the others mend him with gold, and he wears the seams with pride.\nRace features: a strong, broad, rounded body of matte terracotta clay, smooth like a hand-made pot, with thick arms and large simple hands with four clear fingers. No skin and no hair: the head is a rounded clay head with a flat raised clay band around the forehead and a short clay knot on top, a calm face with a broad simple nose, a small friendly mouth and two dark eye hollows, each with one warm amber light inside. Exactly THREE mended cracks, drawn as bold bright gold lines, 1 to 2 pixels wide, with few bends: 1) from the forehead over his LEFT eye down to the left cheek, 2) around his RIGHT forearm, 3) at the back of the head from the knot down to the neck (seen only from behind). No other cracks, no fine net of lines, no crumbling or missing pieces, no stone golem, no robot, no doll joints. Clothing is real cloth, leather and metal, clearly different from the clay, and leaves the RIGHT forearm bare. IGNORE hair, beard, glasses, skin and facial expression in the class description above and in any attached picture of a human, take only the clothing from there. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+    "reference": "shieldbearer_m",
+    "female": "with her own calm, friendly clay face, a slimmer clay body and a longer braid formed of clay that lies flat against the back of her head and neck, NO real hair",
+    "frames": "He is a CLAYLING: in EVERY frame the same matte terracotta clay body without hair, the same raised clay band and clay knot on the head, the same amber lights in the eye hollows and the same THREE bold gold seams in the same places as in the reference (LEFT side of the face, RIGHT forearm, back of the head). The clay moves like a living body: no new cracks, no pieces breaking off, also not when he is hit or lies down."
+   },
+   {
+    "id": "mirrorfolk",
+    "code": "SV",
+    "name": "Spiegellinge",
+    "about": "Schlanke, gesichtslose Wesen aus poliertem Silber mit hellblauen Augen. Sie übernehmen Merkmale anderer, hier eine Menschenhand.",
+    "design": "RACE: he is one of the MIRRORLINGS, a quiet, curious people without a face of their own. They learn by taking on a trait of the people they meet.\nRace features: slim, smooth body of polished silver like calm quicksilver, hairless, no ears. The head is a smooth oval that runs out backwards into one short, softly curved drop-shaped tip. The face is a blank silver surface WITHOUT nose, mouth or brows, only two calm, almond-shaped pale-blue shining eyes, so that we always see where he looks. Slender hands with clear fingers of the same silver. The surface is drawn like classic pixel-art silver: 5 clear tones from dark blue-grey over cool grey to white, one broad light band and one dark band along head and arms. It must NEVER reflect the background: no pink, violet or magenta tint anywhere on the silver, not even at the edges. One borrowed trait: his LEFT hand up to the wrist looks like the normal warm skin of a human, with a soft wavy border to the silver. No armor-like joints or plates, no robot, no knight's helmet, no mask, no ghost, no dripping. He wears the normal clothes of his class, but no glove on the LEFT hand. IGNORE hair, beard, glasses, skin and facial expression in the class description above and in any attached picture of a human, take only the clothing from there. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+    "reference": "thief_m",
+    "female": "with the same blank silver face without nose and mouth, softer almond-shaped pale-blue eyes, a more slender body and a longer, elegantly curved drop-shaped tip at the back of her head, NO hair",
+    "frames": "He is a MIRRORLING: in EVERY frame the same smooth silver head with the drop-shaped tip at the back, the same blank face with only two pale-blue eyes, the same silver tones with one light and one dark band, and the same LEFT hand of human skin as in the reference. Moods show only in posture and eye shape, NEVER draw a mouth, nose or brows. Seen from behind the head is plain silver. The silver never reflects the magenta background and never drips or changes its shape."
+   },
+   {
+    "id": "buttonling",
+    "code": "KN",
+    "name": "Knöpflinge",
+    "about": "Rundliche kleine Bastler mit samtigem Fell, Hängeohren und glänzender Knopfnase. Der Schwanz endet in einer rostroten Quaste.",
+    "design": "RACE: he is one of the BUTTONLINGS, a tiny, hard-working people of tinkerers and smiths. He is an adult, just small.\nRace features: small, plump body with a very big round head, short dense velvet fur in warm sand-beige with a cream-colored muzzle and belly, two big soft rounded ears that hang down flat at both sides of the head to the jaw, big dark friendly eyes with bushy light brows, a large round shiny dark-brown nose like a coat button, a long thin tail that ends in a thick rust-red tassel and always swings out to his RIGHT side. On his back he ALWAYS carries a leather tool backpack that is a little too big for him: bedroll on top, closed flap, a small hammer handle and a brass compass strapped to it. The backpack belongs to the race and is no weapon. It sits in the middle of the back, never wider than his arms, and never covers a hand. Small but clear hands with four fingers. NO pompom or antenna on the head, NO wings, no seams or stitches, no teddy bear, no puppy. IGNORE hair, beard, glasses, skin and facial expression in the class description above and in any attached picture of a human, take only the clothing from there. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+    "body": {
+     "heads": "About 2 heads tall",
+     "height": "drawn as large as the attached character (he is made smaller later). His small size shows ONLY in the proportions: very big head, short round body, short arms and legs. Big clear shapes, no tiny details",
+     "sheet": "Proportions exactly as in the attached reference"
+    },
+    "reference": "axeman_m",
+    "back_item": true,
+    "female": "with her own friendly, clever furry face, longer lashes, a cream-colored tuft of fur between the ears and a slightly slimmer body, NO human hair",
+    "frames": "He is a BUTTONLING: in EVERY frame the same sand-beige velvet fur, the same big soft ears hanging flat at the sides of the head, the same big round button nose, the same tail with the rust-red tassel on his RIGHT side (LEFT side of the image when he faces down-right, RIGHT side of the image when seen from behind) and the same leather backpack in the middle of the back, same size and contents as in the reference. From the front only the straps, the bedroll and a narrow edge of the backpack behind his right shoulder are visible, from behind the whole backpack. Ears, tail and backpack only sway a little and never cover a hand or touch the next cell.",
+    "designs": {
+     "axeman_m": {
+      "note": "Geprüft: beide Ansichten passen zusammen. Die Fäuste sind noch etwas undeutlich, deshalb verlangen die Schritte 2 bis 4 klare Finger.",
+      "frames": "HANDS clearer than in the reference: his RIGHT hand is a clearly closed round fist with visible fingers separated by dark lines, a thin darker wrist line separates hand and arm, never a stump. The orange sash end hangs in front of his RIGHT thigh and is NOT visible from behind. The compass and the small hammer hang on the RIGHT side of the backpack (RIGHT side of the image when seen from behind)."
+     }
+    }
+   },
+   {
+    "id": "foldwise",
+    "code": "FW",
+    "name": "Faltenweise",
+    "about": "Uraltes, gebeugtes Volk von Gelehrten und Heilern. Große Hautfalten, lange Hängeohren mit Messingring, weise Augen.",
+    "design": "RACE: he is one of the FOLDWISE, an ancient people of scholars and healers who are born old and grow wiser with every wrinkle.\nRace features: old, strongly stooped, with a round back and the head pushed forward. Hairless, soft grey-beige skin in FEW, big, clearly drawn folds: two heavy folds on the forehead, long hanging cheeks, a thick fold around the neck. A long, broad, blunt snout-like face with a wide calm mouth, small wise amber eyes under heavy lids, two very long, thin, flat ears that hang down to the chest, each with one simple brass ring at the tip. Long arms, large careful hands with four fingers, short legs, broad bare feet. He wears the clothing of his class in a heavy, wide, layered cut. No dog, no elephant, no reptile, no tail, no horns, no walking stick. IGNORE hair, beard, glasses, skin and facial expression in the class description above and in any attached picture of a human, take only the clothing from there. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+    "body": {
+     "heads": "About 2.5 heads tall",
+     "height": "drawn as large as the attached character (he is made a little smaller later). His stooped build shows ONLY in the proportions: big head pushed forward, round back, long arms, short legs. Big clear shapes, no tiny details",
+     "sheet": "Proportions exactly as in the attached reference"
+    },
+    "reference": "healer_m",
+    "female": "with her own kind, wise wrinkled face, finer folds, slimmer cheeks and a patterned headscarf tied at the back of the neck that leaves the long ears free, NO hair",
+    "frames": "He is one of the FOLDWISE: in EVERY frame the same stooped back, the same hairless grey-beige skin with few big folds, the same long hanging ears with one brass ring at each tip, same size and color as in the reference. He stays stooped in all poses, also when walking and attacking. The ears swing a little with the motion, stay beside the chest and never cover a hand or touch the next cell."
+   },
+   {
+    "id": "runfeather",
+    "code": "RF",
+    "name": "Rennfedern",
+    "about": "Aufrechte Laufvögel mit goldenem Gefieder, kräftigen Beinen und stolzem Schopf. Zwei kleine Hörner auf der Stirn.",
+    "design": "RACE: he is one of the RUNFEATHERS, a proud people of tall running birds who carry messages across the plains and serve nobody as a mount.\nRace features: upright bird person with strong, long, scaly slate-grey legs and big three-toed feet WITHOUT boots or trousers, a slim body with dense golden-ochre plumage, a rather long neck, a proud head with a large, slightly hooked slate-grey beak, bright attentive green eyes and a crest of three long feathers swept back, golden with petrol-blue tips, two short, slightly curved dark-brown horns on the forehead in front of the crest, a short fan of tail feathers with the same petrol-blue tips. His arms are feathered arms, NOT wings: golden feathers down to the wrist, one short row of longer feathers along the forearm, and real hands with four clear slate-grey fingers. Over the plumage he wears the upper clothing of his class and a leather harness with brass buckles across the chest. No saddle, no reins, no bridle, no big flying wings, no chicken, no parrot, not plain lemon-yellow. IGNORE hair, beard, glasses, skin and facial expression in the class description above and in any attached picture of a human, take only the clothing from there. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+    "body": {
+     "heads": "Small bird head, long neck and long legs, in total about 3.5 heads tall",
+     "height": "same total height as the attached character including the crest. Big clear shapes, no single tiny feathers",
+     "sheet": "Proportions exactly as in the attached reference"
+    },
+    "reference": "thief_m",
+    "female": "with her own proud, friendly bird face, a slightly smaller beak, a slimmer neck and a longer crest that lies back over the neck, NO hair",
+    "frames": "He is a RUNFEATHER: in EVERY frame the same golden-ochre plumage, the same slate-grey hooked beak, the same crest of three feathers, the same two short dark-brown horns and the same tail fan with petrol-blue tips, the same long scaly legs without boots, same size and color as in the reference. His arms are feathered arms with real hands, they never turn into wings. The knees bend like the legs of a running bird. Crest and tail only sway a little and never cover a hand or touch the next cell.",
+    "designs": {
+     "thief_m": {
+      "note": "Geprüft: Hände, Tasche und Federn stimmen vorn und hinten überein. Die Runen fehlen, das stört nicht.",
+      "frames": "SEEN FROM BEHIND his long bird head is turned to the side exactly like in the reference: the tip of the beak and ONE green eye are visible at the right edge of the head. This is correct for him and wins over every rule that says face or eyes are never visible; chest, scarf end and belt buckle stay invisible from behind. The belt pouch hangs on his RIGHT hip in every frame: LEFT side of the image when he faces down-right, RIGHT side of the image when seen from behind. The harness strap crosses his back from the right shoulder to the left hip. The tail fan always stays behind him, on the LEFT side of the image. The lower half of the figure is only golden feathers and scaly legs, no trousers."
+     }
+    }
+   },
+   {
+    "id": "hollowknight",
+    "code": "HR",
+    "name": "Hohlritter",
+    "about": "Eine leere, bronzefarbene Rüstung, die ein Licht bewohnt. Im offenen Helm brennt statt eines Gesichts eine ruhige Flamme.",
+    "design": "RACE: he is one of the HOLLOW KNIGHTS, empty suits of ornate armor that keep walking because an old oath still burns inside them.\nRace features: there is NO body inside, no skin, no face, no hair. A complete, rounded suit of old bronze-colored plate with simple engraved lines and a slightly dark patina, broad shoulders, a narrow waist. The helmet is open at the front like an arched window: inside it is only darkness with ONE calm teal-white flame-shaped light in the middle, which works as his gaze. A flat bronze crest runs over the helmet from front to back. The same teal light is visible as one small round window in the middle of the chest and as a thin line at each elbow and knee, where the plates do not quite meet. Gauntlets with four clear fingers. He wears the clothing of his class as cloth and leather OVER the armor (tunic, cloak, apron, belts), in the class colors, open at the chest so that the round window stays visible. If the class has metal armor of its own, leave that armor out: his own bronze armor replaces it. The class must be readable from the clothes, not from the armor. No skull, no bones, no zombie, no ghost, no robot, no spikes, no evil look. IGNORE hair, beard, glasses, skin and facial expression in the class description above and in any attached picture of a human, take only the clothing from there. His helmet stays on in every class: a hat is worn on top of it, a hood lies down behind it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+    "reference": "warrior_m",
+    "female": "with the same bronze armor in a slimmer, more elegant cut, the same dark helmet with the teal-white light, and a longer crest of light cloth that falls from the back of the helmet between the shoulders, NO face and NO hair",
+    "frames": "He is a HOLLOW KNIGHT: in EVERY frame the same bronze-colored armor, the same open helmet with darkness and ONE teal-white flame-shaped light inside, the same small round teal window in the chest, same size and color as in the reference. NEVER draw a face, eyes, skin or hair. Seen from behind the helmet is closed bronze with the flat crest and neither the flame nor the chest window is visible. The armor always stays complete, also when he is hit or lies down: no part comes off."
+   },
+   {
+    "id": "veilfolk",
+    "code": "SL",
+    "name": "Schleierlinge",
+    "about": "Sehr groß und dünn, mit überlangen Armen. Ein dunkelblauer Schleier verhüllt den Kopf, nur zwei helle Augen scheinen durch.",
+    "design": "RACE: he is one of the VEILFOLK, a tall, silent people who walk lost travelers home at night.\nRace features: very tall and thin, sloping narrow shoulders, arms so long that the hands hang at knee height, smooth dusk-blue-grey skin, long slender hands with four fingers. The whole head is covered by ONE dark midnight-blue veil that falls in few smooth folds from the crown to the collarbones, held by a plain thin silver band around the forehead. Through the veil shine only two calm, round, pale-yellow eyes, nothing else of the face is visible. From behind the veil falls to the shoulder blades with one simple light-grey hem line. No bride, no ghost, no hood instead of the veil, no floating: both feet stand on the ground in soft dark shoes. A hat of the class is left out. IGNORE hair, beard, glasses, skin and facial expression in the class description above and in any attached picture of a human, take only the clothing from there. These features win over face, hair and build named above.\nAt first glance he looks strange and a little eerie, at second glance clearly gentle, calm and helpful: soft rounded lines, open unthreatening stance, NO claws, NO fangs, NO blood, NO torn clothes, no monster, no undead.\nHe stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+    "body": {
+     "heads": "Tall and very thin: about 4.5 heads tall with a small head, long neck, long arms and long legs",
+     "height": "same total height as the attached character (he is made taller later). His great size shows ONLY in the proportions: small head, narrow shoulders, very long thin limbs. Arms and legs stay at least 3 pixels wide, big clear shapes, no tiny details",
+     "sheet": "Proportions exactly as in the attached reference (tall and very thin, small head, long limbs)"
+    },
+    "reference": "rune_scribe_m",
+    "female": "with the same veil and pale-yellow eyes, a slightly longer veil with a second light-grey hem line, a slimmer waist and softer shoulders, NO visible face and NO hair",
+    "frames": "He is one of the VEILFOLK: in EVERY frame the same tall thin body, the same midnight-blue veil over the whole head with the thin silver band, the same two round pale-yellow eyes as the only visible part of the face, the same long arms with dusk-blue-grey hands. NEVER draw a nose, mouth or hair. From behind only the veil is visible, no eyes. The hem of the veil sways a little, it never lifts and never covers a hand. Same size and colors as in the reference. The long arms never touch the next cell.",
+    "designs": {
+     "rune_scribe_m": {
+      "note": "Geprüft: Hände, Schleier und Schriftrolle stimmen vorn und hinten überein.",
+      "frames": "The leather scroll tube always lies diagonally on his back: its open end with the cream-colored scroll sticks out above his RIGHT shoulder (LEFT side of the image when he faces down-right, RIGHT side of the image when seen from behind). The belt pouch hangs at the front of the apron and is NOT visible from behind, neither is the brown apron. The copper rune patterns on hem and cuffs stay the same in every frame."
+     }
+    }
+   },
+   {
+    "id": "threadkeeper",
+    "code": "FH",
+    "name": "Fadenhüter",
+    "about": "Große, vierarmige Flickmeister mit sanftem Blick. Spindelförmiger Kopf, Garn statt Haar und goldene Nähte.",
+    "design": "RACE: he is one of the THREADKEEPERS, a tall, silent people who speak with gestures and mend clothes, wounds and friendships.\nRace features: very tall and thin, narrow waist, long legs, warm light ash-grey skin with soft blue-grey shadows and one neat gold seam around the neck and each wrist, as if he were carefully sewn. The head is long, smooth and slender like a thread spindle: softly rounded at the chin, running into a rounded tip at the upper back, NO human ears, no cheekbones, no brows, only a hint of a nose. Two big, round, gentle dark eyes, each with an amber ring and one white light point. The mouth is one small smiling dark line with THREE tiny gold cross stitches (they must never look like teeth). Instead of hair a thick bundle of long cream-colored yarn strands with a few gold ones grows from the tip of the head, is held by one gold ring and falls down the middle of the back to the waist. He has exactly FOUR thin arms: the two UPPER arms come from the shoulders and do everything (hold weapons, fight). The two LOWER arms are a little shorter, come from the ribs, and ALWAYS rest folded in front of the belly, one hand on the other. Long slender hands with four fingers. A spool of gold thread hangs on the RIGHT side of the belt. The class clothing is cut long and narrow, has four sleeves in the same color and visible gold seams. From behind the lower arms show only as two bent elbows at the waist. No skull, no zombie, no bald human, no spider, no insect, no extra legs, no more than four arms. IGNORE hair, beard, glasses, skin and facial expression in the class description above and in any attached picture of a human, take only the clothing from there. These features win over face, hair and build named above.\nAt first glance he looks strange and a little eerie, at second glance clearly gentle, calm and helpful: soft rounded lines, open unthreatening stance, NO claws, NO fangs, NO blood, NO torn clothes, no monster, no undead.\nHe stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal or a human in a costume. The two upper hands are clear hands with fingers that can hold a weapon; all hand instructions below mean ONLY the two UPPER arms, the lower arms stay folded. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+    "body": {
+     "heads": "Tall and very thin: about 4.5 heads tall with a small head, long neck, long arms and long legs",
+     "height": "same total height as the attached character (he is made taller later). His great size shows ONLY in the proportions: small head, narrow shoulders, very long thin limbs. Arms and legs stay at least 3 pixels wide, big clear shapes, no tiny details",
+     "sheet": "Proportions exactly as in the attached reference (tall and very thin, small head, long limbs)"
+    },
+    "reference": "warrior_m",
+    "female": "with a softer, narrower face, longer lashes, the same three gold cross stitches over a gentle smile and the yarn bundle braided into one long thick braid down the middle of the back, NO human hair",
+    "frames": "He is a THREADKEEPER: in EVERY frame exactly FOUR arms. All hand, arm and fist instructions in this prompt mean ONLY the two UPPER arms. The two LOWER arms stay folded in front of the belly in EVERY frame, also when walking, attacking or being hit; from behind only their two bent elbows show at the waist. The same long spindle-shaped ash-grey head without ears, the same big round dark eyes with amber rings, the same three tiny gold cross stitches on the closed mouth, the same bundle of cream-colored yarn with the gold ring down the middle of the back, the same spool on the RIGHT side of the belt (LEFT side of the image when he faces down-right, RIGHT side of the image when seen from behind). Same size and colors as in the reference. The long arms never touch the next cell.",
+    "designs": {
+     "warrior_m": {
+      "note": "Die vier Arme bleiben. Kopf, Gesicht und Kleidung wirken noch wie ein kahler Mensch in Rüstung und werden im Schritt „Überarbeitung“ neu gestaltet.",
+      "rework": "the FOUR arms with exactly their arrangement and pose, both views, the pixel size, the pixel style and the plain background",
+      "fix": [
+       "HEAD: no bald human head any more. Long, smooth and slender like a thread spindle, softly rounded chin, a rounded tip at the upper back. NO ears, no cheekbones, no brows, only a hint of a nose. Not a skull.",
+       "YARN INSTEAD OF HAIR: a thick bundle of long cream-colored yarn strands with a few gold ones grows from the tip of the head, is held by one gold ring and falls down the middle of the back to the waist. In the front view its upper part is visible behind the head, in the back view all of it.",
+       "FACE: two big, round, gentle dark eyes, each with an amber ring and one white light point. The mouth is one small smiling dark line with THREE tiny gold cross stitches. They must never look like teeth.",
+       "SKIN: warm light ash-grey with soft blue-grey shadows, one neat gold seam around the neck and around each wrist.",
+       "BODY: taller and slimmer: smaller head, narrow waist, longer legs, the total height of the figure stays the same.",
+       "CLOTHES: not a human knight any more. A long, narrow, dark-red quilted coat down to the knees with four sleeves and clearly visible gold diamond stitching, slit at the front for walking. Over it a small smooth steel breastplate laced with gold cord, two small rounded steel shoulder plates, a dark wide sash, dark trousers, steel greaves and soft dark boots. A big spool of gold thread hangs on his RIGHT hip: LEFT side of the image in the front view, RIGHT side of the image in the back view."
+      ],
+      "frames": "The dark-red quilted coat with gold diamond stitching, the steel breastplate and the small shoulder plates stay exactly as in the reference."
+     }
+    }
+   },
+   {
+    "id": "stillfolk",
+    "code": "SI",
+    "name": "Stillen",
+    "about": "Großes, stummes Volk, das Gedanken hört. Marmorweiße Haut, geschlossene Augen, silberweißes Haar und ein blaues Stirnmal.",
+    "design": "RACE: he is one of THE STILL, a tall people without voices who hear thoughts and comfort others without a single word.\nRace features: very tall and thin, smooth chalk-white skin with cool light-grey shadows like a living marble statue. A slim, evenly oval head with normal human proportions, a clear jaw and a fine straight nose, NOT a big skull and NOT a pointed chin. His eyes are ALWAYS gently closed, drawn as two calm downward dark arcs with long dark lashes, because he listens to thoughts. Thin light-grey brows, relaxed and kind. NO mouth: the HUGE stiff stand-up collar of his coat, wide like an open flower cup, higher at the back and with a bright trim, covers the face up to just below the nose. Two wide cloth ribbons with forked ends hang from the back of the collar down to the knees. Long, smooth, silver-white hair, parted in the middle, hides the ears and falls down the back to the shoulder blades, two narrow strands frame the face. On the forehead one simple round pale-blue mark, clearly visible between the strands. Long neck, long slender hands with four fingers. Over the clothing of his class he wears a long, plain, dark coat that reaches the ankles, open at the front so that the class clothing and its colors stay visible, the high collar belongs to it. No alien, no big black eyes, no bald head, no suit and tie, no tentacles, no mask, no skull. IGNORE hair, beard, glasses, skin and facial expression in the class description above and in any attached picture of a human, take only the clothing from there. These features win over face, hair and build named above.\nAt first glance he looks strange and a little eerie, at second glance clearly gentle, calm and helpful: soft rounded lines, open unthreatening stance, NO claws, NO fangs, NO blood, NO torn clothes, no monster, no undead.\nHe stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+    "body": {
+     "heads": "Tall and very thin: about 4.5 heads tall with a small head, long neck, long arms and long legs",
+     "height": "same total height as the attached character (he is made taller later). His great size shows ONLY in the proportions: small head, narrow shoulders, very long thin limbs. Arms and legs stay at least 3 pixels wide, big clear shapes, no tiny details",
+     "sheet": "Proportions exactly as in the attached reference (tall and very thin, small head, long limbs)"
+    },
+    "reference": "mage_m",
+    "female": "with a softer, narrower face, the same gently closed eyes with longer lashes, a slimmer neck and longer silver-white hair down to the waist, tied loosely with a pale-blue ribbon at the back, the mouth hidden by the same high collar",
+    "frames": "He is one of THE STILL: in EVERY frame the same smooth chalk-white skin, the same slim oval head, the same gently CLOSED eyes as two dark arcs with lashes, the same pale-blue round mark on the forehead, the same long silver-white hair, the same long open dark coat with the huge open collar over the mouth and its two ribbons at the back. The eyes never open and a mouth is never drawn, also not when he casts, shouts or is hit: feelings show only in brows and posture. From behind only the silver-white hair above and over the collar is visible. The coat swings a little and never covers a hand. Same size and colors as in the reference. The long arms never touch the next cell.",
+    "designs": {
+     "mage_m": {
+      "note": "Farbe, Stirnmal und Kleidung bleiben. Der Kopf wirkt wie ein Alien und wird im Schritt „Überarbeitung“ neu gestaltet.",
+      "rework": "the chalk-white skin color, the round pale-blue mark on the forehead, the green robe with gold trim, the dark coat, the belt with the book pouch, the boots, both hands, the pose, both views, the pixel size, the pixel style and the plain background",
+      "fix": [
+       "HEAD: no alien any more. A slim, evenly oval head with normal human proportions, noticeably smaller than now, with a clear jaw and a fine straight nose. No big skull, no pointed chin.",
+       "EYES: the big black eyes disappear. His eyes are gently CLOSED, drawn as two calm downward dark arcs with long dark lashes, with thin light-grey relaxed brows above.",
+       "HAIR: long, smooth, silver-white hair, parted in the middle. It hides the ears and falls down the back to the shoulder blades, two narrow strands frame the face. In the back view the head is all hair. The pale-blue mark stays clearly visible between the strands.",
+       "COLLAR: the HUGE stiff stand-up collar of his coat, wide like an open flower cup, higher at the back and with a bright trim, covers the face up to just below the nose, so that no mouth is visible. Eyes, nose and forehead mark stay free. Two wide cloth ribbons with forked ends and the same trim hang from the back of the collar down to the knees.",
+       "BODY: taller and slimmer, longer legs, the coat reaches the ankles. The total height of the figure stays the same."
+      ],
+      "also": [
+       {
+        "name": "Kragenmagier (nur der Kragen)",
+        "image": "assets/sprites/custom/source/ai_collarmage_warrior_m_reference.jpg",
+        "text": "The THIRD attached image shows ONLY the shape of the collar and of its two ribbons. Take over nothing else from it: NOT the dark head, NOT the glowing eyes, NOT the armor, NOT the red color. The collar is dark like the coat, its trim is gold like the robe."
+       }
+      ],
+      "frames": "The belt pouch with the book hangs on his RIGHT hip in every frame: LEFT side of the image when he faces down-right, RIGHT side of the image when seen from behind."
+     }
+    }
+   },
+   {
+    "id": "lightbearer",
+    "code": "LT",
+    "name": "Lichtträger",
+    "about": "Lebende Schatten mit einem warmen Licht in der Brust. Sie wärmen Reisende und bewahren Erinnerungen.",
+    "design": "RACE: he is one of the LIGHTBEARERS, a tall people like living shadows who carry a warm light in the chest. They warm freezing travelers with it and keep memories inside.\nRace features: very tall and thin, smooth body in deep blue-black, drawn with 4 clear tones from almost black to slate blue and a thin lighter slate-blue line along the lit edges, so that arms, legs and hands stay readable against the dark outline. A smooth, evenly rounded, hairless head with small rounded ears and two small, soft, warm-white eyes; no nose, the mouth only a tiny, barely visible darker line. In the middle of the chest one oval opening, about as wide as his hand, with a warm glowing inside: amber edge, golden yellow, nearly white center. Slender hands with four fingers. He wears light-colored, simple clothing of his class (class colors in brighter shades), cut open at the chest so that the light stays visible. From behind the chest light is NOT visible. No flames, no lantern, no smoke, no demon, no horns, no hole through the body. IGNORE hair, beard, glasses, skin and facial expression in the class description above and in any attached picture of a human, take only the clothing from there. These features win over face, hair and build named above.\nAt first glance he looks strange and a little eerie, at second glance clearly gentle, calm and helpful: soft rounded lines, open unthreatening stance, NO claws, NO fangs, NO blood, NO torn clothes, no monster, no undead.\nHe stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+    "body": {
+     "heads": "Tall and very thin: about 4.5 heads tall with a small head, long neck, long arms and long legs",
+     "height": "same total height as the attached character (he is made taller later). His great size shows ONLY in the proportions: small head, narrow shoulders, very long thin limbs. Arms and legs stay at least 3 pixels wide, big clear shapes, no tiny details",
+     "sheet": "Proportions exactly as in the attached reference (tall and very thin, small head, long limbs)"
+    },
+    "reference": "shieldbearer_m",
+    "female": "with a softer, narrower head, slightly larger warm-white eyes, a slimmer body and a long smooth shadow-colored crest that flows from the back of the head down to the shoulder blades, NO human hair",
+    "frames": "He is a LIGHTBEARER: in EVERY frame the same smooth blue-black body with the thin slate-blue light edge, the same smooth head with small rounded ears, the same two small warm-white eyes, no nose, the mouth only a tiny darker line, and in every front view the same oval golden light in the middle of the chest with the same size and brightness. From behind neither eyes nor chest light are visible. The light never spreads, flickers or lights up the surroundings. Same size and colors as in the reference. The long arms never touch the next cell.",
+    "designs": {
+     "shieldbearer_m": {
+      "note": "Geprüft: Rüstung, Gürtel und Haltung stimmen vorn und hinten überein. Die linke Hand ist von hinten verdeckt, das passt zur Schildhaltung.",
+      "frames": "The oval light sits in the middle of the silver breastplate, drawn with crisp solid pixels: amber edge, yellow, nearly white center, no soft halo on the metal. The back of the torso is plain dark blue without plates and without light. Brown belt, dark-blue loincloth with a light-grey border in front and at the back, silver shoulder plates, bracers, knee plates and boots stay the same in every frame."
+     }
+    }
+   },
+   {
+    "id": "candlewarden",
+    "code": "KW",
+    "name": "Kerzenwächter",
+    "about": "Hohe Gestalten aus Wachs mit brennendem Docht auf dem Kopf. Sie wachen bei Traurigen.",
+    "design": "RACE: he is one of the CANDLEWARDENS, a tall people of living wax who keep watch beside the sad. The sadder someone is, the brighter they burn.\nRace features: very tall and thin, smooth ivory-colored wax body with warm honey-colored shadows, a long, narrow, hairless head whose top is softly melted like a candle, with a short dark wick and ONE small teardrop-shaped flame directly on it: orange edge, yellow center, no taller than half the head. The flame belongs to the body and touches the wick. A calm face with sleepy, kind dark-brown eyes and a small gentle smile. FOUR thick, rounded, hardened wax drops run down from the top of the head: one beside each cheek, two at the back. Smooth rounded wax edges at the chin and elbows. Slender hands with four fingers. No falling drops, no puddle, no holes, no melting face, no burning clothes. Hat, cap or hood of the class are never on the head: a hood lies down behind the neck, a hat is left out. IGNORE hair, beard, glasses, skin and facial expression in the class description above and in any attached picture of a human, take only the clothing from there. These features win over face, hair and build named above.\nAt first glance he looks strange and a little eerie, at second glance clearly gentle, calm and helpful: soft rounded lines, open unthreatening stance, NO claws, NO fangs, NO blood, NO torn clothes, no monster, no undead.\nHe stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+    "body": {
+     "heads": "Tall and very thin: about 4.5 heads tall with a small head, long neck, long arms and long legs",
+     "height": "same total height as the attached character (he is made taller later). His great size shows ONLY in the proportions: small head, narrow shoulders, very long thin limbs. Arms and legs stay at least 3 pixels wide, big clear shapes, no tiny details",
+     "sheet": "Proportions exactly as in the attached reference (tall and very thin, small head, long limbs)"
+    },
+    "reference": "mage_m",
+    "female": "with a softer, narrower wax face, longer lashes, a gentle smile and long hardened wax strands that run smoothly from the top of the head down to the back of the neck, NO human hair",
+    "frames": "He is a CANDLEWARDEN: in EVERY frame the same ivory-colored wax body, the same hairless head with the short dark wick, ONE small teardrop-shaped flame directly on it and the same four hardened wax drops. The flame leans a little against the motion, but keeps its size and color and stays on the wick, also when he is hit or lies down. No falling wax, no smoke, no sparks. Same size and colors as in the reference. The long arms never touch the next cell.",
+    "designs": {
+     "mage_m": {
+      "note": "Geprüft, ohne Fehler. In Reserve: Das Design ist schwächer als der Laternling.",
+      "frames": "The hood of the green robe always lies down behind the neck, never on the head. The brown belt pouch hangs on his RIGHT hip: LEFT side of the image when he faces down-right, RIGHT side of the image when seen from behind. The robe is open at the front below the belt and closed at the back, with the same gold border."
+     }
+    }
+   },
+   {
     "id": "fox",
     "code": "FU",
     "name": "Fuchsmensch",
+    "about": "Fast menschlich, mit Fuchsohren, buschigem Schwanz und bernsteinfarbenen Augen.",
     "design": "RACE: he is FOXFOLK, a mostly human fantasy people with only a few fox features. Fully human face with human nose and mouth, human skin, human hands and feet, human body.\nFox features, nothing else: two large upright fox ears on top of the head (no human ears), one thick bushy fox tail, slightly slanted amber eyes. Hair, ears and tail share one natural fox color, russet orange with cream-white tips; this replaces any hair color named above. If the outfit has a hat, cap or hood, the ears stick out through it.\nNO snout, no whiskers, no fur on face or body, no paws, no claws: he must read as a person, not as an animal and not as a costume.\nThe body without the ears is as tall as the attached character, the ears come on top. The tail hangs behind the body and never covers a hand.",
     "frames": "He is FOXFOLK: the same two fox ears and the same bushy tail in EVERY frame, same size and color as in the reference, otherwise a fully human face and body. The tail stays behind the body, only sways a little with the motion and never covers a hand or touches the next cell.",
     "reference": "fencer_m",
@@ -2480,6 +2710,7 @@
     "id": "cloudling",
     "code": "WO",
     "name": "Wolkenlinge",
+    "about": "Halb Mensch, halb Wolke. Haare, eine Gesichtshälfte, eine Faust und ein Fuß bestehen aus dichter weißer Wolke.",
     "stage": "design",
     "design": "RACE: he is one of the CLOUDLINGS, a people from the high mountains that is half person, half cloud.\nRace features: broad, soft, rounded build, light bronze skin. Part of the body is made of dense white cloud with pale sky-blue shadows: the hair and brows, his LEFT half of the face, his RIGHT fist and his RIGHT foot (bare, no shoe), each with a soft puffy edge. The same body parts are cloud in BOTH views, all other parts are normal: from behind the cloud fist and the cloud foot are on the RIGHT side of the image. Sky-blue eyes, two tiny cloud tufts like wings on the upper back. No feathered angel wings, no halo, no separate floating clouds. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
     "designs": {
@@ -2492,6 +2723,7 @@
     "id": "harefolk",
     "code": "HA",
     "name": "Hasenohren-Volk",
+    "about": "Groß, langbeinig und nicht mehr jung. Hasengesicht mit sehr langen Ohren, braunem Fell und ruhigem Blick.",
     "stage": "design",
     "design": "RACE: he is one of the HARE FOLK, a tall forest people.\nRace features: tall, long-legged, a little bent forward, no longer young. Hare-like face with short ash-brown fur, small nose, split upper lip, grey whisker tufts and calm amber eyes, two very long hare ears, one ear tip bent, cream-colored fur on the throat, hands with short fur, long strong feet wrapped in cloth instead of boots. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
    },
@@ -2499,6 +2731,7 @@
     "id": "deerfolk",
     "code": "HI",
     "name": "Hirschgeweihte",
+    "about": "Alte, gebeugte Hirschwesen mit weißem Kinnbart. Das abgenutzte Geweih trägt etwas Moos.",
     "stage": "design",
     "design": "RACE: he is one of the ANTLERED FOLK, an old, wise people close to nature.\nRace features: an OLD person with a stooped back, long gentle deer-like face with short fawn-colored fur and light spots, white chin beard, heavy eyelids over dark eyes, leaf-shaped ears hanging down, worn antlers with some moss on them, not wider than the shoulders, hands with short fur, small dark hooves instead of boots. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
    },
@@ -2506,6 +2739,7 @@
     "id": "moonborn",
     "code": "MO",
     "name": "Mondgeborene",
+    "about": "Groß, schmal und sehr ruhig. Silbergraue Haut, nachtblaues Haar und eine helle Mondsichel auf der Stirn.",
     "stage": "design",
     "design": "RACE: he is one of the MOONBORN, an ageless people of the night.\nRace features: tall, narrow, very calm, silver-grey skin with a bluish shade, long face with a flat nose, large ice-blue eyes without pupils, on the forehead one FILLED bright crescent, at least 6 pixels high, thick in the middle with two clear points, easy to recognize as a moon, long smooth hair in midnight blue with silver tips, long fingers. No vampire look. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
     "designs": {
@@ -2518,6 +2752,7 @@
     "id": "hornfolk",
     "code": "HO",
     "name": "Hornträger",
+    "about": "Breit und schwer, mit kupferbrauner Haut und harten Platten. Zwei gerillte Hörner biegen sich eng am Kopf nach hinten.",
     "stage": "design",
     "design": "RACE: he is one of the HORNED FOLK, a robust mountain people.\nRace features: broad and heavy, middle-aged, thick neck, wide shoulders, big hands, short legs. Leathery copper-brown skin with darker, harder plates on brow, shoulders and forearms, broad jaw with a short beard, flat wide nose, warm amber eyes, two large ridged horns that curve back close to the head. No bull head, no demon look, no red skin, no tail. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
    },
@@ -2525,6 +2760,7 @@
     "id": "crystalblood",
     "code": "KB",
     "name": "Kristallblütige",
+    "about": "Gedrungen, mit schiefergrauer Haut und türkisen Linien. Statt Haaren wachsen Kristalle an Kopf, Bart und Schultern.",
     "stage": "design",
     "design": "RACE: he is one of the CRYSTALBLOODS, a people from deep caves with magic in the blood.\nRace features: stocky, compact build, slate-grey skin with fine turquoise lines, turquoise crystals grow instead of hair as brows, crest and short pointed beard and in small groups on both shoulders through openings in the outfit, light turquoise eyes without pupils, strong square hands. No golem, no large spikes. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure."
    },
@@ -2532,6 +2768,7 @@
     "id": "blossomfolk",
     "code": "BL",
     "name": "Blütenvolk",
+    "about": "Rundlich und freundlich, mit hellgrüner Haut. Eine große gelbe Blüte umgibt den Kopf wie eine Mähne.",
     "stage": "design",
     "design": "RACE: he is one of the BLOSSOM FOLK, a people grown from plants.\nRace features: rounded, sturdy build, smooth light-green skin that turns bark-brown at hands and feet, a big open sunny-yellow blossom around the head like a mane, a few green leaves as brows and beard, round kind face, dark seed-like eyes, a thin vine around the neck. A cap or hood sits behind the blossom and never hides it. No tree monster look. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
     "designs": {
@@ -2544,6 +2781,7 @@
     "id": "featherfolk",
     "code": "FO",
     "name": "Federohren",
+    "about": "Kleine, drahtige Vogelwesen mit kurzem Schnabel. Türkise Federn mit orangen Spitzen bilden Schopf und Ohrfächer.",
     "stage": "design",
     "design": "RACE: he is one of the FEATHERED FOLK, a quick, curious people of travelers.\nRace features: small wiry build with long arms, bird-like face with a short curved horn-colored beak, big bright yellow eyes, turquoise feathers with orange tips covering head and neck and standing up as a crest, a fan of three pointed feathers on EACH side of the head, visible in both views, feathers on the forearms, four-fingered hands, three-toed feet wrapped in cloth. No wings. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, ears, horns, feathers or other features on the head stick out through it.\nHe may look clearly non-human, but he stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal, a monster or a human in a costume. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
     "designs": {
@@ -2742,32 +2980,6 @@
      }
     ],
     "code": "BS-M"
-   }
-  ],
-  "builds": [
-   {
-    "name": "Wie bei der Rasse beschrieben",
-    "en": ""
-   },
-   {
-    "name": "Alt und gebeugt",
-    "en": "AGE AND BUILD (wins over everything above): an OLD person, stooped back, wrinkles, bushy brows, grey or faded hair, calm careful stance."
-   },
-   {
-    "name": "Breit und schwer",
-    "en": "AGE AND BUILD (wins over everything above): middle-aged, broad and heavy, wide shoulders, thick neck and arms, big hands, short legs."
-   },
-   {
-    "name": "Rundlich",
-    "en": "AGE AND BUILD (wins over everything above): middle-aged, stout and round, big belly, short arms and legs, good-natured."
-   },
-   {
-    "name": "Groß und hager",
-    "en": "AGE AND BUILD (wins over everything above): adult, tall and gaunt, long arms and legs, narrow face, slightly bent forward."
-   },
-   {
-    "name": "Jung und schlank",
-    "en": "AGE AND BUILD (wins over everything above): a young adult, slim and agile."
    }
   ]
  }

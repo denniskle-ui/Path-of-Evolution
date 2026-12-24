@@ -3,7 +3,7 @@
 into separate weapon images: one in-hand sprite per weapon plus an inventory icon.
 
 Usage:
-  python3 tools/ai_weapon_import.py <ai_sheet.jpg> <names> --size 20 [--grip diagonal|bow|center] [--icon 18]
+  python3 tools/ai_weapon_import.py <ai_sheet.jpg> <names> --size 20 [--grip diagonal|bow|center|top] [--icon 18]
   e.g. ... swords.jpg old_sword,iron_sword,steel_sword,short_sword/sabre,knight_sword,crystal_sword,golden_sword --size 22
 
   <names>  one name per item, rows separated by "/", items by ","; "-" skips an item.
@@ -14,7 +14,9 @@ Usage:
   --grip   where the hand holds it, as a first guess (fine-tuned later per frame):
            diagonal = weapons drawn handle bottom-left, tip top-right: 18 % along the weapon from
                       the pommel; bow = bows drawn upright with the string on the left: middle of the
-                      bow body (right edge, half height); center = shields (handle in the middle).
+                      bow body (right edge, half height); center = shields (handle in the middle),
+           flasks; top = lanterns, held by the ring. "diagonal:0.4" grips further up the shaft
+           (staves, spears).
   --colors shared palette size (default 64).
   --icon   largest side of the inventory icon; each icon is scaled on its own to fill that size.
 
@@ -27,6 +29,7 @@ import sys
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ai_sheet_import  # noqa: E402
@@ -36,10 +39,33 @@ from ai_tiles_import import cut_objects  # noqa: E402
 
 
 def weapon_magenta_mask(rgb: np.ndarray) -> np.ndarray:
-    """The figure key plus "almost no green": violet gems and crystals are close to magenta, but the
-    AI background and its blends into dark outlines have green near 0, the gems do not."""
-    return ai_sheet_import.magenta_mask(rgb) & (rgb[..., 1] < 30)
+    """Background = "almost no green" magenta (also in holes), plus every lighter magenta connected to it:
+    that is the glow some sheets have around the items. Violet gems and liquids are close to magenta too,
+    but have more green and an outline between them and the background, so they stay."""
+    wide = ai_sheet_import.magenta_mask(rgb)
+    pure = wide & (rgb[..., 1] < 30)
+    labels, _ = ndimage.label(wide)
+    solid = np.bincount(labels[pure], minlength=labels.max() + 1) > 400  # not just a few dark violet pixels
+    solid[0] = False
+    glow = solid[labels]
+    # Inside the item the wide key may only follow the glow for a few pixels, never fill a violet area.
+    return pure | (glow & ndimage.binary_dilation(pure, iterations=GLOW_REACH))
 
+
+def remove_spill(rgb: np.ndarray, m: np.ndarray) -> np.ndarray:
+    """Takes the magenta tint out of the pixels next to the cut edge: red and blue may both exceed green
+    only as far as the smaller excess of the item's inside allows, so brown and violet keep their hue."""
+    edge = m & ~ndimage.binary_erosion(m, iterations=SPILL_WIDTH)
+    out = rgb.copy()
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    spill = np.where(edge, np.clip(np.minimum(r, b) - g, 0, None), 0)
+    out[..., 0] = r - spill
+    out[..., 2] = b - spill
+    return out
+
+
+GLOW_REACH = 40  # source pixels
+SPILL_WIDTH = 7
 
 ai_tiles_import.magenta_mask = weapon_magenta_mask
 
@@ -55,6 +81,8 @@ def grip_point(img: np.ndarray, mode: str) -> list:
     ys, xs = np.where(img[..., 3] > 0)
     if mode == "center":
         return [img.shape[1] // 2, img.shape[0] // 2]
+    if mode == "top":
+        return [img.shape[1] // 2, 1]
     if mode == "bow":
         mid = img.shape[0] // 2
         row = np.where(img[mid, :, 3] > 0)[0]
@@ -64,7 +92,7 @@ def grip_point(img: np.ndarray, mode: str) -> list:
     tip = np.argmax(xs - ys)
     p = np.array([xs[pommel], ys[pommel]], float)
     t = np.array([xs[tip], ys[tip]], float)
-    g = p + (t - p) * 0.18
+    g = p + (t - p) * float((mode.split(":") + ["0.18"])[1])
     return [int(round(g[0])), int(round(g[1]))]
 
 
@@ -78,7 +106,7 @@ def main() -> None:
     # Gems and crystals are small but colourful: more colours than for figures, or they turn grey.
     ai_sheet_import.PALETTE_COLORS = int(opt("--colors", "64"))
     names = [row.split(",") for row in names_arg.split("/")]
-    objects = cut_objects(src, names)
+    objects = [(name, remove_spill(rgb, m), m) for name, rgb, m in cut_objects(src, names)]
     biggest = max(max(rgb.shape[:2]) for _, rgb, _ in objects)
     factor = biggest / size
     sprites = [crop_alpha(downscale(rgb, m, factor)) for _, rgb, m in objects]

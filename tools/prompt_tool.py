@@ -28,7 +28,14 @@ obstacles) that is filled in for every area; state per area from check.files / s
 "races": every race gets the figure prompts of all classes, built here from the human ones plus the race
 texts (expand_races). Every step 1 that designs a new figure also gets a stand-alone prompt for an
 alternative design (add_alternatives, code "<code>.1B"); {wish} in it is filled in on the page.
-Characters: main branch (class "branch", default its own id) > class, plus a male / female switch.
+The page also has a set of properties to click and a free text (tools/prompt_traits.json); they are written
+into all steps of the figure where "{traits}" stands (add_trait_slots).
+Proposals for races (tools/race_ideas.json) are not multiplied with the classes here: one figure per class
+with {design}, {heads} ... ("idea_figures") is filled in on the page, else the page would double in size.
+Every race has a status for the filter: "game" = built in, "draft" = at least one design is there, "open", "new".
+A design for a proposal is saved like the others (ai_<race>_<class>_m_reference.jpg, with errors _design.jpg).
+Characters: overview of all classes of one race or all races of one class, each tile shows how many sheets
+are there; a tile opens the prompts of that figure with a male / female switch.
 """
 import copy
 import json
@@ -77,11 +84,14 @@ def build_config() -> dict:
             if DESIGN in s["text"]:
                 s["text"] = s["text"].replace("Show him twice side by side", SAME_PERSON + "Show him twice side by side")
     add_alternatives(lib)
+    add_trait_slots(lib)
+    lib["traits"] = load("tools/prompt_traits.json")["groups"]
     for c in lib["characters"]:
         built = all(l in layers for l in c.get("check", {}).get("layers", []))
         if c.get("race") and not has_sources(c):
             built = False  # already in the game with stand-in frames, but a sheet is still missing
         c["state"] = "built" if built else ("received" if has_sources(c) else ("design" if c.get("race") and ("design_image" in c or exists(c["sources"][0])) else "open"))
+        c["have"] = sum(exists(p) for p in c.get("sources", []))  # delivered sheets, for the overview
     with_art = {}
     for it in items:
         t = it.get("weapon_type") or it.get("item_type")
@@ -93,6 +103,9 @@ def build_config() -> dict:
         e["state"] = "built" if built else ("received" if has_sources(e) else "open")
     lib["layout_items"] = expand_layout(lib.get("layout", {}), de)
     add_codes(lib)
+    lib["idea_figures"] = [c for c in lib["characters"] if c.get("race") == IDEA["id"]]
+    lib["characters"] = [c for c in lib["characters"] if c.get("race") != IDEA["id"]]
+    add_idea_fixes(lib)
     return {
         "lib": lib,
         "cats": [{"id": c["id"], "parent": c.get("parent", ""), "name": de.get("item_categories." + c["id"], c["id"])} for c in cats] + planned_cats,
@@ -153,21 +166,93 @@ def expand_races(lib: dict) -> None:
     templates = races.get("templates", [])
     known = {t["id"] for t in templates}
     templates = templates + [c for c in lib["characters"] if c["id"] not in known and c.get("steps") and DESIGN in c["steps"][0]["text"]]
-    for race in races.get("list", []):
+    names = {t["id"]: t["name"] for t in templates}
+    for race in races.get("list", []) + [IDEA]:
         for t in templates:
-            c = race_figure(race, t, humans[t["id"]])
+            c = race_figure(race, t, humans[t["id"]], names.get(race.get("reference"), ""))
             lib["characters"].append(c)
+            figures = [c]
             if race.get("stage") != "design":
-                lib["characters"].append(female_figure(c))
-    lib["races"] = [{"id": "", "name": "Mensch"}] + [{"id": r["id"], "name": r["name"] + (" (Idee)" if r.get("stage") == "design" else "")} for r in races.get("list", [])]
-    lib["builds"] = races.get("builds", [])
+                figures.append(female_figure(c, race.get("female", FEMALE_LOOK)))
+                lib["characters"].append(figures[1])
+            if race.get("back_item"):  # the class prompts forbid everything on the back, meant for weapons
+                for s in [s for f in figures for s in f["steps"]]:
+                    s["text"] = s["text"].replace("nothing in the hands or on the back", "nothing in the hands").replace("Nothing on his back.", "Nothing on his back except the backpack.")
+    lib["races"] = [{"id": "", "name": "Mensch", "status": "game", "pics": [], "about": "Das vertraute Volk der Stadt. Die Klasse allein bestimmt Aussehen und Kleidung."}] + [race_entry(r, names) for r in races.get("list", [])] + idea_entries(templates, names)
+
+
+# Stands for every proposed race; the page fills in the braces (figureOf in prompt_tool_template.html).
+IDEA = {"id": "idea", "code": "{code}", "name": "{race}", "stage": "design", "design": "RACE: {design}", "body": {"heads": "{heads}", "height": "{height}"}}
+
+
+# The first designs traced the attached human (his body, skin and armor) and only added a hat or a beard.
+IDEA_FIRST = ("MOST IMPORTANT: this is a fantasy PEOPLE, not a human with an accessory. Do NOT trace, recolor or reuse the attached human: his body outline, leg shape, face, skin color and armor must not appear again. "
+              "He only shows pixel size, outline, shading and the two viewing directions. First build the body of the race from the text below, then dress it.\n")
+
+
+def race_status(race_id: str, names: dict, first: str, none: str) -> dict:
+    """Delivered designs of a race with Den's rating (tools/design_ratings.json), the one of the start class first,
+    and its status for the filter: "game" = a figure is built in, "draft" = designs only, else the given one."""
+    ratings = load("tools/design_ratings.json")
+    pics = []
+    for entry in sorted(names, key=lambda e: e != first):
+        path = next((p for p in (RACE_SOURCE % (race_id, entry, sheet) for sheet in ("reference", "design")) if exists(p)), "")
+        if path:
+            pics.append({"file": path, "class": entry[:-2], "name": names[entry], **ratings.get(race_id + "_" + entry, {})})
+    built = any(l["id"].startswith("ai_" + race_id + "_") for l in load_all("sprite_layers"))
+    return {"status": "game" if built else "draft" if pics else none, "pics": pics}
+
+
+def race_entry(race: dict, names: dict) -> dict:
+    return {"id": race["id"], "name": race["name"], "about": race["about"],
+            **race_status(race["id"], names, race.get("reference", ""), "own" if race["id"] == "custom" else "open")}
+
+
+def idea_entries(templates: list, names: dict) -> list:
+    ideas = load("tools/race_ideas.json")
+    starts = {t["class"]: t["name"] for t in templates}
+    out = []
+    for i in ideas["list"]:
+        out.append({"id": i["id"], "name": i["name"], "about": i["about"], "info": i["info"], "kind": i["kind"], "start": i["start"], **race_status(i["id"], names, i["start"] + "_m", i["status"]),
+                    "fill": {"code": i["code"], "race": i["name"], "info": i["info"], "design": i["design"] + " " + ideas["rules"], "start": starts[i["start"]], **ideas["bodies"][i["body"]]}})
+    return out
+
+
+def add_idea_fixes(lib: dict) -> None:
+    """Step .1C of a proposed race whose first design is nearly right ("fix" in tools/race_ideas.json),
+    or one step per entry of "variants" (.1C, .1D, ...) to try different sizes and details."""
+    fixes = {i["id"]: i["fix"] for i in load("tools/race_ideas.json")["list"] if "fix" in i}
+    for r in [r for r in lib["races"] if r["id"] in fixes]:
+        fix = fixes[r["id"]]
+        figure = next(c for c in lib["idea_figures"] if c["class"] == fix["class"])
+        image = next(p["file"] for p in r["pics"] if p["class"] == fix["class"])
+        steps = []
+        for n, variant in enumerate(fix.get("variants", [fix])):
+            step = correction_step(figure, variant["list"], image, variant["keep"])
+            step["title"] = variant.get("name", step["title"])
+            step["place"] += n / 100
+            step["number"] = "1" + chr(ord("C") + n)
+            steps.append(step)
+        for other in fix.get("also", []):
+            o = next(x for x in lib["races"] if x["id"] == other["race"])
+            borrow_from(steps[0], o["name"] + " (zweiter Entwurf)", o["pics"][0]["file"], other["text"])
+        for step in steps:
+            slot_traits(step, "design")
+            step["code"] = figure["code"] + "." + step.pop("number")
+        r["fix"] = {"class": fix["class"], "steps": steps}
+
+
+def borrow_from(step: dict, name: str, image: str, text: str) -> None:
+    """Attaches a second design as third image; the text says which parts of it are taken over."""
+    step["refs"].append({"name": name, "en": "the second design to merge", "file": image})
+    step["text"] = insert_before(step["text"], SAME_PERSON, text + "\n")
 
 
 def exists(path: str) -> bool:
     return bool(path) and os.path.exists(os.path.join(ROOT, path))
 
 
-def race_figure(race: dict, template: dict, human: dict) -> dict:
+def race_figure(race: dict, template: dict, human: dict, start_name: str) -> dict:
     c = copy.deepcopy(template)
     c["id"] = race["id"] + "_" + template["id"]
     c["race"] = race["id"]
@@ -176,12 +261,18 @@ def race_figure(race: dict, template: dict, human: dict) -> dict:
     c["check"] = {"layers": ["ai_" + c["id"]]}
     c["sources"] = [RACE_SOURCE % (race["id"], template["id"], s) for s in SHEETS]
     delivered = race.get("designs", {}).get(template["id"], {})
+    if race is IDEA:
+        c["steps"][0]["text"] = IDEA_FIRST + c["steps"][0]["text"]
+        for s in c["steps"]:  # shells, wings and backpacks belong to some races
+            s["text"] = s["text"].replace("nothing in the hands or on the back", "nothing in the hands, no weapon on the back").replace("Nothing on his back.", "Nothing on his back except what belongs to his race.")
     design_image = c["sources"][0].replace("_reference.jpg", "_design.jpg")
     if race.get("stage") == "design":
         c["steps"] = c["steps"][:1]
         c["note"] = "Rasse als Idee gemerkt. Wählst du sie später aus, kommen Laufen, Kampf und die weibliche Figur dazu."
+        if race is IDEA:
+            c["note"] = "{info}. Für den ersten Entwurf passt die Klasse {start} gut. Gefällt dir das Bild, schick es mir, dann kommen Laufen, Kampf und die weibliche Figur dazu."
     elif delivered.get("fix") and not exists(c["sources"][0]):
-        c["note"] = "Dein Entwurf liegt vor, hat aber Fehler. Mach mit dem Schritt „Korrektur“ weiter und nimm das Ergebnis als Referenz."
+        c["note"] = "Dein Entwurf liegt vor, hat aber Fehler. Mach mit dem Schritt „Korrektur“ weiter und nimm das Ergebnis als Referenz." if not delivered.get("rework") else "Mach mit dem Schritt „Überarbeitung“ weiter, dein Entwurf hängt dort schon an."
     elif all(exists(p) for p in c["sources"]):
         c["note"] = "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur."
     elif exists(c["sources"][1]):
@@ -191,6 +282,9 @@ def race_figure(race: dict, template: dict, human: dict) -> dict:
         c["note"] = "Dein Entwurf liegt vor und hängt schon an. Weiter geht es mit Schritt 2."
     else:
         c["note"] = "Noch nicht im Spiel. Beginne mit Schritt 1, die weibliche Figur folgt danach."
+        first = race.get("reference", template["id"])
+        if first != template["id"] and not exists(RACE_SOURCE % (race["id"], first, "reference")):
+            c["note"] += " Am besten zeichnest du zuerst die Klasse " + start_name + ", dann dient sie hier als Vorbild für die Rasse."
     if delivered.get("note"):
         c["note"] += " " + delivered["note"]
     if exists(design_image):
@@ -213,13 +307,15 @@ def race_figure(race: dict, template: dict, human: dict) -> dict:
             else:
                 extra = HUMAN_NOTE + ": take over its outfit and outfit colors, but give this character a different face.\n"
                 path = next((p for p in reference_files(human) if exists(p)), "")
+                if race is IDEA:
+                    extra = HUMAN_NOTE + ": it only shows the job and the main colors, do NOT copy its body, face or the cut of its clothes.\n"
                 if path != s["refs"][0]["file"]:
                     s["refs"].append({"name": "Mensch dieser Klasse", "en": "the human version of this class (outfit only)", "optional": True})
                     if path:
                         s["refs"][-1]["file"] = path
             if len(s["refs"]) > 1:
                 s["text"] = s["text"].replace(ONE_IMAGE, FIRST_IMAGE)
-            s["text"] = s["text"].replace(DESIGN_END, DESIGN_END + race["design"] + "\n" + extra + "{build}").replace(DESIGN + "a young ", DESIGN + "an adult ")
+            s["text"] = s["text"].replace(DESIGN_END, DESIGN_END + race["design"] + "\n" + extra + "{traits}").replace(DESIGN + "a young ", DESIGN + "an adult ")
         else:
             design = c["frames"] = delivered.get("frames", "")
             s["text"] = insert_before(s["text"], STYLE_START, race["frames"] + "\n" + (design + "\n" if design else ""))
@@ -227,19 +323,22 @@ def race_figure(race: dict, template: dict, human: dict) -> dict:
             s["text"] = other_body(s["text"], race["body"], i == 0)
     if delivered.get("fix") and exists(design_image) and not exists(c["sources"][0]):
         for ref in [r for s in c["steps"] for r in s["refs"] if r.get("from") == c["id"] + "/0" and "file" not in r]:
-            ref["name"] = "korrigierter Entwurf (Schritt Korrektur)"
-        c["steps"].append(correction_step(c, delivered["fix"], design_image))
+            ref["name"] = "überarbeiteter Entwurf (Schritt Überarbeitung)" if delivered.get("rework") else "korrigierter Entwurf (Schritt Korrektur)"
+        c["steps"].append(correction_step(c, delivered["fix"], design_image, delivered.get("rework", "")))
+        for other in delivered.get("also", []):
+            borrow_from(c["steps"][-1], other["name"], other["image"], other["text"])
     return c
 
 
-def correction_step(c: dict, fixes: list, image: str) -> dict:
-    """Repairs a delivered design instead of designing it again. Shown after step 1 like the alternative design."""
+def correction_step(c: dict, fixes: list, image: str, keep: str) -> dict:
+    """Repairs a delivered design instead of designing it again; with "keep" everything except that is designed anew. Shown after step 1 like the alternative design."""
     first = c["steps"][0]
     style = first["text"][first["text"].index(", classic 16-bit pixel art") + 2:]
-    hand = next(l for l in first["text"].split("\n") if " hand is " in l or "hands are" in l)
+    hand = next(l for l in first["text"].split("\n") if l.startswith(("His ", "Both ")) and (" hand is " in l or "hands are" in l))
     return {
-        "title": "Korrektur", "number": "1C", "place": 0.3, "attach": "Dein Entwurf + Arons Referenz",
-        "text": "Redraw the character from the FIRST attached image as a CORRECTED version of the same design. Keep face, expression, clothes, colors, pixel style, both views and the plain background exactly, change ONLY the points in this list:\n"
+        "title": "Überarbeitung" if keep else "Korrektur", "number": "1C", "place": 0.3, "attach": "Dein Entwurf + Arons Referenz",
+        "text": ("Redraw the character from the FIRST attached image as a clearly NEW design. KEEP exactly: " + keep + ". REDESIGN boldly everything in this list, the old look of these parts must be gone:\n" if keep else
+            "Redraw the character from the FIRST attached image as a CORRECTED version of the same design. Keep face, expression, clothes, colors, pixel style, both views and the plain background exactly, change ONLY the points in this list:\n")
             + "\n".join(str(n) + ") " + f for n, f in enumerate(fixes, 1)) + "\n"
             + "The SECOND attached image is only there to compare the body height and the pixel size, copy nothing else from it.\n"
             + SAME_PERSON + hand + "\n"
@@ -249,7 +348,10 @@ def correction_step(c: dict, fixes: list, image: str) -> dict:
     }
 
 
-def female_figure(male: dict) -> dict:
+FEMALE_LOOK = "with her own friendly, confident face, slightly softer features and a slightly longer hairstyle that stays BEHIND the shoulders"
+
+
+def female_figure(male: dict, look: str) -> dict:
     """The female figure of a race copies the finished male sheets pose by pose, so that she shares his grip points."""
     f = {k: male[k] for k in ("race", "class")}
     f.update({"gender": "f", "id": male["id"][:-1] + "f", "code": male["code"][:-1] + "W", "name": male["name"] + " (weiblich)"})
@@ -262,6 +364,8 @@ def female_figure(male: dict) -> dict:
     style = re.sub(r"NO [^.]*nothing in the hands[^.]*\. ", "", style)
     race_line = next(l for l in rules.split("\n") if l.startswith("He is ")).replace("He is", "She is", 1)
     race_line = race_line.replace("as in the reference", "as in the attached images")
+    for he, she in (("he", "she"), ("He", "She"), ("his", "her"), ("His", "Her"), ("him", "her")):
+        race_line = re.sub(r"\b%s\b" % he, she, race_line)
     extra = [male["frames"].replace("his ", "her ").replace("when he ", "when she ").replace("on her RIGHT", "on her RIGHT")] if male.get("frames") else []
     same = "Her race features, body size and proportions, outfit design and colors are the same as his. "
 
@@ -276,7 +380,7 @@ def female_figure(male: dict) -> dict:
         own["file"] = f["sources"][0]
     f["steps"] = [{
         "title": "1. Referenz", "attach": "Männlicher Entwurf",
-        "text": "Using the attached male character as exact reference for size, proportions, pose, race, outfit design, colors and pixel style, draw his FEMALE counterpart: an adult woman of the same people and the same class, with her own friendly, confident face, slightly softer features and a slightly longer hairstyle that stays BEHIND the shoulders.\n"
+        "text": "Using the attached male character as exact reference for size, proportions, pose, race, outfit design, colors and pixel style, draw his FEMALE counterpart: an adult woman of the same people and the same class, " + look + ".\n"
             + same + "EXACTLY the same pose and foot position. " + hand + " Hands, sleeves and hair never overlap.\n"
             + "Show her twice side by side: facing down-right and facing up-right (seen from behind), like the attached image.\n"
             + "\n".join([race_line] + extra) + "\n" + style,
@@ -333,6 +437,25 @@ def add_alternatives(lib: dict) -> None:
         })
 
 
+def add_trait_slots(lib: dict) -> None:
+    """"{traits}" in every figure prompt = place for the properties picked on the page (tools/prompt_traits.json).
+    "traits" of the step: "design" = the figure is being designed, "keep" = a sheet that must keep them."""
+    for c in lib["characters"]:
+        for i, s in enumerate(c.get("steps", [])):
+            if s["title"] == "Korrektur":
+                continue  # repairs a delivered design, changes nothing else
+            slot_traits(s, "design" if i == 0 or s.get("wish") or s.get("number") == "1C" else "keep")
+
+
+def slot_traits(s: dict, kind: str) -> None:
+    s["traits"] = kind
+    if "{traits}" in s["text"]:
+        return
+    style = re.search(r"^.*classic 16-bit pixel art", s["text"], re.M | re.I)
+    at = style.start() if style else len(s["text"])
+    s["text"] = s["text"][:at] + ("" if at == 0 or s["text"][at - 1] == "\n" else "\n") + "{traits}" + s["text"][at:]
+
+
 def add_codes(lib: dict) -> None:
     """Short ids to talk about prompts: entry "code" (layout: area code + "-" + entry code), each step
     "<code>.<n>" counted from 1. Single objects of a sheet are "<code>.<n>" read row by row (layout)."""
@@ -386,9 +509,9 @@ def copy_refs(config: dict, folder: str) -> dict:
     """Copies the reference images of all steps to folder; returns {repository path: file name}."""
     os.makedirs(folder, exist_ok=True)
     lib = config["lib"]
-    entries = lib["characters"] + lib["items"] + lib.get("layout_items", [])
+    entries = lib["characters"] + lib["idea_figures"] + lib["items"] + lib.get("layout_items", [])
     refs = {}
-    for step in [s for e in entries for s in e.get("steps", [])] + [lib["design"]]:
+    for step in [s for e in entries for s in e.get("steps", [])] + [s for r in lib["races"] if "fix" in r for s in r["fix"]["steps"]] + [lib["design"]]:
         for ref in step.get("refs", []):
             path = ref.get("file")
             if not path:
@@ -399,6 +522,8 @@ def copy_refs(config: dict, folder: str) -> dict:
                 del ref["file"]  # not in the repository yet, only the result of the earlier step exists
             else:
                 sys.exit("missing reference image: " + path)
+    for path in [p["file"] for r in lib["races"] for p in r["pics"]]:
+        refs[path] = os.path.basename(path)
     if len(set(refs.values())) != len(refs):
         sys.exit("two reference images share a file name")
     for path, name in refs.items():
