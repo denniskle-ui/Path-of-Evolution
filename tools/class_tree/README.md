@@ -22,3 +22,7 @@ neu angelegte Einträge haben zufällige IDs (`n…`) und brauchen beim Überneh
 
 `elements`: `vs` = Schadensfaktor gegen andere Elemente (fehlt = 1), entspricht `elements.matrix` in `data/balance.json`.
 `mix` = Ausgangselemente eines Mischelements. Leeres `element` an Skills und Monstern = neutral oder physisch.
+
+## Navigation
+
+Jede Ebene (Baum, gewählte Klasse, Linien, Detailseite) ist ein eigener Eintrag im Browserverlauf, damit die Zurück-Taste des Handys eine Ebene zurückgeht. Neue Ansichten deshalb über `go()` öffnen, Wechsel auf derselben Ebene (Tabs, Gruppen/Linien) über `swap()`. Ist ein Dialog offen, schließt Zurück nur den Dialog.
