@@ -52,11 +52,10 @@ Workflow `.github/workflows/build.yml` läuft bei jedem Push auf `main`, jedem P
 | Job | Ergebnis |
 |---|---|
 | Headless tests | prüft Daten-Verweise, Determinismus der Kampfsimulation, Formeln |
-| Web export | HTML5-Build als Artefakt `web` |
-| Deploy to Vercel | `main` → Produktion, Pull Requests → Vorschau-URL (in der Job-Zusammenfassung) |
-| Android export | Debug-APK als Artefakt `android` (auf dem Handy installierbar), Release-APK sobald ein Keystore hinterlegt ist |
+| Web export | HTML5-Build und Deployment zu Vercel: `main` → Produktion, Pull Requests → Vorschau-URL (in der Job-Zusammenfassung) |
+| Android export | Debug-APK (auf dem Handy installierbar), Release-APK sobald ein Keystore hinterlegt ist. Als Artefakt `android` gespeichert nur bei `main` und manuellen Läufen, für 3 Tage; Pull Requests prüfen nur den Export |
 
-Artefakte findest du im Actions-Tab beim jeweiligen Lauf unter „Artifacts“.
+Das Artefakt findest du im Actions-Tab beim jeweiligen Lauf unter „Artifacts“.
 
 ### Einmalige manuelle Schritte
 
