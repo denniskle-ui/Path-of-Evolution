@@ -71,10 +71,10 @@ test("every race offers every class, and every new design has a stand-alone alte
   for (const race of lib.races.filter(r => r.id && !r.fill)) {
     for (const c of classes) assert.ok(lib.characters.some(f => f.race === race.id && f.class === c.id), `${race.id}: ${c.id}`);
   }
-  for (const c of lib.characters.filter(c => c.steps?.[0].text.includes("design a NEW original character"))) {
+  for (const c of lib.characters.filter(c => c.steps?.[0].text.startsWith("TASK: Design a NEW original character"))) {
     const alt = c.steps.find(s => s.wish);
     assert.equal(alt.code, c.code + ".1B");
-    assert.ok(alt.text.includes("{wish}") && alt.text.includes("#FF00FF") && / hand/.test(alt.text) && alt.text.includes("FIRST attached image"), c.id);
+    assert.ok(alt.text.includes("{wish}") && alt.text.includes("#FF00FF") && / hand/.test(alt.text) && alt.text.includes("- Image 1 (Aron"), c.id);
   }
 });
 
@@ -83,7 +83,7 @@ test("race prompts: delivered design with errors gets a correction, notes fit th
   for (const c of lib.characters.filter(c => c.race)) {
     for (const s of c.steps) {
       assert.equal(s.text.split("{traits}").length, s.title === "Korrektur" ? 1 : 2, s.code);
-      if (s.wish) assert.ok(!/human version|same people:/.test(s.text), s.code);
+      if (s.wish) assert.ok(!/human version of this class\)|another person of the same people/.test(s.text), s.code);
     }
   }
   const fix = lib.characters.find(c => c.id === "lanternling_spirit_seer_m").steps.find(s => s.code.endsWith(".1C"));
@@ -95,9 +95,35 @@ test("races without hair or a normal face: no prompt asks for them, a back item 
   for (const c of lib.characters.filter(c => c.gender === "f" && ["clayling", "bellwise", "dragonling", "glimmershade", "deepfolk", "whiskerling", "foldwise", "hollowknight", "veilfolk", "threadkeeper", "stillfolk", "candlewarden"].includes(c.race))) {
     assert.ok(!/confident face|longer hairstyle|\b[Hh]e\b is a/.test(c.steps[0].text), c.id);
   }
-  for (const s of lib.characters.filter(c => c.race && c.gender === "f").flatMap(c => c.steps)) assert.ok(!/\bTher\b|\b(he|him)\b/i.test(s.text.replace(/male character|male sheet/g, "")), s.code);
+  for (const s of lib.characters.filter(c => c.race && c.gender === "f").flatMap(c => c.steps)) assert.ok(!/\bTher\b|\b(he|him)\b/i.test(s.text), s.code);
   const pack = lib.characters.filter(c => c.race === "buttonling").flatMap(c => c.steps);
-  assert.ok(pack.length && !pack.some(s => /nothing in the hands or on the back|Nothing on his back\./.test(s.text)));
+  assert.ok(pack.length && !pack.some(s => /nothing on the back/i.test(s.text)));
+});
+
+const ORDER = ["TASK", "IMAGES", "RACE", "CLASS", "CHANGES", "HER LOOK", "{traits}", "CONTENT", "HANDS", "VIEWS", "SHEET", "SIDES", "SHAPE", "SIZE", "STYLE", "BACKGROUND"];
+test("every prompt has the same structure: fixed sections in one order, each once, no contradictions", async () => {
+  const { lib } = await (await post({ action: "config", password: PW })).json();
+  const entries = [...lib.characters, ...lib.items, ...lib.layout_items, ...lib.idea_figures];
+  const steps = [...entries.flatMap(e => e.steps ?? []), ...lib.races.flatMap(r => r.fix?.steps ?? []), lib.design];
+  assert.ok(steps.length > 1000);
+  for (const s of steps) {
+    const at = s.code ?? "design";
+    const found = [...s.text.replace("{traits}", "{traits}\n").matchAll(/^([A-Z][A-Z ]+(?=: )|\{traits\})/gm)].map(m => m[1]);
+    assert.deepEqual(found, ORDER.filter(k => found.includes(k)), at);
+    for (const k of ["TASK", "IMAGES", "SIZE", "STYLE", "BACKGROUND"]) assert.ok(found.includes(k), `${at}: ${k}`);
+    assert.equal(s.text.split("#FF00FF").length, 2, at);
+    assert.equal(s.text.split("STRICT PIXEL GRID").length, 2, at);
+    assert.ok(s.text.split("holds NOTHING").length <= 2, at);
+    assert.ok(!/(first|second|third) attached|attached image|undefined|light grey background| {2}|\.\./i.test(s.text), at);
+    const outfit = s.text.match(/^- Outfit.*$/m)?.[0] ?? "";
+    const race = s.text.match(/^Race features:.*$/m)?.[0];
+    if (race) assert.ok(!/\b(hat|helmet|circlet)\b/.test(outfit), `${at}: headgear on a race`);
+    if (/ALWAYS bare|Bare feet|bare feet\.|WITHOUT boots|no shoes/.test(race ?? "")) assert.ok(!/\b(boots|shoes|sandals)\b/.test(outfit), `${at}: shoes on bare feet`);
+    const images = [...s.text.matchAll(/^- Image (\d)/gm)].map(m => +m[1]);
+    assert.deepEqual(images, s.refs.map((_, i) => i + 1), `${at}: images`);
+    const lines = s.text.split("\n").filter(l => l.length > 40);
+    assert.equal(new Set(lines).size, lines.length, `${at}: repeated line`);
+  }
 });
 
 test("properties to click: every group and option is complete, no background color", async () => {

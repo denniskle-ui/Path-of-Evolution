@@ -1,32 +1,31 @@
 {
- "_info": "Race proposals for the prompt page: one text per race, combined with the class prompts on the page itself (idea_* figures, prompt_tool.py), so the page stays small. 'status': 'new' = latest round of proposals, 'open' = earlier ones; when a new round comes, set the old ones to 'open'. 'info' = short German line on the page, 'about' = one or two German sentences above the properties, 'start' = class that suits the first design, 'body' = key in 'bodies'. Den picks a race: move it to races.list in prompt_library.json with the same id and code, add 'frames', delete it here. 'fix' = the delivered design is nearly right: step .1C changes only 'list' and keeps 'keep' (like 'rework' in prompt_library.json). 'also' in 'fix' = further designs to merge, attached as third image. 'variants' in 'fix' instead of 'keep' and 'list' = several versions to try, each with 'name', 'keep', 'list' (steps .1C, .1D, .1E).",
+ "_info": "Race proposals for the prompt page: one text per race, combined with the class prompts on the page itself (idea_* figures, prompt_tool.py), so the page stays small. 'status': 'new' = latest round of proposals, 'open' = earlier ones; when a new round comes, set the old ones to 'open'. 'info' = short German line on the page, 'about' = one or two German sentences above the properties, 'start' = class that suits the first design, 'body' = key in 'bodies'. Den picks a race: move it to races.list in prompt_library.json with the same id and code, add 'frames' (and 'leave_out' for barefoot peoples), delete it here. Hand, view, size and style rules come from tools/prompt_format.py, do not repeat them here. 'fix' = the delivered design is nearly right: step .1C changes only 'list' and keeps 'keep' (like 'rework' in prompt_library.json). 'also' in 'fix' = further designs to merge, attached as third image. 'variants' in 'fix' instead of 'keep' and 'list' = several versions to try, each with 'name', 'keep', 'list' (steps .1C, .1D, .1E).",
  "bodies": {
   "human": {
    "heads": "About 3 heads tall",
-   "height": "same total height as the attached character"
+   "height": "same total height as the character in Image 1"
   },
   "slim": {
    "heads": "Slim build, about 3.5 heads tall",
-   "height": "same total height as the attached character. Narrow shoulders and long limbs, arms and legs at least 3 pixels wide, big clear shapes"
+   "height": "same total height as the character in Image 1. Narrow shoulders and long limbs, arms and legs at least 3 pixels wide, big clear shapes"
   },
   "tall": {
    "heads": "Tall and very thin: about 4.5 heads tall with a small head, long neck, long arms and long legs",
-   "height": "same total height as the attached character (he is made taller later). His great size shows ONLY in the proportions: small head, very long thin limbs. Arms and legs stay at least 3 pixels wide, big clear shapes, no tiny details"
+   "height": "same total height as the character in Image 1 (he is made taller later). His great size shows ONLY in the proportions: small head, very long thin limbs. Arms and legs stay at least 3 pixels wide, big clear shapes, no tiny details"
   },
   "broad": {
-   "heads": "Massive and very broad: about 3 heads tall, body almost twice as wide as the attached character, short thick legs",
-   "height": "same total height as the attached character. His size shows in the width: huge torso, thick arms, small distance between head and shoulders. Big clear shapes, no tiny details"
+   "heads": "Massive and very broad: about 3 heads tall, body almost twice as wide as the character in Image 1, short thick legs",
+   "height": "same total height as the character in Image 1. His size shows in the width: huge torso, thick arms, small distance between head and shoulders. Big clear shapes, no tiny details"
   },
   "dwarf": {
    "heads": "Short and broad: about 2.5 heads tall, wide shoulders, short thick legs, big hands",
-   "height": "drawn as large as the attached character (he is made smaller later). His short build shows ONLY in the proportions. Big clear shapes, no tiny details"
+   "height": "drawn as large as the character in Image 1 (he is made smaller later). His short build shows ONLY in the proportions. Big clear shapes, no tiny details"
   },
   "small": {
    "heads": "Small and round: about 2 heads tall",
-   "height": "drawn as large as the attached character (he is made smaller later). His small size shows ONLY in the proportions: very big head, short round body, short arms and legs. Big clear shapes, no tiny details"
+   "height": "drawn as large as the character in Image 1 (he is made smaller later). His small size shows ONLY in the proportions: very big head, short round body, short arms and legs. Big clear shapes, no tiny details"
   }
  },
- "rules": "IGNORE hair, beard, glasses, skin and facial expression in the class description above and in any attached picture of a human, take only the kind of clothing and its colors from there. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, leave it out or let it lie down behind the neck, so that the head of the race stays fully visible.\nThe race must be recognizable at first glance by its outline alone, he must NEVER look like a bald human, an alien or a human in a costume. Make the race features bigger and bolder than you would expect: they shape the head, the body AND the hands or limbs. The clothing is made by this people: keep only the job and the main colors of the class, but change cut, material and ornaments so that they fit the body and the home of the race. He stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal or a monster. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
  "list": [
   {
    "id": "beakhelm",
