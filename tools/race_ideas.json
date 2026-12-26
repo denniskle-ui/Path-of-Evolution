@@ -184,18 +184,6 @@
    "about": "Schreckhaftes, fröhliches Flauschvolk. Das kleine grüne Gesicht sitzt mitten in einer großen Pusteblume."
   },
   {
-   "id": "whiskerling",
-   "code": "SB",
-   "name": "Schnurrbartlinge",
-   "info": "Fellkugel mit vier riesigen Schnurrhaaren und Lichtring",
-   "kind": "Klein und flauschig",
-   "status": "new",
-   "start": "fencer",
-   "body": "small",
-   "design": "he is one of the WHISKERLINGS, cosy little gentlemen who value good manners.\nRace features: very small, with a very BALL-shaped body with thick chestnut-brown fur and a round belly, the head without neck, small half-closed friendly eyes, freckles, a ring of warm golden light on the forehead, a round dark nose and FOUR gigantic, elegantly twirled cream WHISKERS, two on each side, that reach far beyond the face and curl up at the ends. Round ears pointing upwards, the LEFT ear is folded in. A puff tail with shiny golden streaks. Very small feet, ALWAYS bare, no shoes. No walrus, no cat, no fox, no hamster cheeks, no bobble on the head.",
-   "about": "Gemütliche kleine Fellkugeln mit guten Manieren. Vier gezwirbelte Schnurrhaare, ein Lichtring auf der Stirn und immer barfuß."
-  },
-  {
    "id": "willowfolk",
    "code": "WE",
    "name": "Weidenleute",

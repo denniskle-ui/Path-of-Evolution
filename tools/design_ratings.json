@@ -32,5 +32,6 @@
  "windbraid_warrior_m": {"rating": "reserve", "said": "Zöpfe super, passen gut zu anderen Rassen. Sonst zu nah am Menschen"},
  "bellwise_warrior_m": {"rating": "good", "said": "Finde ich gut, kann als feste Rasse aufgenommen werden"},
  "dragonling_warrior_m": {"rating": "good", "said": "Ergänze ins Spiel. Männer haben einen Zopf, Frauen zwei"},
- "glimmershade_warrior_m": {"rating": "top", "said": "Integriere dies als finale achte Rasse"}
+ "glimmershade_warrior_m": {"rating": "top", "said": "Integriere dies als finale achte Rasse"},
+ "whiskerling_warrior_m": {"rating": "good", "said": "Schnurrbartlinge aufnehmen"}
 }

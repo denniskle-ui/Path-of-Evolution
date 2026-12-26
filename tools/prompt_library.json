@@ -2603,6 +2603,28 @@
     }
    },
    {
+    "id": "whiskerling",
+    "code": "SB",
+    "name": "Schnurrbartlinge",
+    "own_body": true,
+    "about": "Gemütliche kleine Fellkugeln mit guten Manieren. Vier gezwirbelte Schnurrhaare, ein Lichtring auf der Stirn und immer barfuß.",
+    "design": "RACE: he is one of the WHISKERLINGS, cosy little gentlemen who value good manners.\nRace features: very small, with a very BALL-shaped body with thick chestnut-brown fur and a round belly, the head without neck, small half-closed friendly eyes, freckles, a ring of warm golden light on the forehead, a round dark nose and FOUR gigantic, elegantly twirled cream WHISKERS, two on each side, that reach far beyond the face and curl up at the ends. Round ears pointing upwards, the LEFT ear is folded in. A puff tail with shiny golden streaks. Very small feet, ALWAYS bare, no shoes. No walrus, no cat, no fox, no hamster cheeks, no bobble on the head. IGNORE hair, beard, glasses, skin and facial expression in the class description above and in any attached picture of a human, take only the kind of clothing and its colors from there. These features win over face, hair and build named above. If the outfit has a hat, cap or hood, leave it out or let it lie down behind the neck, so that the head of the race stays fully visible.\nThe race must be recognizable at first glance by its outline alone, he must NEVER look like a bald human, an alien or a human in a costume. Make the race features bigger and bolder than you would expect: they shape the head, the body AND the hands or limbs. The clothing is made by this people: keep only the job and the main colors of the class, but change cut, material and ornaments so that they fit the body and the home of the race. He stands, dresses and looks at us like a person with a mind of his own, NOT like a wild animal or a monster. Two clear hands with fingers that can hold a weapon. Original design, not a copy of any existing game character.\nNothing may cover a hand. No glow around the figure: anything that shines is only drawn with brighter solid pixels. No pink or magenta on the figure.",
+    "body": {
+     "heads": "About 2 heads tall",
+     "height": "drawn as large as the attached character (he is made smaller later). His small size shows ONLY in the proportions: very big head, short round body, short arms and legs. Big clear shapes, no tiny details",
+     "sheet": "Proportions exactly as in the attached reference"
+    },
+    "reference": "warrior_m",
+    "female": "with a slightly slimmer muzzle, longer lashes, finer whiskers that curl up in TWO turns at the ends and a fluffier puff tail, the same ring of light on the forehead, the same folded left ear, NO human hair",
+    "frames": "He is a WHISKERLING: in EVERY frame the same thick chestnut-brown fur with cream muzzle and freckles, the same ring of warm golden light on the forehead (never visible from behind), exactly FOUR long cream whiskers with curled ends, two on each side, visible from the front AND from behind, the same pink inner ears, his LEFT ear folded and his right ear upright, and the same tail with cream tip and golden streaks on the LEFT side of the image in both views. SEEN FROM THE FRONT the folded ear is on the right side of the image, SEEN FROM BEHIND on the left side. The feet stay bare with small toes, no shoes. Whiskers and tail only sway a little, keep their length, never cover a hand or a weapon and never touch the next cell. Same size and colors as in the reference.",
+    "designs": {
+     "warrior_m": {
+      "note": "Geprüft: Das geknickte Ohr, die vier Schnurrhaare und der Schweif stimmen vorn und hinten überein.",
+      "frames": "SEEN FROM BEHIND his head is turned to the side exactly like in the reference: the edge of the cream muzzle is visible at the right edge of the head, no eyes. Steel breastplate over the round belly, steel shoulder plates, short red sleeves, brown belt, red cloth with light trim and steel greaves above the bare feet stay the same in every frame."
+     }
+    }
+   },
+   {
     "id": "clayling",
     "code": "TO",
     "name": "Tonlinge",
@@ -2612,7 +2634,6 @@
     "female": "with her own calm, friendly clay face, a slimmer clay body and a longer braid formed of clay that lies flat against the back of her head and neck, NO real hair",
     "frames": "He is a CLAYLING: in EVERY frame the same matte terracotta clay body without hair, the same raised clay band and clay knot on the head, the same amber lights in the eye hollows and the same THREE bold gold seams in the same places as in the reference (LEFT side of the face, RIGHT forearm, back of the head). The clay moves like a living body: no new cracks, no pieces breaking off, also not when he is hit or lies down."
    },
-
    {
     "id": "buttonling",
     "code": "KN",
@@ -2768,7 +2789,6 @@
      }
     }
    },
-
    {
     "id": "candlewarden",
     "code": "KW",
