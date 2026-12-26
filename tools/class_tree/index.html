@@ -185,6 +185,7 @@ function warnings(id){
 /* elements: vs = damage factor against each other element, a missing entry counts 1 */
 const elName=id=>id?D.elements[id]?.name||'?':'Neutral';
 const elOpts=()=>Object.fromEntries([['','Neutral'],...list('elements').map(e=>[e.id,esc(e.name)])]);
+const MUTUAL=['light','dark'];
 const vs=(a,b)=>D.elements[a].vs[b]??1;
 const num=n=>String(n).replace('.',',');
 
@@ -417,7 +418,7 @@ function viewMskill(id){
 function viewElements(){
   const a=list('elements'),strong=(e,f)=>a.filter(x=>f(vs(e.id,x.id))).map(x=>x.name).join(', '),hurt=e=>a.filter(x=>vs(x.id,e.id)>1).map(x=>x.name).join(', ');
   main.innerHTML=`<div class="row"><button class="btn main" data-a="newElement">Neues Element</button></div>
-  <p class="soft small">Links greift an, oben wird getroffen. Tippe auf ein Feld, um zwischen 1, 1,25 und 0,75 zu wechseln. Andere Werte stellst du beim Element ein.</p>
+  <p class="soft small">Links greift an, oben wird getroffen. Tippe auf ein Feld, um zwischen 1, 1,25 und 0,75 zu wechseln. Die Gegenrichtung stellt sich mit um, außer bei Licht und Dunkel. Beim Element selbst stellst du jede Richtung einzeln ein.</p>
   <div class="scroll"><table class="mx"><thead><tr><th>Angriff</th>${a.map(e=>`<th scope="col" style="--c:${esc(e.color)}">${esc(e.name)}</th>`).join('')}</tr></thead><tbody>${a.map(e=>`<tr><th scope="row" style="--c:${esc(e.color)}"><a href="${link('elements',e.id)}">${esc(e.name)}${e.status=='idea'?'<span class="soft small" style="font-weight:400">Idee</span>':''}</a></th>${a.map(x=>{const v=vs(e.id,x.id);return`<td><button id="mx-${e.id}-${x.id}" class="${v>1?'up':v<1?'down':''}" data-a="cell" data-id="${e.id}" data-v="${x.id}" aria-label="${esc(e.name)} gegen ${esc(x.name)}: ${num(v)}">${num(v)}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div>
   <p class="soft small">Neutrale und körperliche Angriffe machen gegen alles normalen Schaden.</p>
   <h2>Auf einen Blick</h2>${a.map(e=>{const up=strong(e,v=>v>1),down=strong(e,v=>v<1),h=hurt(e),n=list('skills').concat(list('mskills')).filter(s=>s.element==e.id).length;
@@ -487,7 +488,10 @@ const A={
   rmClass:d=>patch('skills',d.id,{classes:S(d.id).classes.filter(s=>s!=d.v)}),
   rmSkill:d=>{const n=S(d.v).name;patch('skills',d.v,{classes:S(d.v).classes.filter(s=>s!=d.id)});toast(`${n} entfernt`)},
   newElement:()=>ask('Neues Element','Name des Elements',n=>{const id=newId();commit([['elements',id,norm.elements({name:n,order:Date.now()})]],1);go(link('elements',id))}),
-  cell:d=>{const v=vs(d.id,d.v);patch('elements',d.id,withVs(d.id,d.v,v==1?1.25:v>1?.75:1))},
+  cell:d=>{const v=vs(d.id,d.v),n=v==1?1.25:v>1?.75:1,ch=[['elements',d.id,{...structuredClone(D.elements[d.id]),...withVs(d.id,d.v,n)}]];
+    /* the table keeps both directions opposite, light and dark hit each other hard */
+    if(d.id!=d.v&&!(MUTUAL.includes(d.id)&&MUTUAL.includes(d.v)))ch.push(['elements',d.v,{...structuredClone(D.elements[d.v]),...withVs(d.v,d.id,2-n)}]);
+    commit(ch)},
   newFamily:()=>ask('Neue Monsterart','Name der Art, zum Beispiel Schleime',n=>go(link('monsters',makeMonster(n,{rank:'family'})))),
   newForm:d=>ask({normal:'Neue Form',rare:'Neue seltene Variante',boss:'Neuer Sub-Boss'}[d.v],'Name',n=>go(link('monsters',makeMonster(n,{rank:d.v,family:d.id})))),
   newMskill:d=>ask('Neuer Monster-Skill','Name des Skills',n=>go(link('mskills',makeMskill(n,{owners:d.id?[d.id]:[]})))),
