@@ -173,11 +173,11 @@ def expand_races(lib: dict) -> None:
             lib["characters"].append(c)
             figures = [c]
             if race.get("stage") != "design":
-                figures.append(female_figure(c, race.get("female", FEMALE_LOOK)))
+                figures.append(female_figure(c, race.get("female", FEMALE_LOOK), race.get("female_frames", [])))
                 lib["characters"].append(figures[1])
             if race.get("back_item"):  # the class prompts forbid everything on the back, meant for weapons
                 for s in [s for f in figures for s in f["steps"]]:
-                    s["text"] = s["text"].replace("nothing in the hands or on the back", "nothing in the hands").replace("Nothing on his back.", "Nothing on his back except the backpack.")
+                    s["text"] = s["text"].replace("nothing in the hands or on the back", "nothing in the hands").replace("Nothing on his back.", "Nothing on his back except " + race["back_item"] + ".")
     lib["races"] = [{"id": "", "name": "Mensch", "status": "game", "pics": [], "about": "Das vertraute Volk der Stadt. Die Klasse allein bestimmt Aussehen und Kleidung."}] + [race_entry(r, names) for r in races.get("list", [])] + idea_entries(templates, names)
 
 
@@ -261,8 +261,10 @@ def race_figure(race: dict, template: dict, human: dict, start_name: str) -> dic
     c["check"] = {"layers": ["ai_" + c["id"]]}
     c["sources"] = [RACE_SOURCE % (race["id"], template["id"], s) for s in SHEETS]
     delivered = race.get("designs", {}).get(template["id"], {})
-    if race is IDEA:
+    own_body = race is IDEA or race.get("own_body")
+    if own_body:
         c["steps"][0]["text"] = IDEA_FIRST + c["steps"][0]["text"]
+    if race is IDEA:
         for s in c["steps"]:  # shells, wings and backpacks belong to some races
             s["text"] = s["text"].replace("nothing in the hands or on the back", "nothing in the hands, no weapon on the back").replace("Nothing on his back.", "Nothing on his back except what belongs to his race.")
     design_image = c["sources"][0].replace("_reference.jpg", "_design.jpg")
@@ -307,7 +309,7 @@ def race_figure(race: dict, template: dict, human: dict, start_name: str) -> dic
             else:
                 extra = HUMAN_NOTE + ": take over its outfit and outfit colors, but give this character a different face.\n"
                 path = next((p for p in reference_files(human) if exists(p)), "")
-                if race is IDEA:
+                if own_body:
                     extra = HUMAN_NOTE + ": it only shows the job and the main colors, do NOT copy its body, face or the cut of its clothes.\n"
                 if path != s["refs"][0]["file"]:
                     s["refs"].append({"name": "Mensch dieser Klasse", "en": "the human version of this class (outfit only)", "optional": True})
@@ -351,8 +353,9 @@ def correction_step(c: dict, fixes: list, image: str, keep: str) -> dict:
 FEMALE_LOOK = "with her own friendly, confident face, slightly softer features and a slightly longer hairstyle that stays BEHIND the shoulders"
 
 
-def female_figure(male: dict, look: str) -> dict:
-    """The female figure of a race copies the finished male sheets pose by pose, so that she shares his grip points."""
+def female_figure(male: dict, look: str, changes: list) -> dict:
+    """The female figure of a race copies the finished male sheets pose by pose, so that she shares his grip points.
+    "changes" replaces race features that differ between men and women, as [male, female] texts."""
     f = {k: male[k] for k in ("race", "class")}
     f.update({"gender": "f", "id": male["id"][:-1] + "f", "code": male["code"][:-1] + "W", "name": male["name"] + " (weiblich)"})
     f["check"] = {"layers": ["ai_" + f["id"]]}
@@ -363,10 +366,19 @@ def female_figure(male: dict, look: str) -> dict:
     style = rules[rules.index(next(l for l in rules.split("\n") if "classic 16-bit pixel art" in l)):]
     style = re.sub(r"NO [^.]*nothing in the hands[^.]*\. ", "", style)
     race_line = next(l for l in rules.split("\n") if l.startswith("He is ")).replace("He is", "She is", 1)
+    for his, hers in changes:
+        if his not in race_line:
+            sys.exit("female_frames: text not found: " + his)
+        race_line = race_line.replace(his, hers)
     race_line = race_line.replace("as in the reference", "as in the attached images")
-    for he, she in (("he", "she"), ("He", "She"), ("his", "her"), ("His", "Her"), ("him", "her")):
-        race_line = re.sub(r"\b%s\b" % he, she, race_line)
-    extra = [male["frames"].replace("his ", "her ").replace("when he ", "when she ").replace("on her RIGHT", "on her RIGHT")] if male.get("frames") else []
+
+    def to_her(text):
+        for he, she in (("he", "she"), ("He", "She"), ("his", "her"), ("His", "Her"), ("him", "her")):
+            text = re.sub(r"\b%s\b" % he, she, text)
+        return text
+
+    race_line = to_her(race_line)
+    extra = [to_her(male["frames"])] if male.get("frames") else []
     same = "Her race features, body size and proportions, outfit design and colors are the same as his. "
 
     def male_ref(step, name, en):
