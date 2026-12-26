@@ -209,7 +209,7 @@ function route(){
   for(const c in PAGE)if(h.startsWith(PAGE[c]+'-'))return{v:PAGE[c],id:bySlug(c,h.slice(PAGE[c].length+1))};
   return{v:['classes','skills','monsters'].includes(h)?h:'tree'};
 }
-let last='';const ready=()=>Object.keys(D).every(c=>loaded[c]);
+let last='';const ready=()=>Object.keys(D).every(c=>loaded[c]||c=='sync'); /* sync stays empty until the first adjustment */
 function render(){
   if(!ready())return;
   const r=route(),key=r.v+(r.id||''),same=key==last,y=scrollY,f=document.activeElement?.id,sx=$('.scroll')?.scrollLeft;
