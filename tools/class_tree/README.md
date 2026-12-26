@@ -1,0 +1,19 @@
+# Klassenbaum-Editor
+
+Seite: https://claude.ai/artifact/XSpgMrd96ZwCbuKKMV4Nsr
+
+Den sortiert dort Klassen, legt Skills, Fusionen, Waffen und Bedingungen fest. Die Daten liegen in der Datenbank der Seite
+(Sammlungen `classes`, `skills`, `weapons`, `monsters`, `mskills`, ein Dokument je Eintrag). IDs aus `data/` sind dieselben wie im Spiel,
+neu angelegte Einträge haben zufällige IDs (`n…`) und brauchen beim Übernehmen ins Spiel eine sprechende.
+
+- Bauen: `python3 tools/class_tree/build.py <Ordner>`, dann `index.html` und `figures.png` veröffentlichen.
+- `seed/` ist nur für eine leere Datenbank. Nie über Dens Stand schreiben.
+- Das Tool ändert das Spiel nicht. Übernehmen heißt: Sammlungen auslesen und `data/` anpassen.
+
+## Monster und Animationstypen
+
+- `monsters`: Arten (`rank: family`, IDs `fam_…`) und ihre Formen (`normal`, `rare`, `boss`, Feld `family`). `mskills`: Monster-Skills mit `owners`.
+  Formen erben die Skills ihrer Art.
+- Jeder Skill hat einen Animationstyp (`anim`, Liste `ANIMS` in `index.html`). Die Prompts richten sich nur nach diesen Typen.
+- Abgleich mit den Prompts nur auf Dens Wunsch oder nach Empfehlung: Sammlungen exportieren, `python3 tools/class_tree/anims.py <Ordner>`,
+  danach `anims` mit Datum (`at`) als Dokument `sync/last` speichern. Der Editor zeigt dann, was seitdem dazukam.
