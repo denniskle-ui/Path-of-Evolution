@@ -110,9 +110,19 @@ def elements():
         if eid not in ("physical", "neutral"):
             out[eid] = {"name": name, "en": eid.capitalize(), "color": colors[eid], "vs": rules["matrix"].get(eid, {}), "mix": [],
                         "note": "", "status": "game", "order": len(out)}
-    # Den's idea (2026-12-20): water + wind = ice, no strengths yet
-    out["ice"] = {"name": "Eis", "en": "Ice", "color": "#8fd0e6", "vs": {}, "mix": ["water", "wind"], "note": "",
-                  "status": "idea", "order": len(out)}
+    # Den's list (2026-12-26), damage factors still open except for arcane
+    for eid, name, en, color, vs, mix, note in [
+        ("lightning", "Blitz", "Lightning", "#f0c419", {}, [], ""),
+        ("ice", "Eis", "Ice", "#8fd0e6", {}, ["water", "wind"], ""),
+        ("nature", "Natur", "Nature", "#3f8a2e", {}, [], "Zum Beispiel auch Gift"),
+        ("crystal", "Kristall", "Crystal", "#d77fc4", {}, [], ""),
+        ("arcane", "Arkan", "Arcane", "#4b55c8", {"arcane": 1.25}, [],
+         "Neutral gegen alles, nur gegen sich selbst stark oder schwach, je nach Balancing"),
+    ]:
+        out[eid] = {"name": name, "en": en, "color": color, "vs": vs, "mix": mix, "note": note, "status": "planned"}
+    order = ["fire", "water", "earth", "wind", "lightning", "ice", "nature", "crystal", "light", "dark", "arcane"]
+    for eid, e in out.items():
+        e["order"] = order.index(eid)
     return out
 
 
