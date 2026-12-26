@@ -102,6 +102,20 @@ def skill(order, name, en, kind, classes, **kw):
     return {**doc, **kw}
 
 
+def elements():
+    colors = {"fire": "#d9482b", "wind": "#58b58a", "earth": "#a07a3c", "water": "#2f7fd0", "light": "#e0b52e", "dark": "#6b4a9a"}
+    rules = load("balance.json")["elements"]
+    out = {}
+    for eid, name in rules["names"].items():
+        if eid not in ("physical", "neutral"):
+            out[eid] = {"name": name, "en": eid.capitalize(), "color": colors[eid], "vs": rules["matrix"].get(eid, {}), "mix": [],
+                        "note": "", "status": "game", "order": len(out)}
+    # Den's idea (2026-12-20): water + wind = ice, no strengths yet
+    out["ice"] = {"name": "Eis", "en": "Ice", "color": "#8fd0e6", "vs": {}, "mix": ["water", "wind"], "note": "",
+                  "status": "idea", "order": len(out)}
+    return out
+
+
 def monsters(texts):
     data = {m["id"]: m for m in load("monsters/stage1.json")}
     skills = {s["id"]: s for s in load("skills/monsters.json")}
@@ -190,7 +204,7 @@ def seed():
         assert set(s["classes"]) <= set(classes) and set(s["inputs"]) <= known and set(s["weapons"] + s["offhand"]) <= set(weapons)
     missing = {k for k in data_skills if k not in skills}
     assert not missing, f"skills without a class in SKILLS: {missing}"
-    return {"classes": classes, "skills": skills, "weapons": weapons, "monsters": beasts, "mskills": beast_skills}
+    return {"classes": classes, "skills": skills, "weapons": weapons, "monsters": beasts, "mskills": beast_skills, "elements": elements()}
 
 
 def figures(out, class_ids):
