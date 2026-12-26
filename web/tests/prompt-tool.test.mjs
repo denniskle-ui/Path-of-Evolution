@@ -51,13 +51,13 @@ test("missing or weak settings keep the tool closed", async () => {
 
 test("every reference in the library is deliverable or comes from an existing earlier step", async () => {
   const config = await (await post({ action: "config", password: PW })).json();
-  const owners = Object.fromEntries([...config.lib.characters, ...config.lib.items, ...config.lib.layout_items].map(e => [e.id, e.steps ?? []]));
+  const owners = Object.fromEntries([...config.lib.characters, ...config.lib.items, ...config.lib.layout_items, ...config.lib.monsters.flatMap(m => m.forms)].map(e => [e.id, e.steps ?? []]));
   for (const [id, steps] of Object.entries({ ...owners, design: [config.lib.design] })) {
     steps.forEach((step, i) => {
       assert.ok(Array.isArray(step.refs), `${id}/${i} has no refs`);
       for (const ref of step.refs) {
         assert.ok(ref.en && (ref.file ? config.refs[ref.file] : ref.from || ref.optional), `${id}/${i}: ${ref.name}`);
-        if (ref.from) { const [o, n] = ref.from.split("/"); assert.ok(o === id ? +n < i : id === o.replace(/_m$/, "_f") && owners[o][n], ref.from); }
+        if (ref.from) { const [o, n] = ref.from.split("/"); assert.ok(o === id ? +n < i : (id === o.replace(/_m$/, "_f") || o === id.replace(/_(rare|boss)$/, "_base")) && owners[o][n], ref.from); }
       }
     });
   }
@@ -100,10 +100,10 @@ test("races without hair or a normal face: no prompt asks for them, a back item 
   assert.ok(pack.length && !pack.some(s => /nothing on the back/i.test(s.text)));
 });
 
-const ORDER = ["TASK", "IMAGES", "RACE", "CLASS", "CHANGES", "HER LOOK", "{traits}", "CONTENT", "HANDS", "VIEWS", "SHEET", "SIDES", "SHAPE", "SIZE", "STYLE", "BACKGROUND"];
+const ORDER = ["TASK", "IMAGES", "RACE", "CLASS", "MONSTER", "CHANGES", "HER LOOK", "{traits}", "CONTENT", "HANDS", "VIEWS", "SHEET", "SIDES", "SHAPE", "SIZE", "STYLE", "BACKGROUND"];
 test("every prompt has the same structure: fixed sections in one order, each once, no contradictions", async () => {
   const { lib } = await (await post({ action: "config", password: PW })).json();
-  const entries = [...lib.characters, ...lib.items, ...lib.layout_items, ...lib.idea_figures];
+  const entries = [...lib.characters, ...lib.items, ...lib.layout_items, ...lib.idea_figures, ...lib.monsters.flatMap(m => m.forms)];
   const steps = [...entries.flatMap(e => e.steps ?? []), ...lib.races.flatMap(r => r.fix?.steps ?? []), lib.design];
   assert.ok(steps.length > 1000);
   for (const s of steps) {
@@ -123,6 +123,31 @@ test("every prompt has the same structure: fixed sections in one order, each onc
     assert.deepEqual(images, s.refs.map((_, i) => i + 1), `${at}: images`);
     const lines = s.text.split("\n").filter(l => l.length > 40);
     assert.equal(new Set(lines).size, lines.length, `${at}: repeated line`);
+  }
+});
+
+test("skill sheets: every class and monster has known animation types, only the uncovered ones need a sheet", async () => {
+  const { lib, classes } = await (await post({ action: "config", password: PW })).json();
+  const known = new Set(lib.skills.types.map(t => t.id));
+  assert.ok(lib.skills.types.every(t => t.name && t.hero && t.monster));
+  for (const list of [...Object.values(lib.skills.anims), ...Object.values(lib.skills.suggested), ...Object.values(lib.skills.covers)]) assert.ok(list.every(t => known.has(t)), list.join());
+  for (const c of classes) assert.ok(lib.skills.covers[c.id]?.length, c.id);
+  for (const c of lib.characters) {
+    const sheets = c.steps.filter(s => s.skills);
+    assert.equal(sheets.length, c.steps.some(s => s.title === "Laufen") ? 1 : 0, c.id);
+    if (c.gender === "m") for (const s of sheets) assert.equal(s.text.split("{skill_rows}").length, 2, s.code);
+  }
+});
+
+test("monsters: four designs first, then rare form and sub-boss; monsters of the game can be the template", async () => {
+  const { lib, refs } = await (await post({ action: "config", password: PW })).json();
+  const inGame = JSON.parse(readFileSync(path.join(root, "data/monsters/stage1.json"), "utf8")).map(m => m.id);
+  assert.deepEqual(lib.monsters.flatMap(m => m.game.map(g => g.id)).sort(), inGame.sort());
+  for (const m of lib.monsters) {
+    assert.deepEqual(m.forms.map(f => f.form), ["base", "rare", "boss"], m.id);
+    assert.ok(m.forms[0].steps[0].text.startsWith("TASK: Design FOUR") && m.forms[0].steps[1].text.includes("{pick}"), m.id);
+    for (const g of m.game) assert.ok(refs[g.file] && lib.skills.anims[g.id], g.id);
+    assert.ok(m.id === "custom" || lib.skills.anims["fam_" + m.id], m.id);
   }
 });
 

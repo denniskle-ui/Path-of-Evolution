@@ -37,7 +37,11 @@
     "no": "sword, shield or scabbard",
     "attack": "one-handed overhead slash with the empty right fist, as if swinging a sword: 4 frames (raise arm high behind the head, swing forward, arm low in front after the strike, recover).",
     "skill": "casting: 3 frames (right fist raised forward at chest height, fist pushed forward with arm stretched, recover).",
-    "class_name": "Krieger"
+    "class_name": "Krieger",
+    "covers": [
+     "strike",
+     "cast"
+    ]
    }
   },
   {
@@ -99,7 +103,11 @@
     "no": "wand",
     "attack": "a quick flick of the right fist as if swinging a wand: 4 frames (wind up beside the head, strike forward, follow through, recover).",
     "skill": "channelling a spell: 3 frames (both arms raised, both arms stretched forward with the left palm open, recover).",
-    "class_name": "Magier"
+    "class_name": "Magier",
+    "covers": [
+     "strike",
+     "cast"
+    ]
    }
   },
   {
@@ -168,7 +176,11 @@
      "hands": "The bow hand is a closed fist with a small gap, as if gripping an invisible bow handle. The other hand is relaxed and empty.",
      "sides": "He faces up-right. In this view the bow is ALWAYS held by the arm on the RIGHT side of the image (near side), the arm on the LEFT side of the image only pulls the string. This is intended, even though the front view shows it the other way round."
     },
-    "class_name": "Bogenschütze"
+    "class_name": "Bogenschütze",
+    "covers": [
+     "shoot",
+     "cast"
+    ]
    }
   },
   {
@@ -218,7 +230,11 @@
     "outfit": "long cream-white hooded robe (hood down) with golden trim and a small golden sun emblem on the chest, brown belt with a small pouch",
     "no": "staff",
     "attack": "swinging a staff one-handed: 4 frames (raise the right fist beside the head, swing forward, fist low in front, recover).",
-    "skill": "healing prayer: 3 frames (right fist raised high, left palm open at chest height, both arms stretched forward, recover)."
+    "skill": "healing prayer: 3 frames (right fist raised high, left palm open at chest height, both arms stretched forward, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ]
    }
   },
   {
@@ -249,7 +265,11 @@
     "shoes": "leather boots",
     "no": "spear",
     "attack": "a long straight spear THRUST, no swing: 4 frames (right fist pulled back beside the hip with the body turned, deep lunge with the right arm fully stretched forward at chest height, hold the stretched pose, recover).",
-    "skill": "jumping attack: 3 frames (crouch with the right fist raised, airborne with both knees bent and the right fist pointing forward and down, landing crouched)."
+    "skill": "jumping attack: 3 frames (crouch with the right fist raised, airborne with both knees bent and the right fist pointing forward and down, landing crouched).",
+    "covers": [
+     "thrust",
+     "leap"
+    ]
    }
   },
   {
@@ -281,7 +301,11 @@
     "no": "fist weapon",
     "hands": "BOTH hands: closed fists, held in a boxing guard at chest height.",
     "attack": "a punch: 4 frames (right fist pulled back beside the ribs, straight right punch with the arm fully stretched forward and a wide step, left hook, recover to guard).",
-    "skill": "a spinning kick: 3 frames (turn with a raised knee, leg stretched out sideways at hip height, recover to guard)."
+    "skill": "a spinning kick: 3 frames (turn with a raised knee, leg stretched out sideways at hip height, recover to guard).",
+    "covers": [
+     "strike",
+     "spin"
+    ]
    }
   },
   {
@@ -312,7 +336,10 @@
     "shoes": "soft boots",
     "no": "dagger",
     "attack": "a quick low dagger stab: 4 frames (crouch with the right fist pulled back at the hip, fast lunge with the right arm stretched forward, short cut sideways, recover).",
-    "skill": "stealing: 3 frames (sneak forward bent over, LEFT hand grabs forward with open fingers, pull the left hand back to the chest)."
+    "skill": "stealing: 3 frames (sneak forward bent over, LEFT hand grabs forward with open fingers, pull the left hand back to the chest).",
+    "covers": [
+     "strike"
+    ]
    }
   },
   {
@@ -344,7 +371,11 @@
     "no": "glass vial",
     "hands": "RIGHT hand: a closed fist with a small gap, just big enough for the neck of a glass vial. LEFT hand: relaxed and empty.",
     "attack": "an overhand THROW: 4 frames (right fist pulled back behind the head, throw with the SAME right arm stretched forward and its hand opening, right arm low after the throw, recover); the left arm never throws.",
-    "skill": "mixing: 3 frames (both hands together at chest height, right fist shaking up beside the head, RIGHT arm offered forward, never the left one)."
+    "skill": "mixing: 3 frames (both hands together at chest height, right fist shaking up beside the head, RIGHT arm offered forward, never the left one).",
+    "covers": [
+     "shoot",
+     "cast"
+    ]
    }
   },
   {
@@ -374,7 +405,11 @@
     "shoes": "high black boots",
     "no": "rapier",
     "attack": "a fencing LUNGE, no swing: 4 frames (en garde with the right fist at shoulder height, deep lunge with the right arm fully stretched forward and the left arm stretched back, hold the stretched pose, recover to en garde).",
-    "skill": "parry and riposte: 3 frames (right fist raised across the body to block, quick short thrust forward, recover to en garde)."
+    "skill": "parry and riposte: 3 frames (right fist raised across the body to block, quick short thrust forward, recover to en garde).",
+    "covers": [
+     "thrust",
+     "guard"
+    ]
    }
   },
   {
@@ -404,7 +439,11 @@
     "no": "weapon or shield",
     "hands": "RIGHT hand: a closed fist with a small gap, as if gripping an invisible handle. LEFT forearm: bent in front of the body, as if carrying an invisible shield.",
     "attack": "a short one-handed mace blow: 4 frames (raise the right fist beside the head, strike forward and down, fist low in front, recover); the left forearm stays in front of the body.",
-    "skill": "raising the guard: 3 frames (wide stance, left forearm thrust forward as if pushing with a shield, recover)."
+    "skill": "raising the guard: 3 frames (wide stance, left forearm thrust forward as if pushing with a shield, recover).",
+    "covers": [
+     "strike",
+     "guard"
+    ]
    }
   },
   {
@@ -434,7 +473,11 @@
     "shoes": "heavy boots",
     "no": "axe",
     "attack": "a wide heavy axe swing: 4 frames (wind up with the right fist far behind the head and the body twisted, full powerful swing forward, fist low in front with bent knees, slow recover).",
-    "skill": "battle roar: 3 frames (chest out with both fists clenched, head thrown back shouting with the right fist raised, recover)."
+    "skill": "battle roar: 3 frames (chest out with both fists clenched, head thrown back shouting with the right fist raised, recover).",
+    "covers": [
+     "strike",
+     "guard"
+    ]
    }
   },
   {
@@ -465,7 +508,11 @@
     "shoes": "high soft boots",
     "no": "slingshot",
     "attack": "shooting a slingshot: 4 frames (right fist stretched forward at shoulder height, left hand pulled back to the cheek, left hand opens, recover).",
-    "skill": "laying a trap: 3 frames (kneel on one knee, both hands on the ground in front, stand up again)."
+    "skill": "laying a trap: 3 frames (kneel on one knee, both hands on the ground in front, stand up again).",
+    "covers": [
+     "shoot",
+     "cast"
+    ]
    }
   },
   {
@@ -495,7 +542,10 @@
     "shoes": "simple root-like sandals on bare feet",
     "no": "staff",
     "attack": "commanding the plants: 4 frames (right fist drawn back at the hip, right fist thrust forward at chest height, left open palm turned upward as if vines rise from the ground, recover).",
-    "skill": "growing magic: 3 frames (kneel on one knee with the left palm on the ground, rise with both arms opening wide, recover)."
+    "skill": "growing magic: 3 frames (kneel on one knee with the left palm on the ground, rise with both arms opening wide, recover).",
+    "covers": [
+     "cast"
+    ]
    }
   },
   {
@@ -525,7 +575,10 @@
     "no": "lantern",
     "hands": "RIGHT hand: a closed fist with a small gap, held a little forward at waist height, as if carrying a lantern by its handle. LEFT hand: relaxed and empty.",
     "attack": "sending a spirit: 4 frames (right fist raised to the face, right fist swung forward with the long sleeve following, right hand stretched far forward with open fingers, pointing at the target, recover).",
-    "skill": "calling the spirits: 3 frames (head bowed with eyes closed, right fist lifted high above the head with the left hand on the chest, recover)."
+    "skill": "calling the spirits: 3 frames (head bowed with eyes closed, right fist lifted high above the head with the left hand on the chest, recover).",
+    "covers": [
+     "cast"
+    ]
    }
   },
   {
@@ -554,7 +607,10 @@
     "outfit": "slate-blue knee-length scholar's coat with copper trim and simple angular rune patterns along the hem, leather apron, a rolled parchment in a case on the back",
     "no": "stylus",
     "attack": "carving a rune into the air: 4 frames (right fist raised to the left shoulder, wide diagonal stroke to the lower right, right fist pushed straight forward, recover).",
-    "skill": "writing a rune on the ground: 3 frames (crouch, draw on the ground in front with the right fist, stand up again with the left palm open downward)."
+    "skill": "writing a rune on the ground: 3 frames (crouch, draw on the ground in front with the right fist, stand up again with the left palm open downward).",
+    "covers": [
+     "cast"
+    ]
    }
   },
   {
@@ -584,7 +640,11 @@
     "shoes": "soft laced boots",
     "no": "blowpipe",
     "attack": "shooting a blowpipe: 4 frames (right fist brought up to the mouth, deep breath with leaning back slightly, sharp puff with the head pushed forward, right fist lowered).",
-    "skill": "reading tracks and marking the prey: 3 frames (crouch with the left fingertips on the ground, look up and point forward with the left hand, recover)."
+    "skill": "reading tracks and marking the prey: 3 frames (crouch with the left fingertips on the ground, look up and point forward with the left hand, recover).",
+    "covers": [
+     "shoot",
+     "cast"
+    ]
    }
   }
  ],
@@ -1628,6 +1688,171 @@
      "items": "{special}. Add variations of the most striking ones.",
      "shape": "Every piece blocks one ground tile and is waist-high to character-high."
     }
+   }
+  ]
+ },
+ "monsters": {
+  "_info": "Monster tab: one entry per kind. 'look' = what every design of the kind has in common, 'vary' = the four directions of the first prompt, 'walk' / 'attack' / 'down' = rows of the basic sheet, 'rare' / 'boss' = what the rare form and the sub-boss add. Monsters in the game are found by their id (kind or kind_...) in data/monsters, their sheets are assets/sprites/monsters/source/ai_<id>.jpg. Wording: tools/prompt_format.py. Skill animations: tools/skill_anims.json.",
+  "list": [
+   {
+    "id": "slime",
+    "code": "MO-SL",
+    "name": "Schleime",
+    "kind": "SLIME",
+    "look": "a soft, dome-shaped blob of glossy jelly without arms and legs, two eyes and a small mouth on the front, bright highlights on the upper left",
+    "vary": [
+     "smooth and round, plain jelly in a fresh color",
+     "flat and wide like a puddle, thick drops running down its sides",
+     "taller with a wavy, pointed top, small bubbles inside the body",
+     "with leaves, pebbles or shells stuck inside the jelly"
+    ],
+    "size": "low and wide, about half as tall as a human figure",
+    "mood": "neutral to slightly grim, never friendly",
+    "walk": "it moves in hops: squash, stretch upwards, fly, land flat",
+    "attack": "it squashes, stretches forward and rams with the front of its body",
+    "down": "it melts into a flat puddle",
+    "rare": "a glittering body of noble jelly with small crystals inside",
+    "boss": "a much bulkier, darker body with a hard crown-like crest of jelly and a core that is visible inside"
+   },
+   {
+    "id": "wolf",
+    "code": "MO-WO",
+    "name": "Wölfe",
+    "kind": "WOLF",
+    "look": "a lean four-legged wolf with pointed ears, long muzzle, strong legs and a bushy tail",
+    "vary": [
+     "lean grey forest wolf with short fur",
+     "shaggy wolf with a thick mane around the neck",
+     "slim, long-legged wolf with sandy fur and big ears",
+     "scarred wolf with dark fur and a torn ear"
+    ],
+    "size": "its back is about half as high as a human figure, long body",
+    "mood": "neutral to slightly grim, never friendly",
+    "walk": "a trotting cycle on four legs",
+    "attack": "it crouches, snaps forward with an open mouth and returns",
+    "down": "it falls on its side",
+    "rare": "silver-white fur with bright markings on forehead, flanks and tail",
+    "boss": "a massive pack leader: broad shoulders, spiky mane, longer fangs, bone-like plates on the brow and scars"
+   },
+   {
+    "id": "goblin",
+    "code": "MO-GO",
+    "name": "Goblins",
+    "kind": "GOBLIN",
+    "look": "a small green-skinned creature on two legs with long pointed ears, big nose, thin limbs, clear hands and patched simple clothes",
+    "vary": [
+     "fighter with a short wooden club",
+     "archer with a hood and a crooked bow",
+     "stocky brute with a heavy spiked club",
+     "shaman with a crooked staff, feathers and bone jewelry"
+    ],
+    "size": "about 2.5 heads tall, about two thirds as tall as a human figure",
+    "mood": "neutral to slightly grim, never friendly",
+    "walk": "a sneaking walk cycle on two legs",
+    "attack": "it swings its weapon forward; an archer draws and releases the bow instead",
+    "down": "it falls on its back",
+    "rare": "clothes with stolen gold: coins, a jeweled belt and a bulging loot sack on the back",
+    "boss": "a goblin chief: broader and more muscular, armor of scrap metal, a horned helmet that leaves the face free and a bigger weapon"
+   },
+   {
+    "id": "spider",
+    "code": "MO-SP",
+    "name": "Spinnen",
+    "kind": "SPIDER",
+    "look": "a spider with a round abdomen, a small head part with several eyes, short fangs and EIGHT clearly separate legs",
+    "vary": [
+     "small brown spider with a striped abdomen",
+     "hairy, stocky spider with thick legs",
+     "slim spider with very long thin legs and a small body",
+     "spider with a spiky, shell-like abdomen"
+    ],
+    "size": "low and wide, about half as tall as a human figure",
+    "mood": "neutral to slightly grim, never friendly",
+    "walk": "a crawling cycle, the legs move in turn",
+    "attack": "it raises its front legs, lunges and bites",
+    "down": "it curls up on its back with folded legs",
+    "rare": "a jewel-like shiny abdomen with a clear bright pattern and matching leg tips",
+    "boss": "a brood mother: a huge armored abdomen with thorns, longer fangs and thicker, clawed front legs"
+   },
+   {
+    "id": "mushroom",
+    "code": "MO-PI",
+    "name": "Pilze",
+    "kind": "MUSHROOM",
+    "look": "a walking mushroom: a thick stem as the body with the face on it, two short feet, and a big cap as a head",
+    "vary": [
+     "round red cap with pale dots",
+     "flat, wide brown cap with visible gills under the rim",
+     "tall pointed violet cap, slightly bent",
+     "several small caps growing from one stem, moss on the feet"
+    ],
+    "size": "about 2 heads tall, about half as tall as a human figure",
+    "mood": "neutral to slightly grim, never friendly",
+    "walk": "a waddling cycle on two short feet",
+    "attack": "it leans back and rams with its cap",
+    "down": "it falls over and shrivels",
+    "rare": "a golden cap with bright dots and a fine ring of tiny mushrooms around the stem",
+    "boss": "an old giant mushroom: a huge cracked cap with thorny growths, a bark-like stem and root arms"
+   },
+   {
+    "id": "crow",
+    "code": "MO-KR",
+    "name": "Krähen",
+    "kind": "CROW",
+    "look": "a black bird with a strong beak, two wide wings and clawed feet, always flying",
+    "vary": [
+     "plain black crow with yellow beak",
+     "ragged crow with torn, missing feathers",
+     "big raven with a shaggy throat and a heavy grey beak",
+     "slim crow with grey neck feathers and a long tail"
+    ],
+    "size": "the wingspan is about as wide as a human figure is tall",
+    "mood": "neutral to slightly grim, never friendly",
+    "walk": "a flying cycle: wings up, middle, down, middle; it always stays in the air at the same height",
+    "attack": "it pulls back in the air, dives forward with open beak and claws, returns",
+    "down": "it drops to the ground with spread wings",
+    "rare": "white feathers with bright wing tips and a shiny ring or coin in its claws",
+    "boss": "a giant storm crow: twice as massive, spiky crest, dagger-like beak and long sharp claws"
+   },
+   {
+    "id": "bat",
+    "code": "MO-FL",
+    "name": "Fledermäuse",
+    "kind": "BAT",
+    "look": "a bat with a small furry body, big pointed ears, short fangs and two leathery wings, always flying",
+    "vary": [
+     "small violet bat with wide wings",
+     "fat, fluffy bat with short wings",
+     "slim bat with giant ears and a leaf-shaped nose",
+     "bony bat with tattered wing skin"
+    ],
+    "size": "the wingspan is about as wide as a human figure is tall",
+    "mood": "neutral to slightly grim, never friendly",
+    "walk": "a flying cycle: wings up, middle, down, middle; it always stays in the air at the same height",
+    "attack": "it draws in its wings, darts forward and bites",
+    "down": "it drops to the ground with folded wings",
+    "rare": "pale fur and wing skin with a pattern like a starry night in solid bright pixels",
+    "boss": "a vampire bat lord: broad chest, thick fur collar, horn-like ears, long fangs and hooked claws on the wings"
+   },
+   {
+    "id": "custom",
+    "code": "MO-XX",
+    "name": "Eigenes Monster",
+    "kind": "",
+    "look": "the kind of monster described in MY OWN CHOICES, one clear body plan with an easily readable silhouette",
+    "vary": [
+     "the plainest, most typical form",
+     "a stockier, heavier form",
+     "a slimmer, longer form",
+     "a form marked by its home (plants, stone, water or ash)"
+    ],
+    "size": "fitting for the kind of monster, small and simple monsters about half as tall as a human figure",
+    "mood": "neutral to slightly grim, never friendly",
+    "walk": "one cycle of the way this monster moves",
+    "attack": "it winds up, strikes forward with its most natural weapon and returns",
+    "down": "it collapses",
+    "rare": "noble, unusual colors with one precious ornament that belongs to the body",
+    "boss": "a bulkier body, bigger natural weapons and armor-like growths"
    }
   ]
  },

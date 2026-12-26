@@ -4,6 +4,7 @@
   IMAGES          what each attached image is for (Image 1, Image 2 ...) and what must not be taken from it
   RACE            race features and rules (races only; first the body, then the clothes)
   CLASS           class, mood, outfit; in the sheets only what has to stay the same
+  MONSTER         kind of monster, what the designs have in common (monsters only, instead of RACE and CLASS)
   CHANGES         corrections and alternative designs only
   HER LOOK        female figures only
   {traits}        properties picked on the page (tools/prompt_traits.json)
@@ -14,12 +15,13 @@
   STYLE           the same text everywhere
   BACKGROUND      the same text everywhere
 
+Monsters: TASK, IMAGES, MONSTER, CHANGES or CONTENT, {traits}, VIEWS or SHEET, SIZE, STYLE, BACKGROUND.
 Items and map objects: TASK, IMAGES, CONTENT, SHEET, SHAPE, SIZE, STYLE, BACKGROUND.
 The data comes from tools/prompt_library.json ("prompt" of a class, item or map entry; race texts), tools/race_ideas.json.
 """
 import re
 
-ORDER = ["TASK", "IMAGES", "RACE", "CLASS", "CHANGES", "HER LOOK", "MY OWN CHOICES", "CONTENT", "HANDS", "VIEWS", "SHEET", "SIDES", "SHAPE", "SIZE", "STYLE", "BACKGROUND"]
+ORDER = ["TASK", "IMAGES", "RACE", "CLASS", "MONSTER", "CHANGES", "HER LOOK", "MY OWN CHOICES", "CONTENT", "HANDS", "VIEWS", "SHEET", "SIDES", "SHAPE", "SIZE", "STYLE", "BACKGROUND"]
 TRAITS = "{traits}"
 
 PIXELS = "classic 16-bit pixel art, detailed shading, dark outline"
@@ -273,6 +275,129 @@ def female_sheet(cls: dict, race: dict | None, look: str, details: str = "") -> 
                          " (the female reference): her look, copy it exactly."),
         "RACE": her_race(race, 1), "CLASS": her_class(cls, details).replace("Image 1", "Image 2"), "HER LOOK": her_look(race, look), "MY OWN CHOICES": TRAITS,
         "HANDS": HER_HANDS % (", in every cell the same hand pose, fists with the same small gap", cls["no"]), "SHEET": "exactly the grid of Image 1, one figure per cell, unused cells stay empty, figures never touch."}, size_sheet(race))
+
+
+# ---------------------------------------------------------------- skill sheets
+
+# One motion per animation type (tools/skill_anims.json). Many skills share a type, the effects are drawn in code.
+SKILL_MOVES = {
+    "strike": {"hero": "heavy strike: 4 frames (right fist raised behind the head, step forward, powerful blow down to the front, recover).",
+               "monster": "heavy strike: 4 frames (wind up with the whole body, lunge, hit or bite forward with full force, recover)."},
+    "thrust": {"hero": "thrust: 4 frames (right fist pulled back beside the hip, deep lunge with the right arm fully stretched forward, hold, recover).",
+               "monster": "thrust: 4 frames (pull back, shoot forward in a straight line with its longest pointed part, hold, recover)."},
+    "shoot": {"hero": "throw or shot: 4 frames (right fist pulled back behind the head, arm swings forward, arm stretched forward with the hand open, recover).",
+              "monster": "shot: 4 frames (lean back and gather, open mouth or raise its shooting part, jerk forward at the moment of the shot, recover). The projectile itself is NOT drawn."},
+    "cast": {"hero": "casting: 4 frames (right fist raised to the chest, right fist high above the head, both arms stretched forward, recover).",
+             "monster": "casting: 4 frames (duck and tense up, rise to full height, hold the raised pose with eyes wide open, recover). The magic itself is NOT drawn."},
+    "leap": {"hero": "leaping attack: 4 frames (deep crouch, airborne with bent knees and raised right fist, landing in a wide step with the fist down in front, recover).",
+             "monster": "leaping attack: 4 frames (crouch low, airborne and stretched forward, landing on the target with full weight, recover)."},
+    "spin": {"hero": "attack all around: 4 frames (twist the body with the right arm far back, turn with the right arm stretched out sideways, end of the turn with a wide stance, recover).",
+             "monster": "attack all around: 4 frames (rise up, slam down or whirl around on the spot, widest pose pressed to the ground, recover)."},
+    "guard": {"hero": "gathering strength: 4 frames (wide stance, both fists clenched in front of the chest, chest out with the head raised, recover).",
+              "monster": "gathering strength: 4 frames (make itself small, puff up to its biggest shape, hold the threatening pose, recover)."},
+}
+SKILL_GRID = "{skill_rows}"  # the page writes the rows of the chosen types here: each type from the front, then from behind
+SKILL_BACK = "Rows seen from BEHIND are true back views in every cell: redraw the whole body from behind. Of the face no more than the reference's back view shows."
+
+
+def skill_sheet(cls: dict, race: dict | None, details: str = "") -> str:
+    return finish({
+        "TASK": "Create a SKILL animation sheet of the attached character.",
+        "IMAGES": images(" (the character reference): the exact look in both views.",
+                         " (the walk sheet): it shows him correctly from the front and from behind. Use it only as template for the body, not for the movements."),
+        "RACE": race and race["frames"], "CLASS": same_figure(cls, details), "HANDS": hands(cls, True), "MY OWN CHOICES": TRAITS,
+        "SHEET": lines(SKILL_GRID, SKILL_BACK, CELLS),
+        "SIDES": lines("never swap the arms between frames.", "Rows facing down-right: " + right_arm("front"), "Rows seen from behind: " + right_arm("back"))}, size_sheet(race))
+
+
+# ---------------------------------------------------------------- monsters
+
+NO_FX = "Everything on the figure is drawn with solid opaque pixels, also jelly, wings and shine. No pink or magenta on the figure. Original design, not a copy of any existing game."
+
+
+def monster_text(m: dict) -> str:
+    return lines(m["kind"] + ": " + m["look"] + "." if m["kind"] else m["look"] + ".", "Expression: " + m["mood"] + ".", NO_FX)
+
+
+def monster_designs(m: dict) -> str:
+    return build({
+        "TASK": "Design FOUR clearly different NEW monsters of the same kind" + (": " + m["kind"] if m["kind"] else "") + ".",
+        "IMAGES": images(" (a finished %s from the same game): use it ONLY for pixel size, outline, shading and viewing angle. Do NOT copy its colors or details." % ("monster of this kind" if m["kind"] else "monster")),
+        "MONSTER": monster_text(m),
+        "CONTENT": lines("four ordinary monsters. Every one has its own silhouette and its own main color, so that they can be told apart at small size. From left to right:")
+                   + "".join("\n%d) %s" % (n, v) for n, v in enumerate(m["vary"], 1)),
+        "MY OWN CHOICES": TRAITS,
+        "VIEWS": "all four side by side in one row with wide gaps, each one complete, in a calm standing pose (flying monsters in the air), facing down-right.",
+        "SIZE": m["size"] + ".", "STYLE": STYLE, "BACKGROUND": BACKGROUND})
+
+
+def monster_views() -> str:
+    return lines("draw it twice side by side in the same calm pose. Left: facing down-right. Right: facing up-right, seen from behind.",
+                 "Both views show the same monster with the same shapes and colors. From behind the face is not visible.",
+                 "What is on the LEFT side of the image in the front view is on the RIGHT side of the image in the back view.")
+
+
+def monster_reference(m: dict) -> str:
+    return finish({
+        "TASK": "Redraw ONE of the four attached monster designs in two views.",
+        "IMAGES": images(" (four designs side by side): use ONLY design number {pick}, counted from the left. Keep its shape, colors, details and pixel size exactly. Ignore the other three."),
+        "MONSTER": monster_text(m), "VIEWS": monster_views()}, "same size and proportions as design number {pick} in Image 1.")
+
+
+def monster_stays(m: dict) -> str:
+    return lines((m["kind"] + ". " if m["kind"] else "") + "Shape, colors, details, size and proportions stay exactly as in Image 1.", "Expression: " + m["mood"] + ", grimmer when attacking.")
+
+
+def monster_sheet(m: dict) -> str:
+    """The same grid as the monsters in the game, so the importer can cut it."""
+    return finish({
+        "TASK": "Create an animation sheet of the attached monster.",
+        "IMAGES": images(" (the monster reference): the exact look in both views."),
+        "MONSTER": monster_stays(m),
+        "SHEET": lines("6 rows with up to 5 cells, one figure per cell. Cell 1 of every row is the standing pose, unused cells stay empty.",
+                       "Row 1: standing, facing down-right: 3 frames in cells 1 to 3 (calm breathing or its idle motion).",
+                       "Row 2: moving, facing down-right, cells 2 to 5: " + m["walk"] + ".",
+                       "Row 3: the same motion as row 2, facing up-right, seen from behind.",
+                       "Row 4: basic attack, facing down-right, cells 2 to 4: " + m["attack"] + ".",
+                       "Row 5: the same attack as row 4, facing up-right, seen from behind.",
+                       "Row 6: hit and defeat, facing down-right, cells 2 to 5: flinches back, " + m["down"] + ", lies still, dissolves into a few small solid pixel pieces.",
+                       SKILL_BACK, CELLS)}, "exactly as in Image 1, the same size in every cell.")
+
+
+def monster_skills(m: dict) -> str:
+    return finish({
+        "TASK": "Create a SKILL animation sheet of the attached monster.",
+        "IMAGES": images(" (this monster, as reference or as finished animation sheet): the exact look from the front and from behind. Do not copy its grid."),
+        "MONSTER": monster_stays(m),
+        "SHEET": lines(SKILL_GRID, SKILL_BACK, CELLS)}, "exactly as in Image 1, the same size in every cell.")
+
+
+FORMS = {
+    "rare": ("RARE form", "the same body, pose and proportions as the basic form, but at first glance something precious and seldom.",
+             "Clearly different main colors than the basic form.", "same size and proportions as the basic form in Image 1."),
+    "boss": ("SUB-BOSS form", "the same kind of monster grown much stronger: recognizable as the basic form, but heavier, older and more dangerous.",
+             "The same color family as the basic form, darker and with stronger contrast. Grim, threatening expression.",
+             "drawn as large as the basic form in Image 1 (it is made bigger later). Its strength shows in the build: bulkier body, bigger natural weapons. Big clear shapes, no tiny details."),
+}
+
+
+def monster_form(m: dict, form: str) -> str:
+    title, idea, colors, size = FORMS[form]
+    return finish({
+        "TASK": "Design the %s of the attached monster, shown in two views." % title,
+        "IMAGES": images(" (the basic form, as reference or as finished animation sheet): the starting point for body, pixel size and viewing angles. Draw only the two views, no sheet."),
+        "MONSTER": monster_text(m if form == "rare" else {**m, "mood": "grim and threatening"}),
+        "CHANGES": lines(idea, "Add: " + m[form] + ".", colors.replace(" Grim, threatening expression.", ""), "Number and position of legs, arms, wings and eyes stay the same, so that it can move like the basic form."),
+        "MY OWN CHOICES": TRAITS, "VIEWS": monster_views()}, size)
+
+
+def monster_redraw(m: dict, form: str) -> str:
+    return finish({
+        "TASK": "Redraw the WHOLE attached sheet with the %s instead of the basic form." % FORMS[form][0],
+        "IMAGES": images(" (sheet of the basic form): exact POSE TEMPLATE. Same grid, same rows and cells, and in every cell the same pose and position.",
+                         " (the %s): its look, copy it exactly in every cell." % FORMS[form][0]),
+        "MONSTER": (m["kind"] + ". " if m["kind"] else "") + "Shape, colors and details stay exactly as in Image 2.",
+        "SHEET": "exactly the grid of Image 1, one figure per cell, unused cells stay empty, figures never touch."}, "as large as in Image 1, the same size in every cell.")
 
 
 # ---------------------------------------------------------------- items, map objects, ideas
