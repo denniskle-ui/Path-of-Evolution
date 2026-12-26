@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"
 HERE = Path(__file__).resolve().parent
 SPRITES = ROOT / "assets/sprites/custom"
+MONSTERS = ROOT / "assets/sprites/monsters"
 CELL = (40, 56)
 
 FIGURES = {
@@ -39,6 +40,29 @@ SKILLS = {
     "axeman": ["heavy_chop", "armor_split", "rage"],
     "trapper": ["spike_trap", "snare_trap", "poison_trap"],
 }
+# animation type per skill (list: ANIMS in index.html); the sprite prompts follow only these
+ANIMS = {
+    "strike": "basic_strike basic_punch basic_bash basic_chop slash double_strike combo steal poison_blade shield_bash "
+              "heavy_chop armor_split fire_slash double_smash venom_bite blood_drain",
+    "thrust": "basic_thrust basic_stab basic_fence spear_thrust pierce precise_stab",
+    "shoot": "basic_shot basic_toss basic_sling power_shot arrow_volley poison_arrow double_shot fire_shot magic_shot "
+             "acid_vial poison_cloud sticky_goo acid_spit water_burst arrow_rain",
+    "cast": "basic_spark basic_glimmer fireball ice_shard gust heal blessing holy_light magic_missiles life_drain "
+            "healing_draught spike_trap snare_trap poison_trap flame_burst",
+    "leap": "charge sky_lance ambush lunge pounce dive",
+    "spin": "whirl spin_kick spore_cloud ground_slam",
+    "guard": "inner_calm riposte taunt cover rage",
+}
+ANIM_OF = {sid: a for a, ids in ANIMS.items() for sid in ids.split()}
+FAMILIES = [
+    ("fam_slime", "Schleime", "Slimes", ["slime", "slime_teal", "slime_blue"]),
+    ("fam_wolf", "Wölfe", "Wolves", ["wolf"]),
+    ("fam_goblin", "Goblins", "Goblins", ["goblin", "goblin_archer", "goblin_brute", "goblin_shaman"]),
+    ("fam_spider", "Spinnen", "Spiders", ["spider"]),
+    ("fam_mushroom", "Pilzlinge", "Shroomlings", ["mushroom"]),
+    ("fam_crow", "Krähen", "Crows", ["crow"]),
+    ("fam_bat", "Fledermäuse", "Bats", ["bat"]),
+]
 PLANNED = [
     ("naturalist", "Naturmagier", "Naturalist", ["vine_staff"], "Wurzeln und Heilung über Zeit"),
     ("spirit_seer", "Geisterseher", "Spirit Seer", ["lantern"], "Kurzlebige Geister, Weg zum Nekromanten"),
@@ -76,6 +100,37 @@ def skill(order, name, en, kind, classes, **kw):
     doc = {"name": name, "en": en, "kind": kind, "classes": classes, "weapons": [], "offhand": [], "element": "",
            "inputs": [], "desc": "", "status": "idea", "order": order}
     return {**doc, **kw}
+
+
+def monsters(texts):
+    data = {m["id"]: m for m in load("monsters/stage1.json")}
+    skills = {s["id"]: s for s in load("skills/monsters.json")}
+    out, out_skills = {}, {}
+
+    def element(e):
+        return "" if e in ("neutral", "physical", None) else e
+
+    def monster(mid, name, en, **kw):
+        out[mid] = {"name": name, "en": en, "rank": "normal", "family": "", "look": "", "element": "", "design": "", "dropBonus": "",
+                    "dropPool": "", "note": "", "color": "#7a8a88", "status": "game", "order": len(out), **kw}
+
+    def mskill(sid, t, kind, owner, elem, anim):
+        out_skills[sid] = {"name": t["de"], "en": t["en"], "kind": kind, "owners": [owner], "element": element(elem), "desc": "",
+                           "anim": anim, "status": "game", "order": len(out_skills)}
+
+    for fid, name, en, members in FAMILIES:
+        monster(fid, name, en, rank="family")
+        for mid in members:
+            m, t = data.pop(mid), texts["monsters." + mid]
+            monster(mid, t["de"], t["en"], family=fid, element=element(m["element"]), color=m["color"])
+            far = m["attack"]["range"][1] > 1
+            anim = "cast" if mid == "goblin_shaman" else "shoot" if far else "strike"
+            mskill("basic_" + mid, texts[f"monsters.{mid}.attack"], "basic", mid, m["attack"]["element"], anim)
+            for s in m["skills"]:
+                sid = s if isinstance(s, str) else s["skill"]
+                mskill(sid, texts["skills." + sid], "active", mid, skills[sid]["element"], ANIM_OF[sid])
+    assert not data, f"monsters without a family: {list(data)}"
+    return out, out_skills
 
 
 def seed():
@@ -126,12 +181,16 @@ def seed():
                                      weapons=["bow"], offhand=["quiver"], reqSkills=["magic_shot"],
                                      parents=[{"id": "mage", "level": 0, "count": 0}, {"id": "archer", "level": 0, "count": 0}])
 
+    for sid, s in skills.items():
+        s["anim"] = ANIM_OF.get(sid, "none" if s["kind"] == "passive" else "")
+        assert s["anim"], f"{sid} has no animation type"
+    beasts, beast_skills = monsters(texts)
     known = set(skills)
     for s in skills.values():
         assert set(s["classes"]) <= set(classes) and set(s["inputs"]) <= known and set(s["weapons"] + s["offhand"]) <= set(weapons)
     missing = {k for k in data_skills if k not in skills}
     assert not missing, f"skills without a class in SKILLS: {missing}"
-    return {"classes": classes, "skills": skills, "weapons": weapons}
+    return {"classes": classes, "skills": skills, "weapons": weapons, "monsters": beasts, "mskills": beast_skills}
 
 
 def figures(out, class_ids):
@@ -140,9 +199,19 @@ def figures(out, class_ids):
     for cid in class_ids:
         sheet = SPRITES / f"{FIGURES.get(cid, 'standin_' + cid)}_battle.png"
         if not sheet.exists():
+            sheet = MONSTERS / f"ai_{cid}.png"
+        if not sheet.exists():
             continue
         cell = Image.open(sheet).convert("RGBA").crop((0, 0, 96, 64))
         box = cell.getbbox()
+        if box[2] - box[0] > CELL[0]:
+            wide = cell.crop(box)
+            wide.thumbnail(CELL, Image.NEAREST)
+            fit = Image.new("RGBA", CELL)
+            fit.paste(wide, ((CELL[0] - wide.width) // 2, CELL[1] - wide.height))
+            cells.append(fit)
+            names.append(cid)
+            continue
         x = (box[0] + box[2]) // 2 - CELL[0] // 2
         cells.append(cell.crop((x, box[3] - CELL[1], x + CELL[0], box[3])))
         names.append(cid)
@@ -157,7 +226,7 @@ def main():
     out = Path(sys.argv[1])
     (out / "seed").mkdir(parents=True, exist_ok=True)
     data = seed()
-    names = figures(out, data["classes"])
+    names = figures(out, [*data["classes"], *data["monsters"]])
     html = (HERE / "index.html").read_text(encoding="utf-8")
     (out / "index.html").write_text(html.replace("/*FIGURES*/[]", json.dumps(names)), encoding="utf-8")
     for name, docs in data.items():
