@@ -42,6 +42,9 @@ jobs:
     name: Web export
     needs: test
     runs-on: ubuntu-latest
+    env:
+      # Empty on forks, the deploy steps are skipped then.
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-godot
@@ -60,21 +63,7 @@ jobs:
       - name: Add prompt tool with Gemini (page + function)
         if: vars.PROMPT_TOOL_GEMINI == 'on'
         run: python3 tools/prompt_tool.py --site build/web
-      - uses: actions/upload-artifact@v7
-        with:
-          name: web
-          path: build/web
-          retention-days: 14
-
-  deploy-web:
-    name: Deploy to Vercel
-    needs: web
-    runs-on: ubuntu-latest
-    # Forks never get secrets; skip instead of failing.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    env:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-    steps:
+      # Deployed from this job on purpose: handing the build over as an artifact used up the storage quota.
       - name: Check token
         id: token
         run: |
@@ -84,11 +73,6 @@ jobs:
           else
             echo "present=true" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/download-artifact@v8
-        if: steps.token.outputs.present == 'true'
-        with:
-          name: web
-          path: build/web
       - name: Ensure Vercel project exists
         if: steps.token.outputs.present == 'true'
         run: |
@@ -165,8 +149,10 @@ jobs:
         run: |
           godot --headless --path . --export-release "Android" build/android/path-of-evolution-release.apk
           test -f build/android/path-of-evolution-release.apk
+      # Pull requests only check that the export works; stored APKs count against the artifact quota.
       - uses: actions/upload-artifact@v7
+        if: github.event_name != 'pull_request'
         with:
           name: android
           path: build/android/*.apk
-          retention-days: 14
+          retention-days: 3

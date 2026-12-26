@@ -92,9 +92,10 @@ test("race prompts: delivered design with errors gets a correction, notes fit th
 
 test("races without hair or a normal face: no prompt asks for them, a back item stays allowed", async () => {
   const { lib } = await (await post({ action: "config", password: PW })).json();
-  for (const c of lib.characters.filter(c => c.gender === "f" && ["clayling", "mirrorfolk", "foldwise", "hollowknight", "veilfolk", "threadkeeper", "stillfolk", "lightbearer", "candlewarden"].includes(c.race))) {
+  for (const c of lib.characters.filter(c => c.gender === "f" && ["clayling", "bellwise", "dragonling", "glimmershade", "deepfolk", "whiskerling", "foldwise", "hollowknight", "veilfolk", "threadkeeper", "stillfolk", "candlewarden"].includes(c.race))) {
     assert.ok(!/confident face|longer hairstyle|\b[Hh]e\b is a/.test(c.steps[0].text), c.id);
   }
+  for (const s of lib.characters.filter(c => c.race && c.gender === "f").flatMap(c => c.steps)) assert.ok(!/\bTher\b|\b(he|him)\b/i.test(s.text.replace(/male character|male sheet/g, "")), s.code);
   const pack = lib.characters.filter(c => c.race === "buttonling").flatMap(c => c.steps);
   assert.ok(pack.length && !pack.some(s => /nothing in the hands or on the back|Nothing on his back\./.test(s.text)));
 });
