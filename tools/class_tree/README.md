@@ -31,4 +31,4 @@ alle anderen aktiven Skills als `medium` (`weightOf`). Dauern und Abklingzeiten 
 
 ## Navigation
 
-Jede Ebene (Baum, gewählte Klasse, Linien, Detailseite) ist ein eigener Eintrag im Browserverlauf, damit die Zurück-Taste des Handys eine Ebene zurückgeht. Neue Ansichten deshalb über `go()` öffnen, Wechsel auf derselben Ebene (Tabs, Gruppen/Linien) über `swap()`. Ist ein Dialog offen, schließt Zurück nur den Dialog.
+Jede Ebene (Baum, gewählte Klasse, Linien, Detailseite) ist ein eigener Eintrag im Browserverlauf, damit Zurück im Browser eine Ebene zurückgeht. In der Claude-App für Android schließt die Zurück-Taste trotzdem die ganze Seite (Test von Den, 28.12.2026). Deshalb gibt es unten den Knopf „Zurück“, und die Seite öffnet sich wieder an der letzten Stelle. Neue Ansichten deshalb über `go()` öffnen, Wechsel auf derselben Ebene (Tabs, Gruppen/Linien) über `swap()`. Ist ein Dialog offen, schließt Zurück nur den Dialog.
