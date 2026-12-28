@@ -1381,6 +1381,11 @@
      "market",
      "party",
      "green",
+     "seal_pillars",
+     "footbridges",
+     "lines",
+     "arches",
+     "paddock",
      "border",
      "houses",
      "homes",
@@ -2017,6 +2022,86 @@
      "town": [
       "assets/terrain/source/town_green.jpg"
      ]
+    }
+   },
+   {
+    "id": "seal_pillars",
+    "kind": "obstacles",
+    "title": "Siegelsäulen der Völker (12)",
+    "only": [
+     "town"
+    ],
+    "code": "SP",
+    "like": "hole",
+    "prompt": {
+     "what": "12 pieces of an ancient ring of STONE SEAL PILLARS",
+     "grid": "4 columns x 3 rows",
+     "items": "\n- Row 1, whole pillars of the same height, each of another stone and shape: a square pillar of pale limestone with sharp edges, a round pillar of warm sandstone with a band of small arches, a pillar of dark basalt built from six-sided rods, a pillar of grey granite with rough carved knots.\n- Row 2: a pillar of greenish stone with carved leaves, a pillar of white marble with a spiral groove, a pillar of reddish rock with carved scales, and a completely smooth plain pillar of dark violet-grey stone without any decoration.\n- Row 3: the smooth dark pillar broken off at knee height with a jagged top, the broken upper part of the same pillar lying on its side, a low stone foot with burnt-down candles and flowers as an offering, three broken pieces of pillar stone.\nThe seven decorated pillars each carry one round, flat, EMPTY stone disc on the front at two thirds of their height. The disc stays blank: NO letters, NO runes, NO symbols, NO glow, the game draws the sign itself.",
+     "shape": "Every whole pillar stands on a square stepped foot that covers one ground tile and is three times as tall as a character. All discs have the same size and sit at the same height. The pillars look very old, with small chips and a little moss at the foot, but stable. Every piece stands directly on the plain background: NO ground tile, NO cobbles and NO grass under it."
+    }
+   },
+   {
+    "id": "footbridges",
+    "kind": "objects",
+    "title": "Kleine Brücken und Bach (8)",
+    "only": [
+     "town"
+    ],
+    "code": "KB",
+    "like": "water",
+    "prompt": {
+     "what": "8 pieces for a NARROW STREAM that runs through a town",
+     "grid": "4 columns x 2 rows",
+     "items": "\n- Row 1: a small arched stone bridge along the down-right diagonal, the same stone bridge along the up-right diagonal, a small arched wooden footbridge with handrails along the down-right diagonal, the same wooden footbridge along the up-right diagonal.\n- Row 2: a low round stone tunnel mouth where a stream disappears under a street, a small wooden water wheel in a frame, a clump of reeds with three flat stones, two washing steps with a wash basket.",
+     "shape": "The stream is narrower than one ground tile. Every bridge is one and a half tiles long and one tile wide, clearly curved upwards, with an open arch under it through which the plain background is visible. Bridges have NO water and NO banks painted on. The low side walls and handrails reach to a character's hip. The water wheel is as tall as a character. Every piece stands directly on the plain background: NO ground tile, NO cobbles and NO grass under it."
+    }
+   },
+   {
+    "id": "lines",
+    "kind": "objects",
+    "title": "Leinen von Haus zu Haus: Einzelteile (16)",
+    "only": [
+     "town"
+    ],
+    "code": "LE",
+    "like": "party",
+    "prompt": {
+     "what": "16 single decorations that hang on a rope between two houses",
+     "grid": "4 columns x 4 rows",
+     "items": "\n- Row 1, balloons, one per cell: red, gold, blue, green, each round with a knot and a very short string.\n- Row 2, paper lanterns, one per cell: round and orange, long and yellow, round and red, star shaped and cream white, each with a small hook on top.\n- Row 3, cloth: a red pennant, a golden pennant, a blue pennant, a small striped flag, each with a loop on top.\n- Row 4: a bow of red ribbon with two long ends, a small wreath of flowers, an iron wall hook with a ring, a bundle of dried herbs and flowers.",
+     "shape": "One single piece per cell, centered, seen straight from the front, all about the same size, half as tall as a character. The game draws the rope itself, so NO rope, NO poles and NO garland. Balloons and lanterns are solid with one small highlight, not transparent."
+    }
+   },
+   {
+    "id": "arches",
+    "kind": "obstacles",
+    "title": "Torbögen über die Straße (4)",
+    "only": [
+     "town"
+    ],
+    "code": "TB",
+    "like": "party",
+    "prompt": {
+     "what": "4 wide festive ARCHES that span a street",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- Row 1: a wide wooden arch wrapped in leaves, flowers and ribbons along the down-right diagonal, the same arch along the up-right diagonal.\n- Row 2: a stone gate arch with red and golden cloth, a small roof of shingles and two burning lanterns along the down-right diagonal, the same gate along the up-right diagonal.",
+     "shape": "Every arch spans two ground tiles and is three times as tall as a character, so that people walk through it. The opening is completely free and shows the plain background. NO doors, NO people, NO writing. Every piece stands directly on the plain background: NO ground tile, NO cobbles and NO grass under it."
+    }
+   },
+   {
+    "id": "paddock",
+    "kind": "obstacles",
+    "title": "Großes Gehege am Stall (12)",
+    "only": [
+     "town"
+    ],
+    "code": "GE",
+    "like": "green",
+    "prompt": {
+     "what": "12 pieces for a large PADDOCK for tamed monsters",
+     "grid": "4 columns x 3 rows",
+     "items": "\n- Row 1, sturdy wooden fence with three rails: one length along the down-right diagonal, one length along the up-right diagonal, an open gate along the down-right diagonal, a closed gate along the up-right diagonal.\n- Row 2, places to rest: an open wooden shelter with a thatched roof and straw, a low den of stones and moss with a round entrance, a big nest of twigs and feathers, a hollow tree trunk lying on its side.\n- Row 3: a long feeding trough with meat and turnips, a stone water trough, a thick scratching post with claw marks and rope, a small training ring of low posts with a straw dummy.",
+     "shape": "Fence lengths are one tile long, reach to a character's chest and join without gaps. The shelter and the training ring cover 2 x 2 tiles, everything else one tile. NO animals and NO monsters. Every piece stands directly on the plain background: NO ground tile, NO cobbles and NO grass under it."
     }
    },
    {
