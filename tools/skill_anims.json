@@ -1,0 +1,151 @@
+{
+ "_info": "Animation types that the skills of each class and monster kind need: state of the class tree at 'date'. Monster kinds are fam_<id>, single monsters have their id. 'anims' is the output of tools/class_tree/anims.py (from the first sync on). Changed only when Den asks for a sync, not with every edit of the class tree. Types and their German names are fixed. 'suggested' = proposal for monsters without a skill of their own type. The page lets Den switch types on and off by himself.",
+ "date": "2026-12-26",
+ "source": "data/skills",
+ "types": {
+  "strike": "Hieb",
+  "thrust": "Stoß",
+  "shoot": "Schuss",
+  "cast": "Zauber",
+  "leap": "Sprung",
+  "spin": "Rundum",
+  "guard": "Haltung"
+ },
+ "anims": {
+  "warrior": [
+   "strike",
+   "leap",
+   "spin"
+  ],
+  "mage": [
+   "cast"
+  ],
+  "archer": [
+   "shoot"
+  ],
+  "healer": [
+   "cast"
+  ],
+  "spearman": [
+   "thrust",
+   "leap"
+  ],
+  "brawler": [
+   "strike",
+   "spin",
+   "guard"
+  ],
+  "thief": [
+   "strike",
+   "leap"
+  ],
+  "herbalist": [
+   "shoot"
+  ],
+  "fencer": [
+   "thrust",
+   "leap",
+   "guard"
+  ],
+  "shieldbearer": [
+   "strike",
+   "guard"
+  ],
+  "axeman": [
+   "strike",
+   "guard"
+  ],
+  "trapper": [
+   "shoot",
+   "cast"
+  ],
+  "fam_slime": [
+   "strike",
+   "shoot",
+   "cast"
+  ],
+  "slime": [
+   "strike",
+   "shoot"
+  ],
+  "fam_wolf": [
+   "strike",
+   "leap"
+  ],
+  "wolf": [
+   "strike",
+   "leap"
+  ],
+  "fam_goblin": [
+   "strike",
+   "shoot",
+   "cast",
+   "spin"
+  ],
+  "goblin_archer": [
+   "strike",
+   "shoot"
+  ],
+  "goblin": [
+   "strike"
+  ],
+  "fam_spider": [
+   "strike"
+  ],
+  "spider": [
+   "strike"
+  ],
+  "fam_mushroom": [
+   "strike",
+   "spin"
+  ],
+  "mushroom": [
+   "strike",
+   "spin"
+  ],
+  "slime_teal": [
+   "strike",
+   "shoot"
+  ],
+  "slime_blue": [
+   "strike",
+   "cast"
+  ],
+  "fam_crow": [
+   "strike",
+   "leap"
+  ],
+  "crow": [
+   "strike",
+   "leap"
+  ],
+  "fam_bat": [
+   "strike"
+  ],
+  "bat": [
+   "strike"
+  ],
+  "goblin_brute": [
+   "strike",
+   "spin"
+  ],
+  "goblin_shaman": [
+   "strike",
+   "cast"
+  ]
+ },
+ "suggested": {
+  "fam_spider": [
+   "shoot"
+  ],
+  "spider": [
+   "shoot"
+  ],
+  "fam_bat": [
+   "cast"
+  ],
+  "bat": [
+   "cast"
+  ]
+ }
+}
