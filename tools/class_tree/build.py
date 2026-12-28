@@ -102,6 +102,36 @@ def skill(order, name, en, kind, classes, **kw):
     return {**doc, **kw}
 
 
+def elements():
+    colors = {"fire": "#d9482b", "wind": "#58b58a", "earth": "#a07a3c", "water": "#2f7fd0", "light": "#e0b52e", "dark": "#6b4a9a"}
+    rules = load("balance.json")["elements"]
+    out = {}
+    for eid, name in rules["names"].items():
+        if eid not in ("physical", "neutral"):
+            out[eid] = {"name": name, "en": eid.capitalize(), "color": colors[eid], "vs": rules["matrix"].get(eid, {}), "mix": [],
+                        "note": "", "status": "game", "order": len(out)}
+    # Den's list (2026-12-26); each of the eight is strong against two and weak to two
+    strong = {"fire": ["ice", "nature"], "water": ["fire", "crystal"], "earth": ["water", "lightning"], "wind": ["earth", "fire"],
+              "lightning": ["water", "ice"], "ice": ["wind", "nature"], "nature": ["earth", "crystal"], "crystal": ["lightning", "wind"]}
+    for eid, name, en, color, mix, note in [
+        ("lightning", "Blitz", "Lightning", "#f0c419", [], ""),
+        ("ice", "Eis", "Ice", "#8fd0e6", ["water", "wind"], ""),
+        ("nature", "Natur", "Nature", "#3f8a2e", [], "Zum Beispiel auch Gift"),
+        ("crystal", "Kristall", "Crystal", "#d77fc4", [], ""),
+        ("arcane", "Arkan", "Arcane", "#4b55c8", [], "Neutral gegen alles, nur gegen sich selbst stark"),
+    ]:
+        out[eid] = {"name": name, "en": en, "color": color, "vs": {}, "mix": mix, "note": note, "status": "planned"}
+    out["arcane"]["vs"] = {"arcane": 1.25}
+    for eid, targets in strong.items():
+        for t in targets:
+            out[eid]["vs"] = {**out[eid]["vs"], t: 1.25}
+            out[t]["vs"] = {**out[t]["vs"], eid: 0.75}
+    order = ["fire", "water", "earth", "wind", "lightning", "ice", "nature", "crystal", "light", "dark", "arcane"]
+    for eid, e in out.items():
+        e["order"] = order.index(eid)
+    return out
+
+
 def monsters(texts):
     data = {m["id"]: m for m in load("monsters/stage1.json")}
     skills = {s["id"]: s for s in load("skills/monsters.json")}
@@ -185,12 +215,15 @@ def seed():
         s["anim"] = ANIM_OF.get(sid, "none" if s["kind"] == "passive" else "")
         assert s["anim"], f"{sid} has no animation type"
     beasts, beast_skills = monsters(texts)
+    # Den (2026-12-26): poison belongs to nature
+    for s in [skills[i] for i in ("poison_arrow", "poison_blade", "poison_cloud", "poison_trap")] + [beast_skills["venom_bite"]]:
+        s["element"] = "nature"
     known = set(skills)
     for s in skills.values():
         assert set(s["classes"]) <= set(classes) and set(s["inputs"]) <= known and set(s["weapons"] + s["offhand"]) <= set(weapons)
     missing = {k for k in data_skills if k not in skills}
     assert not missing, f"skills without a class in SKILLS: {missing}"
-    return {"classes": classes, "skills": skills, "weapons": weapons, "monsters": beasts, "mskills": beast_skills}
+    return {"classes": classes, "skills": skills, "weapons": weapons, "monsters": beasts, "mskills": beast_skills, "elements": elements()}
 
 
 def figures(out, class_ids):

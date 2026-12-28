@@ -3,7 +3,7 @@
 Seite: https://claude.ai/artifact/XSpgMrd96ZwCbuKKMV4Nsr
 
 Den sortiert dort Klassen, legt Skills, Fusionen, Waffen und Bedingungen fest. Die Daten liegen in der Datenbank der Seite
-(Sammlungen `classes`, `skills`, `weapons`, `monsters`, `mskills`, ein Dokument je Eintrag). IDs aus `data/` sind dieselben wie im Spiel,
+(Sammlungen `classes`, `skills`, `weapons`, `monsters`, `mskills`, `elements`, ein Dokument je Eintrag). IDs aus `data/` sind dieselben wie im Spiel,
 neu angelegte Einträge haben zufällige IDs (`n…`) und brauchen beim Übernehmen ins Spiel eine sprechende.
 
 - Bauen: `python3 tools/class_tree/build.py <Ordner>`, dann `index.html` und `figures.png` veröffentlichen.
@@ -17,3 +17,12 @@ neu angelegte Einträge haben zufällige IDs (`n…`) und brauchen beim Überneh
 - Jeder Skill hat einen Animationstyp (`anim`, Liste `ANIMS` in `index.html`). Die Prompts richten sich nur nach diesen Typen.
 - Abgleich mit den Prompts nur auf Dens Wunsch oder nach Empfehlung: Sammlungen exportieren, `python3 tools/class_tree/anims.py <Ordner>`,
   danach `anims` mit Datum (`at`) als Dokument `sync/last` speichern. Der Editor zeigt dann, was seitdem dazukam.
+
+## Elemente
+
+`elements`: `vs` = Schadensfaktor gegen andere Elemente (fehlt = 1), entspricht `elements.matrix` in `data/balance.json`.
+`mix` = Ausgangselemente eines Mischelements. Leeres `element` an Skills und Monstern = neutral oder physisch.
+
+## Navigation
+
+Jede Ebene (Baum, gewählte Klasse, Linien, Detailseite) ist ein eigener Eintrag im Browserverlauf, damit die Zurück-Taste des Handys eine Ebene zurückgeht. Neue Ansichten deshalb über `go()` öffnen, Wechsel auf derselben Ebene (Tabs, Gruppen/Linien) über `swap()`. Ist ein Dialog offen, schließt Zurück nur den Dialog.

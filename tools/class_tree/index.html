@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Klassenbaum</title>
-<meta name="claude:search" content="Editor für den Klassenbaum eines Fantasy-Rollenspiels. Man sortiert Klassen in Basisklassen und Spezialisierungen, legt Waffen und Skills je Klasse fest und bestimmt Bedingungen, die im Baum als dünne Linien erscheinen. Grüner Kopf, Pixel-Schrift, kleine Pixel-Figuren. Ein eigener Tab hält Monsterarten mit seltenen Varianten, Sub-Bossen und Monster-Skills. Auch: Skilltree, Talentbaum, class tree editor.">
+<meta name="claude:search" content="Editor für den Klassenbaum eines Fantasy-Rollenspiels. Man sortiert Klassen in Basisklassen und Spezialisierungen, legt Waffen und Skills je Klasse fest und bestimmt Bedingungen. Der Baum zeigt Basisklassen als Gruppen zum Aufklappen oder als Karten mit dünnen Linien, auch nur für eine Klasse und ihre Verwandten. Grüner Kopf, Pixel-Schrift, kleine Pixel-Figuren. Ein eigener Tab hält Monsterarten mit seltenen Varianten, Sub-Bossen und Monster-Skills, ein weiterer eine Tabelle der Elemente mit Stärken und Schwächen. Auch: Skilltree, Talentbaum, class tree editor.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&family=Pixelify+Sans:wght@500&display=swap">
 <style>
@@ -22,7 +22,7 @@ header .in,main{max-width:1000px;margin:auto}
 .top button:disabled{opacity:.4}
 #state{font-size:14px;color:#cfe5df;min-height:21px}#state.bad{color:var(--gold)}
 nav{display:flex;gap:4px;margin-top:6px}
-nav a{flex:1;text-align:center;color:#fff;text-decoration:none;padding:11px 4px;border-radius:10px 10px 0 0;font-weight:600}
+nav a{flex:1 1 auto;text-align:center;color:#fff;text-decoration:none;padding:11px 2px;border-radius:10px 10px 0 0;font-weight:600}
 nav a[aria-current]{background:var(--bg);color:var(--ink)}
 main{padding:14px 16px 120px}
 .soft{color:var(--soft)}.small{font-size:15px}.bad{color:var(--bad)}
@@ -35,7 +35,6 @@ main{padding:14px 16px 120px}
 .tree svg{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .tree path{fill:none;stroke:var(--wire);stroke-width:1.4;opacity:.75}
 .tree path.any{stroke-dasharray:4 4}.tree path.on{stroke-width:2.4;opacity:1}
-.tree.sel .off{opacity:.18}
 .node{position:absolute;display:flex;align-items:center;gap:4px;text-align:left;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;padding:0 4px 0 2px;line-height:1.05;font-size:15px;font-weight:600;overflow:hidden}
 .node.cur{outline:3px solid var(--gold)}
 .node span,.pill span{overflow-wrap:anywhere;hyphens:auto}
@@ -64,15 +63,41 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--head);flex:none}
 .box{background:var(--card);border-radius:12px;padding:10px 12px;margin:8px 0}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 16px}
 .num{display:flex;align-items:center;gap:10px;margin:6px 0}.num span{flex:1}
+.mx{border-collapse:separate;border-spacing:3px;margin:0 -3px;font-size:15px}
+.mx th{font-weight:600;text-align:left;line-height:1.05;padding:0}
+.mx thead th{width:46px;text-align:center;vertical-align:bottom;font-size:14px;padding-bottom:4px;border-bottom:4px solid var(--c)}
+.mx thead th:first-child{border:0;text-align:left;font-weight:400;color:var(--soft)}
+.mx tbody th{position:sticky;left:0;background:var(--bg);border-left:5px solid var(--c);padding-left:6px;min-width:70px;max-width:110px;overflow-wrap:anywhere}
+.mx tbody th a{color:inherit;display:grid;align-content:center;min-height:44px}
+.mx td{padding:0}
+.mx button{width:46px;height:44px;border:0;border-radius:8px;background:var(--card);color:var(--soft);font-weight:600}
+.mx .up{background:light-dark(#1c6b52,#2f9a78);color:#fff}.mx .down{background:light-dark(#b9402f,#c9513f);color:#fff}
 dialog{border:0;border-radius:16px;padding:16px;width:min(520px,calc(100vw - 24px));max-height:86vh;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#0009}
 .pick{max-height:46vh;overflow:auto;margin:10px 0}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;z-index:9;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:10px}
 #toast[hidden]{display:none}#toast span{flex:1}#toast button{border:0;background:none;font-weight:600;min-height:44px;padding:0 10px;text-decoration:underline}
+.back{position:sticky;top:0;z-index:3;background:var(--bg);margin:-14px -16px 6px;padding:10px 16px}
+.g{border-bottom:1px solid var(--line)}
+.r{display:flex;align-items:center;min-height:54px;gap:4px}
+.r>a{flex:1;display:flex;align-items:center;gap:6px;align-self:stretch;color:inherit;text-decoration:none;border-left:5px solid var(--c);padding:4px 4px 4px 6px;border-radius:4px}
+.r>a>span{flex:1;line-height:1.15}.r b{font-weight:600}.r .soft{display:block;font-size:14px;line-height:1.2}
+.r .one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r.cur>a{background:var(--card);outline:3px solid var(--gold)}
+.tw{flex:none;min-width:60px;height:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:600;display:flex;align-items:center;justify-content:center;gap:7px}
+.tw::after{content:"";width:8px;height:8px;border:solid var(--ink);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.tw[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+/* thin lines from a class down to its specializations */
+.kids{margin:0 0 8px 14px;padding:0;list-style:none}
+.kids>li{position:relative;padding-left:16px}
+.kids>li::before{content:"";position:absolute;left:0;top:0;width:13px;height:27px;border:solid var(--wire);border-width:0 0 1.4px 1.4px;border-radius:0 0 0 8px}
+.kids>li:not(:last-child)::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.4px solid var(--wire)}
+.kids .kids{margin-bottom:0}
+summary{font-size:21px;font-weight:600;min-height:48px;padding:10px 0;margin-top:18px;cursor:pointer}
 </style></head><body>
 <header><div class="in"><div class="top"><h1>Klassenbaum</h1><button id="undo" data-a="undo" disabled>Rückgängig</button></div>
 <div id="state" role="status">Lädt …</div>
-<nav><a href="#tree">Baum</a><a href="#classes">Klassen</a><a href="#skills">Skills</a><a href="#monsters">Monster</a></nav></div></header>
+<nav><a href="#tree">Baum</a><a href="#classes">Klassen</a><a href="#skills">Skills</a><a href="#monsters">Monster</a><a href="#elements">Elemente</a></nav></div></header>
 <main id="main"><p class="soft">Klassen werden geladen …</p></main>
 <div id="panel"></div>
 <dialog id="dlg"></dialog>
@@ -82,16 +107,15 @@ dialog::backdrop{background:#0009}
 const FIG=/*FIGURES*/[];
 const $=s=>document.querySelector(s),main=$('#main'),dlg=$('#dlg');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const ELEMENTS={'':'Neutral',fire:'Feuer',water:'Wasser',wind:'Wind',earth:'Erde',light:'Licht',dark:'Dunkel'};
 const TIERS={base:'Basisklasse',spec:'Spezialisierung',open:'Offen'};
 const STATUS={game:'Im Spiel',planned:'Geplant',idea:'Idee'};
 const KINDS={active:'Aktiv',passive:'Passiv',basic:'Grundskill'};
 /* animation types: the prompts for the sprites follow only these, never single skills */
 const ANIMS={'':'Noch offen',strike:'Hieb, Schlag, Biss',thrust:'Stoß, Stich',shoot:'Schuss, Wurf, Spucken',cast:'Zauber',leap:'Sprungangriff',spin:'Rundum, Stampfen',guard:'Haltung (Schutz, Stärkung)',none:'Keine eigene Animation'};
 const RANKS={normal:'Normal',rare:'Selten',boss:'Sub-Boss'};
-const D={classes:{},skills:{},weapons:{},monsters:{},mskills:{},sync:{}};
+const D={classes:{},skills:{},weapons:{},monsters:{},mskills:{},elements:{},sync:{}};
 const loaded={};
-let db=null,undo=[],ui={sel:null,q:'',qs:'',fc:''},moves=0,delArm=null;
+let db=null,undo=[],ui={q:'',qs:'',fc:'',qt:''},delArm=null;
 
 /* ---------- storage: one document per class, skill and weapon type ---------- */
 const stable=v=>Array.isArray(v)?'['+v.map(stable)+']':v&&typeof v=='object'?'{'+Object.keys(v).sort().map(k=>k+':'+stable(v[k]))+'}':JSON.stringify(v);
@@ -131,6 +155,7 @@ const norm={
   skills:d=>({name:'?',en:'',kind:'active',classes:[],weapons:[],offhand:[],element:'',inputs:[],desc:'',anim:'',status:'idea',order:0,...d}),
   monsters:d=>({name:'?',en:'',rank:'normal',family:'',look:'',element:'',design:'',dropBonus:'',dropPool:'',note:'',color:'#7a8a88',status:'idea',order:0,...d}),
   mskills:d=>({name:'?',en:'',kind:'active',owners:[],element:'',desc:'',anim:'',status:'idea',order:0,...d}),
+  elements:d=>({name:'?',en:'',color:'#7a8a88',vs:{},mix:[],note:'',status:'idea',order:0,...d}),
   sync:d=>({at:'',anims:{},...d}),
   weapons:d=>({name:'?',slot:'weapon',order:0,...d})};
 const list=c=>Object.entries(D[c]).map(([id,v])=>({id,...v})).sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name));
@@ -173,6 +198,13 @@ function warnings(id){
   return w;
 }
 
+/* elements: vs = damage factor against each other element, a missing entry counts 1 */
+const elName=id=>id?D.elements[id]?.name||'?':'Neutral';
+const elOpts=()=>Object.fromEntries([['','Neutral'],...list('elements').map(e=>[e.id,esc(e.name)])]);
+const MUTUAL=['light','dark'];
+const vs=(a,b)=>D.elements[a].vs[b]??1;
+const num=n=>String(n).replace('.',',');
+
 /* monsters: a family (rank "family") holds forms, forms inherit the skills of their family */
 const M=id=>D.monsters[id];
 const families=()=>list('monsters').filter(m=>m.rank=='family');
@@ -202,43 +234,83 @@ function syncBox(ids){
 /* ---------- pages ---------- */
 const slug=id=>id.replace(/_/g,'-');
 const bySlug=(c,s)=>Object.keys(D[c]).find(i=>slug(i)==s);
-const PAGE={classes:'class',skills:'skill',monsters:'monster',mskills:'mskill'};
+const PAGE={classes:'class',skills:'skill',monsters:'monster',mskills:'mskill',elements:'element'};
 const link=(c,id)=>`#${PAGE[c]}-${slug(id)}`;
 function route(){
   const h=location.hash.slice(1);
   for(const c in PAGE)if(h.startsWith(PAGE[c]+'-'))return{v:PAGE[c],id:bySlug(c,h.slice(PAGE[c].length+1))};
-  return{v:['classes','skills','monsters'].includes(h)?h:'tree'};
+  for(const v of ['tree','lines'])if(h.startsWith(v+'-')){const id=bySlug('classes',h.slice(v.length+1));return{v,id:id&&C(id).tier!='open'?id:null}}
+  return{v:['classes','skills','monsters','elements','lines'].includes(h)?h:'tree'};
 }
-let last='';const ready=()=>Object.keys(D).every(c=>loaded[c]||c=='sync'); /* sync stays empty until the first adjustment */
+const scrolls={};let last='',popped=false;const ready=()=>Object.keys(D).every(c=>loaded[c]||c=='sync'); /* sync stays empty until the first adjustment */
 function render(){
   if(!ready())return;
-  const r=route(),key=r.v+(r.id||''),same=key==last,y=scrollY,f=document.activeElement?.id,sx=$('.scroll')?.scrollLeft;
-  if(!same)delArm=null;
-  const tab={class:'classes',skill:'skills',monster:'monsters',mskill:'monsters'}[r.v]||r.v;
+  const r=route(),key=r.v+(r.v=='tree'?'':r.id||''),same=key==last,y=scrollY,f=document.activeElement?.id,sx=$('.scroll')?.scrollLeft;
+  if(!same){delArm=null;if(last)scrolls[last]=y}
+  const tab={class:'classes',skill:'skills',monster:'monsters',mskill:'monsters',element:'elements',lines:'tree'}[r.v]||r.v;
   document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('#panel').innerHTML='';
+  $('#panel').innerHTML='';main.style.paddingBottom='';
   if(Object.values(PAGE).includes(r.v)&&!r.id)main.innerHTML='<p>Diesen Eintrag gibt es nicht mehr.</p><a class="btn" href="#tree">Zum Baum</a>';
-  else({tree:viewTree,classes:viewClasses,skills:viewSkills,class:viewClass,skill:viewSkill,monsters:viewMonsters,monster:viewMonster,mskill:viewMskill})[r.v](r.id);
-  last=key;scrollTo(0,same?y:0);if(same&&sx&&$('.scroll'))$('.scroll').scrollLeft=sx;
+  else({tree:viewTree,lines:viewLines,classes:viewClasses,skills:viewSkills,class:viewClass,skill:viewSkill,monsters:viewMonsters,monster:viewMonster,mskill:viewMskill,elements:viewElements,element:viewElement})[r.v](r.id);
+  last=key;scrollTo(0,same?y:popped&&scrolls[key]||0);popped=false;if(r.v=='tree'&&r.id)reveal();if(same&&sx&&$('.scroll'))$('.scroll').scrollLeft=sx;
   if(same&&f)document.getElementById(f)?.focus({preventScroll:true});
 }
 const fig=id=>{const i=FIG.indexOf(id);return i<0?'':`<i class="fig" style="background-size:${FIG.length*30}px 42px;background-position:${-i*30-1}px 0"></i>`};
 const seg=(a,id,opts,cur)=>`<div class="seg" role="group">${Object.entries(opts).map(([k,t])=>`<button id="${a}-${id}-${k}" data-a="${a}" data-id="${id}" data-v="${k}" aria-pressed="${k==cur}">${t}</button>`).join('')}</div>`;
 
-function viewTree(){
+/* ---------- tree: base classes as groups that open and close ---------- */
+let opened=new Set();try{opened=new Set(JSON.parse(localStorage.getItem('classtree-open')||'[]'))}catch{}
+const keepOpen=()=>{try{localStorage.setItem('classtree-open',JSON.stringify([...opened]))}catch{}};
+const kids=id=>list('classes').filter(c=>c.tier=='spec'&&before(c.id).includes(id));
+function below(id,seen=new Set()){for(const k of kids(id))if(!seen.has(k.id)){seen.add(k.id);below(k.id,seen)}return seen}
+const viewSwitch=v=>`<div class="seg" role="group" aria-label="Ansicht">${Object.entries({tree:'Gruppen',lines:'Linien'}).map(([k,t])=>`<button id="view-${k}" data-a="view" data-v="${k}" aria-pressed="${k==v}">${t}</button>`).join('')}</div>`;
+function viewTree(sel){
   const all=list('classes'),open=all.filter(c=>c.tier=='open');
-  if(ui.sel&&(!C(ui.sel)||C(ui.sel).tier=='open'))ui.sel=null;
-  main.innerHTML=`<div class="row"><button class="btn main" data-a="newClass">Neue Klasse</button><button class="btn" data-a="newSkill">Neuer Skill</button></div>
-  <p class="soft small">Tippe auf eine Klasse, um ihre Linien und Bedingungen zu sehen. Gelb sind die Bedingungen, gestrichelt heißt: eine davon reicht.</p>
-  <div class="scroll"><div class="tree" id="tree"></div></div>
-  <h2>Noch nicht einsortiert</h2>${open.length?open.map(c=>`<div class="item"><a href="${link('classes',c.id)}"><b>${esc(c.name)}</b><span class="soft">${esc(c.note||STATUS[c.status])}</span></a><div class="seg"><button data-a="tier" data-id="${c.id}" data-v="base">Basis</button><button data-a="tier" data-id="${c.id}" data-v="spec">Spezialisierung</button></div></div>`).join(''):'<p class="soft">Alle Klassen sind einsortiert.</p>'}`;
-  drawTree();panel();
+  main.innerHTML=`<div class="row">${viewSwitch('tree')}<button class="btn main" data-a="newClass">Neue Klasse</button></div>
+  <div class="row" style="margin:10px 0"><input type="search" id="qt" value="${esc(ui.qt)}" placeholder="Klasse suchen" aria-label="Klasse suchen" style="flex:1;width:auto"><button class="btn" data-a="allOpen" id="allopen"></button></div>
+  <div id="groups"></div>
+  ${open.length?`<details id="loose" ${ui.loose?'open':''}><summary>Noch nicht einsortiert (${open.length})</summary>${open.map(c=>`<div class="item"><a href="${link('classes',c.id)}"><b>${esc(c.name)}</b><span class="soft">${esc(c.note||STATUS[c.status])}</span></a><div class="seg"><button data-a="tier" data-id="${c.id}" data-v="base">Basis</button><button data-a="tier" data-id="${c.id}" data-v="spec">Spezialisierung</button></div></div>`).join('')}</details>`:''}`;
+  const draw=()=>drawGroups(sel);draw();
+  $('#qt').oninput=e=>{ui.qt=e.target.value;draw()};
+  if($('#loose'))$('#loose').ontoggle=e=>{ui.loose=e.target.open};
+  panel(sel);
+}
+function drawGroups(sel){
+  const q=ui.qt.trim().toLowerCase(),hit=c=>(c.name+' '+c.en).toLowerCase().includes(q);
+  const placed=x=>C(x).tier!='open';
+  /* while searching, only the ways to the classes that were found stay */
+  const shown=(c,trail=[])=>hit(c)||!trail.includes(c.id)&&kids(c.id).some(k=>shown(k,[...trail,c.id]));
+  const row=(c,from,trail)=>{
+    const ks=trail.includes(c.id)?[]:kids(c.id).filter(k=>!q||shown(k)),isOpen=q?ks.length>0:opened.has(c.id);
+    /* conditions in one line; the class that it hangs under needs no words */
+    const others=before(c.id).filter(x=>x!=from).map(x=>C(x).name),cond=c.tier=='spec'?conditions(c.id).filter(t=>!t.startsWith('Vorgänger ')):[];
+    const sub=[from&&others.length&&(c.reqMode=='any'?'oder über ':'zusammen mit ')+others.join(', '),cond.join('; ')].filter(Boolean).join('. ');
+    const next=!isOpen&&ks.length?ks.map(k=>k.name).join(', '):'';
+    return`<div class="r ${sel==c.id?'cur':''}" style="--c:${esc(c.color)}"><a id="row-${from||'top'}-${c.id}" href="#tree-${slug(c.id)}" data-a="sel" data-id="${c.id}">${from?'':fig(c.id)}<span><b>${esc(c.name)}</b>${sub?`<span class="soft">${esc(sub)}</span>`:''}${next?`<span class="soft one">${esc(next)}</span>`:''}</span></a>${ks.length?`<button class="tw" id="tw-${from||'top'}-${c.id}" data-a="twist" data-id="${c.id}" aria-expanded="${isOpen}" aria-label="${esc(c.name)}: ${ks.length} direkte Spezialisierungen">${below(c.id).size}</button>`:''}</div>${isOpen&&ks.length?`<ul class="kids">${ks.map(k=>`<li>${row(k,c.id,[...trail,c.id])}</li>`).join('')}</ul>`:''}`};
+  const group=a=>a.filter(c=>!q||shown(c)).map(c=>`<section class="g">${row(c,null,[])}</section>`).join('');
+  const base=group(list('classes').filter(c=>c.tier=='base')),lost=list('classes').filter(c=>c.tier=='spec'&&!before(c.id).some(placed)),l=group(lost);
+  $('#groups').innerHTML=base+(l?`<h2>Ohne Platz im Baum</h2><p class="soft small">Der Vorgänger fehlt oder ist selbst noch nicht einsortiert.</p>${l}`:'')||`<p class="soft">Keine einsortierte Klasse heißt so.</p>`;
+  $('#allopen').textContent=opened.size?'Alle zu':'Alle auf';$('#allopen').disabled=!!q;
+}
+/* the panel must not cover the class it belongs to */
+function reveal(){const e=$('.r.cur'),p=$('.panel');if(!e||!p)return;const d=e.getBoundingClientRect().bottom+12-(innerHeight-p.offsetHeight);if(d>0)scrollBy(0,d)}
+
+/* ---------- lines: everything, or one class with all it comes from and leads to ---------- */
+function viewLines(focus){
+  main.innerHTML=`<div class="row">${viewSwitch('lines')}</div>
+  <label class="f" for="focus">Zeige</label><select id="focus"><option value="">Alle Klassen</option>${Object.entries({base:'Basisklassen',spec:'Spezialisierungen'}).map(([t,h])=>`<optgroup label="${h}">${list('classes').filter(c=>c.tier==t).map(c=>`<option value="${c.id}" ${c.id==focus?'selected':''}>${esc(c.name)} und Verwandte</option>`).join('')}</optgroup>`).join('')}</select>
+  <p class="soft small">${focus?`Tippe noch einmal auf ${esc(C(focus).name)}, um die Klasse zu bearbeiten.`:'Tippe auf eine Klasse, dann bleiben nur sie und ihre Verwandten stehen.'} Gelb sind die Bedingungen, gestrichelt heißt: eine davon reicht.</p>
+  <div class="scroll"><div class="tree" id="graph"></div></div>`;
+  $('#focus').onchange=e=>go(e.target.value?'#lines-'+slug(e.target.value):'#lines');
+  drawTree();
 }
 function drawTree(){
-  const box=$('#tree');if(!box)return;
+  const box=$('#graph');if(!box)return;const focus=route().id;
   const W=main.clientWidth-12,wide=W>620;
   const CW=wide?150:108,PW=wide?140:98,G=wide?40:17,NH=46,PH=36,RH=54,TOP=26;
-  const cls=list('classes').filter(c=>c.tier!='open'),cols=[];
+  let cls=list('classes').filter(c=>c.tier!='open');const cols=[];
+  if(focus){const keep=new Set([focus,...ancestors(focus)]);for(const k of below(focus)){keep.add(k);before(k).forEach(x=>keep.add(x))}cls=cls.filter(c=>keep.has(c.id))}
+  const inView=new Set(cls.map(c=>c.id));
   for(const c of cls)(cols[depth(c.id)]??=[]).push(c);
   const pos={},pills={},edges=[];
   const place=(items,h)=>{let y=TOP;items.sort((a,b)=>a.want-b.want);for(const i of items){i.y=Math.max(y,i.want);y=i.y+h}
@@ -246,15 +318,16 @@ function drawTree(){
     let max=Infinity;for(const i of [...items].reverse()){if(i.y>max)i.y=max;const lo=TOP;if(i.y-i.want>h/2)i.y=Math.max(lo,Math.min(i.y,i.want+h/2));max=i.y-h}
     y=TOP;for(const i of items){i.y=Math.max(y,i.y);y=i.y+h}};
   const mid=ids=>{const a=ids.filter(i=>pos[i]).map(i=>pos[i].y+NH/2);return a.length?a.reduce((x,y)=>x+y)/a.length:null};
-  const step=CW+PW+2*G;let H=0;
+  let H=0,right=0;const xs=[],px0=[];
   cols.forEach((col=[],d)=>{
-    const x=d*step;
+    let x=0;
+    if(!d){xs[0]=0;right=CW}
     if(!d)col.forEach((c,i)=>pos[c.id]={x,y:TOP+i*RH});
     else{
       const mine=new Map(),add=(k,t,src,to,any)=>{const p=mine.get(k)||{key:k,text:t,src,to:[],id:null};p.to.push([to,any]);mine.set(k,p);return p};
       for(const c of col){
         const any=c.reqMode=='any';
-        for(const s of c.reqSkills)if(S(s))add('s'+s,S(s).name,skillSources(s).filter(i=>i!=c.id),c.id,any).id=s;
+        for(const s of c.reqSkills)if(S(s))add('s'+s,S(s).name,skillSources(s).filter(i=>i!=c.id&&inView.has(i)),c.id,any).id=s;
         for(const p of c.parents)if(C(p.id)&&pos[p.id]){
           const t=[p.count&&`${p.count} ${p.count==1?'Skill':'Skills'}`,p.level&&`Level ${p.level}`].filter(Boolean).join(', ');
           if(t)add('p'+c.id+p.id,t,[p.id],c.id,any);
@@ -264,7 +337,8 @@ function drawTree(){
       }
       const ps=[...mine.values()];
       ps.forEach((p,i)=>{const m=mid(p.src);p.want=m===null?TOP+cols[0]?.length*RH+i*10:m-PH/2});
-      const px=x-G-PW;place(ps,PH+8);
+      /* without conditions the columns move together */
+      const px=right+G;x=ps.length?px+PW+G:right+(wide?70:26);xs[d]=x;px0[d]=ps.length?px:null;right=x+CW;place(ps,PH+8);
       for(const p of ps){pills[p.key]={...p,x:px};for(const s of p.src)edges.push([s,'~'+p.key,p.to.every(t=>t[1]),[s,...p.to.map(t=>t[0])]]);for(const [t,any] of p.to)edges.push(['~'+p.key,t,any,[t]])}
       const cs=col.map((c,i)=>{const a=[...ps.filter(p=>p.to.some(t=>t[0]==c.id)).map(p=>p.y+PH/2),...c.parents.filter(p=>edges.some(e=>e[0]==p.id&&e[1]==c.id)&&pos[p.id]).map(p=>pos[p.id].y+NH/2)];
         return{id:c.id,want:a.length?a.reduce((x,y)=>x+y)/a.length-NH/2:TOP+(cols[0]?.length||0)*RH+i}});
@@ -273,31 +347,26 @@ function drawTree(){
     }
   });
   for(const p of Object.values(pos))H=Math.max(H,p.y+NH);
-  const n=Math.max(cols.length,1),w=(n-1)*step+CW;
-  /* selection keeps everything on the way to and directly after the class */
-  let on=null;
-  if(ui.sel){on=new Set([ui.sel,...ancestors(ui.sel)]);for(const c of cls)if(before(c.id).includes(ui.sel))on.add(c.id)}
-  const relevant=ids=>!on||(ids.every(i=>on.has(i)));
-  const pillOn=p=>!on||p.to.some(t=>on.has(t[0])&&(t[0]==ui.sel||on.has(t[0])&&(p.src.includes(ui.sel)||ancestors(ui.sel).has(t[0]))));
+  const n=Math.max(cols.length,1),w=right;
   const end=(k,right)=>{const p=k[0]=='~'?pills[k.slice(1)]:pos[k],pw=k[0]=='~'?PW:CW,ph=k[0]=='~'?PH:NH;return[p.x+(right?pw:0),p.y+ph/2]};
   const paths=edges.filter(e=>(e[0][0]=='~'||pos[e[0]])&&(e[1][0]=='~'||pos[e[1]])).map(([a,b,any])=>{
     const [x1,y1]=end(a,1),[x2,y2]=end(b,0),k=Math.max(10,(x2-x1)/2);
-    const ok=!on||[a,b].every(e=>e[0]=='~'?pillOn(pills[e.slice(1)]):on.has(e));
-    return`<path class="${any?'any ':''}${on?ok?'on':'off':''}" d="M${x1} ${y1}C${x1+k} ${y1} ${x2-k} ${y2} ${x2} ${y2}"/>`}).join('');
+    return`<path class="${any?'any':''}" d="M${x1} ${y1}C${x1+k} ${y1} ${x2-k} ${y2} ${x2} ${y2}"/>`}).join('');
   const heads=['Basis','Bedingung','Spezialisierung'];
-  box.className='tree'+(on?' sel':'');box.style.cssText=`width:${w}px;height:${H+10}px;margin:${wide?'0':'0 -10px'}`;
+  box.style.cssText=`width:${w}px;height:${H+10}px;margin:${wide?'0':'0 -10px'}`;
   box.innerHTML=`<svg width="${w}" height="${H}">${paths}</svg>`+
-    cols.map((_,d)=>(d?`<span class="colh" style="left:${d*step-G-PW}px">${heads[1]}</span>`:'')+`<span class="colh" style="left:${d*step}px">${d?heads[2]+(n>2?' '+d:''):heads[0]}</span>`).join('')+
-    Object.values(pills).map(p=>`<button class="pill ${pillOn(p)?'':'off'}" ${p.id?`data-a="open" data-h="${link('skills',p.id)}"`:`data-a="sel" data-id="${p.to[0][0]}"`} style="left:${p.x}px;top:${p.y}px;width:${PW}px;height:${PH}px"><span>${esc(p.text)}</span></button>`).join('')+
-    cls.map(c=>`<button class="node ${relevant([c.id])?'':'off'} ${ui.sel==c.id?'cur':''}" id="node-${c.id}" data-a="sel" data-id="${c.id}" style="left:${pos[c.id].x}px;top:${pos[c.id].y}px;width:${CW}px;height:${NH}px;--c:${esc(c.color)}">${fig(c.id)}<span lang="de">${esc(c.name)}</span></button>`).join('');
+    cols.map((_,d)=>(px0[d]!=null?`<span class="colh" style="left:${px0[d]}px">${heads[1]}</span>`:'')+`<span class="colh" style="left:${xs[d]||0}px">${d?heads[2]+(n>2?' '+d:''):heads[0]}</span>`).join('')+
+    Object.values(pills).map(p=>`<button class="pill" ${p.id?`data-a="open" data-h="${link('skills',p.id)}"`:`data-a="focus" data-id="${p.to[0][0]}"`} style="left:${p.x}px;top:${p.y}px;width:${PW}px;height:${PH}px"><span>${esc(p.text)}</span></button>`).join('')+
+    cls.map(c=>`<button class="node ${focus==c.id?'cur':''}" id="node-${c.id}" data-a="focus" data-id="${c.id}" style="left:${pos[c.id].x}px;top:${pos[c.id].y}px;width:${CW}px;height:${NH}px;--c:${esc(c.color)}">${fig(c.id)}<span lang="de">${esc(c.name)}</span></button>`).join('');
 }
-function panel(){
-  const id=ui.sel;if(!id)return;const c=C(id),co=conditions(id),w=warnings(id),sk=ownSkills(id);
-  $('#panel').innerHTML=`<div class="panel"><div><div class="row"><h2>${esc(c.name)}</h2><button class="btn" data-a="sel" data-id="">Schließen</button></div>
+function panel(id){
+  if(!id)return;const c=C(id),co=conditions(id),w=warnings(id),sk=ownSkills(id);
+  $('#panel').innerHTML=`<div class="panel"><div><div class="row"><h2>${esc(c.name)}</h2><button class="btn" data-a="unsel">Schließen</button></div>
   ${c.tier=='spec'?`<p><b>${c.reqMode=='any'?'Eine davon reicht':'Bedingungen'}:</b> ${esc(co.join('; ')||'keine')}</p>`:''}
   <p><b>Waffen:</b> ${esc(names([...c.weapons,...c.offhand],'weapons')||'keine')}</p>
   <p><b>Skills:</b> ${esc(sk.map(s=>s.name).join(', ')||'noch keine')}</p>${w.map(t=>`<p class="bad small">${esc(t)}</p>`).join('')}
-  <div class="row"><a class="btn main" href="${link('classes',id)}">Bearbeiten</a><button class="btn" data-a="child" data-id="${id}">Spezialisierung daraus</button>${c.tier=='base'?`<button class="btn" data-a="move" data-id="${id}" data-v="-1">Nach oben</button><button class="btn" data-a="move" data-id="${id}" data-v="1">Nach unten</button>`:''}</div></div></div>`;
+  <div class="row"><a class="btn main" href="${link('classes',id)}">Bearbeiten</a><a class="btn" href="#lines-${slug(id)}">Linien zeigen</a><button class="btn" data-a="child" data-id="${id}">Spezialisierung daraus</button>${c.tier=='base'?`<button class="btn" data-a="move" data-id="${id}" data-v="-1">Nach oben</button><button class="btn" data-a="move" data-id="${id}" data-v="1">Nach unten</button>`:''}</div></div></div>`;
+  main.style.paddingBottom=$('.panel').offsetHeight+30+'px';
 }
 function viewClasses(){
   main.innerHTML=`<div class="row"><button class="btn main" data-a="newClass">Neue Klasse</button></div><label class="f" for="q">Klasse suchen</label><input type="search" id="q" value="${esc(ui.q)}"><div id="list"></div>${syncBox(list('classes').map(c=>c.id))}`;
@@ -306,7 +375,7 @@ function viewClasses(){
     return`<h2>${h} (${a.length})</h2>`+a.map(c=>`<div class="item">${fig(c.id)}<a href="${link('classes',c.id)}"><b>${esc(c.name)}</b><span class="soft">${esc([t=='open'?STATUS[c.status]:names(c.weapons,'weapons')||'ohne Waffe',countable(c.id)+' Skills'].join(', '))}</span></a>${seg('tier',c.id,TIERS,c.tier)}</div>`).join('')}).join('')};
   draw();$('#q').oninput=e=>{ui.q=e.target.value;draw()};
 }
-const skillLine=s=>[isFusion(s)?'Fusion aus '+s.inputs.map(i=>S(i)?.name||'?').join(' + '):KINDS[s.kind],s.element&&ELEMENTS[s.element],names([...s.weapons,...s.offhand],'weapons')||'ohne Waffenbindung'].filter(Boolean).join(', ');
+const skillLine=s=>[isFusion(s)?'Fusion aus '+s.inputs.map(i=>S(i)?.name||'?').join(' + '):KINDS[s.kind],s.element&&elName(s.element),names([...s.weapons,...s.offhand],'weapons')||'ohne Waffenbindung'].filter(Boolean).join(', ');
 function viewSkills(){
   main.innerHTML=`<div class="row"><button class="btn main" data-a="newSkill">Neuer Skill</button><button class="btn" data-a="newFusion">Neue Fusion</button></div>
   <div class="two"><div><label class="f" for="qs">Skill suchen</label><input type="search" id="qs" value="${esc(ui.qs)}"></div>
@@ -319,7 +388,7 @@ const field=(c,id,k,label,area)=>`<label class="f" for="f-${k}">${label}</label>
 const choice=(c,id,k,label,opts)=>`<label class="f" for="f-${k}">${label}</label><select id="f-${k}" data-c="${c}" data-id="${id}" data-k="${k}">${Object.entries(opts).map(([v,t])=>`<option value="${v}" ${D[c][id][k]==v?'selected':''}>${t}</option>`).join('')}</select>`;
 const weaponChecks=(c,id)=>['weapon','offhand'].map(slot=>{const k=slot=='weapon'?'weapons':'offhand';return`<p class="soft small">${slot=='weapon'?'Hauptwaffe':'Zweithand'}</p><div class="checks">${list('weapons').filter(w=>w.slot==slot).map(w=>`<label><input type="checkbox" id="w-${w.id}" data-a="tog" data-c="${c}" data-id="${id}" data-k="${k}" data-v="${w.id}" ${D[c][id][k].includes(w.id)?'checked':''}>${esc(w.name)}</label>`).join('')}</div>`}).join('')+`<button class="btn" data-a="newWeapon">Neue Waffenart</button>`;
 const chip=(txt,href,a,id,v)=>`<span class="chip"><a href="${href}">${esc(txt)}</a><button data-a="${a}" data-id="${id}" data-v="${v}" aria-label="${esc(txt)} entfernen">×</button></span>`;
-const back=`<div class="row"><button class="btn" data-a="back">Zurück</button></div>`;
+const back=`<div class="back"><button class="btn" data-a="back">Zurück</button></div>`;
 const foot=(c,id)=>`<h2>Stand</h2>${seg('status',c+'/'+id,STATUS,D[c][id].status)}${D[c][id].status=='game'?'<p class="soft small">Änderungen hier wirken erst im Spiel, wenn sie übernommen werden.</p>':''}
   <p style="margin-top:28px"><button class="btn del" data-a="del" data-id="${c}/${id}">${delArm==id?'Wirklich löschen?':'Löschen'}</button></p>`;
 
@@ -358,11 +427,11 @@ function viewSkill(id){
   ${fu?`<div class="box"><label class="f" for="in-0">Erster Skill</label>${opts(0)}<label class="f" for="in-1">Zweiter Skill</label>${opts(1)}<p class="soft small">Fusionen stehen nicht zur Wahl, weil es vorerst nur eine Fusionsstufe gibt.</p></div>`:''}
   <label class="f">${fu?'Welche Klassen können sie herstellen?':'Gehört zu'}</label><div class="row">${s.classes.filter(C).map(c=>chip(C(c).name,link('classes',c),'rmClass',id,c)).join('')}<button class="btn" data-a="pickClasses" data-id="${id}">Klassen wählen</button></div>
   ${field('skills',id,'desc','Wirkung',1)}
-  <div class="two"><div>${choice('skills',id,'element','Element',ELEMENTS)}</div>${s.kind=='passive'?'':`<div>${choice('skills',id,'anim','Animationstyp',ANIMS)}</div>`}</div>
+  <div class="two"><div>${choice('skills',id,'element','Element',elOpts())}</div>${s.kind=='passive'?'':`<div>${choice('skills',id,'anim','Animationstyp',ANIMS)}</div>`}</div>
   <h2>Benötigte Waffe</h2><p class="soft">Nichts angekreuzt heißt: geht mit jeder Waffe. Bei mehreren reicht eine davon.</p>${weaponChecks('skills',id)}${foot('skills',id)}`;
 }
 
-const rankLine=m=>[RANKS[m.rank],m.element&&ELEMENTS[m.element],mAll(m.id).length+' Skills',m.dropBonus&&'mehr Beute',m.dropPool&&'eigene Beute'].filter(Boolean).join(', ');
+const rankLine=m=>[RANKS[m.rank],m.element&&elName(m.element),mAll(m.id).length+' Skills',m.dropBonus&&'mehr Beute',m.dropPool&&'eigene Beute'].filter(Boolean).join(', ');
 const addForms=id=>`<div class="row" style="margin-top:10px">${Object.entries({normal:'Normale Form',rare:'Seltene Variante',boss:'Sub-Boss'}).map(([k,t])=>`<button class="btn" data-a="newForm" data-id="${id}" data-v="${k}">${t} anlegen</button>`).join('')}</div>`;
 const formRow=m=>`<div class="item">${fig(m.id)}<a href="${link('monsters',m.id)}"><b>${esc(m.name)}</b><span class="soft">${esc(rankLine(m))}</span></a></div>`;
 function viewMonsters(){
@@ -374,13 +443,13 @@ function viewMonsters(){
   ${free.length?`<h2>Skills ohne Monster</h2>${free.map(s=>`<div class="item"><a href="${link('mskills',s.id)}"><b>${esc(s.name)}</b></a></div>`).join('')}`:''}
   ${syncBox(list('monsters').filter(m=>m.rank!='family').map(m=>m.id))}`;
 }
-const mLine=s=>[KINDS[s.kind],s.element&&ELEMENTS[s.element],s.kind!='passive'&&(s.anim?ANIMS[s.anim]:'Animationstyp noch offen')].filter(Boolean).join('. ');
+const mLine=s=>[KINDS[s.kind],s.element&&elName(s.element),s.kind!='passive'&&(s.anim?ANIMS[s.anim]:'Animationstyp noch offen')].filter(Boolean).join('. ');
 function viewMonster(id){
   const m=M(id),fam=m.rank=='family',own=mOwn(id),inh=fam?[]:mAll(id).filter(s=>!s.owners.includes(id));
   main.innerHTML=`${back}<h2>${esc(m.name)}</h2>${!fam&&M(m.family)?`<p>Gehört zu <a href="${link('monsters',m.family)}">${esc(M(m.family).name)}</a></p>`:''}
   <div class="two"><div>${field('monsters',id,'name','Name')}</div><div>${field('monsters',id,'en','Englischer Name')}</div></div>
   ${fam?`<h2>Formen</h2>${forms(id).map(formRow).join('')||'<p class="soft">Noch keine Formen.</p>'}${addForms(id)}`
-    :`<label class="f">Rang</label>${seg('rank',id,RANKS,m.rank)}<div class="two"><div>${choice('monsters',id,'family','Monsterart',Object.fromEntries([['','Ohne Art'],...families().map(f=>[f.id,esc(f.name)])]))}</div><div>${choice('monsters',id,'element','Element',ELEMENTS)}</div></div>
+    :`<label class="f">Rang</label>${seg('rank',id,RANKS,m.rank)}<div class="two"><div>${choice('monsters',id,'family','Monsterart',Object.fromEntries([['','Ohne Art'],...families().map(f=>[f.id,esc(f.name)])]))}</div><div>${choice('monsters',id,'element','Element',elOpts())}</div></div>
       ${choice('monsters',id,'design','Gewählter Entwurf aus dem Prompt mit 4 Designs',{'':'Noch keiner',1:'Entwurf 1',2:'Entwurf 2',3:'Entwurf 3',4:'Entwurf 4'})}`}
   ${field('monsters',id,'look',fam?'Aussehen, das alle Formen gemeinsam haben':m.rank=='boss'?'Aussehen: Was macht die Form stärker?':'Aussehen: Was ist anders als bei der Grundform?',1)}
   <h2>${fam?'Skills aller Formen':'Eigene Skills'}</h2>${own.map(s=>`<div class="item"><a href="${link('mskills',s.id)}"><b>${esc(s.name)}</b><span class="soft">${esc(mLine(s))}</span></a><button class="btn" data-a="rmMskill" data-id="${id}" data-v="${s.id}">Entfernen</button></div>`).join('')||'<p class="soft">Noch keine.</p>'}
@@ -396,8 +465,32 @@ function viewMskill(id){
   <label class="f">Art</label>${seg('mkind',id,KINDS,s.kind)}
   <label class="f">Gehört zu</label><div class="row">${s.owners.filter(M).map(o=>chip(M(o).name,link('monsters',o),'rmOwner',id,o)).join('')}<button class="btn" data-a="pickOwners" data-id="${id}">Monster wählen</button></div>
   ${field('mskills',id,'desc','Wirkung',1)}
-  <div class="two"><div>${choice('mskills',id,'element','Element',ELEMENTS)}</div>${s.kind=='passive'?'':`<div>${choice('mskills',id,'anim','Animationstyp',ANIMS)}</div>`}</div>${foot('mskills',id)}`;
+  <div class="two"><div>${choice('mskills',id,'element','Element',elOpts())}</div>${s.kind=='passive'?'':`<div>${choice('mskills',id,'anim','Animationstyp',ANIMS)}</div>`}</div>${foot('mskills',id)}`;
 }
+
+function viewElements(){
+  const a=list('elements'),strong=(e,f)=>a.filter(x=>f(vs(e.id,x.id))).map(x=>x.name).join(', '),hurt=e=>a.filter(x=>vs(x.id,e.id)>1).map(x=>x.name).join(', ');
+  main.innerHTML=`<div class="row"><button class="btn main" data-a="newElement">Neues Element</button></div>
+  <p class="soft small">Links greift an, oben wird getroffen. Tippe auf ein Feld, um zwischen 1, 1,25 und 0,75 zu wechseln. Die Gegenrichtung stellt sich mit um, außer bei Licht und Dunkel. Beim Element selbst stellst du jede Richtung einzeln ein.</p>
+  <div class="scroll"><table class="mx"><thead><tr><th>Angriff</th>${a.map(e=>`<th scope="col" style="--c:${esc(e.color)}">${esc(e.name)}</th>`).join('')}</tr></thead><tbody>${a.map(e=>`<tr><th scope="row" style="--c:${esc(e.color)}"><a href="${link('elements',e.id)}">${esc(e.name)}${e.status=='idea'?'<span class="soft small" style="font-weight:400">Idee</span>':''}</a></th>${a.map(x=>{const v=vs(e.id,x.id);return`<td><button id="mx-${e.id}-${x.id}" class="${v>1?'up':v<1?'down':''}" data-a="cell" data-id="${e.id}" data-v="${x.id}" aria-label="${esc(e.name)} gegen ${esc(x.name)}: ${num(v)}">${num(v)}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="soft small">Neutrale und körperliche Angriffe machen gegen alles normalen Schaden.</p>
+  <h2>Auf einen Blick</h2>${a.map(e=>{const up=strong(e,v=>v>1),down=strong(e,v=>v<1),h=hurt(e),n=list('skills').concat(list('mskills')).filter(s=>s.element==e.id).length;
+    return`<div class="item"><a href="${link('elements',e.id)}"><b>${esc(e.name)}</b><span class="soft">${esc([up&&'Stark gegen '+up,down&&'schwach gegen '+down,h&&'nimmt mehr Schaden von '+h].filter(Boolean).join('; ')||'Noch keine Stärken und Schwächen')}</span><span class="soft">${esc((e.mix.length==2?'Entsteht aus '+e.mix.map(elName).join(' + ')+'. ':'')+n+(n==1?' Skill':' Skills'))}</span></a></div>`}).join('')}`;
+}
+function viewElement(id){
+  const e=D.elements[id],others=list('elements'),vals=[0,.5,.75,1,1.25,1.5,2];
+  const mix=i=>`<select id="mix-${i}" data-a2="mix" data-id="${id}" data-i="${i}" aria-label="Ausgangselement ${i+1}"><option value="">Keins</option>${others.filter(x=>x.id!=id).map(x=>`<option value="${x.id}" ${e.mix[i]==x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;
+  const sel=(a,b,t)=>{const v=vs(a,b);return`<div class="num"><span>${esc(t)}</span><select style="width:110px" id="vs-${a}-${b}" data-a2="vs" data-id="${a}" data-v="${b}" aria-label="${esc(t)}">${[...new Set([...vals,v])].sort((x,y)=>x-y).map(x=>`<option value="${x}" ${x==v?'selected':''}>${num(x)}</option>`).join('')}</select></div>`};
+  main.innerHTML=`${back}<h2>${esc(e.name)}</h2>
+  <div class="two"><div>${field('elements',id,'name','Name')}</div><div>${field('elements',id,'en','Englischer Name')}</div></div>
+  <div class="two"><div><h2>Greift an</h2>${others.map(x=>sel(id,x.id,'gegen '+x.name)).join('')}</div><div><h2>Wird getroffen</h2>${others.filter(x=>x.id!=id).map(x=>sel(x.id,id,'von '+x.name)).join('')}</div></div>
+  <h2>Entsteht aus</h2><p class="soft">Falls es ein Mischelement aus zwei anderen ist.</p><div class="two"><div>${mix(0)}</div><div style="margin-top:8px">${mix(1)}</div></div>
+  <h2>Notizen</h2>${field('elements',id,'note','Wirkung, Zustände, Besonderheiten',1)}
+  <label class="f" for="color">Farbe</label><input type="color" id="color" data-c2="elements" data-id="${id}" value="${/^#[0-9a-f]{6}$/i.test(e.color)?e.color:'#7a8a88'}">
+  ${foot('elements',id)}`;
+}
+/* 1 is the normal case and is not stored */
+const withVs=(a,b,v)=>{const o={...D.elements[a].vs};if(v==1)delete o[b];else o[b]=v;return{vs:o}};
 
 /* ---------- dialogs ---------- */
 function ask(title,label,ok){
@@ -415,7 +508,13 @@ function pick(title,items,chosen,done,create){
   $('.pick').onchange=e=>e.target.checked?set.add(e.target.value):set.delete(e.target.value);
   $('#pok').onclick=()=>{dlg.close();done([...set])};dlg.showModal();
 }
-const go=h=>{moves++;location.hash=h};
+/* every level is an entry in the browser history, so the back key of the phone goes one level up.
+   trail mirrors these entries; swap changes the level without adding one */
+const here=()=>location.hash||'#tree',trail=[here()];let swapping=false;
+const go=h=>{if(h!=here())location.hash=h};
+const swap=h=>{if(h==here())return;if(trail.at(-2)==h)return history.back();swapping=true;location.replace(h)};
+const parent=()=>{const {v,id}=route();return v=='skill'?'#skills':v=='class'?'#classes':v=='monster'||v=='mskill'?'#monsters':v=='element'?'#elements':v=='lines'&&id?'#lines':'#tree'};
+try{history.scrollRestoration='manual'}catch{}
 const makeClass=(name,o={})=>{const id=newId();commit([['classes',id,norm.classes({name,order:Date.now(),tier:'spec',...o})]],1);return id};
 const makeMonster=(name,o)=>{const id=newId();commit([['monsters',id,norm.monsters({name,order:Date.now(),...o})]],1);return id};
 const makeMskill=(name,o={})=>{const id=newId();commit([['mskills',id,norm.mskills({name,order:Date.now(),...o})]],1);return id};
@@ -424,9 +523,14 @@ const skillItems=f=>list('skills').filter(s=>s.kind!='basic'&&(!f||f(s))).map(s=
 
 const A={
   undo:doUndo,close:()=>dlg.close(),
-  back:()=>{if(moves>0){moves-=2;history.back()}else go('#tree')},
+  back:()=>trail.length>1?history.back():swap(parent()),
   open:d=>go(d.h),
-  sel:d=>{ui.sel=d.id==ui.sel?null:d.id||null;drawTree();$('#panel').innerHTML='';panel()},
+  sel:d=>{const r=route(),h='#tree-'+slug(d.id);if(h==here())A.unsel();else r.id?swap(h):go(h)},
+  unsel:()=>swap('#tree'),
+  focus:d=>go(route().id==d.id?link('classes',d.id):'#lines-'+slug(d.id)),
+  view:d=>swap('#'+d.v),
+  twist:d=>{opened.has(d.id)?opened.delete(d.id):opened.add(d.id);keepOpen();drawGroups(route().id)},
+  allOpen:()=>{opened=new Set(opened.size?[]:Object.keys(D.classes).filter(i=>kids(i).length));keepOpen();drawGroups(route().id)},
   tier:d=>{if(C(d.id).tier==d.v)return;patch('classes',d.id,{tier:d.v});toast(`${C(d.id).name}: ${TIERS[d.v]}`)},
   mode:d=>patch('classes',d.id,{reqMode:d.v}),
   kind:d=>patch('skills',d.id,{kind:d.v}),
@@ -447,6 +551,11 @@ const A={
   rmReq:d=>patch('classes',d.id,{reqSkills:C(d.id).reqSkills.filter(s=>s!=d.v)}),
   rmClass:d=>patch('skills',d.id,{classes:S(d.id).classes.filter(s=>s!=d.v)}),
   rmSkill:d=>{const n=S(d.v).name;patch('skills',d.v,{classes:S(d.v).classes.filter(s=>s!=d.id)});toast(`${n} entfernt`)},
+  newElement:()=>ask('Neues Element','Name des Elements',n=>{const id=newId();commit([['elements',id,norm.elements({name:n,order:Date.now()})]],1);go(link('elements',id))}),
+  cell:d=>{const v=vs(d.id,d.v),n=v==1?1.25:v>1?.75:1,ch=[['elements',d.id,{...structuredClone(D.elements[d.id]),...withVs(d.id,d.v,n)}]];
+    /* the table keeps both directions opposite, light and dark hit each other hard */
+    if(d.id!=d.v&&!(MUTUAL.includes(d.id)&&MUTUAL.includes(d.v)))ch.push(['elements',d.v,{...structuredClone(D.elements[d.v]),...withVs(d.v,d.id,2-n)}]);
+    commit(ch)},
   newFamily:()=>ask('Neue Monsterart','Name der Art, zum Beispiel Schleime',n=>go(link('monsters',makeMonster(n,{rank:'family'})))),
   newForm:d=>ask({normal:'Neue Form',rare:'Neue seltene Variante',boss:'Neuer Sub-Boss'}[d.v],'Name',n=>go(link('monsters',makeMonster(n,{rank:d.v,family:d.id})))),
   newMskill:d=>ask('Neuer Monster-Skill','Name des Skills',n=>go(link('mskills',makeMskill(n,{owners:d.id?[d.id]:[]})))),
@@ -459,11 +568,15 @@ const A={
   del:d=>{const [c,id]=d.id.split('/');if(delArm!=id){delArm=id;render();return}
     const ch=[[c,id,null]],n=D[c][id].name;
     if(c=='classes'){for(const x of list('classes'))if(x.parents.some(p=>p.id==id))ch.push(['classes',x.id,{...structuredClone(C(x.id)),parents:x.parents.filter(p=>p.id!=id)}]);for(const s of ownSkills(id))ch.push(['skills',s.id,{...structuredClone(S(s.id)),classes:s.classes.filter(y=>y!=id)}])}
+    else if(c=='elements'){for(const x of list('elements'))if(x.id!=id&&(id in x.vs||x.mix.includes(id))){const o=structuredClone(D.elements[x.id]);delete o.vs[id];o.mix=o.mix.filter(m=>m!=id);ch.push(['elements',x.id,o])}for(const k of['skills','mskills','monsters'])for(const x of list(k))if(x.element==id)ch.push([k,x.id,{...structuredClone(D[k][x.id]),element:''}])}
     else if(c=='monsters'){for(const x of forms(id))ch.push(['monsters',x.id,{...structuredClone(M(x.id)),family:''}]);for(const x of mOwn(id))ch.push(['mskills',x.id,{...structuredClone(D.mskills[x.id]),owners:x.owners.filter(y=>y!=id)}])}
     else if(c=='skills'){for(const x of list('classes'))if(x.reqSkills.includes(id))ch.push(['classes',x.id,{...structuredClone(C(x.id)),reqSkills:x.reqSkills.filter(y=>y!=id)}]);for(const s of list('skills'))if(s.inputs.includes(id))ch.push(['skills',s.id,{...structuredClone(S(s.id)),inputs:s.inputs.filter(y=>y!=id)}])}
-    delArm=null;commit(ch,1);toast(`${n} gelöscht`);go({classes:'#classes',skills:'#skills'}[c]||'#monsters')},
+    const up=parent();delArm=null;commit(ch,1);toast(`${n} gelöscht`);trail.length>1?history.back():swap(up)},
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&b.dataset.a!='tog'){saveText();A[b.dataset.a](b.dataset)}else{const a=e.target.closest('a[href^="#"]');if(a){saveText();moves++}}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&b.dataset.a!='tog'){if(b.tagName=='A')e.preventDefault();saveText();A[b.dataset.a](b.dataset)}else{
+  const a=e.target.closest('a[href^="#"]');if(!a)return;saveText();
+  /* going from tab to tab stays on one level: back leads to the tree */
+  if(a.closest('nav')&&here()!='#tree'&&!route().id){e.preventDefault();swap(a.hash)}}});
 
 /* text is saved while typing, without redrawing the field */
 let textT=null,textEl=null;
@@ -479,11 +592,20 @@ main.addEventListener('change',e=>{
   else if(d.a2=='input'){const a=[...S(d.id).inputs];a[d.i]=t.value;const o={inputs:[a[0]||'',a[1]||''].filter(Boolean)};ui.fusion=d.id;
     /* a new fusion starts with the classes of its two skills */
     if(!S(d.id).classes.length&&o.inputs.length==2)o.classes=[...new Set(o.inputs.flatMap(i=>S(i).classes))];patch('skills',d.id,o)}
-  else if(t.id=='color')patch('classes',d.id,{color:t.value});
+  else if(d.a2=='vs')patch('elements',d.id,withVs(d.id,d.v,+t.value));
+  else if(d.a2=='mix'){const m=[D.elements[d.id].mix[0]||'',D.elements[d.id].mix[1]||''];m[d.i]=t.value;patch('elements',d.id,{mix:m.filter(Boolean).filter((x,i,a)=>a.indexOf(x)==i)})}
+  else if(t.id=='color')patch(d.c2||'classes',d.id,{color:t.value});
   else if(d.k||d.p)saveText();
 });
 addEventListener('pagehide',saveText);
-addEventListener('hashchange',()=>{saveText();if(dlg.open)dlg.close();render()});
+addEventListener('hashchange',()=>{
+  const h=here();if(h==trail.at(-1)&&!swapping)return;
+  /* back with an open dialog only closes the dialog */
+  if(dlg.open){dlg.close();if(h==trail.at(-2)){history.forward();return}}
+  saveText();
+  if(swapping)trail[trail.length-1]=h;else if(h==trail.at(-2)){trail.pop();popped=true}else trail.push(h);
+  swapping=false;render();
+});
 let lastW=0;const ro=new ResizeObserver(()=>{if(main.clientWidth!=lastW){lastW=main.clientWidth;drawTree()}});ro.observe(main);
 
 /* ---------- start ---------- */
