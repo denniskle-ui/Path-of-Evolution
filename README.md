@@ -64,6 +64,8 @@ Das Artefakt findest du im Actions-Tab beim jeweiligen Lauf unter „Artifacts�
 2. Im Repo unter *Settings → Secrets and variables → Actions → New repository secret* anlegen: Name `VERCEL_TOKEN`, Wert = Token.
 3. Fertig. Der Workflow legt das Vercel-Projekt `path-of-evolution` beim ersten Lauf selbst an. Ohne Token wird der Deploy-Schritt einfach übersprungen.
 
+Die `vercel.json` im Hauptordner schaltet nur Vercels eigenes Git-Deployment ab. Es würde bei jedem Push zusätzlich das rohe Repo hochladen und Speicher verbrauchen. Das Spiel kommt allein aus dem Workflow.
+
 **2. Android-Release-Keystore (erst nötig für Play Store / signierte Releases)**
 Debug-APKs funktionieren ohne diesen Schritt.
 ```
