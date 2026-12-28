@@ -1246,7 +1246,7 @@
   }
  ],
  "layout": {
-  "_info": "Kartenbau-Prompts. Jeder Eintrag gilt für jedes Gebiet: {desc}, {ground} ... werden aus areas ersetzt, Referenz ist das Tile-Sheet des Gebiets. check.files[Gebiet] = Dateien im Spiel (eingebaut), sources[Gebiet] = gelieferte KI-Bilder. 'only' = Gebiete eines Eintrags. 'entries' eines Gebiets = seine Bögen (fehlt = alle). 'items' = eigener Inhalt für einen Bogen. Neue Gebiete haben statt 'ref' ein 'style' (Bild eines anderen Gebiets nur für Form und Größe): der erste Bogen nutzt es, alle weiteren den ersten Bogen als Referenz.",
+  "_info": "Kartenbau-Prompts. Jeder Eintrag gilt für jedes Gebiet: {desc}, {ground} ... werden aus areas ersetzt, Referenz ist das Tile-Sheet des Gebiets. check.files[Gebiet] = Dateien im Spiel (eingebaut), sources[Gebiet] = gelieferte KI-Bilder. 'only' = Gebiete eines Eintrags. 'entries' eines Gebiets = seine Bögen (fehlt = alle). 'items' = eigener Inhalt für einen Bogen. Neue Gebiete haben statt 'ref' ein 'style' (Bild eines anderen Gebiets nur für Form und Größe): der erste Bogen nutzt es, alle weiteren den ersten Bogen als Referenz. 'like' = Bogen desselben Gebiets, der statt der Bodenblöcke als Referenz dient.",
   "kinds": {
    "tiles": "Tiles",
    "objects": "Objekte",
@@ -1345,6 +1345,7 @@
      "ground_blocks",
      "transitions",
      "water",
+     "shore_corners",
      "walls",
      "ground_deco",
      "plants",
@@ -1372,11 +1373,14 @@
      "ground_blocks",
      "transitions",
      "water",
+     "shore_corners",
      "festival",
      "hole",
+     "lift",
      "street",
      "border",
      "houses",
+     "homes",
      "smithy",
      "tannery",
      "tailor",
@@ -1416,6 +1420,9 @@
     "sources": {
      "green_forest": [
       "assets/terrain/source/green_forest_ground.jpg"
+     ],
+     "town": [
+      "assets/terrain/source/town_ground_blocks.jpg"
      ]
     },
     "code": "BB",
@@ -1464,6 +1471,9 @@
     "sources": {
      "green_forest": [
       "assets/terrain/source/green_forest_transitions.jpg"
+     ],
+     "town": [
+      "assets/terrain/source/town_transitions.jpg"
      ]
     },
     "code": "UE",
@@ -1533,6 +1543,9 @@
     "sources": {
      "green_forest": [
       "assets/terrain/source/green_forest_water.jpg"
+     ],
+     "town": [
+      "assets/terrain/source/town_water.jpg"
      ]
     },
     "code": "WA",
@@ -1808,21 +1821,74 @@
      "grid": "4 columns x 4 rows",
      "items": "\n- Row 1: a BIG campfire of stacked logs with a stone ring and high solid flames, the same campfire half as high, the same campfire as glowing embers, a pile of firewood.\n- Row 2: a long table with food and mugs along the down-right diagonal, the same table along the up-right diagonal, a long bench along each diagonal (2).\n- Row 3: a food stall with red and golden striped cloth, a stall with lanterns and masks, a small wooden stage with drums, a big barrel rack with mugs.\n- Row 4: a tall festival pillar with a torch ring and long colorful cloths, the same pillar without cloths, a standing torch, a rope with colored flags between two poles.",
      "shape": "The big campfire covers 2 x 2 ground tiles and is as tall as a character, tables, benches and the flag rope cover two tiles in a row, the pillars are three times as tall as a character, everything else fits on one tile. Every piece stands directly on the plain background without ground under it."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_festival.jpg"
+     ]
     }
    },
    {
     "id": "hole",
-    "kind": "tiles",
-    "title": "Loch im Festplatz mit Aufzug (12)",
+    "kind": "objects",
+    "title": "Loch im Festplatz (1 großes Bild)",
     "only": [
      "town"
     ],
     "code": "LO",
     "prompt": {
-     "what": "12 pieces for a deep round HOLE in the middle of a paved square",
-     "grid": "4 columns x 3 rows",
-     "items": "\n- Row 1: broken edge of the paving above a dark abyss along each of the 4 diamond edges.\n- Row 2: outer corners of the hole edge (4).\n- Row 3: a solid block of dark abyss with a few pale rocks deep down, a wooden lift platform with ropes, a wooden crane frame with a winch and a big wheel for the lift, a wooden barrier with a torch.",
-     "shape": "The pieces of rows 1 and 2 are ground blocks with the same diamond footprint as the blocks in Image 1, paving on the safe side, broken cobbles hang over the dark side. The lift platform covers one tile, the crane frame 2 x 2 tiles and is twice as tall as a character."
+     "what": "ONE big piece: a deep round HOLE in the middle of a paved square",
+     "grid": "1 column x 1 row, the piece fills most of the image",
+     "items": "one single paved area with one single big round hole in its middle. The warm grey cobbles break off in an irregular edge, a few cobbles hang over it, thin cracks run outwards. On the far side of the hole we look at the inner wall: cut paving, a layer of brown earth with root ends, then dark rock that fades into black. The near side hides its own wall, there the broken cobbles end directly above the black depth. The bottom is not visible, only plain black.",
+     "shape": "The paved area is one flat 2:1 diamond, exactly 5 x 5 ground tiles big, with straight outer edges and the same cobbles as in Image 1, so that it fits between normal ground tiles without a seam. It has NO side walls and no thickness. The hole is about 3.5 tiles wide and touches no outer edge. NOT several blocks, NO grid lines, no lift, no crane, no fence, no objects."
+    }
+   },
+   {
+    "id": "lift",
+    "kind": "objects",
+    "title": "Aufzug, Kran und Absperrung (8)",
+    "only": [
+     "town"
+    ],
+    "code": "AU",
+    "prompt": {
+     "what": "8 wooden pieces around a deep hole in a paved square",
+     "grid": "4 columns x 2 rows",
+     "items": "\n- Row 1: a lift platform of planks whose four ropes meet in one iron ring above its middle, a crane frame with a winch and a big wheel and a rope that ends in an iron hook, a heap of coiled rope with spare planks, a wooden ladder top with two handles that sticks up over an edge.\n- Row 2: a wooden barrier along the down-right diagonal, the same barrier along the up-right diagonal, a barrier corner, a single barrier post with a burning torch.",
+     "shape": "The lift platform covers one ground tile, the crane frame 2 x 2 tiles and is twice as tall as a character, every barrier is one tile long and reaches to a character's hip, neighbouring barriers join without gaps. Every piece stands directly on the plain background: NO ground tile, NO cobbles under it."
+    }
+   },
+   {
+    "id": "shore_corners",
+    "kind": "tiles",
+    "title": "Ufer-Ecken für Flussbiegungen (8)",
+    "only": [
+     "town",
+     "waterfall_grotto"
+    ],
+    "code": "UC",
+    "like": "water",
+    "prompt": {
+     "what": "8 isometric SHORE CORNER pieces",
+     "grid": "4 columns x 2 rows",
+     "items": "corner pieces for a river that bends, same water and same bank as in Image 1.\n- Row 1, inner corners: the bank runs along TWO neighbouring diamond edges and water fills the rest. 1) bank along both back edges, 2) bank along both right edges, 3) bank along both front edges, 4) bank along both left edges.\n- Row 2, outer corners: water covers almost the whole top and only ONE small corner of the diamond is bank. 5) back corner, 6) right corner, 7) front corner, 8) left corner.\nAll 8 pieces are different, none is drawn twice.",
+     "shape": "Every piece is a block with the same diamond footprint and size as in Image 1. The water surface lies slightly lower than the bank. The water is an OPAQUE flat surface without bright border lines and without glass edges, so that neighbouring water pieces join without a visible seam."
+    }
+   },
+   {
+    "id": "homes",
+    "kind": "obstacles",
+    "title": "Wohnhäuser (4)",
+    "only": [
+     "town"
+    ],
+    "code": "WH",
+    "like": "houses",
+    "prompt": {
+     "what": "4 different small HOMES of townspeople",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) a narrow two-storey half-timbered house with a dark slate-blue shingle roof and flower boxes.\n- 2) a low cottage with a thick straw thatched roof, a round window and firewood at the wall.\n- 3) a small stone house with a moss-green shingle roof, a rounded door for short people and a tiny round chimney.\n- 4) a wide family house with a brown wooden shingle roof, an outside staircase and a small balcony with cloth hung up to dry.\nNo red roofs: every roof has its own color as described. Simpler and smaller than the buildings in Image 1, no torches, no banners, no shop front.",
+     "shape": "Every building is seen from the same side as in Image 1, the entrance faces down-right, and covers 2 x 2 ground tiles, the door has the same size as the doors in Image 1. Nothing sticks out over the footprint except the roof. It stands directly on the plain background: NO ground tile, NO grass or street under it."
     }
    },
    {
@@ -1838,6 +1904,11 @@
      "grid": "4 columns x 4 rows",
      "items": "a well with a small roof, a street lantern on a post, a wall torch on a short post, a wooden bench, a flower tub, a stack of crates, a pair of barrels, a hand cart with hay, a notice board with blank papers, a signpost without letters, a laundry line with colorful clothes, a small vegetable bed, a market basket with apples, a rain barrel, a round tree with a bench around it, a sleeping cat on a crate.",
      "shape": "Every object fits on one ground tile, only the laundry line and the cart cover two tiles in a row. At most as tall as a character, only lantern and tree are taller."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_street.jpg"
+     ]
     }
    },
    {
@@ -1853,6 +1924,11 @@
      "grid": "4 columns x 2 rows",
      "items": "wall piece along each diagonal (2), an outer corner, an inner corner, a round tower with a torch and a shingle roof, a town gate with open wooden doors, a wall piece with ivy, a broken wall piece repaired with wood.",
      "shape": "Walls are one and a half times as tall as a character and one ground tile long, so that neighbouring pieces join without gaps. The tower covers one tile, the gate three tiles in a row."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_border.jpg"
+     ]
     }
    },
    {
@@ -1868,6 +1944,11 @@
      "grid": "2 columns x 2 rows",
      "items": "\n- 1) GUILD HOUSE: the biggest one, two floors, a broad staircase, a large round door with eight carved signs in a ring, two torches, a plain red banner without a symbol.\n- 2) TAVERN: crooked and cozy, wide chimney with smoke drawn as solid pixels, benches at the wall, barrels, a hanging wooden mug.\n- 3) SHOP: a large open front with a counter, striped awning, shelves with goods and baskets.\n- 4) HEALING HOUSE: light plaster, a rounded roof, bundles of herbs under the eaves, a small water basin, blue curtains, calm and clean.",
      "shape": "Every building is seen from the same side, the entrance faces down-right, and covers 3 x 3 ground tiles, the door is a bit taller than a character. It stands directly on the plain background: NO ground tile, NO grass or street under it, only a few steps or stones at the door."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_houses.jpg"
+     ]
     }
    },
    {
@@ -1883,6 +1964,11 @@
      "grid": "3 columns x 1 row",
      "items": "From left to right, always the SAME building with the same outline, position and size. It must be recognizable as a smithy by its shape alone, without any written sign.\n- 1) RUN-DOWN and closed: the forge is cold and the chimney is broken, boarded-up windows, holes in the roof, weeds, no light.\n- 2) OPEN: repaired and simple, an open forge with fire under a porch, an anvil, a water trough, warm light in the windows.\n- 3) EXTENDED: the same house, richer and higher, a second forge, a tall double chimney, racks with finished swords and shields, a new upper floor or annex, colorful cloth and torches at the door.",
      "shape": "Every building is seen from the same side, the entrance faces down-right, and covers 3 x 3 ground tiles, the door is a bit taller than a character. It stands directly on the plain background: NO ground tile, NO grass or street under it, only a few steps or stones at the door."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_smithy.jpg"
+     ]
     }
    },
    {
@@ -1898,6 +1984,11 @@
      "grid": "3 columns x 1 row",
      "items": "From left to right, always the SAME building with the same outline, position and size. It must be recognizable as a tannery by its shape alone, without any written sign.\n- 1) RUN-DOWN and closed: empty broken drying frames, boarded-up windows, holes in the roof, weeds, no light.\n- 2) OPEN: repaired and simple, hides on wooden drying frames, two round tanning vats, warm light in the windows.\n- 3) EXTENDED: the same house, richer and higher, more frames on a roofed balcony, a rack with finished boots, bags and leather armor, a new upper floor or annex, colorful cloth and torches at the door.",
      "shape": "Every building is seen from the same side, the entrance faces down-right, and covers 3 x 3 ground tiles, the door is a bit taller than a character. It stands directly on the plain background: NO ground tile, NO grass or street under it, only a few steps or stones at the door."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_tannery.jpg"
+     ]
     }
    },
    {
@@ -1913,6 +2004,11 @@
      "grid": "3 columns x 1 row",
      "items": "From left to right, always the SAME building with the same outline, position and size. It must be recognizable as a tailor's house by its shape alone, without any written sign.\n- 1) RUN-DOWN and closed: a broken loom at the door, boarded-up windows, holes in the roof, weeds, no light.\n- 2) OPEN: repaired and simple, a big window with rolls of cloth, a dress form at the door, warm light in the windows.\n- 3) EXTENDED: the same house, richer and higher, a roof balcony with long colorful cloth lengths, a large loom behind the glass front, a new upper floor or annex, colorful cloth and torches at the door.",
      "shape": "Every building is seen from the same side, the entrance faces down-right, and covers 3 x 3 ground tiles, the door is a bit taller than a character. It stands directly on the plain background: NO ground tile, NO grass or street under it, only a few steps or stones at the door."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_tailor.jpg"
+     ]
     }
    },
    {
@@ -1928,6 +2024,11 @@
      "grid": "3 columns x 1 row",
      "items": "From left to right, always the SAME building with the same outline, position and size. It must be recognizable as a herbalist's house by its shape alone, without any written sign.\n- 1) RUN-DOWN and closed: an overgrown bed and a cracked glass annex, boarded-up windows, holes in the roof, weeds, no light.\n- 2) OPEN: repaired and simple, drying herb bundles, tidy herb beds, a small glass house annex, warm light in the windows.\n- 3) EXTENDED: the same house, richer and higher, a big glass house with glowing plants, copper distilling pots on the terrace, a new upper floor or annex, colorful cloth and torches at the door.",
      "shape": "Every building is seen from the same side, the entrance faces down-right, and covers 3 x 3 ground tiles, the door is a bit taller than a character. It stands directly on the plain background: NO ground tile, NO grass or street under it, only a few steps or stones at the door."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_herbs.jpg"
+     ]
     }
    },
    {
@@ -1943,6 +2044,11 @@
      "grid": "3 columns x 1 row",
      "items": "From left to right, always the SAME building with the same outline, position and size. It must be recognizable as a mechanic's workshop by its shape alone, without any written sign.\n- 1) RUN-DOWN and closed: a rusty gear wheel lies in front, boarded-up windows, holes in the roof, weeds, no light.\n- 2) OPEN: repaired and simple, a large wooden gear wheel on the wall that turns a shaft, a workbench with tools, warm light in the windows.\n- 3) EXTENDED: the same house, richer and higher, several brass and wooden gear wheels, a small crane on the roof, a finished crossbow turret, a new upper floor or annex, colorful cloth and torches at the door.",
      "shape": "Every building is seen from the same side, the entrance faces down-right, and covers 3 x 3 ground tiles, the door is a bit taller than a character. It stands directly on the plain background: NO ground tile, NO grass or street under it, only a few steps or stones at the door."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_workshop.jpg"
+     ]
     }
    },
    {
@@ -1958,6 +2064,11 @@
      "grid": "3 columns x 1 row",
      "items": "From left to right, always the SAME building with the same outline, position and size. It must be recognizable as a stable for animals and monsters by its shape alone, without any written sign.\n- 1) RUN-DOWN and closed: broken fence and empty troughs, boarded-up windows, holes in the roof, weeds, no light.\n- 2) OPEN: repaired and simple, wide half doors with straw, a feeding trough, a fenced run, warm light in the windows.\n- 3) EXTENDED: the same house, richer and higher, strong stalls in three sizes, a nest platform on the roof, a big egg in a straw basket under a heat lamp, a new upper floor or annex, colorful cloth and torches at the door.",
      "shape": "Every building is seen from the same side, the entrance faces down-right, and covers 3 x 3 ground tiles, the door is a bit taller than a character. It stands directly on the plain background: NO ground tile, NO grass or street under it, only a few steps or stones at the door."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_stable.jpg"
+     ]
     }
    },
    {
@@ -1973,6 +2084,11 @@
      "grid": "3 columns x 1 row",
      "items": "From left to right, always the SAME building with the same outline, position and size. It must be recognizable as a library by its shape alone, without any written sign.\n- 1) RUN-DOWN and closed: piles of wet books at the door, boarded-up windows, holes in the roof, weeds, no light.\n- 2) OPEN: repaired and simple, tall narrow windows with book shelves behind them, a reading table at the door, warm light in the windows.\n- 3) EXTENDED: the same house, richer and higher, a round tower with a glass dome and a brass telescope, book shelves up to the roof, a new upper floor or annex, colorful cloth and torches at the door.",
      "shape": "Every building is seen from the same side, the entrance faces down-right, and covers 3 x 3 ground tiles, the door is a bit taller than a character. It stands directly on the plain background: NO ground tile, NO grass or street under it, only a few steps or stones at the door."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_library.jpg"
+     ]
     }
    }
   ]

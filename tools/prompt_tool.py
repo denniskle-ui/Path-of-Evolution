@@ -406,10 +406,15 @@ def expand_layout(layout: dict, de: dict) -> list:
             all_exist = lambda paths: bool(paths) and all(exists(f) for f in paths)
             state = "built" if all_exist(files) else ("received" if all_exist(sources) else "open")
             first = area.get("entries", [e["id"]])[0] == e["id"]
-            image = "area" if area["ref"] else "style" if first else "ground"
+            image = "like" if "like" in e else "area" if area["ref"] else "style" if first else "ground"
+            like = next((o for o in layout["entries"] if o["id"] == e.get("like", "ground_blocks")), {})
+            made = {"from": area_id + "_" + like.get("id", ""), "file": (like.get("sources", {}).get(area_id) or [""])[0]}
             ref = {"area": {"name": "Tile-Sheet " + name, "en": "the tile sheet of this area (style, palette and scale reference)", "file": area["ref"]},
                    "style": {"name": "Stil-Vorlage aus dem Spiel", "en": "a tile sheet of another area (shape and scale only)", "file": area.get("style")},
-                   "ground": {"name": "Bodenblöcke (" + area["code"] + "-BB)", "en": "the ground blocks of this area", "from": area_id + "_ground_blocks/0"}}[image]
+                   "ground": {"name": "Bodenblöcke (" + area["code"] + "-BB)", "en": "the ground blocks of this area", "from": made["from"] + "/0"},
+                   "like": {"name": "%s (%s-%s)" % (like.get("title"), area["code"], like.get("code")), "en": "a finished sheet of this area", "from": made["from"] + "/0"}}[image]
+            if image in ("ground", "like"):
+                ref = with_file(ref, made["file"])
             text = fmt.map_sheet({**e["prompt"], "items": area.get("items", {}).get(e["id"], e["prompt"]["items"])}, image)
             for key, value in area.items():
                 if not isinstance(value, str) or key in ("code", "name", "ref", "style"):

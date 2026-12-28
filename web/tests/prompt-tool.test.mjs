@@ -52,12 +52,13 @@ test("missing or weak settings keep the tool closed", async () => {
 test("every reference in the library is deliverable or comes from an existing earlier step", async () => {
   const config = await (await post({ action: "config", password: PW })).json();
   const owners = Object.fromEntries([...config.lib.characters, ...config.lib.items, ...config.lib.layout_items, ...config.lib.monsters.flatMap(m => m.forms)].map(e => [e.id, e.steps ?? []]));
+  const areaOf = Object.fromEntries(config.lib.layout_items.map(e => [e.id, e.area])); // map sheets build on a sheet of their own area
   for (const [id, steps] of Object.entries({ ...owners, design: [config.lib.design] })) {
     steps.forEach((step, i) => {
       assert.ok(Array.isArray(step.refs), `${id}/${i} has no refs`);
       for (const ref of step.refs) {
         assert.ok(ref.en && (ref.file ? config.refs[ref.file] : ref.from || ref.optional), `${id}/${i}: ${ref.name}`);
-        if (ref.from) { const [o, n] = ref.from.split("/"); assert.ok(o === id ? +n < i : (id === o.replace(/_m$/, "_f") || o === id.replace(/_(rare|boss)$/, "_base") || o === "all_chest" || o === id.replace(/_[^_]+(_deco)?$/, "") + "_ground_blocks") && owners[o][n], ref.from); }
+        if (ref.from) { const [o, n] = ref.from.split("/"); assert.ok(o === id ? +n < i : (id === o.replace(/_m$/, "_f") || o === id.replace(/_(rare|boss)$/, "_base") || o === "all_chest" || (areaOf[id] && areaOf[id] === areaOf[o])) && owners[o][n], ref.from); }
       }
     });
   }
