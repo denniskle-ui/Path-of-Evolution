@@ -42,7 +42,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("#12182c"))
+	draw_rect(Rect2(Vector2.ZERO, size), Color("#12182c", 0.8))
 	draw_line(Vector2(0, size.y / 2), Vector2(size.x, size.y / 2), Color("#3a4a7a"), 2.0)
 	var font := get_theme_default_font()
 	var entries := _entries()

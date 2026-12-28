@@ -106,6 +106,8 @@
 	{"id": "battle.interrupted", "en": "Interrupted", "de": "Unterbrochen"},
 	{"id": "log.windup", "en": "{unit} winds up: {skill}", "de": "{unit} holt aus: {skill}"},
 	{"id": "log.interrupt", "en": "   » {unit}: {skill} fails", "de": "   » {unit}: {skill} misslingt"},
+	{"id": "ui.battle.next", "en": "Next battle", "de": "Nächster Kampf"},
+	{"id": "ui.battle.close", "en": "Close", "de": "Schließen"},
 	{"id": "ui.hunt.info_hp", "en": "HP {hp}/{max}", "de": "LP {hp}/{max}"},
 	{"id": "ui.hunt.info_element", "en": "Element: {element}", "de": "Element: {element}"},
 	{"id": "ui.hunt.info_casting", "en": "Winds up: {skill}", "de": "Holt aus: {skill}"},
