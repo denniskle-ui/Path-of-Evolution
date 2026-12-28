@@ -423,10 +423,10 @@ def expand_layout(layout: dict, de: dict) -> list:
                 ref = with_file(ref, made["file"])
             text = fmt.map_sheet({**e["prompt"], "items": area.get("items", {}).get(e["id"], e["prompt"]["items"])}, image)
             for key, value in area.items():
-                if not isinstance(value, str) or key in ("code", "name", "ref", "style"):
+                if not isinstance(value, str) or key in ("code", "name", "plan", "ref", "style"):
                     continue
                 text = text.replace("{" + key + "}", value)
-            out.append({"id": area_id + "_" + e["id"], "code": area.get("code", area_id) + "-" + e.get("code", e["id"]), "kind": e["kind"], "area": area_id, "area_name": name,
+            out.append({"id": area_id + "_" + e["id"], "code": area.get("code", area_id) + "-" + e.get("code", e["id"]), "kind": e["kind"], "area": area_id, "area_name": name, "area_plan": area.get("plan", ""),
                         "title": e["title"], "state": state, "sources": sources,
                         "steps": [{"title": "Sheet", "attach": ref["name"], "text": text,
                                    "refs": [ref]}]})

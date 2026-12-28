@@ -1,6 +1,7 @@
 class_name TownView
 extends Control
-## "Town" tab, the home of the game: a baked town picture (day and evening) with strolling people.
+## "Town" tab, the home of the game: a baked town picture (day and evening) with strolling people,
+## running water and flickering fires (TownMotion).
 ## Drag to look around, pinch or use the wheel to zoom. Yellow markers show the places to tap; the
 ## list in the corner jumps to a place. Places, markers and lights come from data/town.
 ## The picture is drawn at whole steps of screen pixels, so the pixel art stays even.
@@ -26,6 +27,7 @@ var town: Dictionary
 var _world := Node2D.new()
 var _evening_picture := Sprite2D.new()
 var _markers := {}  # building id -> Sprite2D
+var _motion := TownMotion.new()
 var _walkers: Array[TownWalker] = []
 var _depth_image: Image
 var _focus := Vector2.ZERO
@@ -63,6 +65,8 @@ func _ready() -> void:
 		_world.add_child(s)
 	var depth: Texture2D = load("res://assets/town/town_depth.png")
 	_depth_image = depth.get_image()
+	_motion.setup(town, depth)
+	_world.add_child(_motion)
 	_add_walkers(depth)
 	for b in town.buildings:
 		var m := Sprite2D.new()
@@ -269,6 +273,7 @@ func _process(delta: float) -> void:
 		queue_redraw()
 	_evening_picture.visible = _evening > 0.0
 	_evening_picture.modulate.a = _evening
+	_motion.evening = _evening
 	for w in _walkers:
 		w.evening = _evening
 	_apply_camera()

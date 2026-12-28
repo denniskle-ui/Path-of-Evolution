@@ -127,6 +127,9 @@ func _check_town(registry: Node) -> void:
 			_check(registry.get_entry("sprite_layers", id).has("battle_sheet"), "town: unknown figure '%s'" % id)
 		for id in town.animals:
 			_check(registry.has_entry("monsters", id), "town: unknown animal '%s'" % id)
+		_check(int(town.flames.campfire) < town.flames.kinds.size(), "town: unknown kind of campfire")
+		for f in town.flames.at:
+			_check(int(f[0]) < town.flames.kinds.size(), "town: unknown kind of flame")
 
 
 func _gd_files(dir: String) -> Array:

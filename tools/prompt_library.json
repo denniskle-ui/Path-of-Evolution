@@ -1246,7 +1246,7 @@
   }
  ],
  "layout": {
-  "_info": "Kartenbau-Prompts. Jeder Eintrag gilt für jedes Gebiet: {desc}, {ground} ... werden aus areas ersetzt, Referenz ist das Tile-Sheet des Gebiets. check.files[Gebiet] = Dateien im Spiel (eingebaut), sources[Gebiet] = gelieferte KI-Bilder. 'only' = Gebiete eines Eintrags. 'entries' eines Gebiets = seine Bögen (fehlt = alle). 'items' = eigener Inhalt für einen Bogen. Neue Gebiete haben statt 'ref' ein 'style' (Bild eines anderen Gebiets nur für Form und Größe): der erste Bogen nutzt es, alle weiteren den ersten Bogen als Referenz. 'like' = Bogen desselben Gebiets, der statt der Bodenblöcke als Referenz dient.",
+  "_info": "Kartenbau-Prompts. Jeder Eintrag gilt für jedes Gebiet: {desc}, {ground} ... werden aus areas ersetzt, Referenz ist das Tile-Sheet des Gebiets. check.files[Gebiet] = Dateien im Spiel (eingebaut), sources[Gebiet] = gelieferte KI-Bilder. 'only' = Gebiete eines Eintrags. 'entries' eines Gebiets = seine Bögen (fehlt = alle). 'items' = eigener Inhalt für einen Bogen. Neue Gebiete haben statt 'ref' ein 'style' (Bild eines anderen Gebiets nur für Form und Größe): der erste Bogen nutzt es, alle weiteren den ersten Bogen als Referenz. 'like' = Bogen desselben Gebiets, der statt der Bodenblöcke als Referenz dient. 'name' und 'plan' folgen dem Weltplan (Reihenfolge der Geschichte, dann Nebengebiete); die Kennung und das Kürzel eines Gebiets bleiben, damit alte Bilder zugeordnet bleiben.",
   "kinds": {
    "tiles": "Tiles",
    "objects": "Objekte",
@@ -1254,9 +1254,10 @@
   },
   "areas": {
    "town": {
+    "name": "Stadt und Festplatz",
+    "plan": "Ausgangspunkt der Geschichte",
     "style": "assets/terrain/source/green_forest_ground.jpg",
     "ref": "",
-    "name": "Stadt und Festplatz",
     "code": "TO",
     "entries": [
      "ground_blocks",
@@ -1293,10 +1294,27 @@
     "transition": "cobbles to short grass, and cobbles to packed earth",
     "water": "a clear small river with paved banks, a stone bridge with low walls, washing steps, a mill channel, a duck"
    },
+   "green_forest": {
+    "name": "Grünwald",
+    "plan": "Zone 1, Stufe 1 bis 3",
+    "ref": "assets/terrain/source/green_forest_tiles.jpg",
+    "desc": "a lush green forest (Greenwood): dark green grass, moss, ferns, roots and brown forest soil",
+    "ground": "dark grass, grass with leaves, moss, moss with tiny mushrooms, roots, leaf litter, brown soil, soil with twigs, mud, old cobbles, old stone slabs, forest floor with ferns, clover, fog over grass, pine needles, flowery grass",
+    "transition": "grass to brown soil, and grass to moss",
+    "water": "a forest stream with stones, a pond edge with reeds, a wooden plank bridge, stepping stones",
+    "small": "grass tufts, clover, tiny ferns, pebbles, twigs, fallen leaves, tiny mushrooms, wildflowers, acorns, pinecones, moss patches, feathers, a puddle, a molehill",
+    "plants": "ferns, bushes, blue berry bush, bluebells, foxgloves, glowing flowers, ivy, nettles, saplings",
+    "props": "a campfire, a tent, a lantern on a post, a wooden signpost, a firewood pile, an axe in a stump, a small shrine, a treasure chest, a beehive, a cobweb",
+    "trees": "oak, birch, pine, young pine, willow, an ancient twisted tree, a dead tree, a tree hit by lightning, a hollow tree with a cave",
+    "special": "giant mushrooms, a fairy ring of mushrooms, glowing moss rocks, a mossy standing stone, a root arch, a spider web between two branches",
+    "code": "GW",
+    "floor": "old mossy cobblestones, cracked stone slabs, flagstones with grass in the joints, broken slabs with soil showing, slabs with ivy, slabs with fallen leaves, a worn mosaic piece, mixed cobbles and moss"
+   },
    "collapsed_shaft": {
+    "name": "Einsturzschacht",
+    "plan": "Zone 2, Stufe 4 bis 8",
     "style": "assets/terrain/source/green_forest_ground.jpg",
     "ref": "",
-    "name": "Einsturzschacht",
     "code": "ES",
     "entries": [
      "ground_blocks",
@@ -1321,9 +1339,10 @@
     }
    },
    "waterfall_grotto": {
+    "name": "Wasserfallgrotte",
+    "plan": "Zone 3, Stufe 8 bis 12",
     "style": "assets/terrain/source/green_forest_ground.jpg",
     "ref": "",
-    "name": "Wasserfallgrotte",
     "code": "WF",
     "entries": [
      "ground_blocks",
@@ -1348,31 +1367,25 @@
      "walls": "wet dark rock wall, rock wall with moss curtains, rock wall with a row of dripstones, corner piece, wall with a ledge and ferns, wall with a dark cave hole, wall with a small waterfall that ends in foam, wall with a WIDE waterfall over the whole front."
     }
    },
-   "all": {
-    "ref": "",
-    "name": "Überall",
-    "desc": "every area of the game",
-    "code": "UE",
-    "style": "assets/terrain/source/green_forest_tiles.jpg",
-    "entries": [
-     "chest"
-    ]
-   },
-   "green_forest": {
-    "ref": "assets/terrain/source/green_forest_tiles.jpg",
-    "desc": "a lush green forest (Greenwood): dark green grass, moss, ferns, roots and brown forest soil",
-    "ground": "dark grass, grass with leaves, moss, moss with tiny mushrooms, roots, leaf litter, brown soil, soil with twigs, mud, old cobbles, old stone slabs, forest floor with ferns, clover, fog over grass, pine needles, flowery grass",
-    "transition": "grass to brown soil, and grass to moss",
-    "water": "a forest stream with stones, a pond edge with reeds, a wooden plank bridge, stepping stones",
-    "small": "grass tufts, clover, tiny ferns, pebbles, twigs, fallen leaves, tiny mushrooms, wildflowers, acorns, pinecones, moss patches, feathers, a puddle, a molehill",
-    "plants": "ferns, bushes, blue berry bush, bluebells, foxgloves, glowing flowers, ivy, nettles, saplings",
-    "props": "a campfire, a tent, a lantern on a post, a wooden signpost, a firewood pile, an axe in a stump, a small shrine, a treasure chest, a beehive, a cobweb",
-    "trees": "oak, birch, pine, young pine, willow, an ancient twisted tree, a dead tree, a tree hit by lightning, a hollow tree with a cave",
-    "special": "giant mushrooms, a fairy ring of mushrooms, glowing moss rocks, a mossy standing stone, a root arch, a spider web between two branches",
-    "code": "GW",
-    "floor": "old mossy cobblestones, cracked stone slabs, flagstones with grass in the joints, broken slabs with soil showing, slabs with ivy, slabs with fallen leaves, a worn mosaic piece, mixed cobbles and moss"
+   "volcano": {
+    "name": "Gluthöhlen",
+    "plan": "Zone 6, Stufe 20 bis 26, früher Vulkan",
+    "ref": "assets/terrain/source/volcano_tiles.jpg",
+    "desc": "glowing caves deep underground: black basalt, dark ash, red rock and glowing orange lava cracks",
+    "ground": "black basalt, cracked basalt with glowing lava lines, dark ash, red rock, cooled lava, obsidian, ash with embers, sulfur yellow ground, scorched earth, basalt slabs, lava crust, glowing vents, red gravel, ash with bones, smoking ground, black sand",
+    "transition": "ash to basalt, and basalt to lava",
+    "water": "a lava river, a lava pool edge, a stone bridge over lava, cooling lava stepping stones",
+    "small": "embers, small obsidian shards, ash piles, charred twigs, small bones, sulfur crystals, smoking cracks, tiny lava pebbles",
+    "plants": "charred shrubs, fire flowers, dry thorn bushes, ash ferns, glowing fire moss",
+    "props": "a broken cauldron, a fire brazier, a chained gate post, a skull pile, an obsidian altar, a burnt signpost",
+    "trees": "charred dead tree, burning tree, black thorn tree, petrified tree, ash-covered tree",
+    "special": "obsidian spikes, glowing fire crystals, a smoking vent, a lava fountain rock, a basalt column cluster, a dragon skull",
+    "code": "VU",
+    "floor": "black basalt slabs, cracked obsidian paving, ash-covered cobbles, slabs with glowing cracks drawn as solid pixels, scorched flagstones, broken paving with cinders, rough lava rock floor, a mosaic piece"
    },
    "stone_hills": {
+    "name": "Berge",
+    "plan": "Nebengebiet, früher Steinhügel",
     "ref": "assets/terrain/source/stone_hills_tiles.jpg",
     "desc": "rocky stone hills: grey stone, gravel, dry yellow-green grass and brown earth",
     "ground": "grey rock, cracked rock, gravel, dry grass, sparse grass on earth, brown earth, flat stone slabs, mossy rock, scree, pale sand, rock with lichen, earth with pebbles, worn path stones, rocky grass, crumbled stone, dusty ground",
@@ -1387,6 +1400,8 @@
     "floor": "rough cut stone slabs, gravel paving, cracked slate, cobbles with dry grass, worn quarry floor, slabs with lichen, broken paving with sand, a mosaic piece"
    },
    "beach": {
+    "name": "Küste",
+    "plan": "Nebengebiet, früher Strand",
     "ref": "assets/terrain/source/beach_tiles.jpg",
     "desc": "a sunny beach: light sand, wet sand, shallow turquoise water, dunes",
     "ground": "light sand, wet sand, sand with ripples, sand with shells, shallow water, foam edge, dune grass on sand, pebbles on sand, rock flat, tide pool, dark wet rock, sand with footprints, seaweed on sand, coral sand, packed sand path, driftwood sand",
@@ -1400,19 +1415,16 @@
     "code": "ST",
     "floor": "sandy stone slabs, shell-inlaid paving, weathered planks on sand, coral stone floor, cobbles with sand, cracked sandstone, slabs with seaweed, a mosaic piece"
    },
-   "volcano": {
-    "ref": "assets/terrain/source/volcano_tiles.jpg",
-    "desc": "a volcano: black basalt, dark ash, red rock and glowing orange lava cracks",
-    "ground": "black basalt, cracked basalt with glowing lava lines, dark ash, red rock, cooled lava, obsidian, ash with embers, sulfur yellow ground, scorched earth, basalt slabs, lava crust, glowing vents, red gravel, ash with bones, smoking ground, black sand",
-    "transition": "ash to basalt, and basalt to lava",
-    "water": "a lava river, a lava pool edge, a stone bridge over lava, cooling lava stepping stones",
-    "small": "embers, small obsidian shards, ash piles, charred twigs, small bones, sulfur crystals, smoking cracks, tiny lava pebbles",
-    "plants": "charred shrubs, fire flowers, dry thorn bushes, ash ferns, glowing fire moss",
-    "props": "a broken cauldron, a fire brazier, a chained gate post, a skull pile, an obsidian altar, a burnt signpost",
-    "trees": "charred dead tree, burning tree, black thorn tree, petrified tree, ash-covered tree",
-    "special": "obsidian spikes, glowing fire crystals, a smoking vent, a lava fountain rock, a basalt column cluster, a dragon skull",
-    "code": "VU",
-    "floor": "black basalt slabs, cracked obsidian paving, ash-covered cobbles, slabs with glowing cracks drawn as solid pixels, scorched flagstones, broken paving with cinders, rough lava rock floor, a mosaic piece"
+   "all": {
+    "name": "Überall",
+    "plan": "in jedem Gebiet",
+    "ref": "",
+    "desc": "every area of the game",
+    "code": "UE",
+    "style": "assets/terrain/source/green_forest_tiles.jpg",
+    "entries": [
+     "chest"
+    ]
    }
   },
   "entries": [
@@ -1424,6 +1436,9 @@
      "files": {
       "green_forest": [
        "assets/terrain/green_forest_cliffs.png"
+      ],
+      "town": [
+       "assets/town/town_day.webp"
       ]
      }
     },
@@ -1478,6 +1493,9 @@
      "files": {
       "green_forest": [
        "assets/terrain/green_forest_cliffs.png"
+      ],
+      "town": [
+       "assets/town/town_day.webp"
       ]
      }
     },
@@ -1519,6 +1537,13 @@
      "town": [
       "assets/terrain/source/town_paving.jpg"
      ]
+    },
+    "check": {
+     "files": {
+      "town": [
+       "assets/town/town_day.webp"
+      ]
+     }
     }
    },
    {
@@ -1577,6 +1602,9 @@
      "files": {
       "green_forest": [
        "assets/terrain/green_forest_cliffs.png"
+      ],
+      "town": [
+       "assets/town/town_day.webp"
       ]
      }
     },
@@ -1881,6 +1909,13 @@
      "town": [
       "assets/terrain/source/town_festival.jpg"
      ]
+    },
+    "check": {
+     "files": {
+      "town": [
+       "assets/town/town_day.webp"
+      ]
+     }
     }
    },
    {
@@ -1901,6 +1936,13 @@
      "town": [
       "assets/terrain/source/town_hole.jpg"
      ]
+    },
+    "check": {
+     "files": {
+      "town": [
+       "assets/town/town_day.webp"
+      ]
+     }
     }
    },
    {
@@ -1921,6 +1963,13 @@
      "town": [
       "assets/terrain/source/town_lift.jpg"
      ]
+    },
+    "check": {
+     "files": {
+      "town": [
+       "assets/town/town_day.webp"
+      ]
+     }
     }
    },
    {
@@ -1943,6 +1992,13 @@
      "town": [
       "assets/terrain/source/town_shore_corners.jpg"
      ]
+    },
+    "check": {
+     "files": {
+      "town": [
+       "assets/town/town_day.webp"
+      ]
+     }
     }
    },
    {
@@ -1964,6 +2020,13 @@
      "town": [
       "assets/terrain/source/town_homes.jpg"
      ]
+    },
+    "check": {
+     "files": {
+      "town": [
+       "assets/town/town_day.webp"
+      ]
+     }
     }
    },
    {
@@ -1985,6 +2048,13 @@
      "town": [
       "assets/terrain/source/town_homes_more.jpg"
      ]
+    },
+    "check": {
+     "files": {
+      "town": [
+       "assets/town/town_day.webp"
+      ]
+     }
     }
    },
    {
@@ -2005,6 +2075,13 @@
      "town": [
       "assets/terrain/source/town_street.jpg"
      ]
+    },
+    "check": {
+     "files": {
+      "town": [
+       "assets/town/town_day.webp"
+      ]
+     }
     }
    },
    {
@@ -2026,6 +2103,13 @@
      "town": [
       "assets/terrain/source/town_market.jpg"
      ]
+    },
+    "check": {
+     "files": {
+      "town": [
+       "assets/town/town_day.webp"
+      ]
+     }
     }
    },
    {
@@ -2047,6 +2131,13 @@
      "town": [
       "assets/terrain/source/town_party.jpg"
      ]
+    },
+    "check": {
+     "files": {
+      "town": [
+       "assets/town/town_day.webp"
+      ]
+     }
     }
    },
    {
@@ -2068,6 +2159,13 @@
      "town": [
       "assets/terrain/source/town_green.jpg"
      ]
+    },
+    "check": {
+     "files": {
+      "town": [
+       "assets/town/town_day.webp"
+      ]
+     }
     }
    },
    {
@@ -2089,6 +2187,13 @@
      "town": [
       "assets/terrain/source/town_seal_pillars.jpg"
      ]
+    },
+    "check": {
+     "files": {
+      "town": [
+       "assets/town/town_day.webp"
+      ]
+     }
     }
    },
    {
@@ -2110,6 +2215,13 @@
      "town": [
       "assets/terrain/source/town_footbridges.jpg"
      ]
+    },
+    "check": {
+     "files": {
+      "town": [
+       "assets/town/town_day.webp"
+      ]
+     }
     }
    },
    {
@@ -2131,6 +2243,13 @@
      "town": [
       "assets/terrain/source/town_lines.jpg"
      ]
+    },
+    "check": {
+     "files": {
+      "town": [
+       "assets/town/town_day.webp"
+      ]
+     }
     }
    },
    {
@@ -2152,6 +2271,13 @@
      "town": [
       "assets/terrain/source/town_arches.jpg"
      ]
+    },
+    "check": {
+     "files": {
+      "town": [
+       "assets/town/town_day.webp"
+      ]
+     }
     }
    },
    {
@@ -2168,6 +2294,18 @@
      "grid": "4 columns x 3 rows",
      "items": "\n- Row 1, sturdy wooden fence with three rails: one length along the down-right diagonal, one length along the up-right diagonal, an open gate along the down-right diagonal, a closed gate along the up-right diagonal.\n- Row 2, places to rest: an open wooden shelter with a thatched roof and straw, a low den of stones and moss with a round entrance, a big nest of twigs and feathers, a hollow tree trunk lying on its side.\n- Row 3: a long feeding trough with meat and turnips, a stone water trough, a thick scratching post with claw marks and rope, a small training ring of low posts with a straw dummy.",
      "shape": "Fence lengths are one tile long, reach to a character's chest and join without gaps. The shelter and the training ring cover 2 x 2 tiles, everything else one tile. NO animals and NO monsters. Every piece stands directly on the plain background: NO ground tile, NO cobbles and NO grass under it."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_paddock.jpg"
+     ]
+    },
+    "check": {
+     "files": {
+      "town": [
+       "assets/town/town_day.webp"
+      ]
+     }
     }
    },
    {
@@ -2208,6 +2346,13 @@
      "town": [
       "assets/terrain/source/town_houses.jpg"
      ]
+    },
+    "check": {
+     "files": {
+      "town": [
+       "assets/town/town_day.webp"
+      ]
+     }
     }
    },
    {
