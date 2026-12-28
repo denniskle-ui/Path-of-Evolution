@@ -232,7 +232,7 @@ test("proposed races: complete texts, one shared figure per class, own codes", a
   const ideas = lib.races.filter(r => r.fill);
   assert.ok(ideas.length > 0);
   assert.ok(lib.races.every(r => r.about && r.about.length < 170));
-  assert.ok(lib.races.every(r => ["game", "draft", "open", "new", "own"].includes(r.status)));
+  assert.ok(lib.races.every(r => ["game", "fav", "proto", "reserve", "out", "missing", "own"].includes(r.status)));
   for (const c of classes) {
     const f = lib.idea_figures.filter(f => f.class === c.id);
     assert.equal(f.length, 1, c.id);
@@ -258,7 +258,7 @@ test("gallery: every rating belongs to a delivered design, delivered designs are
   const ratings = JSON.parse(readFileSync(path.join(root, "tools/design_ratings.json"), "utf8"));
   const pics = lib.races.flatMap(r => r.pics.map(p => ({ ...p, race: r })));
   for (const p of pics) {
-    assert.ok(refs[p.file] && ["game", "draft"].includes(p.race.status), p.file);
+    assert.ok(refs[p.file] && !["missing", "own"].includes(p.race.status), p.file);
     assert.ok(["top", "good", "rework", "reserve", "out", undefined].includes(p.rating), p.file);
   }
   for (const key of Object.keys(ratings).filter(k => k !== "_info")) assert.ok(pics.some(p => `${p.race.id}_${p.class}_m` === key), key);
@@ -275,4 +275,11 @@ test("status filter: the latest upload counts before the state in the repository
   assert.equal(need(["taken"], 2, "open"), "part");
   assert.equal(need([], 4, "design"), "part");
   assert.equal(need(["taken"], 1, "built"), "done");
+});
+
+test("races: the chosen peoples stand under \"Im Spiel\", all others by their best rating", async () => {
+  const { lib } = await (await post({ action: "config", password: PW })).json();
+  const group = Object.fromEntries(lib.races.map(r => [r.name, r.status]));
+  for (const name of ["Mensch", "Puschel", "Laternlinge", "Herdleute", "Glockenweise", "Drachlinge", "Tiefenvolk", "Schnurrbartlinge", "Schemen"]) assert.equal(group[name], "game", name);
+  assert.deepEqual([group["Luchsohren"], group["Eichlinge"], group["Moosbärte"], group["Launenmasken"], group["Tonlinge"]], ["fav", "proto", "reserve", "out", "missing"]);
 });

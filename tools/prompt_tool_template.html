@@ -324,7 +324,7 @@ function figureOf(race, cls, gender) {
 const selectHtml = (id, label, opts, value) => `<select id="${id}" aria-label="${label}">${opts.map(([v, n]) =>
   `<option value="${esc(v)}"${v === value ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
 const classSelect = () => selectHtml("cls", "Klasse", CONFIG.classes.map(c => [c.id, c.name]), st.cls);
-const STATUS = { game: "Im Spiel", draft: "Entwürfe", open: "Offen", new: "Neu" };
+const STATUS = { game: "Im Spiel", fav: "Favoriten", proto: "Prototyp", reserve: "Reserve", out: "Abgelehnt", missing: "Bild fehlt" };
 const inStatus = (r, s) => !s || r.status === s;
 const statusChips = () => chips("Rassen", Object.entries(STATUS).map(([k, n]) => [k, `${n} (${L.races.filter(r => inStatus(r, k)).length})`]), st.status, "status", "Alle");
 // All races as three lists side by side; a heading shows its status alone with pictures (view "Nach Klasse").
@@ -332,12 +332,12 @@ const byName = (a, b) => (b.id === "") - (a.id === "") || (b.id === "custom") - 
 function raceLists(rowHtml, heads) {
   const part = k => {
     const n = STATUS[k];
-    const list = L.races.filter(r => r.status === k || (k === "open" && r.status === "own")).sort(byName);
+    const list = L.races.filter(r => r.status === k || (k === "missing" && r.status === "own")).sort(byName);
     const title = `${n} <span>${L.races.filter(r => r.status === k).length}</span>`;
     return `${heads ? `<button class="colhead" data-k="status" data-v="${k}" aria-label="Nur ${n} zeigen">${title}</button>` : `<div class="colhead">${title}</div>`}
       <div class="collist">${list.map(rowHtml).join("")}</div>`;
   };
-  return `<div class="cols">${[["game", "draft"], ["open"], ["new"]].map(col => `<div class="col">${col.map(part).join("")}</div>`).join("")}</div>`;
+  return `<div class="cols">${[["game", "fav"], ["proto", "reserve", "out"], ["missing"]].map(col => `<div class="col">${col.map(part).join("")}</div>`).join("")}</div>`;
 }
 const raceButton = r => `<button data-pick="${esc(r.id)}" class="${r.id === st.race ? "on" : ""}" aria-pressed="${r.id === st.race}">${esc(r.name)}</button>`;
 const racePicker = () => `<details class="picker" id="racePicker"${st.pick ? " open" : ""}><summary>Rasse: ${esc(raceOf(st.race).name)}</summary>${raceLists(raceButton, false)}</details>`;
@@ -364,7 +364,7 @@ function gallery() {
       <span class="tname">${esc(p.race.name)}</span><span class="from">${esc(p.name)}</span>${p.said ? `<span class="said">„${esc(p.said)}“</span>` : ""}</button>`).join("")}</div>` : "";
   const drafts = all.filter(p => p.race.status !== "game");
   return [drafts.length, Object.entries(RATING).map(([k, n]) => show(n, drafts.filter(p => (p.rating || "") === k))).join("")
-    + show("Schon im Spiel", all.filter(p => p.race.status === "game"))];
+    + show("Im Spiel", all.filter(p => p.race.status === "game"))];
 }
 // Figures that somebody has begun; the hundreds of untouched ones are found by race or class.
 const FIG_NEEDS = ["redo", "part", "wait", "got", "done"];
@@ -395,7 +395,7 @@ function figureOverview() {
   const lists = byClass && !st.status;  // everything at a glance, one line per race
   const line = r => {
     const m = figureOf(r.id, st.cls, "m");
-    return `<button class="line" data-race="${esc(r.id)}" data-cls="${esc(st.cls)}">${esc(r.name)}${m && m.state !== "open" ? `<span class="${m.state}">${m.state === "built" ? "✓" : m.have ? m.have + "/4" : "Entwurf"}</span>` : ""}</button>`;
+    return `<button class="line" data-race="${esc(r.id)}" data-cls="${esc(st.cls)}">${esc(r.name)}${m && m.state !== "open" ? `<span class="${m.state}">${m.state === "built" ? "✓" : m.have ? m.have + "/4" : "Bild"}</span>` : ""}</button>`;
   };
   const out = (lists ? raceLists(line, true) : group("Bilder vorhanden", rest.filter(started)) + group(byClass ? "Für diese Klasse noch keine Bilder" : "Noch keine Bilder", rest.filter(e => !started(e)))
     + [...new Set(entries.map(kindOf).filter(Boolean))].map(k => group(esc(k), entries.filter(e => kindOf(e) === k))).join(""))
