@@ -1378,9 +1378,13 @@
      "hole",
      "lift",
      "street",
+     "market",
+     "party",
+     "green",
      "border",
      "houses",
      "homes",
+     "homes_more",
      "smithy",
      "tannery",
      "tailor",
@@ -1892,6 +1896,22 @@
     }
    },
    {
+    "id": "homes_more",
+    "kind": "obstacles",
+    "title": "Wohnhäuser, Eingang links (4)",
+    "only": [
+     "town"
+    ],
+    "code": "WI",
+    "like": "houses",
+    "prompt": {
+     "what": "4 more different small HOMES of townspeople",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) a corner house with an L-shaped floor plan, two gables and an ochre-yellow shingle roof.\n- 2) a tall narrow house, three floors, each floor juts out a little over the one below, dark grey slate roof.\n- 3) a gardener's cottage with a straw thatched roof, climbing roses on the wall and a wooden porch with a rocking chair.\n- 4) two small houses built wall to wall, one with light blue plaster, one with pale green plaster, one shared brown roof.\nNo red roofs. Simpler and smaller than the buildings in Image 1, warm light in the windows, no torches, no banners, no shop front.",
+     "shape": "Same viewing angle and scale as in Image 1, but the entrance faces DOWN-LEFT, so the door is on the left visible wall. Every building covers 2 x 2 ground tiles, the door has the same size as the doors in Image 1. Nothing sticks out over the footprint except the roof. It stands directly on the plain background: NO ground tile, NO grass or street under it."
+    }
+   },
+   {
     "id": "street",
     "kind": "objects",
     "title": "Straßendeko (16)",
@@ -1909,6 +1929,54 @@
      "town": [
       "assets/terrain/source/town_street.jpg"
      ]
+    }
+   },
+   {
+    "id": "market",
+    "kind": "objects",
+    "title": "Kleiner Straßenmarkt (16)",
+    "only": [
+     "town"
+    ],
+    "code": "MK",
+    "like": "festival",
+    "prompt": {
+     "what": "16 pieces for a small STREET MARKET",
+     "grid": "4 columns x 4 rows",
+     "items": "\n- Row 1, small stalls, each with its own cloth color: vegetables and fruit under green and white cloth, fish and shells under blue cloth, bread and cakes under ochre cloth, flowers in buckets under a rose-colored cloth.\n- Row 2, more stalls: pottery under a brown cloth, fabrics and ribbons under a purple cloth, a cheese cart with two wheels, a tinker's cart hung with pans and lanterns.\n- Row 3, goods without a roof: a carpet on the ground with small finds, a table with potions, a rack with baskets and brooms, a barrel with pickles and a ladle.\n- Row 4, small things: open sacks with spices, a stack of cages with hens, scales on a crate, an empty stall frame without cloth.",
+     "shape": "The stalls of rows 1 and 2 cover one ground tile and are a bit taller than a character, their open side faces down-right. Everything else is at most waist-high to a character. No written signs. Every piece stands directly on the plain background without ground under it."
+    }
+   },
+   {
+    "id": "party",
+    "kind": "objects",
+    "title": "Straßenfest: Luftballons, Girlanden, Spiele (16)",
+    "only": [
+     "town"
+    ],
+    "code": "SF",
+    "like": "festival",
+    "prompt": {
+     "what": "16 pieces for a cheerful STREET FESTIVAL",
+     "grid": "4 columns x 4 rows",
+     "items": "\n- Row 1, balloons: a bunch of round balloons in red, gold, blue and green tied to a post, a small bunch of three balloons on a string with a stone as weight, one single red balloon with a hanging string, a balloon seller's hand cart with many balloons.\n- Row 2, over the street: a garland of paper lanterns between two poles along the down-right diagonal, a flower garland between two poles along the up-right diagonal, a wooden flower arch, a tall maypole with a wreath and colored ribbons.\n- Row 3, games: a ring toss game, a wooden target with three thrown balls, a small puppet theatre with a red curtain, a tub of water with floating apples.\n- Row 4: a sweets cart with candied apples, a round table with mugs and a cake, a pile of wrapped presents, a small heap of confetti and paper streamers.",
+     "shape": "Garlands cover two ground tiles in a row and hang above head height, the poles stand at both ends. The maypole is three times as tall as a character. The bunches of balloons are as tall as a character, everything else covers one tile and is at most as tall as a character. Balloons are solid with one small highlight, not transparent. Every piece stands directly on the plain background without ground under it."
+    }
+   },
+   {
+    "id": "green",
+    "kind": "objects",
+    "title": "Gärten, Bäume und Hecken (16)",
+    "only": [
+     "town"
+    ],
+    "code": "GR",
+    "like": "street",
+    "prompt": {
+     "what": "16 pieces of TOWN GREENERY",
+     "grid": "4 columns x 4 rows",
+     "items": "\n- Row 1, trees: an apple tree with red apples, a blossoming cherry tree, a slender poplar, a round linden tree with a swing on one branch.\n- Row 2, edges: a low trimmed hedge along the down-right diagonal, the same hedge along the up-right diagonal, a hedge corner, a wooden garden gate with climbing roses.\n- Row 3, for the herbalist: a raised bed with lavender, a bed with tall medicinal herbs and flowers, a trellis with vines, a small garden pond with reeds.\n- Row 4, for the stable: a fence with a grass edge along the down-right diagonal, the same fence along the up-right diagonal, a hay bale stack with clover, a drinking trough between tall grass.",
+     "shape": "The trees are two to three times as tall as a character and their trunk stands on one ground tile. Hedges and fences are one tile long, waist-high, and neighbouring pieces join without gaps. Everything else fits on one tile. Every piece stands directly on the plain background without ground under it."
     }
    },
    {
