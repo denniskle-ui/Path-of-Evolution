@@ -57,7 +57,7 @@ test("every reference in the library is deliverable or comes from an existing ea
       assert.ok(Array.isArray(step.refs), `${id}/${i} has no refs`);
       for (const ref of step.refs) {
         assert.ok(ref.en && (ref.file ? config.refs[ref.file] : ref.from || ref.optional), `${id}/${i}: ${ref.name}`);
-        if (ref.from) { const [o, n] = ref.from.split("/"); assert.ok(o === id ? +n < i : (id === o.replace(/_m$/, "_f") || o === id.replace(/_(rare|boss)$/, "_base")) && owners[o][n], ref.from); }
+        if (ref.from) { const [o, n] = ref.from.split("/"); assert.ok(o === id ? +n < i : (id === o.replace(/_m$/, "_f") || o === id.replace(/_(rare|boss)$/, "_base") || o === "all_chest") && owners[o][n], ref.from); }
       }
     });
   }
@@ -148,6 +148,7 @@ test("monsters: four designs first, then rare form and sub-boss; monsters of the
     assert.ok(m.forms[0].steps[0].text.startsWith("TASK: Design FOUR") && m.forms[0].steps[1].text.includes("{pick}"), m.id);
     for (const g of m.game) assert.ok(refs[g.file] && lib.skills.anims[g.id], g.id);
     assert.ok(m.id === "custom" || lib.skills.anims["fam_" + m.id], m.id);
+    for (const k of m.kinds.filter(k => k)) assert.ok(lib.skills.anims[k] && lib.skills.names[k], k);
   }
 });
 

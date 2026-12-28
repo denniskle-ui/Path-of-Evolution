@@ -1246,7 +1246,7 @@
   }
  ],
  "layout": {
-  "_info": "Kartenbau-Prompts. Jeder Eintrag gilt für jedes Gebiet: {desc}, {ground} ... werden aus areas ersetzt, Referenz ist das Tile-Sheet des Gebiets. check.files[Gebiet] = Dateien im Spiel (eingebaut), sources[Gebiet] = gelieferte KI-Bilder.",
+  "_info": "Kartenbau-Prompts. Jeder Eintrag gilt für jedes Gebiet: {desc}, {ground} ... werden aus areas ersetzt, Referenz ist das Tile-Sheet des Gebiets. check.files[Gebiet] = Dateien im Spiel (eingebaut), sources[Gebiet] = gelieferte KI-Bilder. 'only' = Gebiete eines Eintrags, das Gebiet 'all' bekommt nur Einträge, die es nennen.",
   "kinds": {
    "tiles": "Tiles",
    "objects": "Objekte",
@@ -1308,6 +1308,12 @@
     "special": "obsidian spikes, glowing fire crystals, a smoking vent, a lava fountain rock, a basalt column cluster, a dragon skull",
     "code": "VU",
     "floor": "black basalt slabs, cracked obsidian paving, ash-covered cobbles, slabs with glowing cracks drawn as solid pixels, scorched flagstones, broken paving with cinders, rough lava rock floor, a mosaic piece"
+   },
+   "all": {
+    "ref": "assets/terrain/source/green_forest_tiles.jpg",
+    "name": "Überall",
+    "desc": "every area of the game",
+    "code": "UE"
    }
   },
   "entries": [
@@ -1688,11 +1694,26 @@
      "items": "{special}. Add variations of the most striking ones.",
      "shape": "Every piece blocks one ground tile and is waist-high to character-high."
     }
+   },
+   {
+    "id": "chest",
+    "kind": "objects",
+    "title": "Schatztruhe (4 Zustände)",
+    "only": [
+     "all"
+    ],
+    "code": "TR",
+    "prompt": {
+     "what": "ONE ordinary TREASURE CHEST in 4 states",
+     "grid": "4 columns x 1 row",
+     "items": "From left to right, always the SAME chest: a treasure chest of dark oak planks with a rounded lid, black iron bands, iron corners and a square brass lock. 1) closed. 2) lid open a crack, a thin line of yellow light in the gap. 3) wide open, full of gold coins, one red gem and a rolled parchment. 4) wide open and empty.",
+     "shape": "The front of the chest faces down-right. The box stays at the same place and size in every cell, only lid and contents change. No teeth, no eyes: this is a real chest."
+    }
    }
   ]
  },
  "monsters": {
-  "_info": "Monster tab: one entry per kind. 'look' = what every design of the kind has in common, 'vary' = the four directions of the first prompt, 'walk' / 'attack' / 'down' = rows of the basic sheet, 'rare' / 'boss' = what the rare form and the sub-boss add. Monsters in the game are found by their id (kind or kind_...) in data/monsters, their sheets are assets/sprites/monsters/source/ai_<id>.jpg. Wording: tools/prompt_format.py. Skill animations: tools/skill_anims.json.",
+  "_info": "Monster tab: one entry per kind. 'look' = what every design of the kind has in common, 'vary' = the four directions of the first prompt, 'walk' / 'attack' / 'down' = rows of the basic sheet, 'rare' / 'boss' = what the rare form and the sub-boss add. Monsters in the game are found by their id (kind or kind_...) in data/monsters, their sheets are assets/sprites/monsters/source/ai_<id>.jpg. Wording: tools/prompt_format.py. Skill animations: tools/skill_anims.json. 'kinds' = ids of the class tree for the four designs ('' = spare design), the page shows their names and picks the skill animations by them. 'sheet_idle' replaces the standing row, 'twin' = a second reference image for the four designs.",
   "list": [
    {
     "id": "slime",
@@ -1701,7 +1722,7 @@
     "kind": "SLIME",
     "look": "a soft, dome-shaped blob of glossy jelly without arms and legs, two eyes and a small mouth on the front, bright highlights on the upper left",
     "vary": [
-     "smooth and round, plain jelly in a fresh color",
+     "ice slime: pale blue, half frozen, with a crust of ice and small icicles",
      "flat and wide like a puddle, thick drops running down its sides",
      "taller with a wavy, pointed top, small bubbles inside the body",
      "with leaves, pebbles or shells stuck inside the jelly"
@@ -1712,7 +1733,13 @@
     "attack": "it squashes, stretches forward and rams with the front of its body",
     "down": "it melts into a flat puddle",
     "rare": "a glittering body of noble jelly with small crystals inside",
-    "boss": "a much bulkier, darker body with a hard crown-like crest of jelly and a core that is visible inside"
+    "boss": "a much bulkier, darker body with a hard crown-like crest of jelly and a core that is visible inside",
+    "kinds": [
+     "slime_ice",
+     "",
+     "",
+     ""
+    ]
    },
    {
     "id": "wolf",
@@ -1721,9 +1748,9 @@
     "kind": "WOLF",
     "look": "a lean four-legged wolf with pointed ears, long muzzle, strong legs and a bushy tail",
     "vary": [
-     "lean grey forest wolf with short fur",
+     "steppe wolf: slim and long-legged, sand-colored fur, very big ears",
+     "ice wolf: white-blue fur with icicles on mane and tail",
      "shaggy wolf with a thick mane around the neck",
-     "slim, long-legged wolf with sandy fur and big ears",
      "scarred wolf with dark fur and a torn ear"
     ],
     "size": "its back is about half as high as a human figure, long body",
@@ -1732,7 +1759,13 @@
     "attack": "it crouches, snaps forward with an open mouth and returns",
     "down": "it falls on its side",
     "rare": "silver-white fur with bright markings on forehead, flanks and tail",
-    "boss": "a massive pack leader: broad shoulders, spiky mane, longer fangs, bone-like plates on the brow and scars"
+    "boss": "a massive pack leader: broad shoulders, spiky mane, longer fangs, bone-like plates on the brow and scars",
+    "kinds": [
+     "steppe_wolf",
+     "ice_wolf",
+     "",
+     ""
+    ]
    },
    {
     "id": "goblin",
@@ -1752,7 +1785,13 @@
     "attack": "it swings its weapon forward; an archer draws and releases the bow instead",
     "down": "it falls on its back",
     "rare": "clothes with stolen gold: coins, a jeweled belt and a bulging loot sack on the back",
-    "boss": "a goblin chief: broader and more muscular, armor of scrap metal, a horned helmet that leaves the face free and a bigger weapon"
+    "boss": "a goblin chief: broader and more muscular, armor of scrap metal, a horned helmet that leaves the face free and a bigger weapon",
+    "kinds": [
+     "goblin",
+     "goblin_archer",
+     "goblin_brute",
+     "goblin_shaman"
+    ]
    },
    {
     "id": "spider",
@@ -1761,9 +1800,9 @@
     "kind": "SPIDER",
     "look": "a spider with a round abdomen, a small head part with several eyes, short fangs and EIGHT clearly separate legs",
     "vary": [
+     "glow spider: very long thin legs, dark body, abdomen with bright green stripes",
+     "trapdoor spider: stocky and hairy, earth-brown, strong front legs for digging",
      "small brown spider with a striped abdomen",
-     "hairy, stocky spider with thick legs",
-     "slim spider with very long thin legs and a small body",
      "spider with a spiky, shell-like abdomen"
     ],
     "size": "low and wide, about half as tall as a human figure",
@@ -1772,7 +1811,13 @@
     "attack": "it raises its front legs, lunges and bites",
     "down": "it curls up on its back with folded legs",
     "rare": "a jewel-like shiny abdomen with a clear bright pattern and matching leg tips",
-    "boss": "a brood mother: a huge armored abdomen with thorns, longer fangs and thicker, clawed front legs"
+    "boss": "a brood mother: a huge armored abdomen with thorns, longer fangs and thicker, clawed front legs",
+    "kinds": [
+     "glow_spider",
+     "trap_spider",
+     "",
+     ""
+    ]
    },
    {
     "id": "mushroom",
@@ -1781,9 +1826,9 @@
     "kind": "MUSHROOM",
     "look": "a walking mushroom: a thick stem as the body with the face on it, two short feet, and a big cap as a head",
     "vary": [
-     "round red cap with pale dots",
+     "glowcap: tall blue cap with bright, light-yellow gills",
+     "slumbercap: violet, low-hanging cap down to the tired, half-closed eyes",
      "flat, wide brown cap with visible gills under the rim",
-     "tall pointed violet cap, slightly bent",
      "several small caps growing from one stem, moss on the feet"
     ],
     "size": "about 2 heads tall, about half as tall as a human figure",
@@ -1792,19 +1837,25 @@
     "attack": "it leans back and rams with its cap",
     "down": "it falls over and shrivels",
     "rare": "a golden cap with bright dots and a fine ring of tiny mushrooms around the stem",
-    "boss": "an old giant mushroom: a huge cracked cap with thorny growths, a bark-like stem and root arms"
+    "boss": "an old giant mushroom: a huge cracked cap with thorny growths, a bark-like stem and root arms",
+    "kinds": [
+     "glow_mushroom",
+     "sleep_mushroom",
+     "",
+     ""
+    ]
    },
    {
     "id": "crow",
     "code": "MO-KR",
     "name": "Krähen",
     "kind": "CROW",
-    "look": "a black bird with a strong beak, two wide wings and clawed feet, always flying",
+    "look": "a bird with a strong beak, two wide wings and clawed feet, always flying",
     "vary": [
-     "plain black crow with yellow beak",
-     "ragged crow with torn, missing feathers",
-     "big raven with a shaggy throat and a heavy grey beak",
-     "slim crow with grey neck feathers and a long tail"
+     "storm crow: steel-blue, ruffled feathers with yellow jagged marks on the wings",
+     "carrion crow: ragged black feathers, bald grey head, long beak",
+     "storm gull instead of a crow: white-grey, black wing tips, heavy yellow beak",
+     "big raven with a shaggy throat and a heavy grey beak"
     ],
     "size": "the wingspan is about as wide as a human figure is tall",
     "mood": "neutral to slightly grim, never friendly",
@@ -1812,7 +1863,13 @@
     "attack": "it pulls back in the air, dives forward with open beak and claws, returns",
     "down": "it drops to the ground with spread wings",
     "rare": "white feathers with bright wing tips and a shiny ring or coin in its claws",
-    "boss": "a giant storm crow: twice as massive, spiky crest, dagger-like beak and long sharp claws"
+    "boss": "a giant storm crow: twice as massive, spiky crest, dagger-like beak and long sharp claws",
+    "kinds": [
+     "storm_crow",
+     "carrion_crow",
+     "gull",
+     ""
+    ]
    },
    {
     "id": "bat",
@@ -1821,8 +1878,8 @@
     "kind": "BAT",
     "look": "a bat with a small furry body, big pointed ears, short fangs and two leathery wings, always flying",
     "vary": [
-     "small violet bat with wide wings",
-     "fat, fluffy bat with short wings",
+     "crystal bat: pale violet, solid light-violet wing skin, crystal splinters on its back",
+     "ember bat: black-red with bright orange wing edges",
      "slim bat with giant ears and a leaf-shaped nose",
      "bony bat with tattered wing skin"
     ],
@@ -1832,7 +1889,280 @@
     "attack": "it draws in its wings, darts forward and bites",
     "down": "it drops to the ground with folded wings",
     "rare": "pale fur and wing skin with a pattern like a starry night in solid bright pixels",
-    "boss": "a vampire bat lord: broad chest, thick fur collar, horn-like ears, long fangs and hooked claws on the wings"
+    "boss": "a vampire bat lord: broad chest, thick fur collar, horn-like ears, long fangs and hooked claws on the wings",
+    "kinds": [
+     "crystal_bat",
+     "ember_bat",
+     "",
+     ""
+    ]
+   },
+   {
+    "id": "crab",
+    "code": "MO-KB",
+    "name": "Panzerkrabben",
+    "kind": "ARMORED CRAB",
+    "look": "a wide crab with a thick domed shell, one big and one small claw, short eye stalks and SIX clearly separate walking legs",
+    "kinds": [
+     "rock_crab",
+     "pond_crab",
+     "shell_crab",
+     ""
+    ],
+    "vary": [
+     "rock crab: the shell looks like a grey mossy boulder",
+     "pond crab: smooth blue-green shell with a lily pad on top",
+     "shell crab: carries a big spiral sea shell with algae",
+     "sand-colored crab with a flat, spiky shell"
+    ],
+    "size": "low and wide, about half as tall as a human figure",
+    "walk": "a sideways crawling cycle, the legs move in turn",
+    "attack": "it raises the big claw, lunges and snaps",
+    "down": "it tips onto its back with folded legs",
+    "rare": "a pearly shell with golden rims and one big pearl on top",
+    "boss": "an old fortress crab: a towering shell overgrown with barnacles and broken weapons, a huge main claw and spikes on the legs",
+    "mood": "neutral to slightly grim, never friendly"
+   },
+   {
+    "id": "vine",
+    "code": "MO-RA",
+    "name": "Rankenwesen",
+    "kind": "VINE CREATURE",
+    "look": "a walking plant of twisted vines with two root feet, two long vine arms and a flower, bud or root lump as its head",
+    "kinds": [
+     "thorn_vine",
+     "bloom_lurer",
+     "root_horror",
+     ""
+    ],
+    "vary": [
+     "thornvine: thin body of thorny vines, a closed red bud as head",
+     "bloom lurer: a big colorful blossom with a ring of teeth, a bright yellow lure on a stalk above it",
+     "rootling: a lump of tree roots and soil with two empty eye holes",
+     "ivy creature: hanging leaves like a cloak, a bark mask as face"
+    ],
+    "size": "about 2.5 heads tall, about two thirds as tall as a human figure",
+    "walk": "a swaying walk cycle on two root feet",
+    "attack": "it pulls one vine arm back and lashes forward",
+    "down": "it withers and collapses into a heap of vines",
+    "rare": "silver-white vines with golden blossoms",
+    "boss": "an ancient bramble lord: a thick trunk body with bark armor, a crown of long thorns and heavy root arms",
+    "mood": "neutral to slightly grim, never friendly"
+   },
+   {
+    "id": "stone",
+    "code": "MO-ST",
+    "name": "Steinwesen",
+    "kind": "STONE CREATURE",
+    "look": "a massive two-legged body of loosely stacked blocks, no neck, two small bright eyes, short legs and big fists",
+    "kinds": [
+     "rubble_golem",
+     "crystal_guard",
+     "ice_golem",
+     "pillar_guard"
+    ],
+    "vary": [
+     "rubble golem: grey boulders with moss in the joints",
+     "crystal guard: dark rock with violet crystals growing out of shoulders and back",
+     "ice golem: clear light-blue ice blocks with stones frozen inside, drawn opaque",
+     "pillar guardian: a walking marble statue made of column pieces with golden bands and a smooth face"
+    ],
+    "size": "broad, about as tall as a human figure",
+    "walk": "a heavy stomping walk cycle",
+    "attack": "it raises one fist and slams it forward",
+    "down": "it falls apart into a pile of blocks",
+    "rare": "polished dark stone with veins of gold",
+    "boss": "a siege golem: huge shoulders of stacked slabs, one oversized fist, deep glowing cracks and a jagged stone crest",
+    "mood": "neutral to slightly grim, never friendly"
+   },
+   {
+    "id": "dragon",
+    "code": "MO-DR",
+    "name": "Drachenartige",
+    "kind": "DRAKE",
+    "look": "a scaly reptile with horns, a long tail, clawed feet and a bright glow in the throat",
+    "kinds": [
+     "ember_lizard",
+     "lindworm",
+     "young_drake",
+     ""
+    ],
+    "vary": [
+     "ember lizard: knee-high, four legs, no wings, a glowing orange crest along the back",
+     "lindworm: long basalt-grey body with only two front legs, no wings",
+     "young drake: small red dragon with four legs and wings and feet that are too big for it",
+     "spiny drake: four legs, no wings, a collar of horn plates"
+    ],
+    "size": "low and long, its back about half as high as a human figure",
+    "walk": "a crawling cycle that swings the tail",
+    "attack": "it rears its head back, snaps forward with open jaws and returns",
+    "down": "it sinks onto its side and the glow in the throat goes out",
+    "rare": "scales of polished copper with bright turquoise horn tips",
+    "boss": "an old war drake: thick neck, broken long horns, armor-like back plates and lava-colored cracks between the scales",
+    "mood": "neutral to slightly grim, never friendly"
+   },
+   {
+    "id": "shade",
+    "code": "MO-SC",
+    "name": "Schatten",
+    "kind": "SHADE",
+    "look": "a hooded upright body of dark blue-black shadow whose lower end runs into solid wisps instead of legs, a few silver and gold points of light, two long arms",
+    "kinds": [
+     "lost_shade",
+     "lantern_shade",
+     "mirror_shade",
+     ""
+    ],
+    "vary": [
+     "lost shade: bent forward, one single human hand of natural skin color, the other hand is shadow",
+     "lantern shade: carries an old extinguished lantern with a few yellow sparks inside",
+     "mirror shade: a smooth silver mirror plate instead of a face, wears a borrowed torn coat",
+     "tall, thin shade with a cracked festival mask"
+    ],
+    "size": "about 3 heads tall, about as tall as a human figure",
+    "walk": "a gliding cycle, the wisps at the lower end wave",
+    "attack": "it draws back, stretches one arm far forward with spread fingers and returns",
+    "down": "it sinks down and flattens into a dark puddle",
+    "rare": "deep violet shadow with a dense golden star pattern and a broken golden halo",
+    "boss": "a shade warden: broader, with a high collar of shadow spikes, four small stolen masks on the chest and huge claw hands",
+    "mood": "neutral to slightly grim, never friendly"
+   },
+   {
+    "id": "bone",
+    "code": "MO-KN",
+    "name": "Knochenwächter",
+    "kind": "BONE GUARD",
+    "look": "an upright skeleton with clear thick bones, two bright eye points and remains of old armor with a round sign of eight points",
+    "kinds": [
+     "bone_soldier",
+     "bone_archer",
+     "bone_priest",
+     "drowned"
+    ],
+    "vary": [
+     "bone soldier: rusty sword, half a breastplate",
+     "bone archer: a bow made of ribs, a torn hood",
+     "bone priest: a ragged robe and a staff with the round eight-pointed sign",
+     "drowned sailor: torn sailor clothes, algae and shells on the bones, a rusty boarding hook"
+    ],
+    "size": "about 3 heads tall, about as tall as a human figure",
+    "walk": "a stiff, rattling walk cycle",
+    "attack": "it swings its weapon forward; an archer draws and releases the bow, a priest thrusts the staff forward instead",
+    "down": "it falls apart into a pile of bones",
+    "rare": "ivory-white bones with golden joints and intact ceremonial armor",
+    "boss": "a bone captain: heavier bones, full rusted plate armor with a high crest, a torn cape and a two-handed blade",
+    "mood": "neutral to slightly grim, never friendly"
+   },
+   {
+    "id": "newt",
+    "code": "MO-LU",
+    "name": "Molche",
+    "kind": "NEWT",
+    "look": "a stocky newt on four short legs with a wide mouth, big round eyes, feathery gills beside the head and a flat paddle tail",
+    "kinds": [
+     "cave_newt",
+     "mire_newt",
+     "frost_newt",
+     ""
+    ],
+    "vary": [
+     "cave newt: pale, almost white skin, bright red gills",
+     "mire newt: moss-green with a yellow belly and a warty back",
+     "frost newt: light blue with a crest of icicles along the back",
+     "black newt with orange spots and a high wavy crest"
+    ],
+    "size": "low and long, about half as tall as a human figure",
+    "walk": "a waddling crawl cycle, the tail swings",
+    "attack": "it opens its wide mouth, whips the tongue forward and pulls it back",
+    "down": "it rolls onto its back",
+    "rare": "shiny mother-of-pearl skin with golden gills",
+    "boss": "a giant cave salamander: a massive flat head, a double row of bony back spikes, scars and thick clawed legs",
+    "mood": "neutral to slightly grim, never friendly"
+   },
+   {
+    "id": "beetle",
+    "code": "MO-KF",
+    "name": "Käfer",
+    "kind": "BEETLE",
+    "look": "a big beetle with a domed shiny wing case split down the middle, SIX strong clearly separate legs, short feelers and a large horn on the head",
+    "kinds": [
+     "horn_beetle",
+     "crystal_beetle",
+     "ember_beetle",
+     ""
+    ],
+    "vary": [
+     "horn beetle: chestnut brown with a big forked horn",
+     "crystal beetle: violet wing case made of cut crystal facets, straight horn",
+     "ember beetle: black shell with bright orange cracks, thick round abdomen, short horn",
+     "moss beetle: green, flat shell overgrown with moss, two curved pincers"
+    ],
+    "size": "low and wide, about half as tall as a human figure",
+    "walk": "a crawling cycle, the legs move in turn",
+    "attack": "it lowers its head, rams the horn forward and tosses it up",
+    "down": "it lands on its back with folded legs",
+    "rare": "a wing case in metallic gold-green like a jewel",
+    "boss": "a siege beetle: a huge armored shell with ridges and dents, a three-pronged horn and thick spiked legs",
+    "mood": "neutral to slightly grim, never friendly"
+   },
+   {
+    "id": "horn",
+    "code": "MO-HT",
+    "name": "Horntiere",
+    "kind": "HORNED BEAST",
+    "look": "a strong four-legged hoofed animal with a broad chest, thick neck and big horns, tusks or antlers",
+    "kinds": [
+     "boar",
+     "storm_ram",
+     "frost_stag",
+     ""
+    ],
+    "vary": [
+     "wild boar: bristly brown fur, long curved tusks, short legs",
+     "storm ram: thick grey wool, rolled yellow horns with a jagged pattern",
+     "frost stag: white fur, slim legs, wide antlers of ice",
+     "shaggy dark bison with short black horns"
+    ],
+    "size": "its back is a little more than half as high as a human figure",
+    "walk": "a trotting cycle on four hooves",
+    "attack": "it lowers its head, charges forward with horns or tusks and returns",
+    "down": "it falls on its side",
+    "rare": "golden horns or tusks and a coat with a bright star pattern on the flank",
+    "boss": "an old herd leader: a massive hump, broken but enormous horns or tusks, scars and a mane like armor",
+    "mood": "neutral to slightly grim, never friendly"
+   },
+   {
+    "id": "mimic",
+    "code": "MO-MI",
+    "name": "Mimics",
+    "kind": "MIMIC",
+    "look": "a treasure chest of dark oak planks with a rounded lid, black iron bands, iron corners and a square brass lock, which is a living monster: the lid is its upper jaw with a row of pointed teeth, a long violet tongue, two yellow eyes in the dark inside and four short clawed legs under the box",
+    "kinds": [
+     "mimic",
+     "mimic",
+     "mimic",
+     "mimic"
+    ],
+    "vary": [
+     "plain dark oak like the ordinary treasure chest, the normal form",
+     "mossy, water-stained planks with small mushrooms for wet caves",
+     "dark planks with violet crystals growing out of the edges",
+     "blackened planks with bright orange cracks for lava caves"
+    ],
+    "size": "as big as a treasure chest, about half as tall as a human figure",
+    "mood": "sly and hungry, never friendly",
+    "walk": "it hops on its four short legs, the lid claps open and shut",
+    "attack": "it leaps up with the lid wide open and snaps shut",
+    "down": "the lid falls off, the tongue hangs out and gold coins spill onto the ground",
+    "sheet_idle": "cell 1 the open monster pose, cell 2 COMPLETELY CLOSED without eyes, teeth, tongue and legs, looking exactly like the ordinary treasure chest, cell 3 the lid open a crack with two eyes inside",
+    "rare": "gilded planks, silver bands and red gems on the lid",
+    "boss": "a vault mimic: a huge iron-bound treasury chest with double rows of teeth, thick iron claws on its legs, heavy chains around the box and a heap of coins and swallowed weapons inside",
+    "twin": {
+     "name": "Schatztruhe (UE-TR)",
+     "en": "the treasure chest",
+     "from": "all_chest/0",
+     "text": " (the ordinary treasure chest): the closed mimic looks exactly like its closed chest. Same wood, bands, lock and size."
+    }
    },
    {
     "id": "custom",

@@ -87,7 +87,7 @@ def build_config() -> dict:
     prompts = {c["class"]: c["prompt"] for c in lib["characters"] if "prompt" in c}
     skills = load("tools/skill_anims.json")
     lib["skills"] = {"date": skills["date"], "types": [{"id": k, "name": n, **fmt.SKILL_MOVES[k]} for k, n in skills["types"].items()], "anims": skills["anims"],
-                     "suggested": skills["suggested"], "covers": {k: p.get("covers", []) for k, p in prompts.items()}}
+                     "suggested": skills["suggested"], "coded": skills["coded"], "names": skills["monster_names"], "covers": {k: p.get("covers", []) for k, p in prompts.items()}}
     lib["monsters"] = expand_monsters(lib["monsters"]["list"], de)
     expand_figures(lib)
     lib["traits"] = load("tools/prompt_traits.json")["groups"]
@@ -338,13 +338,14 @@ def expand_monsters(kinds: list, de: dict) -> list:
     out = []
     for m in kinds:
         game = [{"id": g["id"], "name": de.get("monsters." + g["id"], g["id"]), "file": style % g["id"]} for g in in_game if g["id"].split("_")[0] == m["id"]]
+        m = {**m, "in_game": bool(game)}
         base, code = m["id"] + "_base", m["code"]
         reference = {"name": "Referenz (" + code + ".2)", "en": "the monster", "from": base + "/1", "base": True}
         sheets = [{"name": "Grund-Sheet (" + code + ".3)", "en": "the sheet of the basic form", "from": base + "/2", "base": True},
                   {"name": "Skill-Sheet (" + code + ".4)", "en": "the skill sheet of the basic form", "from": base + "/3"}]
         example = {"name": "Stil-Vorlage aus dem Spiel", "en": "a finished monster (style only)", "file": (game or [{"file": style % "slime"}])[0]["file"]}
         forms = [{"id": base, "form": "base", "code": code, "name": "Grundform", "steps": [
-            {"title": "4 Designs", "text": fmt.monster_designs(m), "refs": [example], "traits": "wish", "new": True, "after": "Wähle danach unten bei „Referenz“ die Nummer deines Favoriten."},
+            {"title": "4 Designs", "text": fmt.monster_designs(m), "refs": [example] + ([{k: v for k, v in m["twin"].items() if k != "text"}] if "twin" in m else []), "traits": "wish", "new": True, "after": "Wähle danach unten bei „Referenz“ die Nummer deines Favoriten."},
             {"title": "Referenz", "pick": True, "text": fmt.monster_reference(m), "refs": [{"name": "Deine 4 Designs (" + code + ".1)", "en": "the four designs", "from": base + "/0"}], "new": True},
             {"title": "Grundbewegungen", "text": fmt.monster_sheet(m), "refs": [{k: v for k, v in reference.items() if k != "base"}], "new": True},
             {"title": "Skills", "skills": True, "text": fmt.monster_skills(m), "refs": [reference]}]}]
@@ -354,7 +355,7 @@ def expand_monsters(kinds: list, de: dict) -> list:
                 {"title": "Referenz", "text": fmt.monster_form(m, form), "refs": [reference], "traits": "wish"},
                 {"title": "Grundbewegungen", "text": fmt.monster_redraw(m, form), "refs": [sheets[0], own]},
                 {"title": "Skills", "skills": True, "text": fmt.monster_redraw(m, form), "refs": [sheets[1], own]}]})
-        out.append({"id": m["id"], "name": m["name"], "game": game, "forms": forms})
+        out.append({"id": m["id"], "name": m["name"], "kinds": m.get("kinds", []), "game": game, "forms": forms})
     return out
 
 
@@ -385,14 +386,16 @@ def expand_layout(layout: dict, de: dict) -> list:
     out = []
     for e in layout.get("entries", []):
         for area_id, area in layout.get("areas", {}).items():
-            name = de.get("areas." + area_id, area_id)
+            if area_id not in e.get("only", [a for a in layout["areas"] if a != "all"]):
+                continue
+            name = area.get("name") or de.get("areas." + area_id, area_id)
             files = e.get("check", {}).get("files", {}).get(area_id, [])
             sources = e.get("sources", {}).get(area_id, [])
             all_exist = lambda paths: bool(paths) and all(exists(f) for f in paths)
             state = "built" if all_exist(files) else ("received" if all_exist(sources) else "open")
             text = fmt.map_sheet(e["prompt"])
             for key, value in area.items():
-                if key == "code":
+                if key in ("code", "name"):
                     continue
                 text = text.replace("{" + key + "}", value)
             out.append({"id": area_id + "_" + e["id"], "code": area.get("code", area_id) + "-" + e.get("code", e["id"]), "kind": e["kind"], "area": area_id, "area_name": name,
