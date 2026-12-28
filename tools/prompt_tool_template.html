@@ -118,7 +118,7 @@ let L;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const STATE = { built: "✓ eingebaut", received: "Bild da, nicht eingebaut", design: "Entwurf da", open: "offen" };
-let st = { tab: "c", view: "race", open: false, cls: "", gender: "m", race: "", status: "", pick: true, group: "", sub: "", type: "", kind: "", area: "", mon: "", form: "base" };
+let st = { tab: "c", view: "race", open: false, cls: "", gender: "m", race: "", status: "", pick: true, group: "", sub: "", type: "", kind: "", area: "", mon: "", form: "base", need: "" };
 try { st = { ...st, ...JSON.parse(localStorage.getItem("prompts:filter") || "{}") }; } catch (e) {}
 
 const cat = id => CONFIG.cats.find(c => c.id === id);
@@ -209,16 +209,23 @@ function saveMon(change) {
   try { localStorage.setItem("prompts:monsters", JSON.stringify(monsters)); } catch (e) {}
   render();
 }
+const MON_NEEDS = ["todo", "redo", "part", "wait", "got", "done"];
+const monNeed = (m, f) => needOf(f.id, f.steps.filter(s => !s.skills).length, f.form === "base" && m.game.length ? "built" : "open");
 function monsterPage() {
-  if (!monOf(st.mon)) st.mon = L.monsters[0].id;
+  const hits = m => m.forms.filter(f => fits(MON_NEEDS, monNeed(m, f)));
+  const list = L.monsters.filter(m => hits(m).length && (m.id !== "custom" || !MON_NEEDS.includes(st.need)));
+  const stand = needChips(MON_NEEDS, L.monsters.filter(m => m.id !== "custom").flatMap(m => m.forms.map(f => monNeed(m, f))));
+  if (!list.length) return [stand, nothing()];
+  if (!list.some(m => m.id === st.mon)) st.mon = list[0].id;
+  if (st.need && !hits(monOf(st.mon)).some(f => f.form === st.form)) st.form = hits(monOf(st.mon))[0].form;
   const m = monOf(st.mon);
   if (!m.forms.some(f => f.form === st.form)) st.form = "base";
   const form = m.forms.find(f => f.form === st.form), game = m.game.find(g => g.id === monPick().from);
   const steps = form.steps.map(s => ({ ...s, hidden: !!(game && s.new) || !!(s.skills && !chosenAnims().length), refs: s.refs.map(r => game && r.base ? { ...r, name: game.name + " (im Spiel)", file: game.file } : r) }));
   const wish = steps.some(s => s.traits && !s.hidden) ? `<div class="card" id="picker"><label class="attach" for="free">Eigene Worte zum Design (Deutsch geht)</label>
     <textarea id="free" maxlength="1000" placeholder="${st.mon === "custom" ? "z. B. Krabbe mit Koralle auf dem Panzer" : "z. B. lebt im Vulkan, dunkle Farben"}">${esc(myPick().free)}</textarea></div>` : "";
-  const f = `<div class="cols mons">${L.monsters.map(x => `<button data-k="mon" data-v="${x.id}" class="${x.id === st.mon ? "on" : ""}" aria-pressed="${x.id === st.mon}">${esc(x.name)}</button>`).join("")}</div>`
-    + chips("Form", m.forms.map(x => [x.form, x.name]), st.form, "form")
+  const f = stand + `<div class="cols mons">${list.map(x => `<button data-k="mon" data-v="${x.id}" class="${x.id === st.mon ? "on" : ""}" aria-pressed="${x.id === st.mon}">${esc(x.name)}</button>`).join("")}</div>`
+    + chips("Form", hits(m).map(x => [x.form, x.name]), st.form, "form")
     + (m.game.length ? `<div class="row"><span class="lbl">Vorlage</span>${selectHtml("monfrom", "Vorlage", [["", "Neues Design"], ...m.game.map(g => [g.id, g.name + " (im Spiel)"])], monPick().from)}</div>` : "");
   const about = { base: game ? "Die Grundbilder von " + game.name + " sind fertig." + (chosenAnims().length ? " Es fehlt nur noch das Skill-Sheet." : " Mehr braucht es hier nicht.") : "", rare: "Seltene Form: gleiche Bewegungen, andere Farben und Schmuck. Besondere Beute legst du im Klassenbaum fest.", boss: "Stärkere Form mit denselben Bewegungen. Im Spiel wird sie größer gezeigt." }[st.form];
   return [f, wish + skillPanel() + card(form.code, m.name + ", " + form.name, "open", about, steps, form.id).replace(`<span class="state open">offen</span>`, "")];
@@ -280,6 +287,25 @@ function card(code, title, state, note, steps, owner, extra = "") {
     ${note ? `<p class="note">${esc(note)}</p>` : ""}${steps.map((s, i) => [s.place ?? i, s.hidden ? "" : stepHtml(s, base + i, owner + "/" + i, code)]).sort((a, b) => a[0] - b[0]).map(x => x[1]).join("")}</div>`;
 }
 
+// ---- What is still needed: one status per prompt entry, from the repository and from the uploads ----
+const NEED = { todo: "Fehlt noch", redo: "Bitte neu erzeugen", part: "Angefangen", wait: "Liegt bei Claude", got: "Bild da", done: "Eingebaut" };
+function needOf(id, steps, state) {
+  const last = Array.from({ length: steps }, (_, i) => uploadsOf(id + "/" + i)[0]).filter(Boolean).map(u => u.status);
+  if (last.includes("redo")) return "redo";
+  if (last.some(s => s !== "taken")) return "wait";
+  if (state !== "open") return { built: "done", received: "got", design: "part" }[state];
+  return !last.length ? "todo" : last.length < steps ? "part" : "got";
+}
+const needOfEntry = e => needOf(e.id, e.steps.length, e.state);
+// The chosen status counts only where the tab has it; statuses without any entry are left out.
+function needChips(list, needs) {
+  const count = k => needs.filter(n => n === k).length;
+  const opts = Object.keys(NEED).filter(k => list.includes(k) && (count(k) || k === st.need));
+  return chips("Stand", opts.map(k => [k, `${NEED[k]} (${count(k)})`]), list.includes(st.need) ? st.need : "", "need", "Alle");
+}
+const fits = (list, need) => !list.includes(st.need) || need === st.need;
+const nothing = () => `<p class="empty">${st.need === "todo" ? "Hier fehlt nichts mehr." : "Für diesen Filter gibt es keinen Prompt."}</p>`;
+
 // ---- Characters: overview (race or class fixed, the other one as tiles) and the page of one figure ----
 const raceOf = id => L.races.find(r => r.id === id);
 // Proposed races share one figure per class (L.idea_figures); their own texts are filled in here.
@@ -340,9 +366,21 @@ function gallery() {
   return [drafts.length, Object.entries(RATING).map(([k, n]) => show(n, drafts.filter(p => (p.rating || "") === k))).join("")
     + show("Schon im Spiel", all.filter(p => p.race.status === "game"))];
 }
+// Figures that somebody has begun; the hundreds of untouched ones are found by race or class.
+const FIG_NEEDS = ["redo", "part", "wait", "got", "done"];
+const begun = () => L.races.flatMap(r => CONFIG.classes.flatMap(c => {
+  const touched = !r.fill || r.pics.some(p => p.class === c.id && p.rating !== "out") || uploads.some(u => u.key.startsWith(r.id + "_" + c.id + "_"));
+  return touched ? ["m", "f"].map(g => figureOf(r.id, c.id, g)).filter(Boolean).map(x => ({ race: r, cls: c, need: needOfEntry(x) })) : [];
+}));
 function figureOverview() {
   const byClass = st.view === "class";
-  let f = chips("Ansicht", [["race", "Rassen"], ["class", "Klassen"], ["gallery", "Galerie"]], ["class", "gallery"].includes(st.view) ? st.view : "race", "view");
+  const all = begun(), stand = needChips(FIG_NEEDS, all.map(x => x.need));
+  if (FIG_NEEDS.includes(st.need)) {
+    const hits = all.filter(x => x.need === st.need);
+    const pairs = [...new Map(hits.map(x => [x.race.id + "/" + x.cls.id, x])).values()];
+    return [stand, pairs.length ? `<div class="tiles">${pairs.map(x => tile(x.race.id, x.cls.id, x.race.name + ", " + x.cls.name)).join("")}</div>` : nothing(), 0, 0, `${hits.length} Figuren: ${NEED[st.need]}`];
+  }
+  let f = stand + chips("Ansicht", [["race", "Rassen"], ["class", "Klassen"], ["gallery", "Galerie"]], ["class", "gallery"].includes(st.view) ? st.view : "race", "view");
   if (st.view === "gallery") { const [n, html] = gallery(); return [f, html, 0, 0, `${n} Entwürfe, nach deiner Wertung sortiert`]; }
   if (byClass && st.status) f += statusChips();
   if (byClass) f += `<div class="row"><span class="lbl">Klasse</span>${classSelect()}</div>`;
@@ -390,17 +428,23 @@ function render() {
   } else if (st.tab === "l") {
     const LO = L.layout || { kinds: {}, areas: {} }, all = L.layout_items || [];
     const areaIds = Object.keys(LO.areas);
-    if (!areaIds.includes(st.area)) st.area = areaIds[0] || "";
+    if (!areaIds.includes(st.area)) st.area = "";
     if (st.kind && !LO.kinds[st.kind]) st.kind = "";
+    const ENTRY = ["todo", "redo", "wait", "got", "done"], hits = all.filter(e => fits(ENTRY, needOfEntry(e)));
+    f += needChips(ENTRY, all.map(needOfEntry));
     f += chips("Art", Object.entries(LO.kinds), st.kind, "kind", "Alle");
-    f += chips("Gebiet", areaIds.map(a => [a, (all.find(e => e.area === a) || {}).area_name || a]), st.area, "area");
-    const items = all.filter(e => e.area === st.area && (!st.kind || e.kind === st.kind));
+    f += chips("Gebiet", areaIds.filter(a => a === st.area || hits.some(e => e.area === a)).map(a => [a, `${(all.find(e => e.area === a) || {}).area_name || a} (${hits.filter(e => e.area === a).length})`]), st.area, "area", "Alle");
+    const items = hits.filter(e => (!st.area || e.area === st.area) && (!st.kind || e.kind === st.kind));
     built = items.filter(e => e.state === "built").length; n = items.length;
-    out = items.map(e => card(e.code, e.title, e.state, LO.kinds[e.kind] + " · " + e.area_name + " · einzelne Objekte: " + e.code + ".1, .2 … zeilenweise von links oben", e.steps, e.id)).join("")
-      || `<p class="empty">Für diesen Filter gibt es noch keinen Prompt.</p>`;
+    const heads = areaIds.filter(a => items.some(e => e.area === a));
+    out = heads.map(a => items.filter(e => e.area === a)).map(part => (heads.length > 1 ? `<h2 class="group">${esc(part[0].area_name)} <span>${part.length}</span></h2>` : "") + part.map(e => card(e.code, e.title, e.state, LO.kinds[e.kind] + " · " + e.area_name + " · einzelne Objekte: " + e.code + ".1, .2 … zeilenweise von links oben", e.steps, e.id)).join("")).join("")
+      || nothing();
+    if (st.need) text = `${n} ${n === 1 ? "Prompt" : "Prompts"}`;
   } else {
     const groups = kids("");
     if (st.group && !groups.some(g => g.id === st.group)) st.group = "";
+    const ENTRY = ["todo", "redo", "part", "wait", "got", "done"];
+    f += needChips(ENTRY, L.items.map(needOfEntry));
     f += chips("Gruppe", groups.map(g => [g.id, g.name]), st.group, "group", "Alle");
     const subs = st.group ? kids(st.group) : [];
     if (!subs.some(s => s.id === st.sub)) st.sub = "";
@@ -409,10 +453,11 @@ function render() {
     if (!types.some(t => t.id === st.type)) st.type = "";
     if (types.length > 1) f += chips("Typ", types.map(t => [t.id, t.name]), st.type, "type", "Alle");
     const want = st.type ? [st.type] : typesUnder(st.sub || st.group || "");
-    const items = L.items.filter(e => !st.group || e.types.some(t => want.includes(t)));
+    const items = L.items.filter(e => fits(ENTRY, needOfEntry(e)) && (!st.group || e.types.some(t => want.includes(t))));
     built = items.filter(e => e.state === "built").length; n = items.length;
     out = items.map(e => card(e.code, e.title, e.state, [e.note, "Typen: " + e.types.map(t => (cat(t) || {}).name || t).join(", ")].filter(Boolean).join(" · "), e.steps, e.id)).join("")
-      || `<p class="empty">Für diesen Filter gibt es noch keinen Prompt.</p>`;
+      || nothing();
+    if (st.need) text = `${n} ${n === 1 ? "Prompt" : "Prompts"}`;
   }
   $("filters").innerHTML = f;
   $("count").hidden = st.tab === "m" || (st.tab === "c" && st.open);
@@ -436,7 +481,7 @@ document.addEventListener("click", async e => {
   if ("clear" in b.dataset) { $("free").value = ""; savePick({ on: [], free: "" }); return; }
   if (b.dataset.up) { pickFiles(b.dataset.up); return; }
   if (b.dataset.updel) { removeUpload(b); return; }
-  if (b.dataset.k) { st[b.dataset.k] = b.dataset.v; if (b.dataset.k === "group") { st.sub = ""; st.type = ""; } if (b.dataset.k === "sub") st.type = ""; render(); return; }
+  if (b.dataset.k) { st[b.dataset.k] = b.dataset.v; if (b.dataset.k === "group") { st.sub = ""; st.type = ""; } if (b.dataset.k === "sub") st.type = ""; if (b.dataset.k === "need") st.area = st.kind = st.group = st.sub = st.type = ""; render(); return; }
   if (b.dataset.save) {
     b.disabled = true;
     try {

@@ -1253,61 +1253,45 @@
    "obstacles": "Hindernisse"
   },
   "areas": {
-   "green_forest": {
-    "ref": "assets/terrain/source/green_forest_tiles.jpg",
-    "desc": "a lush green forest (Greenwood): dark green grass, moss, ferns, roots and brown forest soil",
-    "ground": "dark grass, grass with leaves, moss, moss with tiny mushrooms, roots, leaf litter, brown soil, soil with twigs, mud, old cobbles, old stone slabs, forest floor with ferns, clover, fog over grass, pine needles, flowery grass",
-    "transition": "grass to brown soil, and grass to moss",
-    "water": "a forest stream with stones, a pond edge with reeds, a wooden plank bridge, stepping stones",
-    "small": "grass tufts, clover, tiny ferns, pebbles, twigs, fallen leaves, tiny mushrooms, wildflowers, acorns, pinecones, moss patches, feathers, a puddle, a molehill",
-    "plants": "ferns, bushes, blue berry bush, bluebells, foxgloves, glowing flowers, ivy, nettles, saplings",
-    "props": "a campfire, a tent, a lantern on a post, a wooden signpost, a firewood pile, an axe in a stump, a small shrine, a treasure chest, a beehive, a cobweb",
-    "trees": "oak, birch, pine, young pine, willow, an ancient twisted tree, a dead tree, a tree hit by lightning, a hollow tree with a cave",
-    "special": "giant mushrooms, a fairy ring of mushrooms, glowing moss rocks, a mossy standing stone, a root arch, a spider web between two branches",
-    "code": "GW",
-    "floor": "old mossy cobblestones, cracked stone slabs, flagstones with grass in the joints, broken slabs with soil showing, slabs with ivy, slabs with fallen leaves, a worn mosaic piece, mixed cobbles and moss"
-   },
-   "stone_hills": {
-    "ref": "assets/terrain/source/stone_hills_tiles.jpg",
-    "desc": "rocky stone hills: grey stone, gravel, dry yellow-green grass and brown earth",
-    "ground": "grey rock, cracked rock, gravel, dry grass, sparse grass on earth, brown earth, flat stone slabs, mossy rock, scree, pale sand, rock with lichen, earth with pebbles, worn path stones, rocky grass, crumbled stone, dusty ground",
-    "transition": "dry grass to grey rock, and gravel to earth",
-    "water": "a thin mountain stream, a rock pool, a stone bridge, a small waterfall step",
-    "small": "pebbles, gravel piles, dry grass tufts, thistles, small bones, cracked stones, lichen spots, tiny cairns, dry twigs, wild herbs",
-    "plants": "dry shrubs, thistles, heather, mountain flowers, juniper bushes, thorny bushes, edelweiss",
-    "props": "a stone cairn, a mining cart, a pickaxe in the rock, a wooden fence, a wayside shrine, a rope bridge post, an old mine entrance sign",
-    "trees": "lonely pine, wind-bent pine, dead tree, small birch, juniper tree, twisted oak",
-    "special": "crystal clusters, an ore vein rock, a stone pillar, a natural rock arch, a fossil rock, a boulder with runes",
-    "code": "SH",
-    "floor": "rough cut stone slabs, gravel paving, cracked slate, cobbles with dry grass, worn quarry floor, slabs with lichen, broken paving with sand, a mosaic piece"
-   },
-   "beach": {
-    "ref": "assets/terrain/source/beach_tiles.jpg",
-    "desc": "a sunny beach: light sand, wet sand, shallow turquoise water, dunes",
-    "ground": "light sand, wet sand, sand with ripples, sand with shells, shallow water, foam edge, dune grass on sand, pebbles on sand, rock flat, tide pool, dark wet rock, sand with footprints, seaweed on sand, coral sand, packed sand path, driftwood sand",
-    "transition": "sand to shallow water, and sand to dune grass",
-    "water": "shallow water, deeper water, a wooden pier, a rope bridge plank, rocks in the surf",
-    "small": "shells, starfish, small crab, seaweed, pebbles, driftwood twigs, coral pieces, a bottle, feathers, small footprints",
-    "plants": "dune grass, beach flowers, small palms, cacti, reeds, sea kale",
-    "props": "a beached rowing boat, a fishing net, barrels, crates, an anchor, a sand castle, a beach umbrella, a lantern post, a treasure chest",
-    "trees": "tall palm, leaning palm, two palms, small palm, coconut palm, dead driftwood tree",
-    "special": "coral rocks, a giant shell, a whale skeleton, a ship wreck piece, a sea stack rock, a message in a bottle",
-    "code": "ST",
-    "floor": "sandy stone slabs, shell-inlaid paving, weathered planks on sand, coral stone floor, cobbles with sand, cracked sandstone, slabs with seaweed, a mosaic piece"
-   },
-   "volcano": {
-    "ref": "assets/terrain/source/volcano_tiles.jpg",
-    "desc": "a volcano: black basalt, dark ash, red rock and glowing orange lava cracks",
-    "ground": "black basalt, cracked basalt with glowing lava lines, dark ash, red rock, cooled lava, obsidian, ash with embers, sulfur yellow ground, scorched earth, basalt slabs, lava crust, glowing vents, red gravel, ash with bones, smoking ground, black sand",
-    "transition": "ash to basalt, and basalt to lava",
-    "water": "a lava river, a lava pool edge, a stone bridge over lava, cooling lava stepping stones",
-    "small": "embers, small obsidian shards, ash piles, charred twigs, small bones, sulfur crystals, smoking cracks, tiny lava pebbles",
-    "plants": "charred shrubs, fire flowers, dry thorn bushes, ash ferns, glowing fire moss",
-    "props": "a broken cauldron, a fire brazier, a chained gate post, a skull pile, an obsidian altar, a burnt signpost",
-    "trees": "charred dead tree, burning tree, black thorn tree, petrified tree, ash-covered tree",
-    "special": "obsidian spikes, glowing fire crystals, a smoking vent, a lava fountain rock, a basalt column cluster, a dragon skull",
-    "code": "VU",
-    "floor": "black basalt slabs, cracked obsidian paving, ash-covered cobbles, slabs with glowing cracks drawn as solid pixels, scorched flagstones, broken paving with cinders, rough lava rock floor, a mosaic piece"
+   "town": {
+    "style": "assets/terrain/source/green_forest_ground.jpg",
+    "ref": "",
+    "name": "Stadt und Festplatz",
+    "code": "TO",
+    "entries": [
+     "ground_blocks",
+     "transitions",
+     "paving",
+     "water",
+     "shore_corners",
+     "festival",
+     "hole",
+     "lift",
+     "street",
+     "market",
+     "party",
+     "green",
+     "seal_pillars",
+     "footbridges",
+     "lines",
+     "arches",
+     "paddock",
+     "border",
+     "houses",
+     "homes",
+     "homes_more",
+     "smithy",
+     "tannery",
+     "tailor",
+     "herbs",
+     "workshop",
+     "stable",
+     "library"
+    ],
+    "desc": "a cozy medieval town on a hill above a forest: warm grey cobbles, light plaster and dark timber, red-brown shingle roofs, lots of torches, red and golden cloth",
+    "ground": "warm grey cobbles, cobbles with grass in the gaps, worn cobbles, cobbles laid in circles, large pale slabs, slab with a carved round sign of eight points, cobbles with straw, cobbles with colorful confetti, packed brown earth, earth with wheel tracks, short green grass, grass with small flowers, garden soil with rows of seedlings, wooden floor boards, gravel, cobbles blackened by fire",
+    "transition": "cobbles to short grass, and cobbles to packed earth",
+    "water": "a clear small river with paved banks, a stone bridge with low walls, washing steps, a mill channel, a duck"
    },
    "collapsed_shaft": {
     "style": "assets/terrain/source/green_forest_ground.jpg",
@@ -1364,46 +1348,6 @@
      "walls": "wet dark rock wall, rock wall with moss curtains, rock wall with a row of dripstones, corner piece, wall with a ledge and ferns, wall with a dark cave hole, wall with a small waterfall that ends in foam, wall with a WIDE waterfall over the whole front."
     }
    },
-   "town": {
-    "style": "assets/terrain/source/green_forest_ground.jpg",
-    "ref": "",
-    "name": "Stadt und Festplatz",
-    "code": "TO",
-    "entries": [
-     "ground_blocks",
-     "transitions",
-     "paving",
-     "water",
-     "shore_corners",
-     "festival",
-     "hole",
-     "lift",
-     "street",
-     "market",
-     "party",
-     "green",
-     "seal_pillars",
-     "footbridges",
-     "lines",
-     "arches",
-     "paddock",
-     "border",
-     "houses",
-     "homes",
-     "homes_more",
-     "smithy",
-     "tannery",
-     "tailor",
-     "herbs",
-     "workshop",
-     "stable",
-     "library"
-    ],
-    "desc": "a cozy medieval town on a hill above a forest: warm grey cobbles, light plaster and dark timber, red-brown shingle roofs, lots of torches, red and golden cloth",
-    "ground": "warm grey cobbles, cobbles with grass in the gaps, worn cobbles, cobbles laid in circles, large pale slabs, slab with a carved round sign of eight points, cobbles with straw, cobbles with colorful confetti, packed brown earth, earth with wheel tracks, short green grass, grass with small flowers, garden soil with rows of seedlings, wooden floor boards, gravel, cobbles blackened by fire",
-    "transition": "cobbles to short grass, and cobbles to packed earth",
-    "water": "a clear small river with paved banks, a stone bridge with low walls, washing steps, a mill channel, a duck"
-   },
    "all": {
     "ref": "",
     "name": "Überall",
@@ -1413,6 +1357,62 @@
     "entries": [
      "chest"
     ]
+   },
+   "green_forest": {
+    "ref": "assets/terrain/source/green_forest_tiles.jpg",
+    "desc": "a lush green forest (Greenwood): dark green grass, moss, ferns, roots and brown forest soil",
+    "ground": "dark grass, grass with leaves, moss, moss with tiny mushrooms, roots, leaf litter, brown soil, soil with twigs, mud, old cobbles, old stone slabs, forest floor with ferns, clover, fog over grass, pine needles, flowery grass",
+    "transition": "grass to brown soil, and grass to moss",
+    "water": "a forest stream with stones, a pond edge with reeds, a wooden plank bridge, stepping stones",
+    "small": "grass tufts, clover, tiny ferns, pebbles, twigs, fallen leaves, tiny mushrooms, wildflowers, acorns, pinecones, moss patches, feathers, a puddle, a molehill",
+    "plants": "ferns, bushes, blue berry bush, bluebells, foxgloves, glowing flowers, ivy, nettles, saplings",
+    "props": "a campfire, a tent, a lantern on a post, a wooden signpost, a firewood pile, an axe in a stump, a small shrine, a treasure chest, a beehive, a cobweb",
+    "trees": "oak, birch, pine, young pine, willow, an ancient twisted tree, a dead tree, a tree hit by lightning, a hollow tree with a cave",
+    "special": "giant mushrooms, a fairy ring of mushrooms, glowing moss rocks, a mossy standing stone, a root arch, a spider web between two branches",
+    "code": "GW",
+    "floor": "old mossy cobblestones, cracked stone slabs, flagstones with grass in the joints, broken slabs with soil showing, slabs with ivy, slabs with fallen leaves, a worn mosaic piece, mixed cobbles and moss"
+   },
+   "stone_hills": {
+    "ref": "assets/terrain/source/stone_hills_tiles.jpg",
+    "desc": "rocky stone hills: grey stone, gravel, dry yellow-green grass and brown earth",
+    "ground": "grey rock, cracked rock, gravel, dry grass, sparse grass on earth, brown earth, flat stone slabs, mossy rock, scree, pale sand, rock with lichen, earth with pebbles, worn path stones, rocky grass, crumbled stone, dusty ground",
+    "transition": "dry grass to grey rock, and gravel to earth",
+    "water": "a thin mountain stream, a rock pool, a stone bridge, a small waterfall step",
+    "small": "pebbles, gravel piles, dry grass tufts, thistles, small bones, cracked stones, lichen spots, tiny cairns, dry twigs, wild herbs",
+    "plants": "dry shrubs, thistles, heather, mountain flowers, juniper bushes, thorny bushes, edelweiss",
+    "props": "a stone cairn, a mining cart, a pickaxe in the rock, a wooden fence, a wayside shrine, a rope bridge post, an old mine entrance sign",
+    "trees": "lonely pine, wind-bent pine, dead tree, small birch, juniper tree, twisted oak",
+    "special": "crystal clusters, an ore vein rock, a stone pillar, a natural rock arch, a fossil rock, a boulder with runes",
+    "code": "SH",
+    "floor": "rough cut stone slabs, gravel paving, cracked slate, cobbles with dry grass, worn quarry floor, slabs with lichen, broken paving with sand, a mosaic piece"
+   },
+   "beach": {
+    "ref": "assets/terrain/source/beach_tiles.jpg",
+    "desc": "a sunny beach: light sand, wet sand, shallow turquoise water, dunes",
+    "ground": "light sand, wet sand, sand with ripples, sand with shells, shallow water, foam edge, dune grass on sand, pebbles on sand, rock flat, tide pool, dark wet rock, sand with footprints, seaweed on sand, coral sand, packed sand path, driftwood sand",
+    "transition": "sand to shallow water, and sand to dune grass",
+    "water": "shallow water, deeper water, a wooden pier, a rope bridge plank, rocks in the surf",
+    "small": "shells, starfish, small crab, seaweed, pebbles, driftwood twigs, coral pieces, a bottle, feathers, small footprints",
+    "plants": "dune grass, beach flowers, small palms, cacti, reeds, sea kale",
+    "props": "a beached rowing boat, a fishing net, barrels, crates, an anchor, a sand castle, a beach umbrella, a lantern post, a treasure chest",
+    "trees": "tall palm, leaning palm, two palms, small palm, coconut palm, dead driftwood tree",
+    "special": "coral rocks, a giant shell, a whale skeleton, a ship wreck piece, a sea stack rock, a message in a bottle",
+    "code": "ST",
+    "floor": "sandy stone slabs, shell-inlaid paving, weathered planks on sand, coral stone floor, cobbles with sand, cracked sandstone, slabs with seaweed, a mosaic piece"
+   },
+   "volcano": {
+    "ref": "assets/terrain/source/volcano_tiles.jpg",
+    "desc": "a volcano: black basalt, dark ash, red rock and glowing orange lava cracks",
+    "ground": "black basalt, cracked basalt with glowing lava lines, dark ash, red rock, cooled lava, obsidian, ash with embers, sulfur yellow ground, scorched earth, basalt slabs, lava crust, glowing vents, red gravel, ash with bones, smoking ground, black sand",
+    "transition": "ash to basalt, and basalt to lava",
+    "water": "a lava river, a lava pool edge, a stone bridge over lava, cooling lava stepping stones",
+    "small": "embers, small obsidian shards, ash piles, charred twigs, small bones, sulfur crystals, smoking cracks, tiny lava pebbles",
+    "plants": "charred shrubs, fire flowers, dry thorn bushes, ash ferns, glowing fire moss",
+    "props": "a broken cauldron, a fire brazier, a chained gate post, a skull pile, an obsidian altar, a burnt signpost",
+    "trees": "charred dead tree, burning tree, black thorn tree, petrified tree, ash-covered tree",
+    "special": "obsidian spikes, glowing fire crystals, a smoking vent, a lava fountain rock, a basalt column cluster, a dragon skull",
+    "code": "VU",
+    "floor": "black basalt slabs, cracked obsidian paving, ash-covered cobbles, slabs with glowing cracks drawn as solid pixels, scorched flagstones, broken paving with cinders, rough lava rock floor, a mosaic piece"
    }
   },
   "entries": [
@@ -1433,6 +1433,9 @@
      ],
      "town": [
       "assets/terrain/source/town_ground_blocks.jpg"
+     ],
+     "collapsed_shaft": [
+      "assets/terrain/source/collapsed_shaft_ground_blocks.jpg"
      ]
     },
     "code": "BB",
@@ -1484,6 +1487,9 @@
      ],
      "town": [
       "assets/terrain/source/town_transitions.jpg"
+     ],
+     "collapsed_shaft": [
+      "assets/terrain/source/collapsed_shaft_transitions.jpg"
      ]
     },
     "code": "UE",
@@ -1508,6 +1514,11 @@
      "grid": "4 columns x 4 rows",
      "items": "\n- Row 1, main street: large irregular flagstones, small cobbles laid in fans, cobbles with a smooth worn cart track along the down-right diagonal, the same cart track along the up-right diagonal.\n- Row 2, repaired and old: cobbles with a few missing stones and earth, cobbles with a shallow puddle, cobbles with thick moss and tiny flowers in the gaps, cobbles with a narrow stone gutter along the down-right diagonal.\n- Row 3, side lanes and gardens: packed earth with single flat stepping stones, fine pale gravel, reddish bricks laid in a herringbone pattern, wooden planks with grass at the sides.\n- Row 4, floors of small squares: pale slabs with a dark inlaid ring, a mosaic of blue and white stones, dark slabs with thin golden lines, sandstone slabs with fallen cherry petals.",
      "shape": "All pieces have the same diamond footprint and the same height as one ground block. The surface is flat and the pattern runs to the edges, so that equal blocks join without a visible border. NO dark outline around the top face, NO curbs, NO objects."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_paving.jpg"
+     ]
     }
    },
    {
@@ -1524,6 +1535,9 @@
     "sources": {
      "green_forest": [
       "assets/terrain/source/green_forest_floor.jpg"
+     ],
+     "collapsed_shaft": [
+      "assets/terrain/source/collapsed_shaft_floor.jpg"
      ]
     },
     "code": "PL",
@@ -1596,6 +1610,9 @@
     "sources": {
      "green_forest": [
       "assets/terrain/source/green_forest_walls.jpg"
+     ],
+     "collapsed_shaft": [
+      "assets/terrain/source/collapsed_shaft_walls.jpg"
      ]
     },
     "code": "WD",
@@ -1640,6 +1657,9 @@
      ],
      "volcano": [
       "assets/terrain/source/volcano_deco.jpg"
+     ],
+     "collapsed_shaft": [
+      "assets/terrain/source/collapsed_shaft_ground_deco.jpg"
      ]
     },
     "code": "BD",
@@ -1688,6 +1708,9 @@
     "sources": {
      "green_forest": [
       "assets/terrain/source/green_forest_props.jpg"
+     ],
+     "collapsed_shaft": [
+      "assets/terrain/source/collapsed_shaft_props.jpg"
      ]
     },
     "code": "GL",
@@ -1785,6 +1808,9 @@
      "green_forest": [
       "assets/terrain/source/green_forest_ruins.jpg",
       "assets/terrain/source/green_forest_ruins_free.jpg"
+     ],
+     "collapsed_shaft": [
+      "assets/terrain/source/collapsed_shaft_ruins.jpg"
      ]
     },
     "code": "RU",
@@ -1809,6 +1835,9 @@
     "sources": {
      "green_forest": [
       "assets/terrain/source/green_forest_special.jpg"
+     ],
+     "collapsed_shaft": [
+      "assets/terrain/source/collapsed_shaft_special.jpg"
      ]
     },
     "code": "GT",
@@ -2055,6 +2084,11 @@
      "grid": "4 columns x 3 rows",
      "items": "\n- Row 1, whole pillars of the same height, each of another stone and shape: a square pillar of pale limestone with sharp edges, a round pillar of warm sandstone with a band of small arches, a pillar of dark basalt built from six-sided rods, a pillar of grey granite with rough carved knots.\n- Row 2: a pillar of greenish stone with carved leaves, a pillar of white marble with a spiral groove, a pillar of reddish rock with carved scales, and a completely smooth plain pillar of dark violet-grey stone without any decoration.\n- Row 3: the smooth dark pillar broken off at knee height with a jagged top, the broken upper part of the same pillar lying on its side, a low stone foot with burnt-down candles and flowers as an offering, three broken pieces of pillar stone.\nThe seven decorated pillars each carry one round, flat, EMPTY stone disc on the front at two thirds of their height. The disc stays blank: NO letters, NO runes, NO symbols, NO glow, the game draws the sign itself.",
      "shape": "Every whole pillar stands on a square stepped foot that covers one ground tile and is three times as tall as a character. All discs have the same size and sit at the same height. The pillars look very old, with small chips and a little moss at the foot, but stable. Every piece stands directly on the plain background: NO ground tile, NO cobbles and NO grass under it."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_seal_pillars.jpg"
+     ]
     }
    },
    {
@@ -2071,6 +2105,11 @@
      "grid": "4 columns x 2 rows",
      "items": "\n- Row 1: a small arched stone bridge along the down-right diagonal, the same stone bridge along the up-right diagonal, a small arched wooden footbridge with handrails along the down-right diagonal, the same wooden footbridge along the up-right diagonal.\n- Row 2: a low round stone tunnel mouth where a stream disappears under a street, a small wooden water wheel in a frame, a clump of reeds with three flat stones, two washing steps with a wash basket.",
      "shape": "The stream is narrower than one ground tile. Every bridge is one and a half tiles long and one tile wide, clearly curved upwards, with an open arch under it through which the plain background is visible. Bridges have NO water and NO banks painted on. The low side walls and handrails reach to a character's hip. The water wheel is as tall as a character. Every piece stands directly on the plain background: NO ground tile, NO cobbles and NO grass under it."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_footbridges.jpg"
+     ]
     }
    },
    {
@@ -2087,6 +2126,11 @@
      "grid": "4 columns x 4 rows",
      "items": "\n- Row 1, balloons, one per cell: red, gold, blue, green, each round with a knot and a very short string.\n- Row 2, paper lanterns, one per cell: round and orange, long and yellow, round and red, star shaped and cream white, each with a small hook on top.\n- Row 3, cloth: a red pennant, a golden pennant, a blue pennant, a small striped flag, each with a loop on top.\n- Row 4: a bow of red ribbon with two long ends, a small wreath of flowers, an iron wall hook with a ring, a bundle of dried herbs and flowers.",
      "shape": "One single piece per cell, centered, seen straight from the front, all about the same size, half as tall as a character. The game draws the rope itself, so NO rope, NO poles and NO garland. Balloons and lanterns are solid with one small highlight, not transparent."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_lines.jpg"
+     ]
     }
    },
    {
@@ -2103,6 +2147,11 @@
      "grid": "2 columns x 2 rows",
      "items": "\n- Row 1: a wide wooden arch wrapped in leaves, flowers and ribbons along the down-right diagonal, the same arch along the up-right diagonal.\n- Row 2: a stone gate arch with red and golden cloth, a small roof of shingles and two burning lanterns along the down-right diagonal, the same gate along the up-right diagonal.",
      "shape": "Every arch spans two ground tiles and is three times as tall as a character, so that people walk through it. The opening is completely free and shows the plain background. NO doors, NO people, NO writing. Every piece stands directly on the plain background: NO ground tile, NO cobbles and NO grass under it."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_arches.jpg"
+     ]
     }
    },
    {

@@ -263,3 +263,16 @@ test("gallery: every rating belongs to a delivered design, delivered designs are
   }
   for (const key of Object.keys(ratings).filter(k => k !== "_info")) assert.ok(pics.some(p => `${p.race.id}_${p.class}_m` === key), key);
 });
+
+test("status filter: the latest upload counts before the state in the repository", () => {
+  const page = readFileSync(path.join(root, "tools/prompt_tool_template.html"), "utf8");
+  const source = page.match(/function needOf\([\s\S]*?\n\}/)[0];
+  const need = (statuses, steps, state) => new Function("uploadsOf", source + "; return needOf;")(key => statuses[key.split("/")[1]] ? [{ status: statuses[key.split("/")[1]] }] : [])("x", steps, state);
+  assert.equal(need([], 1, "open"), "todo");
+  assert.equal(need(["new"], 1, "open"), "wait");
+  assert.equal(need(["redo"], 1, "received"), "redo");
+  assert.equal(need(["taken"], 1, "open"), "got");
+  assert.equal(need(["taken"], 2, "open"), "part");
+  assert.equal(need([], 4, "design"), "part");
+  assert.equal(need(["taken"], 1, "built"), "done");
+});
