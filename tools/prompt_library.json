@@ -1372,6 +1372,7 @@
     "entries": [
      "ground_blocks",
      "transitions",
+     "paving",
      "water",
      "shore_corners",
      "festival",
@@ -1491,6 +1492,22 @@
      "grid": "4 columns x 4 rows",
      "items": "transitions from a first to a second ground: {transition}.\n- Row 1: first pair, the second ground covers one half of the top, cut along each of the 4 diamond edges.\n- Row 2: first pair, outer corners (second ground only in one corner, 4 corners).\n- Row 3: first pair, inner corners (first ground only in one corner, 4 corners).\n- Row 4: second pair, one half of the top along each of the 4 diamond edges.",
      "shape": "Every block is a cube with a flat 2:1 diamond top face and short vertical side walls (left and right), all the same shape and size. Borders between the grounds are soft and irregular, not straight lines."
+    }
+   },
+   {
+    "id": "paving",
+    "kind": "tiles",
+    "title": "Abwechslungsreiche Wege und Platzböden (16)",
+    "only": [
+     "town"
+    ],
+    "code": "PF",
+    "like": "ground_blocks",
+    "prompt": {
+     "what": "16 isometric PAVING blocks that make town streets less monotonous",
+     "grid": "4 columns x 4 rows",
+     "items": "\n- Row 1, main street: large irregular flagstones, small cobbles laid in fans, cobbles with a smooth worn cart track along the down-right diagonal, the same cart track along the up-right diagonal.\n- Row 2, repaired and old: cobbles with a few missing stones and earth, cobbles with a shallow puddle, cobbles with thick moss and tiny flowers in the gaps, cobbles with a narrow stone gutter along the down-right diagonal.\n- Row 3, side lanes and gardens: packed earth with single flat stepping stones, fine pale gravel, reddish bricks laid in a herringbone pattern, wooden planks with grass at the sides.\n- Row 4, floors of small squares: pale slabs with a dark inlaid ring, a mosaic of blue and white stones, dark slabs with thin golden lines, sandstone slabs with fallen cherry petals.",
+     "shape": "All pieces have the same diamond footprint and the same height as one ground block. The surface is flat and the pattern runs to the edges, so that equal blocks join without a visible border. NO dark outline around the top face, NO curbs, NO objects."
     }
    },
    {
