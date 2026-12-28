@@ -1246,7 +1246,7 @@
   }
  ],
  "layout": {
-  "_info": "Kartenbau-Prompts. Jeder Eintrag gilt für jedes Gebiet: {desc}, {ground} ... werden aus areas ersetzt, Referenz ist das Tile-Sheet des Gebiets. check.files[Gebiet] = Dateien im Spiel (eingebaut), sources[Gebiet] = gelieferte KI-Bilder. 'only' = Gebiete eines Eintrags, das Gebiet 'all' bekommt nur Einträge, die es nennen.",
+  "_info": "Kartenbau-Prompts. Jeder Eintrag gilt für jedes Gebiet: {desc}, {ground} ... werden aus areas ersetzt, Referenz ist das Tile-Sheet des Gebiets. check.files[Gebiet] = Dateien im Spiel (eingebaut), sources[Gebiet] = gelieferte KI-Bilder. 'only' = Gebiete eines Eintrags. 'entries' eines Gebiets = seine Bögen (fehlt = alle). 'items' = eigener Inhalt für einen Bogen. Neue Gebiete haben statt 'ref' ein 'style' (Bild eines anderen Gebiets nur für Form und Größe): der erste Bogen nutzt es, alle weiteren den ersten Bogen als Referenz.",
   "kinds": {
    "tiles": "Tiles",
    "objects": "Objekte",
@@ -1309,11 +1309,69 @@
     "code": "VU",
     "floor": "black basalt slabs, cracked obsidian paving, ash-covered cobbles, slabs with glowing cracks drawn as solid pixels, scorched flagstones, broken paving with cinders, rough lava rock floor, a mosaic piece"
    },
+   "collapsed_shaft": {
+    "style": "assets/terrain/source/green_forest_ground.jpg",
+    "ref": "",
+    "name": "Einsturzschacht",
+    "code": "ES",
+    "entries": [
+     "ground_blocks",
+     "transitions",
+     "floor",
+     "walls",
+     "ground_deco",
+     "props",
+     "ruins",
+     "special"
+    ],
+    "desc": "a collapsed shaft deep under a festival square: grey-brown rubble, broken paving, dusty earth, big tree roots, remains of a colorful festival, pale daylight falling in from far above",
+    "ground": "packed brown earth, dusty earth, earth with rubble, grey rubble, coarse gravel, cracked rock, earth with root ends, broken cobbles in earth, cobbles covered with dust, cracked stone slab, earth with splinters of wood, earth with trampled ribbons and confetti, damp dark earth, rock with a wide crack, pale dusty stone in daylight, sand and mortar dust",
+    "transition": "packed earth to grey rubble, and packed earth to broken cobbles",
+    "floor": "festival cobbles still intact, cobbles with one sunken corner, cobbles with cracks, cobbles with earth in the gaps, large grey slabs, a slab broken in three, slabs with a painted colored ring fragment, slabs with a carved round sign of eight points",
+    "small": "cobble pieces, small rubble, wood splinters, broken plates, wooden spoons, spilled apples, a burst paper lantern, torn colored ribbons, confetti, a dropped festival mask, nails, a rope end, candle stubs, root tips, small mushrooms, a cracked mug",
+    "props": "a collapsed market stall with striped red cloth, a tipped long table, a broken bench, a burst barrel, an intact barrel, a pile of crates, a string of colored flags hanging between two poles, a big festival drum with a hole, a standing torch, an extinguished campfire bowl, a goblin loot pile with cutlery and cloth, a wooden ladder leaning on nothing",
+    "special": "a heap of huge paving slabs, a tree root as thick as a body that comes down and dives into the ground, a boulder with a flagpole stuck in it, a festival cart smashed by rocks, a fallen chandelier of torches, a wedge of ground with intact cobbles standing upright, a goblin barricade of tables and spears, a cage of roots",
+    "items": {
+     "walls": "rough earth wall with rubble, rock wall with thick roots, wall of stacked broken paving with festival cloth hanging down, corner piece, wall with a ledge, broken cellar masonry, rock wall with a low cave hole propped with beams, wall with a thin trickle of dust and pebbles.",
+     "ruins": "a festival pillar still standing with a torch ring, a pillar broken in half, a fallen pillar segment, a low broken wall corner, wall piece along each diagonal (2), a cracked stone arch, a toppled statue of a robed keeper, a stone fountain bowl split in two, a pillar foot with a carved round sign of eight points."
+    }
+   },
+   "waterfall_grotto": {
+    "style": "assets/terrain/source/green_forest_ground.jpg",
+    "ref": "",
+    "name": "Wasserfallgrotte",
+    "code": "WF",
+    "entries": [
+     "ground_blocks",
+     "transitions",
+     "water",
+     "walls",
+     "ground_deco",
+     "plants",
+     "props",
+     "special"
+    ],
+    "desc": "a wet cave behind a waterfall: dark blue-grey shiny rock, turquoise pools, dripstones, moss, wooden walkways, cool daylight near the falling water",
+    "ground": "wet dark rock, wet rock with a shine, rock with a shallow puddle, smooth rock worn by water, blue-grey gravel, gravel with shells, dark wet sand, rock with moss, thick moss, rock with algae, cracked wet rock, pale limestone, limestone with ripples, pebbles in shallow water, old wooden planks, planks with moss",
+    "transition": "wet rock to dark sand, and wet rock to moss",
+    "water": "clear turquoise cave water, a rock shore with foam, round stepping stones, a wooden walkway with rope posts, a pool with ring waves, a pool with lily pads",
+    "small": "pebbles, wet stones, small puddles, snail shells, mussel shells, small crab claws, moss patches, algae threads, drops with ring waves, tiny dripstones, driftwood sticks, fish bones, small blue mushrooms, a lost boot, a fishing hook with line, an old coin",
+    "plants": "hanging moss, cave ferns, broad-leaved water plants, lily pads with a white flower, reeds, blue cave mushrooms, algae clumps, liverwort on a stone",
+    "props": "a small rowing boat, a fishing rod on a stand, a fish basket, a wooden bucket, a lantern on a walkway post, a rolled rope, a net hung up to dry, a stack of planks, a warning sign with a carved arrow that points back, a small stone shrine with a water bowl, a wet barrel, a camp with a blanket under a rock",
+    "special": "a tall stalagmite, a group of stalagmites, a stalactite and stalagmite grown together into a column, a flat dripstone terrace with water, a boulder overgrown with moss, a giant snail shell, a rock with a small spring, a pillar stone with a carved round sign of eight points, a fallen dripstone column, a cluster of pale crystals in wet rock",
+    "items": {
+     "walls": "wet dark rock wall, rock wall with moss curtains, rock wall with a row of dripstones, corner piece, wall with a ledge and ferns, wall with a dark cave hole, wall with a small waterfall that ends in foam, wall with a WIDE waterfall over the whole front."
+    }
+   },
    "all": {
-    "ref": "assets/terrain/source/green_forest_tiles.jpg",
+    "ref": "",
     "name": "Überall",
     "desc": "every area of the game",
-    "code": "UE"
+    "code": "UE",
+    "style": "assets/terrain/source/green_forest_tiles.jpg",
+    "entries": [
+     "chest"
+    ]
    }
   },
   "entries": [
@@ -1713,7 +1771,7 @@
   ]
  },
  "monsters": {
-  "_info": "Monster tab: one entry per kind. 'look' = what every design of the kind has in common, 'vary' = the four directions of the first prompt, 'walk' / 'attack' / 'down' = rows of the basic sheet, 'rare' / 'boss' = what the rare form and the sub-boss add. Monsters in the game are found by their id (kind or kind_...) in data/monsters, their sheets are assets/sprites/monsters/source/ai_<id>.jpg. Wording: tools/prompt_format.py. Skill animations: tools/skill_anims.json. 'kinds' = ids of the class tree for the four designs ('' = spare design), the page shows their names and picks the skill animations by them. 'sheet_idle' replaces the standing row, 'twin' = a second reference image for the four designs.",
+  "_info": "Monster tab: one entry per kind. 'look' = what every design of the kind has in common, 'vary' = the four directions of the first prompt, 'walk' / 'attack' / 'down' = rows of the basic sheet, 'rare' / 'boss' = what the rare form and the sub-boss add. Monsters in the game are found by their id (kind or kind_...) in data/monsters, their sheets are assets/sprites/monsters/source/ai_<id>.jpg. Wording: tools/prompt_format.py. Skill animations: tools/skill_anims.json. 'kinds' = ids of the class tree for the four designs ('' = spare design), the page shows their names and picks the skill animations by them. 'sheet_idle' replaces the standing row, 'twin' = a second reference image for the four designs. 'zone_boss' = one figure instead of three forms, 'like' = its style reference in the game.",
   "list": [
    {
     "id": "slime",
@@ -2163,6 +2221,40 @@
      "from": "all_chest/0",
      "text": " (the ordinary treasure chest): the closed mimic looks exactly like its closed chest. Same wood, bands, lock and size."
     }
+   },
+   {
+    "id": "goblin_king",
+    "code": "BO-GK",
+    "name": "Goblinkönig",
+    "zone_boss": true,
+    "kinds": [
+     "goblin_king"
+    ],
+    "kind": "GOBLIN KING, the boss of the collapsed shaft",
+    "like": "goblin_brute",
+    "look": "an enormously fat old goblin with green skin, long torn ears and a big crooked nose. He wears a crown bent from forks and spoons, a cloak sewn from colorful festival banners with a fur collar of rags, a wide belt with a stolen plate as buckle, bare feet. His RIGHT hand always holds a huge club made of a table leg with iron bands",
+    "mood": "greedy, smug and dangerous",
+    "size": "about twice as tall and three times as wide as an ordinary goblin, short legs, huge belly",
+    "walk": "a heavy waddling walk cycle, the belly swings, the club drags behind",
+    "attack": "he lifts the club with both hands over his head and slams it down in front",
+    "down": "he falls on his bottom, the crown rolls off, he tips onto his back"
+   },
+   {
+    "id": "slime_emperor",
+    "code": "BO-SK",
+    "name": "Schleimkaiser",
+    "zone_boss": true,
+    "kinds": [
+     "slime_emperor"
+    ],
+    "kind": "SLIME EMPEROR, the boss of the waterfall cave",
+    "like": "slime_blue",
+    "look": "a gigantic dome of deep blue-green jelly without arms and legs. On top a tall crown of hardened, paler jelly with five points. Inside the body swallowed treasures are visible as opaque shapes: a sword, a shield, coins, a small rowing boat. Two narrow royal eyes, a wide mouth, thick folds of jelly at the bottom like the hem of a robe",
+    "mood": "proud, cold and hungry",
+    "size": "about twice as tall as a human figure and even wider",
+    "walk": "slow heavy hops: squash, stretch upwards, short flight, land flat so that the hem spreads",
+    "attack": "it rears up, tips forward and crushes with the front of its body",
+    "down": "it sinks in, the crown slides down, it melts into a wide puddle with the swallowed things on it"
    },
    {
     "id": "custom",
