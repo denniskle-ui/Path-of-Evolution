@@ -170,9 +170,10 @@ const fill = s => {
 let anims = {}, monsters = {};
 try { anims = JSON.parse(localStorage.getItem("prompts:anims") || "{}"); monsters = JSON.parse(localStorage.getItem("prompts:monsters") || "{}"); } catch (e) {}
 const MAX_ANIMS = 3;  // per sheet, each needs a row from the front and one from behind
-const animKey = () => st.tab !== "m" ? st.cls : L.skills.anims[monPick().from] ? monPick().from : "fam_" + st.mon;
+const animKey = () => st.tab !== "m" ? st.cls : [monPick().from, kindOf(monPick().design)].find(k => k && L.skills.anims[k]) || "fam_" + st.mon;
+const kindOf = n => (monOf(st.mon)?.kinds || [])[n - 1] || "";  // monster of the class tree behind design 1 to 4
 const covered = () => st.tab === "m" ? ["strike"] : L.skills.covers[st.cls] || [];
-const defaultAnims = () => [...L.skills.anims[animKey()] || [], ...L.skills.suggested[animKey()] || []].filter(t => !covered().includes(t) && L.skills.types.some(x => x.id === t)).slice(0, MAX_ANIMS);
+const defaultAnims = () => [...L.skills.anims[animKey()] || [], ...L.skills.suggested[animKey()] || []].filter(t => !covered().includes(t) && !L.skills.coded.includes(t) && L.skills.types.some(x => x.id === t)).slice(0, MAX_ANIMS);
 const chosenAnims = () => anims[animKey()] || defaultAnims();
 function skillRows() {
   const who = st.tab === "m" ? "monster" : "hero";
@@ -215,7 +216,7 @@ function monsterPage() {
   const about = { base: game ? "Die Grundbilder von " + game.name + " sind fertig." + (chosenAnims().length ? " Es fehlt nur noch das Skill-Sheet." : " Mehr braucht es hier nicht.") : "", rare: "Seltene Form: gleiche Bewegungen, andere Farben und Schmuck. Besondere Beute legst du im Klassenbaum fest.", boss: "Stärkere Form mit denselben Bewegungen. Im Spiel wird sie größer gezeigt." }[st.form];
   return [f, wish + skillPanel() + card(form.code, m.name + ", " + form.name, "open", about, steps, form.id).replace(`<span class="state open">offen</span>`, "")];
 }
-const designChips = () => `<div class="row"><span class="lbl">Design</span>${[1, 2, 3, 4].map(n => `<button data-design="${n}" class="${monPick().design === String(n) ? "on" : ""}" aria-pressed="${monPick().design === String(n)}">${n}</button>`).join("")}</div>`;
+const designChips = () => `<div class="row"><span class="lbl">Design</span>${[1, 2, 3, 4].map(n => `<button data-design="${n}" class="${monPick().design === String(n) ? "on" : ""}" aria-pressed="${monPick().design === String(n)}">${n}${kindOf(n) ? " " + esc(L.skills.names[kindOf(n)]) : ""}</button>`).join("")}</div>`;
 
 function pickSummary() {
   const names = chosenTraits().flatMap(g => g.options.map(o => [traitId(g, o), o.name]));

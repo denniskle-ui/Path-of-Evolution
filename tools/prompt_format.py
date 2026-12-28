@@ -322,7 +322,8 @@ def monster_text(m: dict) -> str:
 def monster_designs(m: dict) -> str:
     return build({
         "TASK": "Design FOUR clearly different NEW monsters of the same kind" + (": " + m["kind"] if m["kind"] else "") + ".",
-        "IMAGES": images(" (a finished %s from the same game): use it ONLY for pixel size, outline, shading and viewing angle. Do NOT copy its colors or details." % ("monster of this kind" if m["kind"] else "monster")),
+        "IMAGES": images(" (a finished %s from the same game): use it ONLY for pixel size, outline, shading and viewing angle. Do NOT copy its colors or details." % ("monster of this kind" if m.get("in_game") else "monster"),
+                         *([m["twin"]["text"]] if "twin" in m else [])),
         "MONSTER": monster_text(m),
         "CONTENT": lines("four ordinary monsters. Every one has its own silhouette and its own main color, so that they can be told apart at small size. From left to right:")
                    + "".join("\n%d) %s" % (n, v) for n, v in enumerate(m["vary"], 1)),
@@ -355,7 +356,7 @@ def monster_sheet(m: dict) -> str:
         "IMAGES": images(" (the monster reference): the exact look in both views."),
         "MONSTER": monster_stays(m),
         "SHEET": lines("6 rows with up to 5 cells, one figure per cell. Cell 1 of every row is the standing pose, unused cells stay empty.",
-                       "Row 1: standing, facing down-right: 3 frames in cells 1 to 3 (calm breathing or its idle motion).",
+                       "Row 1: standing, facing down-right: 3 frames in cells 1 to 3 (%s)." % m.get("sheet_idle", "calm breathing or its idle motion"),
                        "Row 2: moving, facing down-right, cells 2 to 5: " + m["walk"] + ".",
                        "Row 3: the same motion as row 2, facing up-right, seen from behind.",
                        "Row 4: basic attack, facing down-right, cells 2 to 4: " + m["attack"] + ".",

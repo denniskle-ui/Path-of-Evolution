@@ -1,7 +1,7 @@
 {
- "_info": "Animation types that the skills of each class and monster kind need: state of the class tree at 'date'. Monster kinds are fam_<id>, single monsters have their id. 'anims' is the output of tools/class_tree/anims.py (from the first sync on). Changed only when Den asks for a sync, not with every edit of the class tree. Types and their German names are fixed. 'suggested' = proposal for monsters without a skill of their own type. The page lets Den switch types on and off by himself.",
- "date": "2026-12-26",
- "source": "data/skills",
+ "_info": "Animation types that the skills of each class and monster kind need: state of the class tree at 'date'. Monster kinds are fam_<id>, single monsters have their id. 'anims' is the output of tools/class_tree/anims.py (from the first sync on). Changed only when Den asks for a sync, not with every edit of the class tree. Types and their German names are fixed. 'suggested' = proposal for monsters without a skill of their own type. The page lets Den switch types on and off by himself. 'coded' = moved by the game itself, never put on a sheet by default.",
+ "date": "2026-12-28",
+ "source": "class tree editor",
  "types": {
   "strike": "Hieb",
   "thrust": "Stoß",
@@ -12,22 +12,97 @@
   "guard": "Haltung"
  },
  "anims": {
-  "warrior": [
+  "ancestral_fighter": [
    "strike",
+   "cast",
    "leap",
-   "spin"
+   "spin",
+   "guard"
   ],
-  "mage": [
-   "cast"
+  "arcane_archer": [
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
   ],
   "archer": [
    "shoot"
   ],
-  "healer": [
-   "cast"
+  "archmage": [
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
   ],
-  "spearman": [
+  "astrologer": [
+   "strike",
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "axeman": [
+   "strike",
    "thrust",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "bard": [],
+  "beast_master": [
+   "strike",
+   "shoot",
+   "cast",
+   "leap"
+  ],
+  "beast_rider": [
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "beast_tamer": [
+   "strike",
+   "shoot",
+   "cast",
+   "leap"
+  ],
+  "blade_saint": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "blood_berserker": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "blood_mage": [
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "bolt_fencer": [
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "bounty_hunter": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
    "leap"
   ],
   "brawler": [
@@ -35,71 +110,1052 @@
    "spin",
    "guard"
   ],
-  "thief": [
+  "bulwark": [
    "strike",
-   "leap"
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
   ],
-  "herbalist": [
-   "shoot"
+  "chimera_master": [
+   "strike",
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "cloak_fencer": [
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "colossus_pilot": [
+   "shoot",
+   "cast",
+   "guard"
+  ],
+  "commander": [],
+  "crimson_blade": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "crossbowman": [
+   "shoot",
+   "cast",
+   "guard"
+  ],
+  "crystal_shaper": [
+   "strike",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "demolitionist": [
+   "strike",
+   "shoot",
+   "cast",
+   "guard"
+  ],
+  "dragon_lord": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "dragon_tamer": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "druid": [
+   "strike",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "fate_weaver": [
+   "strike",
+   "shoot",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
   ],
   "fencer": [
    "thrust",
+   "shoot",
    "leap",
+   "guard"
+  ],
+  "fire_mage": [],
+  "flood_bringer": [
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "gem_cutter": [
+   "strike",
+   "cast",
+   "guard"
+  ],
+  "geode_master": [
+   "strike",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "geomancer": [
+   "shoot",
+   "cast",
+   "guard"
+  ],
+  "glacier_mage": [
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "grandmaster": [
+   "strike",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "greatswordsman": [
+   "strike",
+   "thrust",
+   "leap",
+   "spin"
+  ],
+  "grove_elder": [
+   "strike",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "healer": [
+   "cast"
+  ],
+  "herbalist": [
+   "shoot",
+   "cast"
+  ],
+  "hexer": [
+   "cast",
+   "guard"
+  ],
+  "hurricane_lord": [
+   "cast",
+   "guard"
+  ],
+  "illusionist": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "infernalist": [
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "knife_thrower": [
+   "shoot",
+   "cast",
+   "leap",
+   "spin"
+  ],
+  "leatherworker": [
+   "strike",
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "lich": [
+   "cast",
+   "guard"
+  ],
+  "life_shaper": [
+   "shoot",
+   "cast",
+   "spin",
+   "guard"
+  ],
+  "mage": [
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "masked_fencer": [
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "master_thief": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap"
+  ],
+  "mechanic": [
+   "strike",
+   "shoot",
+   "cast"
+  ],
+  "meteor_mage": [
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "minelayer": [
+   "shoot",
+   "cast"
+  ],
+  "monster_breeder": [
+   "strike",
+   "cast"
+  ],
+  "monster_sage": [
+   "strike",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "naturalist": [
+   "cast",
+   "guard"
+  ],
+  "necromancer": [
+   "cast",
+   "guard"
+  ],
+  "nmy4i18ehjsyt": [
+   "cast"
+  ],
+  "nmy4idlqdpgr7": [
+   "cast",
+   "guard"
+  ],
+  "nmy4k7mt98gyh": [
+   "shoot",
+   "cast",
+   "leap"
+  ],
+  "nmy4k8uhdhsem": [
+   "shoot",
+   "cast",
+   "leap",
+   "spin"
+  ],
+  "nmy4lc06xgssc": [
+   "strike",
+   "thrust",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "nmy4lc7ppwak1": [
+   "strike",
+   "thrust",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "nmy4lczruakl4": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "nmy4ldeixk63x": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "nmy4olzrwai1s": [
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "nmy4seqliqmtm": [
+   "strike",
+   "cast",
+   "leap",
+   "spin"
+  ],
+  "nmy4sf882buxq": [
+   "shoot",
+   "cast"
+  ],
+  "nmy4sfnefitxq": [
+   "shoot",
+   "cast",
+   "guard"
+  ],
+  "nmy4shjnt7tha": [
+   "strike",
+   "thrust",
+   "shoot",
+   "leap",
+   "guard"
+  ],
+  "nmy4situ6kkqm": [
+   "strike",
+   "cast",
+   "spin",
+   "guard"
+  ],
+  "nmy4sj6l4l87m": [
+   "strike",
+   "cast",
+   "spin",
+   "guard"
+  ],
+  "nmy4skg0z0066": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "nmy4skqc9jegx": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "spin"
+  ],
+  "nmy4sl9lw4hr9": [
+   "strike",
+   "thrust",
+   "shoot",
+   "leap",
+   "spin"
+  ],
+  "nmy4sllb0rq6b": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "nmy4sm3rk5lae": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "spin"
+  ],
+  "nmy4smrxerx51": [
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "nmy4sokednd73": [
+   "strike",
+   "thrust",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "nmy4ttw3q6eas": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "nmy4wkoags6ut": [
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "nmy4wlz77tmzg": [
+   "shoot",
+   "cast",
+   "leap"
+  ],
+  "nmy4wn1k6qutt": [
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "nmy4wpu61okr6": [
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "nmy4wr1f4mo9t": [
+   "strike",
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "nmy4wtsipnv3x": [
+   "shoot",
+   "cast",
+   "guard"
+  ],
+  "nmy4yfjrfs5eh": [
+   "strike",
+   "shoot",
+   "cast",
+   "guard"
+  ],
+  "nmy4yk1zwbpci": [
+   "strike",
+   "cast",
+   "spin",
+   "guard"
+  ],
+  "nmy4yz16jwmos": [
+   "cast",
+   "guard"
+  ],
+  "nmy4yzhr6fvuj": [
+   "cast",
+   "guard"
+  ],
+  "nmy4z11ual1vn": [
+   "shoot",
+   "cast",
+   "leap",
+   "spin"
+  ],
+  "nmy4z2ekg1xs3": [
+   "cast"
+  ],
+  "nmy4z34i3b18y": [
+   "strike",
+   "thrust",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "nmy4z5fugrgxn": [
+   "strike",
+   "shoot",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "nmy4z6nwfy3vl": [
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "nmy4z8kwdnz3y": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "nmy4z970jz69i": [
+   "shoot",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "nmy4zb585c5bz": [
+   "strike",
+   "thrust",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "nmy4zdbi5fexh": [
+   "cast",
+   "guard"
+  ],
+  "nmy4zdwvpe4c5": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "nmy4zex8sp5yb": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap"
+  ],
+  "nmy5ikqrxjvbx": [
+   "strike",
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "nmy5io5vxnvbu": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap"
+  ],
+  "nmy5ionowayim": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "nmy5iqzncfyvd": [
+   "shoot",
+   "cast",
+   "leap",
+   "spin"
+  ],
+  "nmy5itlrgd40v": [
+   "cast",
+   "guard"
+  ],
+  "nmy5iutm04nvz": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "nmy5j003kzkql": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "spin"
+  ],
+  "nmy5j1yixy88c": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "nmy5j3glrsdjy": [
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "pack_leader": [
+   "strike",
+   "shoot",
+   "cast",
+   "leap"
+  ],
+  "phantom": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "plague_lord": [
+   "shoot",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "primal_beast": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "prism_knight": [
+   "strike",
+   "thrust",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "puppeteer": [
+   "shoot",
+   "cast",
+   "spin",
+   "guard"
+  ],
+  "quake_caller": [
+   "shoot",
+   "cast",
+   "guard"
+  ],
+  "quicksilver_fencer": [
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "ranger": [
+   "shoot",
+   "cast",
+   "guard"
+  ],
+  "relic_thief": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap"
+  ],
+  "rune_king": [
+   "strike",
+   "thrust",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "rune_knight": [
+   "strike",
+   "thrust",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "rune_scribe": [
+   "cast",
+   "guard"
+  ],
+  "scholar": [
+   "strike",
+   "cast",
+   "leap"
+  ],
+  "shaman": [
+   "cast",
    "guard"
   ],
   "shieldbearer": [
    "strike",
+   "thrust",
+   "shoot",
+   "leap",
+   "spin",
    "guard"
   ],
-  "axeman": [
+  "sky_kicker": [
+   "strike",
+   "shoot",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "slime_herder": [
+   "strike",
+   "shoot",
+   "cast",
+   "leap"
+  ],
+  "smith_apprentice": [
    "strike",
    "guard"
+  ],
+  "soul_archer": [
+   "shoot",
+   "cast"
+  ],
+  "spearman": [
+   "strike",
+   "thrust",
+   "shoot",
+   "leap"
+  ],
+  "spellblade": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "spirit_seer": [
+   "cast"
+  ],
+  "star_archer": [
+   "strike",
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "storm_caller": [
+   "cast",
+   "guard"
+  ],
+  "tailor": [
+   "strike",
+   "shoot",
+   "cast",
+   "spin",
+   "guard"
+  ],
+  "thief": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap"
+  ],
+  "thread_dancer": [
+   "strike",
+   "shoot",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "thunder_fist": [
+   "strike",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "titan_blade": [
+   "strike",
+   "thrust",
+   "shoot",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "totem_warrior": [
+   "strike",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "tracker": [
+   "shoot",
+   "cast"
   ],
   "trapper": [
    "shoot",
    "cast"
   ],
-  "fam_slime": [
-   "strike",
+  "trophy_hunter": [
+   "thrust",
    "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "turret_master": [
+   "shoot",
+   "cast",
+   "guard"
+  ],
+  "twilight_judge": [
+   "strike",
+   "thrust",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "volcano_caller": [
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "warrior": [
+   "strike",
+   "thrust",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "water_mage": [],
+  "weapon_master": [
+   "strike",
+   "thrust",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "whirl_kicker": [
+   "strike",
+   "cast",
+   "leap",
+   "spin"
+  ],
+  "wild_hunt_leader": [
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "wind_blade": [
+   "strike",
+   "thrust",
+   "shoot",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "bat": [
+   "strike"
+  ],
+  "bloom_lurer": [
+   "strike",
    "cast"
   ],
-  "slime": [
+  "boar": [
+   "strike",
+   "leap"
+  ],
+  "bone_archer": [
+   "shoot"
+  ],
+  "bone_priest": [
+   "cast"
+  ],
+  "bone_soldier": [
+   "strike",
+   "guard"
+  ],
+  "carrion_crow": [
+   "strike",
+   "cast"
+  ],
+  "cave_newt": [
    "strike",
    "shoot"
   ],
-  "fam_wolf": [
+  "crow": [
    "strike",
    "leap"
   ],
-  "wolf": [
+  "crystal_bat": [
+   "strike",
+   "cast"
+  ],
+  "crystal_beetle": [
+   "thrust",
+   "guard"
+  ],
+  "crystal_guard": [
+   "strike",
+   "guard"
+  ],
+  "drowned": [
+   "shoot"
+  ],
+  "ember_bat": [
    "strike",
    "leap"
   ],
-  "fam_goblin": [
+  "ember_beetle": [
+   "thrust",
+   "spin"
+  ],
+  "ember_lizard": [
    "strike",
-   "shoot",
+   "cast"
+  ],
+  "fallen_herald": [
+   "thrust",
    "cast",
    "spin"
   ],
-  "goblin_archer": [
+  "frost_giant": [
+   "strike",
+   "cast"
+  ],
+  "frost_newt": [
+   "strike",
+   "cast"
+  ],
+  "frost_stag": [
+   "strike",
+   "spin"
+  ],
+  "glow_mushroom": [
+   "strike",
+   "spin"
+  ],
+  "glow_spider": [
    "strike",
    "shoot"
   ],
   "goblin": [
    "strike"
   ],
-  "fam_spider": [
-   "strike"
+  "goblin_archer": [
+   "shoot"
   ],
-  "spider": [
-   "strike"
-  ],
-  "fam_mushroom": [
+  "goblin_brute": [
    "strike",
    "spin"
   ],
+  "goblin_king": [
+   "strike",
+   "cast",
+   "guard"
+  ],
+  "goblin_shaman": [
+   "cast"
+  ],
+  "grave_king": [
+   "cast"
+  ],
+  "gull": [
+   "leap"
+  ],
+  "horn_beetle": [
+   "thrust"
+  ],
+  "ice_golem": [
+   "strike",
+   "cast"
+  ],
+  "ice_wolf": [
+   "strike"
+  ],
+  "lantern_shade": [
+   "strike",
+   "cast"
+  ],
+  "leviathan": [
+   "cast",
+   "leap",
+   "spin"
+  ],
+  "lindworm": [
+   "strike"
+  ],
+  "lost_shade": [
+   "strike"
+  ],
+  "mimic": [
+   "strike",
+   "shoot",
+   "leap"
+  ],
+  "mire_newt": [
+   "strike",
+   "shoot"
+  ],
+  "mirror_shade": [
+   "strike",
+   "cast"
+  ],
   "mushroom": [
+   "strike",
+   "spin"
+  ],
+  "pack_alpha": [
+   "strike",
+   "cast",
+   "leap"
+  ],
+  "pillar_guard": [
+   "strike"
+  ],
+  "pond_crab": [
+   "strike",
+   "shoot"
+  ],
+  "rock_crab": [
+   "strike",
+   "shoot"
+  ],
+  "root_horror": [
+   "strike",
+   "cast"
+  ],
+  "rubble_golem": [
+   "strike",
+   "leap"
+  ],
+  "shell_crab": [
+   "strike",
+   "guard"
+  ],
+  "sleep_mushroom": [
+   "strike",
+   "cast"
+  ],
+  "slime": [
+   "strike",
+   "shoot"
+  ],
+  "slime_blue": [
+   "shoot"
+  ],
+  "slime_emperor": [
+   "strike",
+   "cast",
+   "spin"
+  ],
+  "slime_ice": [
    "strike",
    "spin"
   ],
@@ -107,45 +1163,212 @@
    "strike",
    "shoot"
   ],
-  "slime_blue": [
+  "spider": [
+   "strike"
+  ],
+  "spider_queen": [
+   "strike",
+   "shoot",
+   "cast"
+  ],
+  "steppe_wolf": [
+   "strike",
+   "leap"
+  ],
+  "stone_colossus": [
+   "strike",
+   "cast",
+   "leap"
+  ],
+  "storm_crow": [
+   "strike",
+   "leap"
+  ],
+  "storm_griffin": [
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "storm_ram": [
+   "strike"
+  ],
+  "thorn_vine": [
    "strike",
    "cast"
+  ],
+  "trap_spider": [
+   "strike",
+   "leap"
+  ],
+  "tree_spirit": [
+   "strike",
+   "cast",
+   "guard"
+  ],
+  "volcano_dragon": [
+   "strike",
+   "cast",
+   "spin"
+  ],
+  "wolf": [
+   "strike",
+   "leap"
+  ],
+  "young_drake": [
+   "strike",
+   "leap"
+  ],
+  "fam_bat": [
+   "strike",
+   "cast",
+   "leap"
+  ],
+  "fam_beetle": [
+   "thrust",
+   "spin",
+   "guard"
+  ],
+  "fam_bone": [
+   "strike",
+   "shoot",
+   "cast",
+   "guard"
+  ],
+  "fam_crab": [
+   "strike",
+   "shoot",
+   "guard"
   ],
   "fam_crow": [
    "strike",
+   "cast",
    "leap"
   ],
-  "crow": [
+  "fam_dragon": [
    "strike",
-   "leap"
-  ],
-  "fam_bat": [
-   "strike"
-  ],
-  "bat": [
-   "strike"
-  ],
-  "goblin_brute": [
-   "strike",
+   "cast",
+   "leap",
    "spin"
   ],
-  "goblin_shaman": [
+  "fam_goblin": [
+   "strike",
+   "shoot",
+   "cast",
+   "spin",
+   "guard"
+  ],
+  "fam_horn": [
+   "strike",
+   "leap",
+   "spin"
+  ],
+  "fam_mimic": [
+   "strike",
+   "shoot",
+   "leap"
+  ],
+  "fam_mushroom": [
+   "strike",
+   "cast",
+   "spin"
+  ],
+  "fam_newt": [
+   "strike",
+   "shoot",
+   "cast"
+  ],
+  "fam_shade": [
    "strike",
    "cast"
+  ],
+  "fam_slime": [
+   "strike",
+   "shoot",
+   "cast",
+   "spin"
+  ],
+  "fam_spider": [
+   "strike",
+   "shoot",
+   "cast",
+   "leap"
+  ],
+  "fam_stone": [
+   "strike",
+   "cast",
+   "leap",
+   "guard"
+  ],
+  "fam_unique": [
+   "strike",
+   "thrust",
+   "cast",
+   "leap",
+   "spin",
+   "guard"
+  ],
+  "fam_vine": [
+   "strike",
+   "cast",
+   "guard"
+  ],
+  "fam_wolf": [
+   "strike",
+   "cast",
+   "leap"
   ]
  },
- "suggested": {
-  "fam_spider": [
-   "shoot"
-  ],
-  "spider": [
-   "shoot"
-  ],
-  "fam_bat": [
-   "cast"
-  ],
-  "bat": [
-   "cast"
-  ]
+ "suggested": {},
+ "coded": [
+  "leap",
+  "spin"
+ ],
+ "monster_names": {
+  "slime_ice": "Eisschleim",
+  "steppe_wolf": "Steppenwolf",
+  "ice_wolf": "Eiswolf",
+  "goblin": "Goblin",
+  "goblin_archer": "Goblin-Schütze",
+  "goblin_brute": "Goblin-Schläger",
+  "goblin_shaman": "Goblin-Schamane",
+  "glow_spider": "Leuchtspinne",
+  "trap_spider": "Fallenspinne",
+  "glow_mushroom": "Leuchtpilz",
+  "sleep_mushroom": "Schlummerpilz",
+  "storm_crow": "Sturmkrähe",
+  "carrion_crow": "Aaskrähe",
+  "gull": "Sturmmöwe",
+  "crystal_bat": "Kristallfledermaus",
+  "ember_bat": "Glutfledermaus",
+  "rock_crab": "Felskrabbe",
+  "pond_crab": "Teichkrabbe",
+  "shell_crab": "Muschelkrabbe",
+  "thorn_vine": "Dornranke",
+  "bloom_lurer": "Blütenfänger",
+  "root_horror": "Wurzelschreck",
+  "rubble_golem": "Geröllwesen",
+  "crystal_guard": "Kristallwächter",
+  "ice_golem": "Eisbrocken",
+  "pillar_guard": "Säulenwächter",
+  "ember_lizard": "Glutechse",
+  "lindworm": "Lindwurm",
+  "young_drake": "Jungdrache",
+  "lost_shade": "Irrschatten",
+  "lantern_shade": "Laternenschatten",
+  "mirror_shade": "Spiegelschatten",
+  "bone_soldier": "Knochensoldat",
+  "bone_archer": "Knochenschütze",
+  "bone_priest": "Knochenpriester",
+  "drowned": "Ertrunkener Matrose",
+  "cave_newt": "Grottenmolch",
+  "mire_newt": "Moormolch",
+  "frost_newt": "Frostmolch",
+  "horn_beetle": "Hornkäfer",
+  "crystal_beetle": "Kristallkäfer",
+  "ember_beetle": "Glutkäfer",
+  "boar": "Keiler",
+  "storm_ram": "Blitzwidder",
+  "frost_stag": "Frosthirsch",
+  "mimic": "Truhen-Mimic"
  }
 }
