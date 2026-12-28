@@ -17,6 +17,11 @@ var _pause := 0.0
 var _messages: Array = []
 var _auto_delay := -1.0
 var _row: BoxContainer
+var _stage: HBoxContainer
+var _columns: Array[UnitColumn] = []
+## Details of the tapped unit, laid over the battlefield.
+var _info: Label
+var _info_uid := -1
 
 
 func _ready() -> void:
@@ -44,11 +49,30 @@ func _ready() -> void:
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(row)
 	_row = row
+	# The battlefield between the team's icons (left) and the monsters' (right).
+	var stage := HBoxContainer.new()
+	stage.add_theme_constant_override("separation", 2)
+	stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stage.size_flags_stretch_ratio = 2.4
+	row.add_child(stage)
+	_stage = stage
 	_view = BattleView.new()
 	_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_view.size_flags_stretch_ratio = 2.4
-	row.add_child(_view)
+	_add_column("a")
+	stage.add_child(_view)
+	_add_column("b")
+	_info = Label.new()
+	_info.position = Vector2(3, 3)
+	_info.add_theme_font_size_override("font_size", 8)
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.07, 0.09, 0.17, 0.85)
+	box.set_content_margin_all(3)
+	_info.add_theme_stylebox_override("normal", box)
+	_info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_info.hide()
+	_view.add_child(_info)
 	_view.map_changed.connect(_update_orientation)
 	_log = RichTextLabel.new()
 	_log.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -58,8 +82,44 @@ func _ready() -> void:
 	_log.add_theme_font_size_override("bold_font_size", 7)
 	row.add_child(_log)
 	_log.append_text(Loc.t("ui.hunt.intro") + "\n")
+	var order_bar := TurnBar.new()
+	order_bar.view = _view
+	add_child(order_bar)
 	resized.connect(_update_orientation)
 	_update_orientation()
+
+
+func _add_column(team: String) -> void:
+	var column := UnitColumn.new()
+	column.view = _view
+	column.team = team
+	column.tapped.connect(_show_info)
+	_stage.add_child(column)
+	_columns.append(column)
+
+
+## Tapping the same unit again (or an empty spot) closes the details.
+func _show_info(uid: int) -> void:
+	_info_uid = -1 if uid == _info_uid else uid
+	for column in _columns:
+		column.selected = _info_uid
+	_update_info()
+
+
+func _update_info() -> void:
+	_info.visible = _view.units.has(_info_uid)
+	if not _info.visible:
+		return
+	var u: Dictionary = _view.units[_info_uid]
+	var lines: Array[String] = [u.name, Loc.t("ui.hunt.info_hp", {"hp": u.hp, "max": u.max_hp})]
+	if u.element != "neutral":
+		lines.append(Loc.t("ui.hunt.info_element", {"element": Loc.t("element." + u.element)}))
+	if u.casting != "":
+		lines.append(Loc.t("ui.hunt.info_casting", {"skill": u.casting}))
+	for s in u.statuses:
+		lines.append(Loc.name_of("status", s))
+	_info.text = "\n".join(lines)
+	_info.reset_size()
 
 
 func _update_orientation() -> void:
@@ -67,7 +127,7 @@ func _update_orientation() -> void:
 	_row.vertical = portrait
 	_view.base_zoom = 2.0 if portrait and size.x >= 300.0 else 1.0
 	# Portrait: the map gets the height it needs (at most 75 %), the log the rest.
-	_view.size_flags_vertical = Control.SIZE_FILL if portrait else Control.SIZE_EXPAND_FILL
+	_stage.size_flags_vertical = Control.SIZE_FILL if portrait else Control.SIZE_EXPAND_FILL
 	_view.custom_minimum_size = Vector2(160, minf(_view.preferred_height(), size.y * 0.75) if portrait else 120.0)
 	_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
@@ -103,6 +163,7 @@ func _start_battle() -> void:
 	_events = battle_log.events
 	_messages = result.messages
 	_view.area_id = GameState.area_id
+	_show_info(-1)
 	_view.setup(_events[0])
 	_idx = 1
 	_pause = 0.3
@@ -111,6 +172,8 @@ func _start_battle() -> void:
 
 
 func _process(delta: float) -> void:
+	if _info.visible:
+		_update_info()
 	if _replaying():
 		_pause -= delta * SPEEDS[_speed_idx]
 		while _pause <= 0.0 and _replaying():
@@ -172,6 +235,10 @@ func _log_event(e: Dictionary) -> void:
 			_log.append_text(Loc.t("log.damage", {"unit": _name(e.uid), "amount": e.amount, "extra": extra}) + "\n")
 		"miss":
 			_log.append_text(Loc.t("log.miss", {"unit": _name(e.uid)}) + "\n")
+		"windup":
+			_log.append_text(Loc.t("log.windup", {"unit": _name(e.uid), "skill": e.skill_name}) + "\n")
+		"interrupt":
+			_log.append_text(Loc.t("log.interrupt", {"unit": _name(e.uid), "skill": e.skill_name}) + "\n")
 		"trap":
 			_log.append_text(Loc.t("log.trap", {"unit": _name(e.uid), "skill": e.skill_name}) + "\n")
 		"steal":
@@ -194,6 +261,7 @@ func _run_instant() -> void:
 		for m in r.messages:
 			if not (m.key in ["msg.victory", "msg.defeat", "msg.draw", "msg.xp"]):
 				notable.append(m)
+	_show_info(-1)
 	_view.area_id = GameState.area_id
 	_view.setup(last.events[0])
 	_view.skip_fx = true

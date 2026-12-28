@@ -4,13 +4,20 @@ extends RefCounted
 ## deterministic for a given seed, so it runs in tests, in offline extrapolation
 ## and in the visible battle scene alike.
 ##
-## Per round every living unit acts once, fastest (AGI) first:
+## Timeline instead of rounds: after its turn a unit waits by the weight of the skill it used
+## (data/skills "weight": light, medium, heavy, master; default medium, basic skills light), shortened by
+## its tempo (own AGI / average AGI of all living units, clamped). The unit whose waiting time ends
+## first acts next, ties go to the higher AGI. A fixed beat every `beat` units of time
+## (balance combat/timeline) triggers damage over time. Cooldowns and status durations count in beats
+## of elapsed time, the same for fast and slow units.
+## A turn:
 ## 1. pick a plan: first slot (priority order) that is off cooldown, whose conditions hold
 ##    for some enemy; otherwise the basic skill (no cooldown, own condition and target).
 ##    If that has no valid target either, walk towards the nearest enemy.
 ## 2. move up to `move` tiles until the plan's target is within the skill range
 ##    (melee walks in, ranged keeps its minimum distance).
 ## 3. act: first slot that is ready and has a valid target in range, else the basic skill, else wait.
+## "master" skills wind up first (see _start_windup): they land later and a hard hit interrupts them.
 ## Optional skill fields (data/skills): "leap" (jump next to the target first), "hits" (n strikes),
 ## "drain" (heals the user by that share of the damage), "center": "self" (area around the user),
 ## "status" (see _add_status), "reach" (spears: melee over several tiles), "area": "line" (needs a
@@ -18,7 +25,6 @@ extends RefCounted
 ## "hit_bonus" (added hit chance), "trap" (lays a trap on the enemy's way, see _set_trap).
 ## A "taunted" unit may only target the taunter; "cover" sends part of the damage to the protector.
 ## Support skills have "targets": "allies" or "self"; "heal": true restores HP instead of damage.
-## Statuses tick on the affected unit's own turns.
 ## No friendly fire. Units are Dictionaries from CombatantFactory.
 
 var _rng := RandomNumberGenerator.new()
@@ -26,7 +32,10 @@ var _units: Array = []
 var _log: BattleLog
 var _w := 10
 var _h := 7
+## Current beat, counted from 1 (the "turn" of all log events).
 var _round := 0
+var _time := 0.0
+var _next_beat := 0.0
 var _map := BattleMap.new()
 ## Vector2i -> { "owner": unit, "skill", "level" }
 var _traps: Dictionary = {}
@@ -51,21 +60,32 @@ func simulate(team_a: Array, team_b: Array, seed_value: int, area_id: String = "
 	for u in _units:
 		start_units.append({"uid": u.uid, "name": u.name, "label": u.label, "color": u.color, "team": u.team,
 			"pos": u.pos, "hp": u.hp, "max_hp": u.max_hp, "sprite": u.get("sprite", []),
-			"attack_anim": u.basic.get("anim", ""), "msprite": u.get("msprite", {})})
+			"element": u.get("element", "neutral"), "attack_anim": u.basic.get("anim", ""), "msprite": u.get("msprite", {})})
 	_log.add(0, "battle_start", {"units": start_units, "width": _w, "height": _h, "map": _map.to_dict()})
 
-	var max_rounds := int(DB.bal("combat/max_rounds", 40))
+	var beat := _beat()
+	var max_beats := int(DB.bal("combat/max_beats", 40))
 	_round = 1
-	while _round <= max_rounds and _winner() == "":
-		var order := _alive()
-		order.sort_custom(func(x, y): 
-			var ax: float = _stats(x).agi
-			var ay: float = _stats(y).agi
-			return ax > ay if ax != ay else x.uid < y.uid)
-		for u in order:
-			if u.alive and _winner() == "":
-				_take_turn(u)
-		_round += 1
+	_time = 0.0
+	_next_beat = beat
+	for u in _units:
+		u.next_at = _wait_after(u, "light")  # fast units open the fight
+	while _round <= max_beats and _winner() == "":
+		var u := _next_unit()
+		if _next_beat <= u.next_at + EPS:
+			_time = _next_beat
+			_next_beat += beat
+			_round += 1
+			_on_beat()
+			continue
+		_time = u.next_at
+		_expire_statuses()
+		_log.add(_round, "turn", {"uid": u.uid, "timeline": _timeline()})
+		var weight := _take_turn(u)
+		if u.has("casting") and u.casting.at > _time:
+			u.next_at = u.casting.at
+		else:
+			u.next_at = _time + _wait_after(u, weight)
 	_log.winner = _winner()
 	if _log.winner == "":
 		_log.winner = "draw"
@@ -87,7 +107,7 @@ func _place(team: Array, side: String, formation_id: String = "") -> void:
 		u.uid = _units.size()
 		u.team = side
 		u.alive = true
-		u.cooldowns = {}
+		u.cooldowns = {}  # skill id -> time at which it is ready again
 		u.statuses = {}
 		u.pos = chosen[i] if i < chosen.size() else Vector2i(0 if side == "a" else _w - 1, i)
 		if side == "a" and formation_id != "":
@@ -115,13 +135,111 @@ func _enemies_of(u: Dictionary) -> Array:
 	return _alive("b" if u.team == "a" else "a")
 
 
-func _take_turn(u: Dictionary) -> void:
-	for k in u.cooldowns.keys():
-		u.cooldowns[k] = maxi(0, u.cooldowns[k] - 1)
-	_tick_damage(u)
-	if u.alive:
-		_act(u)
-		_expire_statuses(u)
+const EPS := 0.001
+
+
+static func _beat() -> float:
+	return float(DB.bal("combat/timeline/beat", 100))
+
+
+## Below 1 = slow, above 1 = fast, relative to everyone still fighting.
+func _tempo(u: Dictionary) -> float:
+	var alive := _alive()
+	var sum := 0.0
+	for o in alive:
+		sum += float(_stats(o).agi)
+	if sum <= 0.0:
+		return 1.0
+	return clampf(float(_stats(u).agi) * alive.size() / sum,
+		float(DB.bal("combat/timeline/tempo_min", 0.75)), float(DB.bal("combat/timeline/tempo_max", 1.5)))
+
+
+## Waiting time after a skill of this weight.
+func _wait_after(u: Dictionary, weight: String) -> float:
+	return _beat() * float(DB.bal("combat/timeline/weights/" + weight, 1.0)) / _tempo(u)
+
+
+static func skill_weight(skill: Dictionary) -> String:
+	return skill.get("weight", "light" if skill.get("id", "") == CombatantFactory.BASIC_ID else "medium")
+
+
+func _next_unit() -> Dictionary:
+	return _turn_order()[0]
+
+
+## Living units, next one first.
+func _turn_order() -> Array:
+	var order := _alive()
+	var agi := {}
+	for u in order:
+		agi[u.uid] = float(_stats(u).agi)
+	order.sort_custom(func(x, y):
+		if absf(x.next_at - y.next_at) > EPS:
+			return x.next_at < y.next_at
+		return agi[x.uid] > agi[y.uid] if agi[x.uid] != agi[y.uid] else x.uid < y.uid)
+	return order
+
+
+## What the order bar shows: [{ "uid", "at", "casting" (skill name, only while winding up) }] and
+## beats as { "beat": number, "at" }, in order of time.
+func _timeline() -> Array:
+	var out := []
+	var beat_at := _next_beat
+	var n := _round + 1
+	for u in _turn_order():
+		while beat_at <= u.next_at + EPS:
+			out.append({"beat": n, "at": beat_at})
+			beat_at += _beat()
+			n += 1
+		var entry := {"uid": u.uid, "at": u.next_at}
+		if u.has("casting"):
+			entry["casting"] = u.casting.slot.skill.name
+		out.append(entry)
+	if out.is_empty() or not out.any(func(e): return e.has("beat")):
+		out.append({"beat": n, "at": beat_at})
+	return out
+
+
+func _on_beat() -> void:
+	_log.add(_round, "beat", {"timeline": _timeline()})
+	for u in _units:
+		if u.alive and _winner() == "":
+			_tick_damage(u)
+	_expire_statuses()
+
+
+## Returns the weight of what the unit did (walking or waiting counts as light).
+func _take_turn(u: Dictionary) -> String:
+	if u.has("casting"):
+		return _finish_windup(u)
+	return _act(u)
+
+
+## Master skills are announced and land after the wind-up, sooner for fast units.
+func _start_windup(u: Dictionary, slot: Dictionary) -> void:
+	u["casting"] = {"slot": slot, "at": _time + _beat() * float(DB.bal("combat/timeline/windup", 0.5)) / _tempo(u)}
+	_log.add(_round, "windup", {"uid": u.uid, "skill_name": slot.skill.name})
+
+
+## The target is picked when the skill lands; without one in range it fizzles.
+func _finish_windup(u: Dictionary) -> String:
+	var slot: Dictionary = u.casting.slot
+	var cands := _allowed(u, _pool(u, slot.skill)).filter(func(e): return _can_hit(u, slot.skill, e))
+	if cands.is_empty():
+		_break_windup(u)
+		return "light"
+	u.erase("casting")
+	_execute(u, slot.skill, int(slot.level), _pick(u, cands, slot.target, slot.skill))
+	return skill_weight(slot.skill)
+
+
+## An interrupted skill is ready again after half its cooldown; the unit loses the turn.
+func _break_windup(u: Dictionary) -> void:
+	var skill: Dictionary = u.casting.slot.skill
+	u.erase("casting")
+	u.cooldowns[skill.id] = _time + _beat() * float(skill.get("cooldown", 0)) / 2.0
+	u.next_at = _time + _wait_after(u, "light")
+	_log.add(_round, "interrupt", {"uid": u.uid, "skill_name": skill.name})
 
 
 ## Unit stats including active statuses (never below 0).
@@ -136,15 +254,15 @@ func _stats(u: Dictionary) -> Dictionary:
 	return out
 
 
-## Skill "status": { "id", "rounds" (turns of the target), and either "stat" + "pct" / "add"
-## (changes that stat), "damage" (share of the skill's scaling stat lost per turn) or "counter"
+## Skill "status": { "id", "rounds" (duration in beats), and either "stat" + "pct" / "add"
+## (changes that stat), "damage" (share of the skill's scaling stat lost per beat) or "counter"
 ## (strikes back at that % of the basic skill's stat when attacked physically within its range) }.
 ## "per_level" is added to "counter" or "pct" for every skill level above 1.
 ## The same status does not stack: a new one replaces the old one.
 func _add_status(u: Dictionary, skill: Dictionary, target: Dictionary, level: int = 1) -> void:
 	var s: Dictionary = skill.status.duplicate()
 	s["source"] = u.uid
-	s["left"] = int(s.rounds) + (1 if target.uid == u.uid else 0)  # own casts: the current turn doesn't count
+	s["until"] = _time + int(s.rounds) * _beat()
 	if s.has("per_level"):
 		var key := "counter" if s.has("counter") else ("cover" if s.has("cover") else "pct")
 		s[key] = float(s[key]) + float(s.per_level) * (level - 1)
@@ -160,12 +278,13 @@ func _tick_damage(u: Dictionary) -> void:
 			_lose_hp(u, s.per_turn, {"crit": false, "element_mult": 1.0, "status": s.id})
 
 
-func _expire_statuses(u: Dictionary) -> void:
-	for id in u.statuses.keys():
-		u.statuses[id].left -= 1
-		if u.statuses[id].left <= 0:
-			u.statuses.erase(id)
-			_log.add(_round, "status_end", {"uid": u.uid, "status": id})
+func _expire_statuses() -> void:
+	for u in _units:
+		for id in u.statuses.keys():
+			if u.statuses[id].until <= _time + EPS:
+				u.statuses.erase(id)
+				if u.alive:
+					_log.add(_round, "status_end", {"uid": u.uid, "status": id})
 
 
 func _lose_hp(t: Dictionary, amount: int, info: Dictionary) -> void:
@@ -178,12 +297,14 @@ func _lose_hp(t: Dictionary, amount: int, info: Dictionary) -> void:
 		_log.add(_round, "defeat", {"uid": t.uid})
 		if t.has("monster_id"):
 			_log.defeated.append({"monster_id": t.monster_id, "level": t.level})
+	elif t.has("casting") and amount >= t.max_hp * float(DB.bal("combat/timeline/interrupt_hp", 0.2)):
+		_break_windup(t)
 
 
-func _act(u: Dictionary) -> void:
+func _act(u: Dictionary) -> String:
 	var enemies := _allowed(u, _enemies_of(u))
 	if enemies.is_empty():
-		return
+		return "light"
 	# 1. plan (ignoring range)
 	var plan_skill: Dictionary = u.basic
 	var plan_target: Dictionary = _pick(u, enemies, "nearest", u.basic)
@@ -201,14 +322,19 @@ func _act(u: Dictionary) -> void:
 	if plan_target.uid != u.uid:
 		_move_into_range(u, plan_target.pos, lo, int(plan_skill.range[1]), plan_skill)
 	if not u.alive:
-		return  # walked into a trap
+		return "light"  # walked into a trap
 	# 3. act
 	for slot in options:
 		var cands := _valid_targets(u, slot, true)
 		if not cands.is_empty():
+			var weight := skill_weight(slot.skill)
+			if weight == "master":
+				_start_windup(u, slot)
+				return weight
 			_execute(u, slot.skill, int(slot.level), _pick(u, cands, slot.target, slot.skill))
-			return
+			return weight
 	_log.add(_round, "wait", {"uid": u.uid})
+	return "light"
 
 
 ## The basic skill as a slot; "basic_rule" (condition, value, target) is optional on units.
@@ -249,20 +375,25 @@ static func _has_use(skill: Dictionary, target: Dictionary) -> bool:
 
 func _valid_targets(u: Dictionary, slot: Dictionary, need_range: bool) -> Array:
 	var skill: Dictionary = slot.skill
-	if int(u.cooldowns.get(skill.id, 0)) > 0:
+	if float(u.cooldowns.get(skill.id, 0.0)) > _time + EPS:
 		return []
 	if not BattleRules.self_condition_ok(slot.condition, slot.value, u):
 		return []
 	return _allowed(u, _pool(u, skill)).filter(func(e):
-		if not _has_use(skill, e):
-			return false
-		if need_range and not _in_range(u.pos, e.pos, skill):
-			return false
-		if skill.get("leap", false) and _landing(u, e.pos) == NO_CELL:
-			return false
-		if need_range and skill.get("trap", false) and _trap_spot(u, e, skill) == NO_CELL:
+		if not _can_hit(u, skill, e, need_range):
 			return false
 		return BattleRules.target_condition_ok(slot.condition, slot.value, e, _hits(u, skill, e.pos).size()))
+
+
+## Useful, reachable and (optionally) in range right now, slot conditions aside.
+func _can_hit(u: Dictionary, skill: Dictionary, e: Dictionary, need_range := true) -> bool:
+	if not _has_use(skill, e):
+		return false
+	if need_range and not _in_range(u.pos, e.pos, skill):
+		return false
+	if skill.get("leap", false) and _landing(u, e.pos) == NO_CELL:
+		return false
+	return not (need_range and skill.get("trap", false) and _trap_spot(u, e, skill) == NO_CELL)
 
 
 func _in_range(from: Vector2i, to: Vector2i, skill: Dictionary) -> bool:
@@ -464,8 +595,7 @@ func _execute(u: Dictionary, skill: Dictionary, level: int, target: Dictionary) 
 			if not u.alive:
 				return
 	if int(skill.get("cooldown", 0)) > 0:
-		# +1 because the unit's own next turn start ticks once before it may act again.
-		u.cooldowns[skill.id] = int(skill.cooldown) + 1
+		u.cooldowns[skill.id] = _time + int(skill.cooldown) * _beat()
 	if u.has("char_id") and skill.id != CombatantFactory.BASIC_ID:
 		_log.count_use(u.char_id, skill.id)
 	if skill.get("trap", false):

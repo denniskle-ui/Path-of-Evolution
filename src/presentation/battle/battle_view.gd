@@ -23,6 +23,9 @@ const RING := 1
 ## Units are laid out in a virtual 24px box whose bottom (minus 3px) sits on the tile centre.
 const UNIT_BOX := 24
 const TEAM_COLORS := {"a": Color("#7fb2ff"), "b": Color("#ff7f7f")}
+const ACTOR_COLOR := Color("#ffe83a")
+## Units winding up a master skill.
+const CAST_COLOR := Color("#ff9a2a")
 ## LPC figures are drawn 1:1 (non-integer scaling makes pixel art soft and uneven).
 const SPRITE_SCALE := 1.0
 const FRAME_TIME := 0.07
@@ -41,6 +44,8 @@ var skip_fx := false
 ## uid -> unit state (see setup)
 var units: Dictionary = {}
 var actor_uid := -1
+## Order of the next turns and beats, see CombatSimulator._timeline().
+var timeline: Array = []
 var _clock := 0.0
 var _highlight: Array = []
 var _highlight_color := Color(1, 1, 0.6, 0.4)
@@ -102,11 +107,12 @@ func setup(start_event: Dictionary) -> void:
 			"dir": LayeredSprite.DIR_RIGHT if u.team == "a" else LayeredSprite.DIR_LEFT,
 			"facing": Vector2i(1, 0) if u.team == "a" else Vector2i(-1, 0),
 			"from": Vector2(u.pos), "move_t0": -10.0, "anim": "", "anim_t0": 0.0, "anim_hold": false,
-			"lunge_to": Vector2.ZERO, "leap": false, "statuses": [], "flash_until": 0.0, "shake_until": 0.0}
+			"lunge_to": Vector2.ZERO, "leap": false, "statuses": [], "casting": "", "element": u.get("element", "neutral"), "flash_until": 0.0, "shake_until": 0.0}
 	_fx.clear()
 	_floaters.clear()
 	_highlight = []
 	_traps.clear()
+	timeline = []
 	actor_uid = -1
 	_outline = DB.bal("view/outline", {})
 	_load_map(start_event)
@@ -367,6 +373,23 @@ func _hidden_by_ground(cell: Vector2i) -> bool:
 ## Applies one log event. Returns the pause (view seconds) before the next event.
 func apply_event(e: Dictionary) -> float:
 	match e.type:
+		"turn":
+			timeline = e.timeline
+			actor_uid = e.uid
+			return 0.05
+		"beat":
+			timeline = e.timeline
+			return 0.05
+		"windup":
+			units[e.uid].casting = e.skill_name
+			if not skip_fx:
+				_float(units[e.uid].pos, e.skill_name + " …", CAST_COLOR)
+			return 0.4
+		"interrupt":
+			units[e.uid].casting = ""
+			if not skip_fx:
+				_float(units[e.uid].pos, Loc.t("battle.interrupted"), CAST_COLOR)
+			return 0.3
 		"move", "leap":
 			var u: Dictionary = units[e.uid]
 			u.leap = e.type == "leap"
@@ -429,6 +452,7 @@ func apply_event(e: Dictionary) -> float:
 		"defeat":
 			var u: Dictionary = units[e.uid]
 			u.alive = false
+			u.casting = ""
 			u.anim = "hurt"
 			u.anim_t0 = _clock
 			u.anim_hold = true
@@ -440,7 +464,7 @@ func apply_event(e: Dictionary) -> float:
 
 func _apply_action(e: Dictionary) -> float:
 	var u: Dictionary = units[e.uid]
-	actor_uid = e.uid
+	u.casting = ""
 	var target: Vector2i = e.target
 	if target != u.pos:
 		_face(u, target - u.pos)
@@ -715,6 +739,8 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 
 	if u.alive and _ghost == 0.0:
 		var shadow := Color(1, 1, 0.5, 0.8) if uid == actor_uid else Color(0, 0, 0, 0.35)
+		if u.casting != "":
+			shadow = Color(CAST_COLOR, 0.7 + 0.3 * sin(_clock * 10.0))
 		_xf(offset + Vector2(center.x, tile.end.y - 4), Vector2(1, 0.45))
 		draw_circle(Vector2.ZERO, 8, shadow)
 		_xf(offset)
@@ -753,9 +779,7 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 ## drawn facing right, mirrored when facing left. Without a death row they squash and fade.
 func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: bool, anim_age: float, frames: int, modulate: Color) -> void:
 	var ms: Dictionary = u.msprite
-	var tex := _monster_texture(ms.get("file", "res://assets/sprites/monsters/%s.png" % ms.sheet))
-	if ms.has("recolor") and tex != null:
-		tex = _recolored_texture(ms.get("file", ""), tex, ms.get("color_groups", {}), ms.recolor)
+	var tex := sheet_texture(ms)
 	if tex == null:
 		return
 	var cell := Vector2(float(ms.cell[0]), float(ms.cell[1]))
@@ -906,6 +930,14 @@ func _draw_outlined(tex: Texture2D, dest: Rect2, src: Rect2, modulate: Color) ->
 	for o in _outline_offsets():
 		draw_texture_rect_region(tex, Rect2(dest.position + o, dest.size), src, _outline_color(modulate))
 	draw_texture_rect_region(tex, dest, src, modulate)
+
+
+## A unit's sheet with its armour tint; null if the file is missing.
+func sheet_texture(ms: Dictionary) -> Texture2D:
+	var tex := _monster_texture(ms.get("file", "res://assets/sprites/monsters/%s.png" % ms.sheet))
+	if ms.has("recolor") and tex != null:
+		tex = _recolored_texture(ms.get("file", ""), tex, ms.get("color_groups", {}), ms.recolor)
+	return tex
 
 
 var _monster_tex := {}

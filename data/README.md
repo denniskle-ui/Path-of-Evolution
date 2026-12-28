@@ -32,7 +32,9 @@ Neue Inhalte = neue Einträge oder neue Dateien, **kein Code nötig**. `DataRegi
 | Treffer, Krit, Verteidigung | `balance.json` → `combat` |
 | Element-Vorteile | `balance.json` → `elements.matrix` |
 | Fusion übernimmt X % XP | `balance.json` → `learning.fusion_xp_inherit` |
-| Skill-%, Reichweite, Fläche, Abklingzeit | `skills/*.json` → `scaling`, `range`, `area`, `cooldown` |
+| Skill-%, Reichweite, Fläche, Abklingzeit (in Takten) | `skills/*.json` → `scaling`, `range`, `area`, `cooldown` |
+| Gewicht eines Skills (Wartezeit danach) | `skills/*.json` → `weight`: `light`, `medium` (Standard), `heavy`, `master` (holt vorher aus). Grundskills sind leicht |
+| Zeitleiste: Takt, Wartezeiten, Tempo-Grenzen, Ausholen | `balance.json` → `combat/timeline` |
 | Einsätze bis gelernt | `skills/*.json` → `learn.count` |
 | Klassen-Skalierung, Waffen, Start-Slots | `classes/*.json` |
 | Monster-Stärke und Drop-Chancen | `monsters/*.json` → `stat_scaling`, `hp_multiplier`, `loot` |
@@ -50,7 +52,7 @@ Monster-Skills (`skills/monsters.json`, `kind: monster`, nicht lernbar): `monste
 | `hits: 2` | mehrere Schläge hintereinander, jeder würfelt Treffer und Krit einzeln |
 | `drain: 0.6` | heilt den Angreifer um 60 % des Schadens |
 | `center: "self"` | Fläche liegt um den Angreifer statt um das Ziel |
-| `status` | `{ "id", "rounds", "stat", "pct" oder "add" }` ändert einen Wert, `{ "id", "rounds", "damage": 0.25 }` kostet pro Zug 25 % des Skill-Werts (z. B. STR) an LP. `rounds` = Züge des Ziels, gleicher Status stapelt nicht. Name: `i18n` → `status.<id>` |
+| `status` | `{ "id", "rounds", "stat", "pct" oder "add" }` ändert einen Wert, `{ "id", "rounds", "damage": 0.25 }` kostet pro Takt 25 % des Skill-Werts (z. B. STR) an LP. `rounds` = Dauer in Takten, gleicher Status stapelt nicht. Name: `i18n` → `status.<id>` |
 
 `slot_rule` (`condition`, `value`, `target`) = Regel, mit der ein Skill beim Anlegen des Items in einen freien Slot gesetzt wird.
 Klassen-Skills stehen in `skills/stage1_class.json`; `teaches` wirkt bei Waffen und Nebenhand-Items (Giftköcher).
