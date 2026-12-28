@@ -116,6 +116,8 @@ const ANIMS={'':'Noch offen',strike:'Hieb, Schlag, Biss',thrust:'Stoß, Stich',s
 // '' = decided by the animation type, near = contact only from the adjacent tile (spears)
 const CONTACTS={'':'Automatisch nach Animationstyp',yes:'Kontakt',near:'Kontakt nur vom Nachbarfeld aus',no:'Ohne Kontakt'};
 const contactOf=s=>s.kind=='passive'?'':s.contact||(['strike','thrust','spin','leap'].includes(s.anim)?'yes':['shoot','cast'].includes(s.anim)?'no':'');
+// Kind of armor: sets the figure (people + kind) until every people has its own figure per base class
+const ARMORS={'':'Noch offen',heavy:'Schwer',leather:'Leder',cloth:'Stoff'};
 const WEIGHTS={light:'Leicht',medium:'Mittel',heavy:'Schwer',master:'Schwer, mit Ausholen'};
 const weightOf=d=>d.kind=='passive'?'':d.weight||(d.kind=='basic'?'light':'medium');
 const RANKS={normal:'Normal',rare:'Selten',boss:'Sub-Boss'};
@@ -157,10 +159,10 @@ const newId=()=>'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6
 
 /* ---------- model ---------- */
 const norm={
-  classes:d=>({name:'?',en:'',tier:'open',status:'idea',color:'#7a8a88',weapons:[],offhand:[],parents:[],reqSkills:[],reqMode:'all',reqText:'',note:'',order:0,...d}),
+  classes:d=>({name:'?',en:'',tier:'open',status:'idea',color:'#7a8a88',weapons:[],offhand:[],parents:[],reqSkills:[],reqMode:'all',reqText:'',note:'',armor:'',order:0,...d}),
   skills:d=>({name:'?',en:'',kind:'active',classes:[],weapons:[],offhand:[],element:'',inputs:[],desc:'',anim:'',contact:'',status:'idea',order:0,...d}),
   monsters:d=>({name:'?',en:'',rank:'normal',family:'',look:'',element:'',design:'',dropBonus:'',dropPool:'',note:'',color:'#7a8a88',status:'idea',order:0,...d}),
-  mskills:d=>({name:'?',en:'',kind:'active',owners:[],element:'',desc:'',anim:'',status:'idea',order:0,...d}),
+  mskills:d=>({name:'?',en:'',kind:'active',owners:[],element:'',desc:'',anim:'',contact:'',status:'idea',order:0,...d}),
   elements:d=>({name:'?',en:'',color:'#7a8a88',vs:{},mix:[],note:'',status:'idea',order:0,...d}),
   sync:d=>({at:'',anims:{},...d}),
   weapons:d=>({name:'?',slot:'weapon',order:0,...d})};
@@ -408,6 +410,7 @@ function viewClass(id){
   main.innerHTML=`${back}<h2>${esc(c.name)}</h2>${w.map(t=>`<p class="bad">${esc(t)}</p>`).join('')}
   <div class="two"><div>${field('classes',id,'name','Name')}</div><div>${field('classes',id,'en','Englischer Name')}</div></div>
   <label class="f">Einordnung</label>${seg('tier',id,TIERS,c.tier)}
+  ${choice('classes',id,'armor','Rüstungsart',ARMORS)}
   ${c.tier=='spec'?`<h2>Bedingungen</h2>
     ${seg('mode',id,{all:'Alle nötig',any:'Eine reicht'},c.reqMode)}
     <label class="f">Vorgängerklassen</label>${c.parents.filter(p=>C(p.id)).map(p=>`<div class="box"><div class="row"><b style="flex:1">${esc(C(p.id).name)}</b><button class="btn" data-a="rmParent" data-id="${id}" data-v="${p.id}">Entfernen</button></div>
@@ -454,7 +457,7 @@ function viewMonsters(){
   ${free.length?`<h2>Skills ohne Monster</h2>${free.map(s=>`<div class="item"><a href="${link('mskills',s.id)}"><b>${esc(s.name)}</b></a></div>`).join('')}`:''}
   ${syncBox(list('monsters').filter(m=>m.rank!='family').map(m=>m.id))}`;
 }
-const mLine=s=>[KINDS[s.kind],WEIGHTS[weightOf(s)],s.element&&elName(s.element),s.kind!='passive'&&(s.anim?ANIMS[s.anim]:'Animationstyp noch offen')].filter(Boolean).join('. ');
+const mLine=s=>[KINDS[s.kind],WEIGHTS[weightOf(s)],CONTACTS[contactOf(s)||'-'],s.element&&elName(s.element),s.kind!='passive'&&(s.anim?ANIMS[s.anim]:'Animationstyp noch offen')].filter(Boolean).join('. ');
 function viewMonster(id){
   const m=M(id),fam=m.rank=='family',own=mOwn(id),inh=fam?[]:mAll(id).filter(s=>!s.owners.includes(id));
   main.innerHTML=`${back}<h2>${esc(m.name)}</h2>${!fam&&M(m.family)?`<p>Gehört zu <a href="${link('monsters',m.family)}">${esc(M(m.family).name)}</a></p>`:''}
@@ -477,7 +480,8 @@ function viewMskill(id){
   <label class="f">Gehört zu</label><div class="row">${s.owners.filter(M).map(o=>chip(M(o).name,link('monsters',o),'rmOwner',id,o)).join('')}<button class="btn" data-a="pickOwners" data-id="${id}">Monster wählen</button></div>
   ${field('mskills',id,'desc','Wirkung',1)}
   <div class="two"><div>${choice('mskills',id,'element','Element',elOpts())}</div>${s.kind=='passive'?'':`<div>${choice('mskills',id,'anim','Animationstyp',ANIMS)}</div>`}</div>
-  ${weightChoice('mskills',id)}${foot('mskills',id)}`;
+  ${weightChoice('mskills',id)}
+  ${s.kind!='passive'?choice('mskills',id,'contact','Kontakt mit dem Ziel',CONTACTS):''}${foot('mskills',id)}`;
 }
 
 function viewElements(){
