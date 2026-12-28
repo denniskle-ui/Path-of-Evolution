@@ -40,6 +40,10 @@ Proposals for races (tools/race_ideas.json) are not multiplied with the classes 
 with {design}, {heads} ... ("idea_figures") is filled in on the page, else the page would double in size.
 Every race has a status for the filter: "game" = built in, "draft" = at least one design is there, "open", "new".
 A design for a proposal is saved like the others (ai_<race>_<class>_m_reference.jpg, with errors _design.jpg).
+Uploads (copy page only): Den uploads finished images at the step of their prompt. The file is an asset of the page, the
+row {key: "<entry id>/<step index>", code, title, design, asset, name, w, h, note, status, at} is in its database, collection
+"images". Status "new" = to be imported; after the import set "taken", or "redo" with a short German "answer". The page
+must declare the capabilities assets, db (images: admin) and downloads.
 Characters: overview of all classes of one race or all races of one class, each tile shows how many sheets
 are there; a tile opens the prompts of that figure with a male / female switch.
 """
