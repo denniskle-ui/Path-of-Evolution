@@ -1363,6 +1363,33 @@
      "walls": "wet dark rock wall, rock wall with moss curtains, rock wall with a row of dripstones, corner piece, wall with a ledge and ferns, wall with a dark cave hole, wall with a small waterfall that ends in foam, wall with a WIDE waterfall over the whole front."
     }
    },
+   "town": {
+    "style": "assets/terrain/source/green_forest_ground.jpg",
+    "ref": "",
+    "name": "Stadt und Festplatz",
+    "code": "TO",
+    "entries": [
+     "ground_blocks",
+     "transitions",
+     "water",
+     "festival",
+     "hole",
+     "street",
+     "border",
+     "houses",
+     "smithy",
+     "tannery",
+     "tailor",
+     "herbs",
+     "workshop",
+     "stable",
+     "library"
+    ],
+    "desc": "a cozy medieval town on a hill above a forest: warm grey cobbles, light plaster and dark timber, red-brown shingle roofs, lots of torches, red and golden cloth",
+    "ground": "warm grey cobbles, cobbles with grass in the gaps, worn cobbles, cobbles laid in circles, large pale slabs, slab with a carved round sign of eight points, cobbles with straw, cobbles with colorful confetti, packed brown earth, earth with wheel tracks, short green grass, grass with small flowers, garden soil with rows of seedlings, wooden floor boards, gravel, cobbles blackened by fire",
+    "transition": "cobbles to short grass, and cobbles to packed earth",
+    "water": "a clear small river with paved banks, a stone bridge with low walls, washing steps, a mill channel, a duck"
+   },
    "all": {
     "ref": "",
     "name": "Überall",
@@ -1766,6 +1793,186 @@
      "grid": "4 columns x 1 row",
      "items": "From left to right, always the SAME chest: a treasure chest of dark oak planks with a rounded lid, black iron bands, iron corners and a square brass lock. 1) closed. 2) lid open a crack, a thin line of yellow light in the gap. 3) wide open, full of gold coins, one red gem and a rolled parchment. 4) wide open and empty.",
      "shape": "The front of the chest faces down-right. The box stays at the same place and size in every cell, only lid and contents change. No teeth, no eyes: this is a real chest."
+    }
+   },
+   {
+    "id": "festival",
+    "kind": "objects",
+    "title": "Festplatz: Feuer, Tische, Stände (16)",
+    "only": [
+     "town"
+    ],
+    "code": "FE",
+    "prompt": {
+     "what": "16 pieces for a sociable FESTIVAL SQUARE",
+     "grid": "4 columns x 4 rows",
+     "items": "\n- Row 1: a BIG campfire of stacked logs with a stone ring and high solid flames, the same campfire half as high, the same campfire as glowing embers, a pile of firewood.\n- Row 2: a long table with food and mugs along the down-right diagonal, the same table along the up-right diagonal, a long bench along each diagonal (2).\n- Row 3: a food stall with red and golden striped cloth, a stall with lanterns and masks, a small wooden stage with drums, a big barrel rack with mugs.\n- Row 4: a tall festival pillar with a torch ring and long colorful cloths, the same pillar without cloths, a standing torch, a rope with colored flags between two poles.",
+     "shape": "The big campfire covers 2 x 2 ground tiles and is as tall as a character, tables, benches and the flag rope cover two tiles in a row, the pillars are three times as tall as a character, everything else fits on one tile. Every piece stands directly on the plain background without ground under it."
+    }
+   },
+   {
+    "id": "hole",
+    "kind": "tiles",
+    "title": "Loch im Festplatz mit Aufzug (12)",
+    "only": [
+     "town"
+    ],
+    "code": "LO",
+    "prompt": {
+     "what": "12 pieces for a deep round HOLE in the middle of a paved square",
+     "grid": "4 columns x 3 rows",
+     "items": "\n- Row 1: broken edge of the paving above a dark abyss along each of the 4 diamond edges.\n- Row 2: outer corners of the hole edge (4).\n- Row 3: a solid block of dark abyss with a few pale rocks deep down, a wooden lift platform with ropes, a wooden crane frame with a winch and a big wheel for the lift, a wooden barrier with a torch.",
+     "shape": "The pieces of rows 1 and 2 are ground blocks with the same diamond footprint as the blocks in Image 1, paving on the safe side, broken cobbles hang over the dark side. The lift platform covers one tile, the crane frame 2 x 2 tiles and is twice as tall as a character."
+    }
+   },
+   {
+    "id": "street",
+    "kind": "objects",
+    "title": "Straßendeko (16)",
+    "only": [
+     "town"
+    ],
+    "code": "SD",
+    "prompt": {
+     "what": "16 STREET OBJECTS of a lively town",
+     "grid": "4 columns x 4 rows",
+     "items": "a well with a small roof, a street lantern on a post, a wall torch on a short post, a wooden bench, a flower tub, a stack of crates, a pair of barrels, a hand cart with hay, a notice board with blank papers, a signpost without letters, a laundry line with colorful clothes, a small vegetable bed, a market basket with apples, a rain barrel, a round tree with a bench around it, a sleeping cat on a crate.",
+     "shape": "Every object fits on one ground tile, only the laundry line and the cart cover two tiles in a row. At most as tall as a character, only lantern and tree are taller."
+    }
+   },
+   {
+    "id": "border",
+    "kind": "obstacles",
+    "title": "Stadtmauer und Tor (8)",
+    "only": [
+     "town"
+    ],
+    "code": "MA",
+    "prompt": {
+     "what": "8 pieces of a low TOWN WALL",
+     "grid": "4 columns x 2 rows",
+     "items": "wall piece along each diagonal (2), an outer corner, an inner corner, a round tower with a torch and a shingle roof, a town gate with open wooden doors, a wall piece with ivy, a broken wall piece repaired with wood.",
+     "shape": "Walls are one and a half times as tall as a character and one ground tile long, so that neighbouring pieces join without gaps. The tower covers one tile, the gate three tiles in a row."
+    }
+   },
+   {
+    "id": "houses",
+    "kind": "obstacles",
+    "title": "Gildenhaus, Taverne, Laden, Heilhaus",
+    "only": [
+     "town"
+    ],
+    "code": "HA",
+    "prompt": {
+     "what": "4 different BUILDINGS",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) GUILD HOUSE: the biggest one, two floors, a broad staircase, a large round door with eight carved signs in a ring, two torches, a plain red banner without a symbol.\n- 2) TAVERN: crooked and cozy, wide chimney with smoke drawn as solid pixels, benches at the wall, barrels, a hanging wooden mug.\n- 3) SHOP: a large open front with a counter, striped awning, shelves with goods and baskets.\n- 4) HEALING HOUSE: light plaster, a rounded roof, bundles of herbs under the eaves, a small water basin, blue curtains, calm and clean.",
+     "shape": "Every building is seen from the same side, the entrance faces down-right, and covers 3 x 3 ground tiles, the door is a bit taller than a character. It stands directly on the plain background: NO ground tile, NO grass or street under it, only a few steps or stones at the door."
+    }
+   },
+   {
+    "id": "smithy",
+    "kind": "obstacles",
+    "title": "Schmiede (3 Zustände)",
+    "only": [
+     "town"
+    ],
+    "code": "SW",
+    "prompt": {
+     "what": "ONE BUILDING in 3 states: a SMITHY",
+     "grid": "3 columns x 1 row",
+     "items": "From left to right, always the SAME building with the same outline, position and size. It must be recognizable as a smithy by its shape alone, without any written sign.\n- 1) RUN-DOWN and closed: the forge is cold and the chimney is broken, boarded-up windows, holes in the roof, weeds, no light.\n- 2) OPEN: repaired and simple, an open forge with fire under a porch, an anvil, a water trough, warm light in the windows.\n- 3) EXTENDED: the same house, richer and higher, a second forge, a tall double chimney, racks with finished swords and shields, a new upper floor or annex, colorful cloth and torches at the door.",
+     "shape": "Every building is seen from the same side, the entrance faces down-right, and covers 3 x 3 ground tiles, the door is a bit taller than a character. It stands directly on the plain background: NO ground tile, NO grass or street under it, only a few steps or stones at the door."
+    }
+   },
+   {
+    "id": "tannery",
+    "kind": "obstacles",
+    "title": "Gerberei (3 Zustände)",
+    "only": [
+     "town"
+    ],
+    "code": "GB",
+    "prompt": {
+     "what": "ONE BUILDING in 3 states: a TANNERY for leather",
+     "grid": "3 columns x 1 row",
+     "items": "From left to right, always the SAME building with the same outline, position and size. It must be recognizable as a tannery by its shape alone, without any written sign.\n- 1) RUN-DOWN and closed: empty broken drying frames, boarded-up windows, holes in the roof, weeds, no light.\n- 2) OPEN: repaired and simple, hides on wooden drying frames, two round tanning vats, warm light in the windows.\n- 3) EXTENDED: the same house, richer and higher, more frames on a roofed balcony, a rack with finished boots, bags and leather armor, a new upper floor or annex, colorful cloth and torches at the door.",
+     "shape": "Every building is seen from the same side, the entrance faces down-right, and covers 3 x 3 ground tiles, the door is a bit taller than a character. It stands directly on the plain background: NO ground tile, NO grass or street under it, only a few steps or stones at the door."
+    }
+   },
+   {
+    "id": "tailor",
+    "kind": "obstacles",
+    "title": "Nähstube (3 Zustände)",
+    "only": [
+     "town"
+    ],
+    "code": "NA",
+    "prompt": {
+     "what": "ONE BUILDING in 3 states: a TAILOR's house",
+     "grid": "3 columns x 1 row",
+     "items": "From left to right, always the SAME building with the same outline, position and size. It must be recognizable as a tailor's house by its shape alone, without any written sign.\n- 1) RUN-DOWN and closed: a broken loom at the door, boarded-up windows, holes in the roof, weeds, no light.\n- 2) OPEN: repaired and simple, a big window with rolls of cloth, a dress form at the door, warm light in the windows.\n- 3) EXTENDED: the same house, richer and higher, a roof balcony with long colorful cloth lengths, a large loom behind the glass front, a new upper floor or annex, colorful cloth and torches at the door.",
+     "shape": "Every building is seen from the same side, the entrance faces down-right, and covers 3 x 3 ground tiles, the door is a bit taller than a character. It stands directly on the plain background: NO ground tile, NO grass or street under it, only a few steps or stones at the door."
+    }
+   },
+   {
+    "id": "herbs",
+    "kind": "obstacles",
+    "title": "Kräuterhaus (3 Zustände)",
+    "only": [
+     "town"
+    ],
+    "code": "KH",
+    "prompt": {
+     "what": "ONE BUILDING in 3 states: an HERBALIST's house",
+     "grid": "3 columns x 1 row",
+     "items": "From left to right, always the SAME building with the same outline, position and size. It must be recognizable as a herbalist's house by its shape alone, without any written sign.\n- 1) RUN-DOWN and closed: an overgrown bed and a cracked glass annex, boarded-up windows, holes in the roof, weeds, no light.\n- 2) OPEN: repaired and simple, drying herb bundles, tidy herb beds, a small glass house annex, warm light in the windows.\n- 3) EXTENDED: the same house, richer and higher, a big glass house with glowing plants, copper distilling pots on the terrace, a new upper floor or annex, colorful cloth and torches at the door.",
+     "shape": "Every building is seen from the same side, the entrance faces down-right, and covers 3 x 3 ground tiles, the door is a bit taller than a character. It stands directly on the plain background: NO ground tile, NO grass or street under it, only a few steps or stones at the door."
+    }
+   },
+   {
+    "id": "workshop",
+    "kind": "obstacles",
+    "title": "Werkstatt (3 Zustände)",
+    "only": [
+     "town"
+    ],
+    "code": "WK",
+    "prompt": {
+     "what": "ONE BUILDING in 3 states: a MECHANIC's workshop",
+     "grid": "3 columns x 1 row",
+     "items": "From left to right, always the SAME building with the same outline, position and size. It must be recognizable as a mechanic's workshop by its shape alone, without any written sign.\n- 1) RUN-DOWN and closed: a rusty gear wheel lies in front, boarded-up windows, holes in the roof, weeds, no light.\n- 2) OPEN: repaired and simple, a large wooden gear wheel on the wall that turns a shaft, a workbench with tools, warm light in the windows.\n- 3) EXTENDED: the same house, richer and higher, several brass and wooden gear wheels, a small crane on the roof, a finished crossbow turret, a new upper floor or annex, colorful cloth and torches at the door.",
+     "shape": "Every building is seen from the same side, the entrance faces down-right, and covers 3 x 3 ground tiles, the door is a bit taller than a character. It stands directly on the plain background: NO ground tile, NO grass or street under it, only a few steps or stones at the door."
+    }
+   },
+   {
+    "id": "stable",
+    "kind": "obstacles",
+    "title": "Stall (3 Zustände)",
+    "only": [
+     "town"
+    ],
+    "code": "ST",
+    "prompt": {
+     "what": "ONE BUILDING in 3 states: a STABLE for tamed monsters",
+     "grid": "3 columns x 1 row",
+     "items": "From left to right, always the SAME building with the same outline, position and size. It must be recognizable as a stable for animals and monsters by its shape alone, without any written sign.\n- 1) RUN-DOWN and closed: broken fence and empty troughs, boarded-up windows, holes in the roof, weeds, no light.\n- 2) OPEN: repaired and simple, wide half doors with straw, a feeding trough, a fenced run, warm light in the windows.\n- 3) EXTENDED: the same house, richer and higher, strong stalls in three sizes, a nest platform on the roof, a big egg in a straw basket under a heat lamp, a new upper floor or annex, colorful cloth and torches at the door.",
+     "shape": "Every building is seen from the same side, the entrance faces down-right, and covers 3 x 3 ground tiles, the door is a bit taller than a character. It stands directly on the plain background: NO ground tile, NO grass or street under it, only a few steps or stones at the door."
+    }
+   },
+   {
+    "id": "library",
+    "kind": "obstacles",
+    "title": "Bibliothek (3 Zustände)",
+    "only": [
+     "town"
+    ],
+    "code": "BI",
+    "prompt": {
+     "what": "ONE BUILDING in 3 states: a LIBRARY",
+     "grid": "3 columns x 1 row",
+     "items": "From left to right, always the SAME building with the same outline, position and size. It must be recognizable as a library by its shape alone, without any written sign.\n- 1) RUN-DOWN and closed: piles of wet books at the door, boarded-up windows, holes in the roof, weeds, no light.\n- 2) OPEN: repaired and simple, tall narrow windows with book shelves behind them, a reading table at the door, warm light in the windows.\n- 3) EXTENDED: the same house, richer and higher, a round tower with a glass dome and a brass telescope, book shelves up to the roof, a new upper floor or annex, colorful cloth and torches at the door.",
+     "shape": "Every building is seen from the same side, the entrance faces down-right, and covers 3 x 3 ground tiles, the door is a bit taller than a character. It stands directly on the plain background: NO ground tile, NO grass or street under it, only a few steps or stones at the door."
     }
    }
   ]
