@@ -18,6 +18,7 @@ Neue Inhalte = neue Einträge oder neue Dateien, **kein Code nötig**. `DataRegi
 | `areas/` | Jagdgebiete: Stufenbereich, Gegnergruppen mit Gewichtung |
 | `characters/` | Start-Team: Name, Klasse, Waffe, Affinität |
 | `sprite_layers/` | Grafik-Ebenen (vom Import-Skript erzeugt): id + Zeichenreihenfolge `z` |
+| `town/` | Stadt: Gebäude (`opens` = Reiter, der sich öffnet, `marker`, `door`), Bewohner, Tiere, Lichter, Uhrzeiten für den Abend, begehbare Felder (`grid`, halbe Kacheln). Bilder in `assets/town/` |
 | `credits/` | Autoren und Lizenzen der Grafiken (vom Import-Skript erzeugt) |
 | `i18n/` | **Alle Texte** auf Englisch (`en`) und Deutsch (`de`), siehe unten |
 | `balance.json` | **eine** Datei (kein Array) mit allen Formeln und Kurven, Kommentare in `_info` |

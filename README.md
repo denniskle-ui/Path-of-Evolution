@@ -17,6 +17,7 @@ Engine: **Godot 4.8** (2D, Renderer „Compatibility“), Ziele: **Web** (Vercel
 - Fusion: Hieb + Feuerball → Feuerhieb (Krieger), Starker Schuss + Feuerball → Feuerschuss (Bogenschütze); Grund-Skills merken sich ihre Stufe
 - Autobattle auf 10×7-Kachelfeld, Grundskill ohne Abklingzeit + 5 aktive Slots, je mit Bedingung + Zielwahl, Abklingzeiten, kein Mana, kein Friendly Fire
 - Stats = Grundwert(Charakterstufe) × Affinität × Klassen-Skalierung (+ Klassenstufen-Bonus) + Waffe
+- Stadt als Startseite: ziehen und zoomen, Bewohner, Tag und Abend nach Uhrzeit, gelbe Icons und Ortsliste öffnen Team, Inventar und Jagd (Daten in `data/town/`, Bilder in `assets/town/`)
 - 4 Gebiete (Grünwald, Steinhügel, Strand, Vulkan), 13 Monster mit Element und Beute (Krähe und Fledermaus fliegen über Einheiten hinweg), Spielstand wird automatisch gespeichert
 
 ## Zahlen ändern ohne Code
