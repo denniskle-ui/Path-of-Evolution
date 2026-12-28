@@ -75,9 +75,10 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--head);flex:none}
 dialog{border:0;border-radius:16px;padding:16px;width:min(520px,calc(100vw - 24px));max-height:86vh;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#0009}
 .pick{max-height:46vh;overflow:auto;margin:10px 0}
-#toast{position:fixed;left:16px;right:16px;bottom:16px;z-index:9;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:10px}
+#toast{position:fixed;left:16px;right:16px;bottom:80px;z-index:9;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:10px}
 #toast[hidden]{display:none}#toast span{flex:1}#toast button{border:0;background:none;font-weight:600;min-height:44px;padding:0 10px;text-decoration:underline}
-.back{position:sticky;top:0;z-index:3;background:var(--bg);margin:-14px -16px 6px;padding:10px 16px}
+/* within reach of the thumb: the back key of the phone closes the whole page in the Claude app */
+#back{position:fixed;left:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:4;min-height:52px;padding:8px 20px;border-radius:26px;background:var(--head);border-color:#ffffff55;color:#fff;font-weight:600;box-shadow:0 3px 12px #0005}#back[hidden]{display:none}
 .g{border-bottom:1px solid var(--line)}
 .r{display:flex;align-items:center;min-height:54px;gap:4px}
 .r>a{flex:1;display:flex;align-items:center;gap:6px;align-self:stretch;color:inherit;text-decoration:none;border-left:5px solid var(--c);padding:4px 4px 4px 6px;border-radius:4px}
@@ -99,6 +100,7 @@ summary{font-size:21px;font-weight:600;min-height:48px;padding:10px 0;margin-top
 <div id="state" role="status">Lädt …</div>
 <nav><a href="#tree">Baum</a><a href="#classes">Klassen</a><a href="#skills">Skills</a><a href="#monsters">Monster</a><a href="#elements">Elemente</a></nav></div></header>
 <main id="main"><p class="soft">Klassen werden geladen …</p></main>
+<button class="btn" id="back" data-a="back" hidden>Zurück</button>
 <div id="panel"></div>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" hidden><span></span><button data-a="undo">Rückgängig</button></div>
@@ -254,6 +256,8 @@ const scrolls={};let last='',popped=false;const ready=()=>Object.keys(D).every(c
 function render(){
   if(!ready())return;
   const r=route(),key=r.v+(r.v=='tree'?'':r.id||''),same=key==last,y=scrollY,f=document.activeElement?.id,sx=$('.scroll')?.scrollLeft;
+  $('#back').hidden=r.v=='tree';
+  try{localStorage.setItem('classtree-last',here())}catch{}
   if(!same){delArm=null;if(last)scrolls[last]=y}
   const tab={class:'classes',skill:'skills',monster:'monsters',mskill:'monsters',element:'elements',lines:'tree'}[r.v]||r.v;
   document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
@@ -397,7 +401,6 @@ const choice=(c,id,k,label,opts,cur=D[c][id][k])=>`<label class="f" for="f-${k}"
 const weightChoice=(c,id)=>D[c][id].kind=='passive'?'':`${choice(c,id,'weight','Gewicht',WEIGHTS,weightOf(D[c][id]))}<p class="soft small">Bestimmt, wie lange die Figur danach auf ihren nächsten Zug wartet: leicht kurz, schwer lang. Mit Ausholen landet der Skill erst später und kann unterbrochen werden.</p>`;
 const weaponChecks=(c,id)=>['weapon','offhand'].map(slot=>{const k=slot=='weapon'?'weapons':'offhand';return`<p class="soft small">${slot=='weapon'?'Hauptwaffe':'Zweithand'}</p><div class="checks">${list('weapons').filter(w=>w.slot==slot).map(w=>`<label><input type="checkbox" id="w-${w.id}" data-a="tog" data-c="${c}" data-id="${id}" data-k="${k}" data-v="${w.id}" ${D[c][id][k].includes(w.id)?'checked':''}>${esc(w.name)}</label>`).join('')}</div>`}).join('')+`<button class="btn" data-a="newWeapon">Neue Waffenart</button>`;
 const chip=(txt,href,a,id,v)=>`<span class="chip"><a href="${href}">${esc(txt)}</a><button data-a="${a}" data-id="${id}" data-v="${v}" aria-label="${esc(txt)} entfernen">×</button></span>`;
-const back=`<div class="back"><button class="btn" data-a="back">Zurück</button></div>`;
 const foot=(c,id)=>`<h2>Stand</h2>${seg('status',c+'/'+id,STATUS,D[c][id].status)}${D[c][id].status=='game'?'<p class="soft small">Änderungen hier wirken erst im Spiel, wenn sie übernommen werden.</p>':''}
   <p style="margin-top:28px"><button class="btn del" data-a="del" data-id="${c}/${id}">${delArm==id?'Wirklich löschen?':'Löschen'}</button></p>`;
 
@@ -405,7 +408,7 @@ function viewClass(id){
   const c=C(id),own=ownSkills(id),anc=[...ancestors(id)],w=warnings(id);
   const inh=list('skills').filter(s=>s.kind!='basic'&&!s.classes.includes(id)&&s.classes.some(x=>anc.includes(x)));
   const li=(s,mine)=>{const p=weaponProblem(s,c);return`<div class="item"><a href="${link('skills',s.id)}"><b>${esc(s.name)}</b><span class="soft">${esc(mine?skillLine(s):names(s.classes.filter(x=>anc.includes(x)),'classes')+'. '+skillLine(s))}</span>${p?`<span class="bad small">Mit den Waffen dieser Klasse nicht nutzbar, ${esc(p)}</span>`:''}</a>${mine?`<button class="btn" data-a="rmSkill" data-id="${id}" data-v="${s.id}">Entfernen</button>`:''}</div>`};
-  main.innerHTML=`${back}<h2>${esc(c.name)}</h2>${w.map(t=>`<p class="bad">${esc(t)}</p>`).join('')}
+  main.innerHTML=`<h2>${esc(c.name)}</h2>${w.map(t=>`<p class="bad">${esc(t)}</p>`).join('')}
   <div class="two"><div>${field('classes',id,'name','Name')}</div><div>${field('classes',id,'en','Englischer Name')}</div></div>
   <label class="f">Einordnung</label>${seg('tier',id,TIERS,c.tier)}
   ${c.tier=='spec'?`<h2>Bedingungen</h2>
@@ -428,7 +431,7 @@ function viewClass(id){
 function viewSkill(id){
   const s=S(id),fu=isFusion(s)||ui.fusion==id,used=list('classes').filter(c=>c.reqSkills.includes(id)),into=list('skills').filter(x=>x.inputs.includes(id));
   const opts=i=>`<select id="in-${i}" data-a2="input" data-id="${id}" data-i="${i}"><option value="">Skill wählen</option>${list('skills').filter(x=>x.id!=id&&x.kind!='basic'&&(!isFusion(x)||!x.inputs.some(k=>S(k)&&isFusion(S(k)))||s.inputs[i]==x.id)).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${x.id}" ${s.inputs[i]==x.id?'selected':''}>${esc(x.name)} (${esc(names(x.classes,'classes')||'ohne Klasse')})</option>`).join('')}</select>`;
-  main.innerHTML=`${back}<h2>${esc(s.name)}</h2>
+  main.innerHTML=`<h2>${esc(s.name)}</h2>
   ${used.length?`<p>Bedingung für: ${used.map(c=>`<a href="${link('classes',c.id)}">${esc(c.name)}</a>`).join(', ')}</p>`:''}${into.length?`<p>Wird fusioniert zu: ${into.map(c=>`<a href="${link('skills',c.id)}">${esc(c.name)}</a>`).join(', ')}</p>`:''}
   <div class="two"><div>${field('skills',id,'name','Name')}</div><div>${field('skills',id,'en','Englischer Name')}</div></div>
   <label class="f">Art</label>${seg('kind',id,KINDS,s.kind)}
@@ -457,7 +460,7 @@ function viewMonsters(){
 const mLine=s=>[KINDS[s.kind],WEIGHTS[weightOf(s)],s.element&&elName(s.element),s.kind!='passive'&&(s.anim?ANIMS[s.anim]:'Animationstyp noch offen')].filter(Boolean).join('. ');
 function viewMonster(id){
   const m=M(id),fam=m.rank=='family',own=mOwn(id),inh=fam?[]:mAll(id).filter(s=>!s.owners.includes(id));
-  main.innerHTML=`${back}<h2>${esc(m.name)}</h2>${!fam&&M(m.family)?`<p>Gehört zu <a href="${link('monsters',m.family)}">${esc(M(m.family).name)}</a></p>`:''}
+  main.innerHTML=`<h2>${esc(m.name)}</h2>${!fam&&M(m.family)?`<p>Gehört zu <a href="${link('monsters',m.family)}">${esc(M(m.family).name)}</a></p>`:''}
   <div class="two"><div>${field('monsters',id,'name','Name')}</div><div>${field('monsters',id,'en','Englischer Name')}</div></div>
   ${fam?`<h2>Formen</h2>${forms(id).map(formRow).join('')||'<p class="soft">Noch keine Formen.</p>'}${addForms(id)}`
     :`<label class="f">Rang</label>${seg('rank',id,RANKS,m.rank)}<div class="two"><div>${choice('monsters',id,'family','Monsterart',Object.fromEntries([['','Ohne Art'],...families().map(f=>[f.id,esc(f.name)])]))}</div><div>${choice('monsters',id,'element','Element',elOpts())}</div></div>
@@ -471,7 +474,7 @@ function viewMonster(id){
 }
 function viewMskill(id){
   const s=D.mskills[id];
-  main.innerHTML=`${back}<h2>${esc(s.name)}</h2><p class="soft">Monster-Skill</p>
+  main.innerHTML=`<h2>${esc(s.name)}</h2><p class="soft">Monster-Skill</p>
   <div class="two"><div>${field('mskills',id,'name','Name')}</div><div>${field('mskills',id,'en','Englischer Name')}</div></div>
   <label class="f">Art</label>${seg('mkind',id,KINDS,s.kind)}
   <label class="f">Gehört zu</label><div class="row">${s.owners.filter(M).map(o=>chip(M(o).name,link('monsters',o),'rmOwner',id,o)).join('')}<button class="btn" data-a="pickOwners" data-id="${id}">Monster wählen</button></div>
@@ -493,7 +496,7 @@ function viewElement(id){
   const e=D.elements[id],others=list('elements'),vals=[0,.5,.75,1,1.25,1.5,2];
   const mix=i=>`<select id="mix-${i}" data-a2="mix" data-id="${id}" data-i="${i}" aria-label="Ausgangselement ${i+1}"><option value="">Keins</option>${others.filter(x=>x.id!=id).map(x=>`<option value="${x.id}" ${e.mix[i]==x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;
   const sel=(a,b,t)=>{const v=vs(a,b);return`<div class="num"><span>${esc(t)}</span><select style="width:110px" id="vs-${a}-${b}" data-a2="vs" data-id="${a}" data-v="${b}" aria-label="${esc(t)}">${[...new Set([...vals,v])].sort((x,y)=>x-y).map(x=>`<option value="${x}" ${x==v?'selected':''}>${num(x)}</option>`).join('')}</select></div>`};
-  main.innerHTML=`${back}<h2>${esc(e.name)}</h2>
+  main.innerHTML=`<h2>${esc(e.name)}</h2>
   <div class="two"><div>${field('elements',id,'name','Name')}</div><div>${field('elements',id,'en','Englischer Name')}</div></div>
   <div class="two"><div><h2>Greift an</h2>${others.map(x=>sel(id,x.id,'gegen '+x.name)).join('')}</div><div><h2>Wird getroffen</h2>${others.filter(x=>x.id!=id).map(x=>sel(x.id,id,'von '+x.name)).join('')}</div></div>
   <h2>Entsteht aus</h2><p class="soft">Falls es ein Mischelement aus zwei anderen ist.</p><div class="two"><div>${mix(0)}</div><div style="margin-top:8px">${mix(1)}</div></div>
@@ -637,6 +640,8 @@ async function start(){
     if(changed)redraw();
   },()=>state('Verbindung zum Speicher verloren. Bitte Seite neu öffnen.',true));
 }
+/* opened again after it was closed: go on where it was left, with the tree one level above */
+try{const l=localStorage.getItem('classtree-last');if(!location.hash&&/^#[a-z0-9-]+$/.test(l||'')&&l!='#tree')addEventListener('load',()=>setTimeout(()=>go(l)))}catch{} /* before load the browser would replace the entry */
 start();
 }
 </script></body></html>
