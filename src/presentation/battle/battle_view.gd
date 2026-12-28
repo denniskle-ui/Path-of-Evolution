@@ -28,6 +28,8 @@ const ACTOR_COLOR := Color("#ffe83a")
 const CAST_COLOR := Color("#ff9a2a")
 ## LPC figures are drawn 1:1 (non-integer scaling makes pixel art soft and uneven).
 const SPRITE_SCALE := 1.0
+## The camera never gets closer than this many map pixels.
+const MIN_VISIBLE := Vector2(210, 150)
 const FRAME_TIME := 0.07
 const MOVE_TIME := 0.22
 ## Height of a leap's arc (skills with "leap") in pixels.
@@ -69,14 +71,18 @@ var _stairs: Dictionary = {}  # Vector2i -> [stairs name, flip]
 var _deco_at: Dictionary = {}  # Vector2i -> [deco name, flip], built from _ground_deco
 ## While > 0, _draw_unit draws a see-through copy (units hidden behind higher ground).
 var _ghost := 0.0
-## Camera: top-left of the visible part of the map (map pixels). Follows the acting unit;
-## dragging pans by hand and pauses the follow for a moment.
-signal map_changed
-
-var _cam := Vector2.ZERO
+## Camera: frames all living units by itself, so nobody has to pan or zoom to follow the fight.
+## `_focus` is the map point in the middle of the free area, `_z` the current zoom. Dragging pans
+## by hand and pauses the follow for a moment.
+## Space covered by controls on top of the view (icons, bars); the camera keeps units out of it.
+var inset_begin := Vector2.ZERO
+var inset_end := Vector2.ZERO
+var _focus := Vector2.ZERO
+var _z := 1.0
+var _z_target := 1.0
+## Since when a closer zoom step would fit (view clock); see _update_zoom_target.
+var _closer_since := -1.0
 var _cam_manual_until := -1.0
-var zoom_toggled := false
-var base_zoom := 1.0
 var _outline: Dictionary = {}
 
 
@@ -84,11 +90,6 @@ func _ready() -> void:
 	clip_contents = true
 	custom_minimum_size = Vector2(160, 120)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-
-
-## Height the whole map needs on screen at the base zoom.
-func preferred_height() -> float:
-	return _map_size().y * base_zoom
 
 
 func _map_size() -> Vector2:
@@ -116,9 +117,8 @@ func setup(start_event: Dictionary) -> void:
 	actor_uid = -1
 	_outline = DB.bal("view/outline", {})
 	_load_map(start_event)
-	_cam = _cam_target()
 	_cam_manual_until = -1.0
-	map_changed.emit()
+	snap_camera()
 	queue_redraw()
 
 
@@ -567,8 +567,12 @@ func clear_fx() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta * time_scale
+	_update_zoom_target()
+	_z = lerpf(_z, _z_target, 1.0 - exp(-delta * 4.0 * time_scale))
+	if absf(_z - _z_target) < 0.004:
+		_z = _z_target
 	if _clock >= _cam_manual_until:
-		_cam = _cam.lerp(_cam_target(), 1.0 - exp(-delta * 3.0 * time_scale))
+		_focus = _focus.lerp(_focus_target(), 1.0 - exp(-delta * 3.0 * time_scale))
 	_fx = _fx.filter(func(f): return _clock < f.t0 + f.dur + 0.05)
 	_floaters = _floaters.filter(func(f): return _clock - f.t0 < 0.8)
 	queue_redraw()
@@ -576,8 +580,16 @@ func _process(delta: float) -> void:
 
 # --- Camera -----------------------------------------------------------------------
 
-## Keeps all living units in view when they fit, otherwise centres on the acting unit.
-func _cam_target() -> Vector2:
+## Jumps to the framing of all units (new battle, changed screen size).
+func snap_camera() -> void:
+	_closer_since = -1.0
+	_z_target = _fitting_zoom(1.0)
+	_z = _z_target
+	_focus = _focus_target()
+
+
+## Map area taken by the living units.
+func _units_box() -> Rect2:
 	var box := Rect2()
 	var first := true
 	for uid in units:
@@ -585,59 +597,81 @@ func _cam_target() -> Vector2:
 		if not u.alive:
 			continue
 		var p := _tile_center(Vector2(u.pos))
-		var r := Rect2(p - Vector2(16, 40), Vector2(32, 48))
+		var r := Rect2(p - Vector2(20, 48), Vector2(40, 60))
 		box = r if first else box.merge(r)
 		first = false
+	return box
+
+
+## The part of the view not covered by controls.
+func _free_rect() -> Rect2:
+	return Rect2(inset_begin, (size - inset_begin - inset_end).max(Vector2(40, 40)))
+
+
+func _focus_target() -> Vector2:
+	var box := _units_box()
 	var focus := box.get_center()
-	var vis := _visible_size()
-	if (box.size.x > vis.x or box.size.y > vis.y) and units.has(actor_uid):
+	var free := _free_rect().size / _z_target
+	# Only if the field is too wide even for the smallest zoom: stay with the acting unit.
+	if (box.size.x > free.x + 1.0 or box.size.y > free.y + 1.0) and units.has(actor_uid):
 		focus = _tile_center(Vector2(units[actor_uid].pos)) - Vector2(0, 12)
-	return _clamp_cam(focus - vis / 2.0)
+	return focus
 
 
-## Pixel zoom of the map: base_zoom (the hunt panel sets 2 on tall phone screens);
-## double tap / double click switches between 1x and 2x.
-func _zoom() -> float:
-	if zoom_toggled:
-		return 3.0 - base_zoom
-	return base_zoom
+## Screen pixels per interface pixel (window stretch).
+func _pixel_scale() -> float:
+	return maxf(1.0, get_tree().root.get_final_transform().get_scale().x) if is_inside_tree() else 1.0
 
 
-func _visible_size() -> Vector2:
-	return size / _zoom()
+## Largest zoom that shows all living units. Steps of whole screen pixels keep the pixel art
+## even; only very wide spread units get an uneven, smaller zoom. margin > 1 asks for spare room.
+func _fitting_zoom(margin: float) -> float:
+	var free := _free_rect().size
+	var box := _units_box().size.max(MIN_VISIBLE) * margin
+	var px := _pixel_scale()
+	var fit := minf(free.x / box.x, free.y / box.y) * px
+	return (floorf(fit) if fit >= 2.0 else maxf(fit, 1.0)) / px
+
+
+## Zooms out at once when a unit would leave the picture, but closer only after the units have
+## stayed together for a while, so the picture stays calm.
+func _update_zoom_target() -> void:
+	var fit := _fitting_zoom(1.0)
+	if fit < _z_target:
+		_z_target = fit
+		_closer_since = -1.0
+	elif _fitting_zoom(1.1) > _z_target:
+		if _closer_since < 0.0:
+			_closer_since = _clock
+		elif _clock - _closer_since > 1.2:
+			_z_target = _fitting_zoom(1.1)
+			_closer_since = -1.0
+	else:
+		_closer_since = -1.0
+
+
+## Top-left of the visible part of the map (map pixels). Stops at the map edges, but lets the map
+## move out from under the controls; a map smaller than the free area is centred in it.
+func _cam_pos() -> Vector2:
+	var m := _map_size()
+	var free := _free_rect()
+	var out := _focus - free.get_center() / _z
+	for i in 2:
+		if m[i] <= free.size[i] / _z:
+			out[i] = m[i] / 2.0 - free.get_center()[i] / _z
+		else:
+			out[i] = clampf(out[i], -free.position[i] / _z, m[i] - free.end[i] / _z)
+	return out
 
 
 ## draw_set_transform in map pixels (applies the zoom).
 func _xf(pos: Vector2, scl := Vector2.ONE) -> void:
-	var z := _zoom()
-	draw_set_transform(pos * z, 0, scl * z)
-
-
-func _clamp_cam(c: Vector2) -> Vector2:
-	var m := _map_size()
-	var vis := _visible_size()
-	var out := c
-	for i in 2:
-		if m[i] <= vis[i]:
-			out[i] = (m[i] - vis[i]) / 2.0
-		else:
-			out[i] = clampf(c[i], 0.0, m[i] - vis[i])
-	return out
+	draw_set_transform(pos * _z, 0, scl * _z)
 
 
 func _gui_input(event: InputEvent) -> void:
-	var rel := Vector2.ZERO
-	if event is InputEventScreenDrag:
-		rel = event.relative
-	elif event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
-		rel = event.relative
-	if event is InputEventMouseButton and event.double_click and event.pressed:
-		zoom_toggled = not zoom_toggled
-		_cam_manual_until = -1.0
-		accept_event()
-		return
-	if rel != Vector2.ZERO:
-		_cam = _clamp_cam(_cam - rel / _zoom())
+	if event is InputEventScreenDrag or (event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT):
+		_focus = _cam_pos() + _free_rect().get_center() / _z - event.relative / _z
 		_cam_manual_until = _clock + 3.0 * time_scale
 		accept_event()
 
@@ -666,7 +700,8 @@ func _unit_tile_pos(u: Dictionary) -> Vector2:
 
 
 func _draw() -> void:
-	var offset := -_cam.round()
+	var step := _z * _pixel_scale()
+	var offset := -(_cam_pos() * step).round() / step
 	if _clock < _screen_shake_until:
 		offset += (Vector2(sin(_clock * 90.0), cos(_clock * 70.0)) * _screen_shake_amp).round()
 	_draw_offset = offset
@@ -688,11 +723,13 @@ func _draw() -> void:
 				_draw_projectile(f)
 			else:
 				_draw_burst(f)
+	# Texts keep their size at every zoom, so they stay readable.
+	draw_set_transform(Vector2.ZERO)
 	var font := get_theme_default_font()
 	for f in _floaters:
 		var age: float = _clock - f.t0
-		var p := _tile_center(Vector2(f.pos)) + Vector2(-60, -22 - 14 * age)
-		var size := int(round(8 * f.size))
+		var p := (_tile_center(Vector2(f.pos)) + Vector2(0, -22 - 14 * age) + offset) * _z - Vector2(60, 0)
+		var size := int(round(9 * f.size))
 		var col: Color = f.color
 		col.a = clampf(1.6 - age * 2.0, 0, 1)
 		draw_string_outline(font, p, f.text, HORIZONTAL_ALIGNMENT_CENTER, 120, size, 3, Color(0, 0, 0, 0.8 * col.a))
@@ -868,7 +905,7 @@ func _draw_weapon(art: Dictionary, grip: Array, dest: Rect2, scale: float, mirro
 	var tex := _monster_texture(String(art.get("sprite", "")))
 	if tex == null:
 		return
-	var z := _zoom()
+	var z := _z
 	var unit := Transform2D(0.0, Vector2(z, z), 0.0, _draw_offset * z)
 	if mirrored:
 		var cx := dest.get_center().x

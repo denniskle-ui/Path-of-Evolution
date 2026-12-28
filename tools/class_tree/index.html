@@ -113,6 +113,9 @@ const KINDS={active:'Aktiv',passive:'Passiv',basic:'Grundskill'};
 /* animation types: the prompts for the sprites follow only these, never single skills */
 const ANIMS={'':'Noch offen',strike:'Hieb, Schlag, Biss',thrust:'Stoß, Stich',shoot:'Schuss, Wurf, Spucken',cast:'Zauber',leap:'Sprungangriff',spin:'Rundum, Stampfen',guard:'Haltung (Schutz, Stärkung)',none:'Keine eigene Animation'};
 // waiting time after the skill on the battle timeline; without a value basic skills are light, all others medium
+// '' = decided by the animation type, near = contact only from the adjacent tile (spears)
+const CONTACTS={'':'Automatisch nach Animationstyp',yes:'Kontakt',near:'Kontakt nur vom Nachbarfeld aus',no:'Ohne Kontakt'};
+const contactOf=s=>s.kind=='passive'?'':s.contact||(['strike','thrust','spin','leap'].includes(s.anim)?'yes':['shoot','cast'].includes(s.anim)?'no':'');
 const WEIGHTS={light:'Leicht',medium:'Mittel',heavy:'Schwer',master:'Schwer, mit Ausholen'};
 const weightOf=d=>d.kind=='passive'?'':d.weight||(d.kind=='basic'?'light':'medium');
 const RANKS={normal:'Normal',rare:'Selten',boss:'Sub-Boss'};
@@ -155,7 +158,7 @@ const newId=()=>'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6
 /* ---------- model ---------- */
 const norm={
   classes:d=>({name:'?',en:'',tier:'open',status:'idea',color:'#7a8a88',weapons:[],offhand:[],parents:[],reqSkills:[],reqMode:'all',reqText:'',note:'',order:0,...d}),
-  skills:d=>({name:'?',en:'',kind:'active',classes:[],weapons:[],offhand:[],element:'',inputs:[],desc:'',anim:'',status:'idea',order:0,...d}),
+  skills:d=>({name:'?',en:'',kind:'active',classes:[],weapons:[],offhand:[],element:'',inputs:[],desc:'',anim:'',contact:'',status:'idea',order:0,...d}),
   monsters:d=>({name:'?',en:'',rank:'normal',family:'',look:'',element:'',design:'',dropBonus:'',dropPool:'',note:'',color:'#7a8a88',status:'idea',order:0,...d}),
   mskills:d=>({name:'?',en:'',kind:'active',owners:[],element:'',desc:'',anim:'',status:'idea',order:0,...d}),
   elements:d=>({name:'?',en:'',color:'#7a8a88',vs:{},mix:[],note:'',status:'idea',order:0,...d}),
@@ -166,8 +169,10 @@ const C=id=>D.classes[id],S=id=>D.skills[id];
 const names=(ids,c)=>ids.filter(i=>D[c][i]).map(i=>D[c][i].name).join(', ');
 const isFusion=s=>s.inputs.length>0;
 const skillSources=id=>{const s=S(id);if(!s)return[];const a=isFusion(s)?s.inputs.flatMap(i=>S(i)?.classes||[]):s.classes;return[...new Set(a)].filter(C)};
-/* classes that come before a class: chosen predecessors + owners of required skills */
-const before=id=>{const c=C(id);if(!c||c.tier!='spec')return[];return[...new Set([...c.parents.map(p=>p.id),...c.reqSkills.flatMap(skillSources)])].filter(x=>x!=id&&C(x))};
+/* where the line of a required skill starts: owners among the chosen predecessors, else all predecessors, else the owners themselves */
+const reqSources=(c,s)=>{const a=skillSources(s),p=c.parents.map(x=>x.id).filter(C),own=a.filter(i=>p.includes(i));return own.length?own:p.length?p:a};
+/* classes that come before a class: chosen predecessors, or the owners of required skills if none are chosen */
+const before=id=>{const c=C(id);if(!c||c.tier!='spec')return[];return[...new Set([...c.parents.map(p=>p.id),...c.reqSkills.flatMap(s=>reqSources(c,s))])].filter(x=>x!=id&&C(x))};
 function ancestors(id,seen=new Set()){for(const p of before(id))if(!seen.has(p)){seen.add(p);ancestors(p,seen)}return seen}
 const depth=(id,trail=[])=>{if(trail.includes(id))return 0;const b=before(id);return C(id).tier=='spec'?1+Math.max(0,...b.map(p=>depth(p,[...trail,id]))):0};
 function weaponProblem(s,c){
@@ -330,7 +335,7 @@ function drawTree(){
       const mine=new Map(),add=(k,t,src,to,any)=>{const p=mine.get(k)||{key:k,text:t,src,to:[],id:null};p.to.push([to,any]);mine.set(k,p);return p};
       for(const c of col){
         const any=c.reqMode=='any';
-        for(const s of c.reqSkills)if(S(s))add('s'+s,S(s).name,skillSources(s).filter(i=>i!=c.id&&inView.has(i)),c.id,any).id=s;
+        for(const s of c.reqSkills)if(S(s))add('s'+s,S(s).name,reqSources(c,s).filter(i=>i!=c.id&&inView.has(i)),c.id,any).id=s;
         for(const p of c.parents)if(C(p.id)&&pos[p.id]){
           const t=[p.count&&`${p.count} ${p.count==1?'Skill':'Skills'}`,p.level&&`Level ${p.level}`].filter(Boolean).join(', ');
           if(t)add('p'+c.id+p.id,t,[p.id],c.id,any);
@@ -378,7 +383,7 @@ function viewClasses(){
     return`<h2>${h} (${a.length})</h2>`+a.map(c=>`<div class="item">${fig(c.id)}<a href="${link('classes',c.id)}"><b>${esc(c.name)}</b><span class="soft">${esc([t=='open'?STATUS[c.status]:names(c.weapons,'weapons')||'ohne Waffe',countable(c.id)+' Skills'].join(', '))}</span></a>${seg('tier',c.id,TIERS,c.tier)}</div>`).join('')}).join('')};
   draw();$('#q').oninput=e=>{ui.q=e.target.value;draw()};
 }
-const skillLine=s=>[isFusion(s)?'Fusion aus '+s.inputs.map(i=>S(i)?.name||'?').join(' + '):KINDS[s.kind],WEIGHTS[weightOf(s)],s.element&&elName(s.element),names([...s.weapons,...s.offhand],'weapons')||'ohne Waffenbindung'].filter(Boolean).join(', ');
+const skillLine=s=>[isFusion(s)?'Fusion aus '+s.inputs.map(i=>S(i)?.name||'?').join(' + '):KINDS[s.kind],WEIGHTS[weightOf(s)],CONTACTS[contactOf(s)||'-'],s.element&&elName(s.element),names([...s.weapons,...s.offhand],'weapons')||'ohne Waffenbindung'].filter(Boolean).join(', ');
 function viewSkills(){
   main.innerHTML=`<div class="row"><button class="btn main" data-a="newSkill">Neuer Skill</button><button class="btn" data-a="newFusion">Neue Fusion</button></div>
   <div class="two"><div><label class="f" for="qs">Skill suchen</label><input type="search" id="qs" value="${esc(ui.qs)}"></div>
@@ -433,6 +438,7 @@ function viewSkill(id){
   ${field('skills',id,'desc','Wirkung',1)}
   <div class="two"><div>${choice('skills',id,'element','Element',elOpts())}</div>${s.kind=='passive'?'':`<div>${choice('skills',id,'anim','Animationstyp',ANIMS)}</div>`}</div>
   ${weightChoice('skills',id)}
+  ${s.kind!='passive'?choice('skills',id,'contact','Kontakt mit dem Ziel',CONTACTS):''}
   <h2>Benötigte Waffe</h2><p class="soft">Nichts angekreuzt heißt: geht mit jeder Waffe. Bei mehreren reicht eine davon.</p>${weaponChecks('skills',id)}${foot('skills',id)}`;
 }
 
