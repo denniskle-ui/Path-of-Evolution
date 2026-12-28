@@ -340,6 +340,14 @@ def expand_monsters(kinds: list, de: dict) -> list:
         game = [{"id": g["id"], "name": de.get("monsters." + g["id"], g["id"]), "file": style % g["id"]} for g in in_game if g["id"].split("_")[0] == m["id"]]
         m = {**m, "in_game": bool(game)}
         base, code = m["id"] + "_base", m["code"]
+        if m.get("zone_boss"):
+            own = {"name": "Referenz (" + code + ".1)", "en": "the boss", "from": base + "/0"}
+            like = {"name": "Stil-Vorlage aus dem Spiel", "en": "a finished monster (style only)", "file": style % m["like"]}
+            out.append({"id": m["id"], "name": m["name"], "kinds": m["kinds"], "zone_boss": True, "game": [], "forms": [{"id": base, "form": "base", "code": code, "name": "Zonenboss", "steps": [
+                {"title": "Referenz", "text": fmt.monster_boss(m), "refs": [like], "traits": "wish"},
+                {"title": "Grundbewegungen", "text": fmt.monster_sheet(m), "refs": [own]},
+                {"title": "Skills", "skills": True, "text": fmt.monster_skills(m), "refs": [own]}]}]})
+            continue
         reference = {"name": "Referenz (" + code + ".2)", "en": "the monster", "from": base + "/1", "base": True}
         sheets = [{"name": "Grund-Sheet (" + code + ".3)", "en": "the sheet of the basic form", "from": base + "/2", "base": True},
                   {"name": "Skill-Sheet (" + code + ".4)", "en": "the skill sheet of the basic form", "from": base + "/3"}]
@@ -386,23 +394,27 @@ def expand_layout(layout: dict, de: dict) -> list:
     out = []
     for e in layout.get("entries", []):
         for area_id, area in layout.get("areas", {}).items():
-            if area_id not in e.get("only", [a for a in layout["areas"] if a != "all"]):
+            if area_id not in e.get("only", [area_id]) or e["id"] not in area.get("entries", [e["id"]]):
                 continue
             name = area.get("name") or de.get("areas." + area_id, area_id)
             files = e.get("check", {}).get("files", {}).get(area_id, [])
             sources = e.get("sources", {}).get(area_id, [])
             all_exist = lambda paths: bool(paths) and all(exists(f) for f in paths)
             state = "built" if all_exist(files) else ("received" if all_exist(sources) else "open")
-            text = fmt.map_sheet(e["prompt"])
+            first = area.get("entries", [e["id"]])[0] == e["id"]
+            image = "area" if area["ref"] else "style" if first else "ground"
+            ref = {"area": {"name": "Tile-Sheet " + name, "en": "the tile sheet of this area (style, palette and scale reference)", "file": area["ref"]},
+                   "style": {"name": "Stil-Vorlage aus dem Spiel", "en": "a tile sheet of another area (shape and scale only)", "file": area.get("style")},
+                   "ground": {"name": "Bodenblöcke (" + area["code"] + "-BB)", "en": "the ground blocks of this area", "from": area_id + "_ground_blocks/0"}}[image]
+            text = fmt.map_sheet({**e["prompt"], "items": area.get("items", {}).get(e["id"], e["prompt"]["items"])}, image)
             for key, value in area.items():
-                if key in ("code", "name"):
+                if not isinstance(value, str) or key in ("code", "name", "ref", "style"):
                     continue
                 text = text.replace("{" + key + "}", value)
             out.append({"id": area_id + "_" + e["id"], "code": area.get("code", area_id) + "-" + e.get("code", e["id"]), "kind": e["kind"], "area": area_id, "area_name": name,
                         "title": e["title"], "state": state, "sources": sources,
-                        "steps": [{"title": "Sheet", "attach": "Tile-Sheet " + name, "text": text,
-                                   "refs": [{"name": "Tile-Sheet " + name, "en": "the tile sheet of this area (style, palette and scale reference)",
-                                             "file": area["ref"]}]}]})
+                        "steps": [{"title": "Sheet", "attach": ref["name"], "text": text,
+                                   "refs": [ref]}]})
     return out
 
 

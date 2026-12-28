@@ -332,6 +332,14 @@ def monster_designs(m: dict) -> str:
         "SIZE": m["size"] + ".", "STYLE": STYLE, "BACKGROUND": BACKGROUND})
 
 
+def monster_boss(m: dict) -> str:
+    return finish({
+        "TASK": "Design ONE new boss monster, shown in two views.",
+        "IMAGES": images(" (a finished ordinary monster from the same game): use it ONLY for pixel size, outline, shading and viewing angles. The boss is a new, far more impressive design."),
+        "MONSTER": monster_text(m), "MY OWN CHOICES": TRAITS, "VIEWS": monster_views()},
+        m["size"] + ". Big clear shapes, a silhouette that is recognized at once, no tiny details.")
+
+
 def monster_views() -> str:
     return lines("draw it twice side by side in the same calm pose. Left: facing down-right. Right: facing up-right, seen from behind.",
                  "Both views show the same monster with the same shapes and colors. From behind the face is not visible.",
@@ -414,10 +422,17 @@ def item(p: dict, refs: list) -> str:
         "SIZE": p["size"] + ".", "STYLE": STYLE_ITEMS, "BACKGROUND": BACKGROUND})
 
 
-def map_sheet(p: dict) -> str:
+MAP_IMAGE = {
+    "area": " (the tile sheet of this area): use it for style, palette and scale.",
+    "ground": " (the finished ground blocks of this area): use them for style, palette and scale.",
+    "style": " (a tile sheet of ANOTHER area of the same game): use it ONLY for block shape, scale, pixel size, outline and viewing angle. Do NOT copy its colors or motifs.",
+}
+
+
+def map_sheet(p: dict, image: str = "area") -> str:
     return build({
         "TASK": "Create a sheet of " + p["what"] + " for {desc}.",
-        "IMAGES": images(" (the tile sheet of this area): use it for style, palette and scale."),
+        "IMAGES": images(MAP_IMAGE[image]),
         "CONTENT": p["items"],
         "SHEET": p["grid"] + ". One object per cell in clean rows, lots of empty space between them, objects never touch. If CONTENT names fewer objects than there are cells, fill the rest with clear variations of them.",
         "SHAPE": p["shape"] + " No characters, no frame. Light is drawn with solid pixels only, thin details (spider webs, twigs) thick and bold.",

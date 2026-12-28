@@ -57,7 +57,7 @@ test("every reference in the library is deliverable or comes from an existing ea
       assert.ok(Array.isArray(step.refs), `${id}/${i} has no refs`);
       for (const ref of step.refs) {
         assert.ok(ref.en && (ref.file ? config.refs[ref.file] : ref.from || ref.optional), `${id}/${i}: ${ref.name}`);
-        if (ref.from) { const [o, n] = ref.from.split("/"); assert.ok(o === id ? +n < i : (id === o.replace(/_m$/, "_f") || o === id.replace(/_(rare|boss)$/, "_base") || o === "all_chest") && owners[o][n], ref.from); }
+        if (ref.from) { const [o, n] = ref.from.split("/"); assert.ok(o === id ? +n < i : (id === o.replace(/_m$/, "_f") || o === id.replace(/_(rare|boss)$/, "_base") || o === "all_chest" || o === id.replace(/_[^_]+(_deco)?$/, "") + "_ground_blocks") && owners[o][n], ref.from); }
       }
     });
   }
@@ -143,7 +143,8 @@ test("monsters: four designs first, then rare form and sub-boss; monsters of the
   const { lib, refs } = await (await post({ action: "config", password: PW })).json();
   const inGame = JSON.parse(readFileSync(path.join(root, "data/monsters/stage1.json"), "utf8")).map(m => m.id);
   assert.deepEqual(lib.monsters.flatMap(m => m.game.map(g => g.id)).sort(), inGame.sort());
-  for (const m of lib.monsters) {
+  for (const b of lib.monsters.filter(m => m.zone_boss)) assert.ok(b.forms.length === 1 && b.forms[0].steps.length === 3 && lib.skills.anims[b.id] && lib.skills.names[b.id], b.id);
+  for (const m of lib.monsters.filter(m => !m.zone_boss)) {
     assert.deepEqual(m.forms.map(f => f.form), ["base", "rare", "boss"], m.id);
     assert.ok(m.forms[0].steps[0].text.startsWith("TASK: Design FOUR") && m.forms[0].steps[1].text.includes("{pick}"), m.id);
     for (const g of m.game) assert.ok(refs[g.file] && lib.skills.anims[g.id], g.id);
