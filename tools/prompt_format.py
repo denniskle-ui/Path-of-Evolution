@@ -425,6 +425,7 @@ def item(p: dict, refs: list) -> str:
 MAP_IMAGE = {
     "area": " (the tile sheet of this area): use it for style, palette and scale.",
     "ground": " (the finished ground blocks of this area): use them for style, palette and scale.",
+    "like": " (a finished sheet of this area): use it for style, materials, palette, pixel size and scale.",
     "style": " (a tile sheet of ANOTHER area of the same game): use it ONLY for block shape, scale, pixel size, outline and viewing angle. Do NOT copy its colors or motifs.",
 }
 

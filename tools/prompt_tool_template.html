@@ -21,7 +21,7 @@ h1{font:700 32px/1.05 "Pixelify Sans",Inter,sans-serif;margin:0}
 button,select{font:inherit;font-size:14px;line-height:1.2;min-height:34px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 9px}
 button.on{background:var(--acc);border-color:var(--acc);color:#1a1300;font-weight:600}
 button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.tabs button{font:700 17px "Pixelify Sans",Inter,sans-serif;flex:1 1 auto;padding:0 6px}
+.tabs button{font:700 17px "Pixelify Sans",Inter,sans-serif;flex:1 1 auto;padding:0 6px}@media(max-width:520px){.tabs{gap:4px}.tabs button{font-size:13.5px;padding:0 3px;min-width:max-content}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
 .card h2{font:700 20px/1.2 "Pixelify Sans",Inter,sans-serif;margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .code{font:700 13px ui-monospace,monospace;padding:2px 8px;border-radius:6px;background:var(--acc);color:#1a1c24;margin-right:6px;user-select:all}
@@ -81,13 +81,18 @@ textarea{width:100%;min-height:9.5em;font:13px/1.45 ui-monospace,monospace;backg
 input[type=password]{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;flex:1 1 200px}
 input[type=text],.attach select{display:block;width:100%;box-sizing:border-box;font:inherit;min-height:44px;margin:4px 0 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
 textarea:focus-visible,input:focus-visible,a.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ups{display:grid;gap:8px;margin-top:8px}.ups:empty{display:none}
+.up{display:grid;grid-template-columns:96px 1fr;gap:4px 10px;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px;line-height:1.35}
+.up>a{grid-row:1/4}.up img{display:block;width:96px;height:96px;object-fit:contain;background:var(--bg);border-radius:6px}
+.up textarea{min-height:44px;height:44px;font:14px/1.4 Inter,system-ui,sans-serif}.up .row{margin:0;justify-content:space-between}
+.up .new{color:var(--got)}.up .taken{color:var(--ok)}.up .redo{color:light-dark(#a3261c,#ff9a8c)}.up b{overflow-wrap:anywhere}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>Bild-Prompts</h1>
-<p class="lead"><span id="lead">Bilder laden, Prompt kopieren, in Gemini einfügen.</span> <a href="https://claude.ai/artifact/XSpgMrd96ZwCbuKKMV4Nsr" target="_blank" rel="noopener">Klassenbaum</a></p>
+<p class="lead"><span id="lead">Bilder laden, Prompt kopieren, in Gemini einfügen, Ergebnis hier hochladen.</span> <a href="https://claude.ai/artifact/XSpgMrd96ZwCbuKKMV4Nsr" target="_blank" rel="noopener">Klassenbaum</a></p>
 <form class="card" id="login" hidden>
 <label for="pw">Passwort (das aus Vercel, <code>PROMPT_TOOL_PASSWORD</code>)</label>
 <div class="row"><input type="password" id="pw" autocomplete="current-password" required><button class="go">Öffnen</button></div>
@@ -98,7 +103,7 @@ textarea:focus-visible,input:focus-visible,a.btn:focus-visible{outline:3px solid
 <select id="aspect" aria-label="Seitenverhältnis"><option>16:9</option><option>3:2</option><option>4:3</option><option>1:1</option><option>3:4</option><option>2:3</option><option>9:16</option><option>21:9</option></select>
 <select id="size" aria-label="Größe"><option value="2K">2K, etwa 5 US-Cent</option><option value="1K">1K, etwa 3,4 US-Cent</option></select>
 <button id="logout">Abmelden</button></div>
-<div class="tabs" role="tablist"><button id="tc" role="tab">Charaktere</button><button id="ti" role="tab">Items</button><button id="tm" role="tab">Monster</button><button id="tl" role="tab">Layout</button></div>
+<div class="tabs" role="tablist"><button id="tc" role="tab">Charaktere</button><button id="ti" role="tab">Items</button><button id="tm" role="tab">Monster</button><button id="tl" role="tab">Layout</button><button id="tu" role="tab" hidden>Bilder</button></div>
 <div id="filters"></div>
 <p class="count" id="count" aria-live="polite"></p>
 <div id="list"></div>
@@ -131,6 +136,8 @@ function attachHtml(s) {
   if (!refs.length) return `<div class="attach">Hier ist kein Referenzbild nötig.</div>`;
   return `<div class="attach">Diese Bilder in Gemini anhängen${refs.length > 1 ? ", in dieser Reihenfolge" : ""}:</div><div class="refs">` + refs.map(r => {
     const name = CONFIG.refs[r.file];
+    const mine = !name && r.from && uploadsOf(r.from)[0];
+    if (mine) return `<div class="ref"><img loading="lazy" alt="${esc(r.name)}" src="${blobUrl(mine)}">${esc(r.name)} (dein Upload)${canSave ? `<button data-save="${esc(blobUrl(mine))}" data-name="${esc(mine.name)}">Herunterladen</button>` : ""}</div>`;
     return `<div class="ref">${name ? `<img loading="lazy" alt="${esc(r.name)}" src="refs/${esc(name)}">` : `<div class="ph">Dein Bild: ${esc(r.name)}</div>`}
       ${esc(r.name)}${r.optional ? " (wenn vorhanden)" : ""}${name && canSave ? `<button data-save="${esc(name)}">Herunterladen</button>` : ""}</div>`;
   }).join("") + `</div>` + (canSave ? "" : `<div class="attach">Zum Speichern lange auf ein Bild drücken.</div>`);
@@ -261,14 +268,14 @@ function stepHtml(s, i, key, code = "") {
     ${s.after ? `<p class="note">${esc(s.after)}</p>` : ""}<div class="live">${liveHtml(key)}</div></div>`;
   return `<div class="step"><h3><span>${s.code && s.code !== code ? `<span class="code">${esc(s.code)}</span>` : ""}${esc(s.title)}</span><button data-copy="${i}">Kopieren</button></h3>
     ${s.pick ? designChips() : ""}${attachHtml(s)}<pre tabindex="0" data-i="${i}" title="Tippen zum Aufklappen">${esc(fill(s))}</pre>
-    ${s.after ? `<p class="note">${esc(s.after)}</p>` : ""}</div>`;
+    ${s.after ? `<p class="note">${esc(s.after)}</p>` : ""}${uploadBox(key)}</div>`;
 }
 let copyTexts = [], shown = [];  // same index: finished prompt and its step
 function card(code, title, state, note, steps, owner, extra = "") {
   const base = copyTexts.length;
   shown.push(...steps);
   copyTexts.push(...steps.map(fill));
-  steps.forEach((s, i) => stepsByKey[owner + "/" + i] = s);
+  steps.forEach((s, i) => { stepsByKey[owner + "/" + i] = s; ownerNames[owner + "/" + i] = title; });
   return `<div class="card"><h2>${code ? `<span class="code">${esc(code)}</span>` : ""}${esc(title)} <span class="state ${state}">${STATE[state]}</span>${extra}</h2>
     ${note ? `<p class="note">${esc(note)}</p>` : ""}${steps.map((s, i) => [s.place ?? i, s.hidden ? "" : stepHtml(s, base + i, owner + "/" + i, code)]).sort((a, b) => a[0] - b[0]).map(x => x[1]).join("")}</div>`;
 }
@@ -368,9 +375,12 @@ function figurePage() {
 
 function render() {
   copyTexts = []; shown = [];
-  for (const t of ["c", "i", "m", "l"]) { $("t" + t).className = st.tab === t ? "on" : ""; $("t" + t).setAttribute("aria-selected", st.tab === t); }
+  for (const t of ["c", "i", "m", "l", "u"]) { $("t" + t).className = st.tab === t ? "on" : ""; $("t" + t).setAttribute("aria-selected", st.tab === t); }
   let f = "", out = "", n = 0, built = 0, text = "";
-  if (st.tab === "c") {
+  if (st.tab === "u" && !canUp) st.tab = "c";
+  if (st.tab === "u") {
+    [out, text] = uploadPage();
+  } else if (st.tab === "c") {
     if (!L.races.some(r => r.id === st.race)) st.race = "";
     if (st.status && !STATUS[st.status]) st.status = "";
     if (!CONFIG.classes.some(c => c.id === st.cls)) st.cls = CONFIG.classes[0].id;
@@ -416,7 +426,7 @@ document.addEventListener("click", async e => {
   const pre = e.target.closest("pre");
   if (pre) { pre.classList.toggle("open"); return; }
   if (!b) return;
-  if (b.id === "tc" || b.id === "ti" || b.id === "tm" || b.id === "tl") { st.tab = b.id.slice(1); render(); return; }
+  if (b.id === "tc" || b.id === "ti" || b.id === "tm" || b.id === "tl" || b.id === "tu") { st.tab = b.id.slice(1); render(); return; }
   if ("pick" in b.dataset) { st.race = b.dataset.pick; st.pick = false; render(); return; }
   if (b.matches(".tile, .line")) { st.pick = false; st.race = b.dataset.race; st.cls = b.dataset.cls; st.gender = "m"; st.open = true; render(); scrollTo(0, 0); return; }
   if ("back" in b.dataset) { st.open = false; render(); return; }
@@ -424,12 +434,15 @@ document.addEventListener("click", async e => {
   if (b.dataset.design) { saveMon({ design: b.dataset.design }); return; }
   if (b.dataset.trait) { toggleTrait(b.dataset.trait); return; }
   if ("clear" in b.dataset) { $("free").value = ""; savePick({ on: [], free: "" }); return; }
+  if (b.dataset.up) { pickFiles(b.dataset.up); return; }
+  if (b.dataset.updel) { removeUpload(b); return; }
   if (b.dataset.k) { st[b.dataset.k] = b.dataset.v; if (b.dataset.k === "group") { st.sub = ""; st.type = ""; } if (b.dataset.k === "sub") st.type = ""; render(); return; }
   if (b.dataset.save) {
     b.disabled = true;
     try {
-      const data = await (await fetch("refs/" + b.dataset.save)).blob();
-      await canSave.save({ filename: b.dataset.save, data });
+      const own = b.dataset.name;
+      const data = await (await fetch(own ? b.dataset.save : "refs/" + b.dataset.save)).blob();
+      await canSave.save({ filename: own || b.dataset.save, data });
       b.textContent = "Gespeichert ✓";
     } catch (err) { b.textContent = "Nicht gespeichert"; }
     b.disabled = false;
@@ -447,6 +460,87 @@ document.addEventListener("click", async e => {
 document.addEventListener("toggle", e => { if (e.target.id === "racePicker") st.pick = e.target.open; }, true);
 document.addEventListener("input", e => { if (e.target.id === "free") savePick({ ...myPick(), free: e.target.value }); });
 document.addEventListener("change", e => { if (e.target.id === "cls") { st.cls = e.target.value; render(); } if (e.target.id === "monfrom") saveMon({ from: e.target.value }); });
+// ---- Uploads: finished images go to the page's own storage, one row per image in the collection "images" ----
+// Claude reads the rows with status "new", imports them and sets "taken" or "redo" with an answer.
+const ownerNames = {};
+const UP = { new: "Neu, liegt für Claude bereit", taken: "✓ übernommen", redo: "Bitte neu erzeugen" };
+let canUp = null, uploads = [];
+const busy = {};  // step key: text while uploading or after an error
+const blobUrl = u => "/_blob/" + encodeURIComponent(u.asset);
+const uploadsOf = key => uploads.filter(u => u.key === key).sort((a, b) => b.at - a.at);
+const uploadRow = (u, where) => `<div class="up" data-id="${esc(u.id)}"><a href="${esc(blobUrl(u))}" target="_blank" rel="noopener"><img loading="lazy" alt="${esc(u.name)}" src="${esc(blobUrl(u))}"></a>
+  <div>${where ? `${u.code ? `<span class="code">${esc(u.code)}</span>` : ""}<b>${esc(u.title)}</b><br>` : ""}<span class="${UP[u.status] ? u.status : "new"}">${UP[u.status] || UP.new}</span>${u.answer ? `<br>${esc(u.answer)}` : ""}</div>
+  <textarea data-upnote maxlength="500" aria-label="Notiz für Claude" placeholder="Notiz für Claude, z. B. nur Reihe 2 nehmen">${esc(u.note || "")}</textarea>
+  <div class="row"><span>${u.w ? u.w + " × " + u.h : ""}</span><button data-updel="${esc(u.id)}">Löschen</button></div></div>`;
+const upInner = key => `<div class="row"><button data-up="${esc(key)}"${busy[key] === true ? " disabled" : ""}>${busy[key] === true ? "Lädt hoch …" : key === "free" ? "Anderes Bild hochladen" : "Fertiges Bild hochladen"}</button></div>`
+  + (typeof busy[key] === "string" ? `<p class="err" role="alert">${esc(busy[key])}</p>` : "") + (key === "free" ? "" : uploadsOf(key).map(u => uploadRow(u)).join(""));
+const uploadBox = key => LIVE ? "" : `<div class="ups" data-ups="${esc(key)}">${canUp ? upInner(key) : ""}</div>`;
+function uploadPage() {
+  const list = [...uploads].sort((a, b) => b.at - a.at), n = list.filter(u => u.status === "new").length;
+  const group = (title, x) => x.length ? `<h2 class="group">${title} <span>${x.length}</span></h2><div class="ups">${x.map(u => uploadRow(u, true)).join("")}</div>` : "";
+  return [`<div class="card"><p class="note">Bilder zu einem Prompt lädst du am besten direkt dort hoch, dann ist die Zuordnung klar. Alles andere geht hier, bitte mit Notiz. Schreib danach im Chat „Bilder sind da“.</p>${uploadBox("free")}</div>`
+    + group("Neu", list.filter(u => u.status === "new")) + group("Bitte neu erzeugen", list.filter(u => u.status === "redo")) + group("Übernommen", list.filter(u => u.status === "taken")),
+    list.length ? `${n} von ${list.length} Bildern warten auf Claude` : "Noch keine Bilder hochgeladen"];
+}
+// Redraws the upload parts only; a note being typed keeps its cursor.
+function drawUploads() {
+  const n = uploads.filter(u => u.status === "new").length;
+  $("tu").hidden = !canUp;
+  $("tu").textContent = n ? `Bilder (${n})` : "Bilder";
+  if (document.activeElement?.matches("[data-upnote], #free")) { drawUploads.late = true; return; }
+  drawUploads.late = false;
+  render();
+}
+document.addEventListener("focusout", () => setTimeout(() => drawUploads.late && drawUploads(), 200));
+const upError = e => ({ too_large: "Das Bild ist größer als 32 MB.", unsupported_type: "Bitte PNG, JPG oder WebP wählen.", quota_or_state: "Der Speicher ist voll. Bitte alte Bilder löschen." })[e && e.code] || "Hochladen hat nicht geklappt. Bitte noch einmal versuchen.";
+function pickFiles(key) {
+  const f = document.createElement("input");
+  f.type = "file"; f.accept = "image/png,image/jpeg,image/webp"; f.multiple = true; f.hidden = true;
+  f.onchange = () => { sendFiles(key, [...f.files]); f.remove(); };
+  document.body.append(f);  // some phones drop the choice of an input outside the page
+  f.click();
+}
+async function sendFiles(key, files) {
+  const s = stepsByKey[key], where = key === "free" ? "Ohne Prompt" : [ownerNames[key], s.title].filter(Boolean).join(", ");
+  const design = s && st.tab === "m" ? monPick().design : "";
+  busy[key] = true; drawUploads();
+  try {
+    for (const file of files) {
+      const bmp = await createImageBitmap(file).catch(() => ({ width: 0, height: 0 }));
+      const { id: asset, sizeBytes } = await canUp.assets.upload(file);
+      const at = Date.now(), id = "u" + at + Math.random().toString(36).slice(2, 6);
+      try {
+        await canUp.db.doc("images/" + id).set({ key, code: (s && s.code) || "", title: where, design, asset, name: file.name || "bild", type: file.type, size: sizeBytes, w: bmp.width, h: bmp.height, note: "", status: "new", at });
+      } catch (e) { canUp.assets.delete(asset).catch(() => {}); throw e; }
+    }
+    delete busy[key];
+  } catch (e) { busy[key] = upError(e); }
+  drawUploads();
+}
+async function removeUpload(b) {
+  if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Wirklich löschen?"; return; }
+  const u = uploads.find(x => x.id === b.dataset.updel);
+  b.disabled = true;
+  try { await canUp.db.doc("images/" + u.id).delete(); canUp.assets.delete(u.asset).catch(() => {}); }
+  catch (e) { b.disabled = false; b.textContent = "Nicht gelöscht"; }
+}
+document.addEventListener("change", async e => {
+  if (!e.target.matches("[data-upnote]")) return;
+  const box = e.target, id = box.closest(".up").dataset.id;
+  try { await canUp.db.doc("images/" + id).update({ note: box.value.trim() }); }
+  catch (err) { box.insertAdjacentHTML("afterend", `<p class="err" role="alert">Notiz nicht gespeichert.</p>`); }
+});
+async function startUploads() {
+  const [assets, store] = await Promise.all([window.claude?.use?.("assets"), window.claude?.use?.("db")]);
+  if (!assets || !store) return;
+  canUp = { assets, db: store };
+  drawUploads();
+  store.collection("images").onSnapshot(snap => {
+    if (!snap.docs.length && snap.metadata?.fromCache) return;
+    uploads = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+    drawUploads();
+  }, () => { busy.free = "Verbindung zum Speicher verloren. Bitte Seite neu öffnen."; drawUploads(); });
+}
 function start(config) {
   CONFIG = config;
   L = CONFIG.lib;
@@ -625,6 +719,7 @@ if (LIVE) {
 } else {
   start(CONFIG);
   window.claude?.use?.("downloads").then(d => { if (d) { canSave = d; render(); } });
+  startUploads();
 }
 </script>
 </body>
