@@ -22,6 +22,7 @@ func _run() -> void:
 	_check_stats()
 	_check_learning()
 	_check_game_state()
+	_check_town(registry)
 
 	if _failures.is_empty():
 		print("All checks passed.")
@@ -108,6 +109,24 @@ func _check_i18n(registry: Node) -> void:
 	_check(Loc.t("msg.level_up", {"name": "Aron", "level": 3}) == "Aron erreicht Stufe 3", "placeholders are filled")
 	Loc.set_language("en")
 	_check(Loc.name_of("classes", "warrior") == "Warrior", "English class name")
+
+
+## Every place of the town has a name, a known tab and a door somebody can walk to.
+func _check_town(registry: Node) -> void:
+	for town in registry.get_all("town"):
+		var walk := TownWalk.new(town)
+		for b in town.buildings:
+			_check(Loc.t("town." + b.id) != "town." + b.id, "town: no name for '%s'" % b.id)
+			_check(b.get("opens", "") in ["", "team", "inventory", "hunt"], "town '%s': unknown tab" % b.id)
+			var d := Vector2(b.door[0], b.door[1])
+			_check(walk.nearest(d).distance_to(d) < 2.0, "town '%s': nobody can reach the door" % b.id)
+		var a := walk.nearest(Vector2(town.buildings[0].door[0], town.buildings[0].door[1]))
+		for b in town.buildings:
+			_check(not walk.path(a, Vector2(b.door[0], b.door[1])).is_empty(), "town: no way from the first building to '%s'" % b.id)
+		for id in town.walkers:
+			_check(registry.get_entry("sprite_layers", id).has("battle_sheet"), "town: unknown figure '%s'" % id)
+		for id in town.animals:
+			_check(registry.has_entry("monsters", id), "town: unknown animal '%s'" % id)
 
 
 func _gd_files(dir: String) -> Array:

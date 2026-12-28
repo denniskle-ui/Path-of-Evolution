@@ -38,7 +38,8 @@ The page also has a set of properties to click and a free text (tools/prompt_tra
 into all steps of the figure where "{traits}" stands.
 Proposals for races (tools/race_ideas.json) are not multiplied with the classes here: one figure per class
 with {design}, {heads} ... ("idea_figures") is filled in on the page, else the page would double in size.
-Every race has a status for the filter: "game" = built in, "draft" = at least one design is there, "open", "new".
+Every race has a status for the filter: "game" = chosen for the game; with a design by Den's best rating "fav", "proto"
+(not rated or to be reworked), "reserve" or "out"; "missing" = no design yet.
 A design for a proposal is saved like the others (ai_<race>_<class>_m_reference.jpg, with errors _design.jpg).
 Uploads (copy page only): Den uploads finished images at the step of their prompt. The file is an asset of the page, the
 row {key: "<entry id>/<step index>", code, title, design, asset, name, w, h, note, status, at} is in its database, collection
@@ -160,9 +161,13 @@ def expand_figures(lib: dict) -> None:
 IDEA = {"id": "idea", "code": "{code}", "name": "{race}", "stage": "design", "design": "{design}", "body": {"heads": "{heads}", "height": "{height}", "sheet": ""}}
 
 
-def race_status(race_id: str, names: dict, first: str, none: str) -> dict:
+# best rating of a race -> its group on the page
+GROUPS = [("fav", ("top", "good")), ("proto", ("", "rework")), ("reserve", ("reserve",)), ("out", ("out",))]
+
+
+def race_status(race_id: str, names: dict, first: str, chosen: bool = False) -> dict:
     """Delivered designs of a race with Den's rating (tools/design_ratings.json), the one of the start class first,
-    and its status for the filter: "game" = a figure is built in, "draft" = designs only, else the given one."""
+    and its status for the filter (see the top of this file)."""
     ratings = load("tools/design_ratings.json")
     pics = []
     for entry in sorted(names, key=lambda e: e != first):
@@ -170,12 +175,13 @@ def race_status(race_id: str, names: dict, first: str, none: str) -> dict:
         if path:
             pics.append({"file": path, "class": entry[:-2], "name": names[entry], **ratings.get(race_id + "_" + entry, {})})
     built = any(l["id"].startswith("ai_" + race_id + "_") for l in load_all("sprite_layers"))
-    return {"status": "game" if built else "draft" if pics else none, "pics": pics}
+    rated = {p.get("rating", "") for p in pics}
+    return {"status": "game" if built or chosen else next((g for g, r in GROUPS if rated & set(r)), "missing"), "pics": pics}
 
 
 def race_entry(race: dict, names: dict) -> dict:
     return {"id": race["id"], "name": race["name"], "about": race["about"],
-            **race_status(race["id"], names, race.get("reference", ""), "own" if race["id"] == "custom" else "open")}
+            **race_status(race["id"], names, race.get("reference", ""), race.get("chosen", False)), **({"status": "own"} if race["id"] == "custom" else {})}
 
 
 def idea_entries(men: dict, names: dict) -> list:
@@ -183,7 +189,7 @@ def idea_entries(men: dict, names: dict) -> list:
     starts = {c["class"]: names[i] for i, c in men.items()}
     out = []
     for i in ideas["list"]:
-        out.append({"id": i["id"], "name": i["name"], "about": i["about"], "info": i["info"], "kind": i["kind"], "start": i["start"], **race_status(i["id"], names, i["start"] + "_m", i["status"]),
+        out.append({"id": i["id"], "name": i["name"], "about": i["about"], "info": i["info"], "kind": i["kind"], "start": i["start"], **race_status(i["id"], names, i["start"] + "_m"),
                     "fill": {"code": i["code"], "race": i["name"], "info": i["info"], "design": i["design"], "start": starts[i["start"]], **ideas["bodies"][i["body"]]}})
     return out
 

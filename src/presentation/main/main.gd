@@ -1,9 +1,10 @@
 extends Control
-## Root of the prototype: tabs Team, Inventory, Hunt, Help and Settings. UI is built in code
+## Root of the prototype: tabs Town, Team, Inventory, Hunt, Help and Settings. UI is built in code
 ## (placeholder look), so the scene file stays tiny. All texts come from data/i18n via Loc;
 ## switching the language rebuilds the whole UI.
 
 var _tabs: TabContainer
+var _tab_index := {}  # "team" -> number of the tab
 
 
 func _ready() -> void:
@@ -13,7 +14,7 @@ func _ready() -> void:
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	GameState.language_changed.connect(_rebuild.call_deferred)
-	_build_tabs(2)
+	_build_tabs(0)
 
 
 func _rebuild() -> void:
@@ -30,6 +31,10 @@ func _build_tabs(current: int) -> void:
 	_tabs.offset_right = -4
 	_tabs.offset_bottom = -4
 	add_child(_tabs)
+	_tab_index.clear()
+	var town := TownView.new()
+	town.open_requested.connect(func(tab: String): _tabs.current_tab = _tab_index[tab])
+	_add_tab(town, "ui.tab.town")
 	_add_tab(preload("res://src/presentation/ui/team_panel.gd").new(), "ui.tab.team")
 	_add_tab(preload("res://src/presentation/ui/inventory_panel.gd").new(), "ui.tab.inventory")
 	_add_tab(preload("res://src/presentation/battle/hunt_panel.gd").new(), "ui.tab.hunt")
@@ -43,6 +48,7 @@ func _add_tab(control: Control, title_key: String) -> void:
 	control.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_tabs.add_child(control)
 	_tabs.set_tab_title(_tabs.get_tab_count() - 1, Loc.t(title_key))
+	_tab_index[title_key.get_slice(".", 2)] = _tabs.get_tab_count() - 1
 
 
 func _make_help() -> Control:

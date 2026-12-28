@@ -2904,7 +2904,7 @@
   ]
  },
  "races": {
-  "_info": "Every race gets the figure prompts of all classes: the class steps of the human figure plus the race texts. 'about' = short German description on the page (keep it in line with 'design'), 'design' goes into step 1, 'frames' into all other steps. New race = one more entry in 'list' (own short code). 'stage': 'design' = idea: only step 1 and its alternative are offered; remove it and add 'frames' once the race is chosen. 'body' changes the proportions ('heads', 'height' in step 1, 'sheet' in the sheets); small races are drawn as large as humans and get their size at the import (ai_sheet_import.py --height, humans 51, small races about 44, the tall thin ones about 58). 'designs' = delivered images per class entry (assets/sprites/custom/source/ai_<race>_<class>_m_design.jpg): 'note' = what the check found, 'fix' = list for the correction prompt, 'rework' = the list is a new design and only what is named here stays, 'also' = further designs attached to the correction (name, image, text: which parts are taken over), 'frames' = extra line for the sheets. A design without errors is saved as ..._reference.jpg and is attached to steps 2 to 4 by itself. 'reference' = class entry whose finished reference shows the race to all other classes. 'female' = her look in step 1 of the female figure, for races without hair or a normal face. 'leave_out' = parts of the class outfit the race does not wear ('shoes', 'gloves'), they are left out of the prompt. 'human_head': true = the head stays human, so the hair of the class counts. 'female_frames' = replacements [male, female] in the race line of the female figure. The choice of size, build, surface and so on comes from tools/prompt_traits.json; the race 'custom' consists only of these choices. Wording and section order of all prompts: tools/prompt_format.py; write only what is special about the race here, no hand, view, size or style rules.",
+  "_info": "Every race gets the figure prompts of all classes: the class steps of the human figure plus the race texts. 'about' = short German description on the page (keep it in line with 'design'), 'design' goes into step 1, 'frames' into all other steps. New race = one more entry in 'list' (own short code). 'stage': 'design' = idea: only step 1 and its alternative are offered; remove it and add 'frames' once the race is chosen. 'body' changes the proportions ('heads', 'height' in step 1, 'sheet' in the sheets); small races are drawn as large as humans and get their size at the import (ai_sheet_import.py --height, humans 51, small races about 44, the tall thin ones about 58). 'designs' = delivered images per class entry (assets/sprites/custom/source/ai_<race>_<class>_m_design.jpg): 'note' = what the check found, 'fix' = list for the correction prompt, 'rework' = the list is a new design and only what is named here stays, 'also' = further designs attached to the correction (name, image, text: which parts are taken over), 'frames' = extra line for the sheets. A design without errors is saved as ..._reference.jpg and is attached to steps 2 to 4 by itself. 'reference' = class entry whose finished reference shows the race to all other classes. 'female' = her look in step 1 of the female figure, for races without hair or a normal face. 'leave_out' = parts of the class outfit the race does not wear ('shoes', 'gloves'), they are left out of the prompt. 'human_head': true = the head stays human, so the hair of the class counts. 'female_frames' = replacements [male, female] in the race line of the female figure. The choice of size, build, surface and so on comes from tools/prompt_traits.json; the race 'custom' consists only of these choices. Wording and section order of all prompts: tools/prompt_format.py; write only what is special about the race here, no hand, view, size or style rules. 'chosen': true = Den has taken the people into the game; it stands under \"Im Spiel\" even while sheets are missing.",
   "list": [
    {
     "id": "custom",
@@ -2920,6 +2920,7 @@
     "id": "fluffling",
     "code": "PU",
     "name": "Puschel",
+    "chosen": true,
     "about": "Kleine, kluge Handwerker mit cremefarbenem Flausch. Große Hängeohren und ein Fühler mit leuchtender Blattspitze.",
     "design": "he is one of the FLUFFLINGS, a small, round people of clever craftsmen.\nRace features: short round body with a big head, thick cream-colored fluff that grows directly from head, cheeks and neck like the coat of a lamb, with a soft uneven edge around the face (it is NOT a hood, no seam, no straight border), a small friendly face with big dark eyes and a tiny nose, two very large soft rounded cream-colored ears hanging to the sides, one single thin curved antenna on the forehead with a leaf-shaped teal shining tip, a small colored fringe on the forehead only. From behind the whole head is cream-colored fluff. Small but clear hands with fingers, short legs with boots. No round pompom on the antenna, no bat wings.",
     "body": {
@@ -2939,6 +2940,7 @@
     "id": "lanternling",
     "code": "LA",
     "name": "Laternlinge",
+    "chosen": true,
     "about": "Kleine, blasse Nachtwanderer mit spitzen Ohren. Das Haar leuchtet wie eine Flamme, an der linken Hand glimmt der Zeigefinger.",
     "design": "he is one of the LANTERNLINGS, a small, gentle people of night wanderers. He is an adult, just small.\nRace features: small body with a rather big head, very pale, cool, bluish-white skin, large warm eyes that catch the light, long pointed ears hanging slightly outward, thick upswept hair in dark blue-grey like a flame: along the whole upper edge the many hair tips fade softly from blue-grey over amber to bright warm yellow, as if they were lit from inside (NOT single yellow spikes, they must never look like horns), on each cheek one round softly shining spot with a light yellow center and an amber edge. Same hair tips from the front and from behind. LEFT HAND: the fingertips look like small extinguished lanterns, dark soot-grey caps like smoked glass, only the tip of the INDEX finger shines in faint amber with a yellow center. The left hand is held so that its fingers are visible. No insect parts, no wings, no lantern in the hands. The shining fingertip is drawn with solid pixels, no halo.",
     "body": {
@@ -2962,6 +2964,7 @@
     "id": "hearthfolk",
     "code": "HL",
     "name": "Herdleute",
+    "chosen": true,
     "about": "Große, herzliche Schmiede und Gastgeber aus dem Berg. Steinige Haut mit Kupferadern, geflochtener Kupferbart und Finger, die wie Glut leuchten.",
     "design": "he is one of the HEARTHFOLK, big, warm-hearted smiths and hosts from the mountain, in whose bodies the fire of the first hearth still glows.\nRace features: tall, massive build with huge shoulders and forearms. Dark warm-brown skin that turns into dark, rough STONE on brow, shoulders, elbows and the back of the hands, with fine copper-colored ore veins. Curly dark-brown hair and heavy brows of thick COPPER STRANDS whose TIPS GLOW like embers in orange and yellow pixels. A mighty chest-long BEARD of the same copper strands, braided into three heavy plaits with dark iron rings, the ends of the plaits glow brightest. Calm, deep-set amber eyes, broad angular nose. The hands get lighter towards the fingers and end in glowing orange fingertips. A few small copper-green CRYSTALS grow out of the stone skin of his bare RIGHT shoulder. His clothing is made by smiths: dark hammered iron and copper plates, a thick leather apron, a broad belt. No flames, no smoke, no demon, no lava cracks, no small dwarf, no viking horns.",
     "body": {
@@ -2996,6 +2999,7 @@
     "id": "bellwise",
     "code": "GL",
     "name": "Glockenweise",
+    "chosen": true,
     "about": "Rätselhafte Gelehrte unter einer gehörnten Kupferglocke. Aus dem Schlitz schauen nur zwei Lichter, was darunter lebt, weiß niemand.",
     "design": "he is one of the BELLWISE, scholars who have never shown anyone what lives under their bell.\nRace features: instead of a head he wears a tall, slightly crooked, dented COPPER BELL that reaches down to the collar, warm copper with a green patina rim and one engraved band. The top of the bell is pulled out into a VERY LONG bent tip that always leans BACKWARDS, away from where he looks, with a small bronze loop at its end. Two big, curved copper HORNS grow out of the sides of the bell and curl upwards, the same size on both sides. In the front of the bell sits one horizontal dark slit with TWO small round amber lights as eyes, from behind there is no slit and no light. No face, no neck, no hair, and NO human skin anywhere: both hands wear dark-blue gloves with clear fingers. A thick bronze-colored SCARF lies between bell and shoulders. Tall and slim with long arms and long legs, long robe-like cloth below the belt that is open in front, so that the legs stay visible. Calm, a little stiff, dignified. No robot, no knight's helmet, no diving helmet, no viking.",
     "body": {
@@ -3020,6 +3024,7 @@
     "id": "dragonling",
     "code": "DR",
     "name": "Drachlinge",
+    "chosen": true,
     "about": "Stolze kleine Drachen, die Geschichten und Krimskrams sammeln. Viel zu kleine Flügel, Männer tragen einen langen Zopf, Frauen zwei.",
     "design": "he is one of the DRAGONLINGS, proud small dragons who collect stories and odds and ends.\nRace features: sturdy, heavy-boned body with smooth DARK-BLUE scales, clear small markings in bright shining gold on brow, cheeks and forearms, and a cream belly with three clear bands. Large round head with a short blunt snout, huge golden eyes, a proudly raised chin and a crown of five short, rounded, ivory HORNS. Two far TOO SMALL orange WINGS on the back, one behind each shoulder. A thick tail that ends in an ARROW-SHAPED tip, in the front view AND in the back view. ONE very long, thick BRAID of dark-blue yarn-like strands starts at the back of the head and swings out behind him, held by light-blue bands with one white feather at the end, never covering a hand. Men ALWAYS wear exactly one braid. A cord with small treasures around the neck: a key, a button, a coin. No realistic lizard, no fire, no sharp teeth, no baby animal.",
     "body": {
@@ -3055,6 +3060,7 @@
     "id": "glimmershade",
     "code": "SM",
     "name": "Schemen",
+    "chosen": true,
     "about": "Das vergessene achte Volk. Körper aus Schatten mit silbernen und goldenen Lichtpunkten, die wie ein Spiegel Merkmale anderer annehmen.",
     "design": "he is one of the GLIMMERSHADES, a quiet, curious people without a face of their own, made of MIRROR, SHADOW and shimmering LIGHT. They learn by taking on a trait of the people they meet.\nRace features: tall and slim body, deep blue-black, drawn with 4 clear tones from almost black to slate blue and a thin lighter slate-blue line along the lit edges, so that arms, legs and hands stay readable against the dark outline. Across the body are many small shimmering SILVER and GOLDEN oval pigments. Hairless, no ears. The head is a smooth oval that runs out backwards into EIGHT entangling, short, softly crooked, drop-shaped tips, which dissolve into shadow-smoke towards their ends. The face is a blank surface WITHOUT nose, mouth or brows, only two calm, almond-shaped, pale-yellow shining eyes, so that we always see where he looks. One borrowed trait, as in a mirror: his LEFT hand up to the wrist looks like the normal warm skin of a human with a few shadow spots and a soft wavy border to the blue-black. His RIGHT hand and both feet morph into shadow: small curls of shadow-smoke rise from them, but the right hand always keeps the clear shape of a fist with fingers. The SMOKE is drawn ONLY with solid, opaque blue-black pixels in crisp curls and single drops, never transparent, never blurred, never purple. No violet tint, no armor-like joints, no robot, no knight's helmet, no shoes, no mask, no ghost, no demon, no dripping. He wears the normal clothes of his class, but no gloves and no shoes.",
     "body": {
@@ -3080,6 +3086,7 @@
     "id": "deepfolk",
     "code": "TV",
     "name": "Tiefenvolk",
+    "chosen": true,
     "about": "Ruhige Bewahrer alter Erinnerungen aus der Tiefsee. Vom Tropfen auf der Stirn fließen helle Wasserlinien bis zu den Füßen, Tentakel statt Haar.",
     "design": "he is one of the DEEPFOLK, calm memory keepers of the dark sea.\nRace features: slim tall body with smooth deep-blue skin and lighter turquoise belly side, a calm noble face with large pale-yellow eyes with horizontal pupils, no nose, a small mouth. A clear, bright DROP-SHAPED mark on the forehead. From it ONE bright water-blue line runs down each side of the face, over the neck and the outside of the arms to the back of the hands, and down the legs to the feet, always the same width, ending in small rings on the hands and feet. A wide collar of three water rings lies around the shoulders, the same RINGS return smaller at both wrists and ankles. Instead of hair EIGHT thick, smooth TENTACLES fall from the head over shoulders and back, with light-blue undersides and rolled-up tips. A row of small bright cyan dots along brows, neck and forearms. Bare feet. No human ears, no beard of tentacles, no evil look, no slime, no fish tail.",
     "body": {
@@ -3104,6 +3111,7 @@
     "id": "whiskerling",
     "code": "SB",
     "name": "Schnurrbartlinge",
+    "chosen": true,
     "about": "Gemütliche kleine Fellkugeln mit guten Manieren. Vier gezwirbelte Schnurrhaare, ein Lichtring auf der Stirn und immer barfuß.",
     "design": "he is one of the WHISKERLINGS, cosy little gentlemen who value good manners.\nRace features: very small, with a very BALL-shaped body with thick chestnut-brown fur and a round belly, the head without neck, small half-closed friendly eyes, freckles, a ring of warm golden light on the forehead, a round dark nose and FOUR gigantic, elegantly twirled cream WHISKERS, two on each side, that reach far beyond the face and curl up at the ends. Round ears pointing upwards, the LEFT ear is folded in. A puff tail with shiny golden streaks. Very small feet, ALWAYS bare, no shoes. No walrus, no cat, no fox, no hamster cheeks, no bobble on the head.",
     "body": {
