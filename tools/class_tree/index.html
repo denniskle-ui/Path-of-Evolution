@@ -113,6 +113,9 @@ const KINDS={active:'Aktiv',passive:'Passiv',basic:'Grundskill'};
 /* animation types: the prompts for the sprites follow only these, never single skills */
 const ANIMS={'':'Noch offen',strike:'Hieb, Schlag, Biss',thrust:'Stoß, Stich',shoot:'Schuss, Wurf, Spucken',cast:'Zauber',leap:'Sprungangriff',spin:'Rundum, Stampfen',guard:'Haltung (Schutz, Stärkung)',none:'Keine eigene Animation'};
 // waiting time after the skill on the battle timeline; without a value basic skills are light, all others medium
+// '' = decided by the animation type, near = contact only from the adjacent tile (spears)
+const CONTACTS={'':'Automatisch nach Animationstyp',yes:'Kontakt',near:'Kontakt nur vom Nachbarfeld aus',no:'Ohne Kontakt'};
+const contactOf=s=>s.kind=='passive'?'':s.contact||(['strike','thrust','spin','leap'].includes(s.anim)?'yes':['shoot','cast'].includes(s.anim)?'no':'');
 const WEIGHTS={light:'Leicht',medium:'Mittel',heavy:'Schwer',master:'Schwer, mit Ausholen'};
 const weightOf=d=>d.kind=='passive'?'':d.weight||(d.kind=='basic'?'light':'medium');
 const RANKS={normal:'Normal',rare:'Selten',boss:'Sub-Boss'};
@@ -155,7 +158,7 @@ const newId=()=>'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6
 /* ---------- model ---------- */
 const norm={
   classes:d=>({name:'?',en:'',tier:'open',status:'idea',color:'#7a8a88',weapons:[],offhand:[],parents:[],reqSkills:[],reqMode:'all',reqText:'',note:'',order:0,...d}),
-  skills:d=>({name:'?',en:'',kind:'active',classes:[],weapons:[],offhand:[],element:'',inputs:[],desc:'',anim:'',status:'idea',order:0,...d}),
+  skills:d=>({name:'?',en:'',kind:'active',classes:[],weapons:[],offhand:[],element:'',inputs:[],desc:'',anim:'',contact:'',status:'idea',order:0,...d}),
   monsters:d=>({name:'?',en:'',rank:'normal',family:'',look:'',element:'',design:'',dropBonus:'',dropPool:'',note:'',color:'#7a8a88',status:'idea',order:0,...d}),
   mskills:d=>({name:'?',en:'',kind:'active',owners:[],element:'',desc:'',anim:'',status:'idea',order:0,...d}),
   elements:d=>({name:'?',en:'',color:'#7a8a88',vs:{},mix:[],note:'',status:'idea',order:0,...d}),
@@ -380,7 +383,7 @@ function viewClasses(){
     return`<h2>${h} (${a.length})</h2>`+a.map(c=>`<div class="item">${fig(c.id)}<a href="${link('classes',c.id)}"><b>${esc(c.name)}</b><span class="soft">${esc([t=='open'?STATUS[c.status]:names(c.weapons,'weapons')||'ohne Waffe',countable(c.id)+' Skills'].join(', '))}</span></a>${seg('tier',c.id,TIERS,c.tier)}</div>`).join('')}).join('')};
   draw();$('#q').oninput=e=>{ui.q=e.target.value;draw()};
 }
-const skillLine=s=>[isFusion(s)?'Fusion aus '+s.inputs.map(i=>S(i)?.name||'?').join(' + '):KINDS[s.kind],WEIGHTS[weightOf(s)],s.element&&elName(s.element),names([...s.weapons,...s.offhand],'weapons')||'ohne Waffenbindung'].filter(Boolean).join(', ');
+const skillLine=s=>[isFusion(s)?'Fusion aus '+s.inputs.map(i=>S(i)?.name||'?').join(' + '):KINDS[s.kind],WEIGHTS[weightOf(s)],CONTACTS[contactOf(s)||'-'],s.element&&elName(s.element),names([...s.weapons,...s.offhand],'weapons')||'ohne Waffenbindung'].filter(Boolean).join(', ');
 function viewSkills(){
   main.innerHTML=`<div class="row"><button class="btn main" data-a="newSkill">Neuer Skill</button><button class="btn" data-a="newFusion">Neue Fusion</button></div>
   <div class="two"><div><label class="f" for="qs">Skill suchen</label><input type="search" id="qs" value="${esc(ui.qs)}"></div>
@@ -435,6 +438,7 @@ function viewSkill(id){
   ${field('skills',id,'desc','Wirkung',1)}
   <div class="two"><div>${choice('skills',id,'element','Element',elOpts())}</div>${s.kind=='passive'?'':`<div>${choice('skills',id,'anim','Animationstyp',ANIMS)}</div>`}</div>
   ${weightChoice('skills',id)}
+  ${s.kind!='passive'?choice('skills',id,'contact','Kontakt mit dem Ziel',CONTACTS):''}
   <h2>Benötigte Waffe</h2><p class="soft">Nichts angekreuzt heißt: geht mit jeder Waffe. Bei mehreren reicht eine davon.</p>${weaponChecks('skills',id)}${foot('skills',id)}`;
 }
 
