@@ -18,6 +18,12 @@ neu angelegte Einträge haben zufällige IDs (`n…`) und brauchen beim Überneh
 - Abgleich mit den Prompts nur auf Dens Wunsch oder nach Empfehlung: Sammlungen exportieren, `python3 tools/class_tree/anims.py <Ordner>`,
   danach `anims` mit Datum (`at`) als Dokument `sync/last` speichern. Der Editor zeigt dann, was seitdem dazukam.
 
+## Gewicht der Skills
+
+`weight` an Skills und Monster-Skills (Liste `WEIGHTS` in `index.html`): `light`, `medium`, `heavy`, `master`. Es bestimmt, wie lange eine Figur
+nach dem Skill auf der Zeitleiste wartet; `master` (Meisterfusionen) hat zusätzlich eine Ausholzeit. Ohne Wert gelten Grundskills als `light`,
+alle anderen aktiven Skills als `medium` (`weightOf`). Dauern und Abklingzeiten in den Texten zählen in Takten, nicht in Runden.
+
 ## Elemente
 
 `elements`: `vs` = Schadensfaktor gegen andere Elemente (fehlt = 1), entspricht `elements.matrix` in `data/balance.json`.

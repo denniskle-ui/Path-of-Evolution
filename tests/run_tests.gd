@@ -148,6 +148,7 @@ func _check_combat() -> void:
 			wins += 1
 	print("Level-1 team vs 3 level-1 monsters: %d/20 wins" % wins)
 	_check(wins >= 10, "fresh team wins most starter fights (%d/20)" % wins)
+	_check_timeline()
 	_check_basic_skill()
 	_check_monster_skills()
 	_check_class_skills()
@@ -173,7 +174,7 @@ func _check_basic_skill() -> void:
 	var used := func(u: Dictionary) -> Array:
 		return CombatSimulator.new().simulate([u], [foe], 7).events.filter(func(e): return e.type == "action" and e.uid == 0).map(func(e): return e.skill)
 	var order: Array = used.call(unit)
-	_check(order.slice(0, 4) == ["slash", "attack", "attack", "slash"], "strike fills Slash's 2 cooldown rounds (got %s)" % [order])
+	_check(order.slice(0, 5) == ["slash", "attack", "attack", "attack", "slash"], "strike fills Slash's 2 cooldown beats (got %s)" % [order])
 	c.basic_slots["warrior"] = {"condition": "target_hp_below", "value": 0, "target": "nearest"}
 	var strict := CharacterData.from_dict(JSON.parse_string(JSON.stringify(c.to_dict())))
 	_check(strict.basic_slot().condition == "target_hp_below", "basic skill rule survives save and load")
@@ -230,7 +231,7 @@ func _check_monster_skills() -> void:
 	var first := spider.find_custom(func(e): return e.type == "status")
 	var last := spider.find_custom(func(e): return e.type == "status_end")
 	var ticks := spider.slice(first, last).filter(func(e): return e.type == "damage" and e.get("status", "") == "poison")
-	_check(first > 0 and ticks.size() == 3, "poison ticks on 3 turns (got %d)" % ticks.size())
+	_check(first > 0 and ticks.size() == 3, "poison ticks on 3 beats (got %d)" % ticks.size())
 	# Statuses change stats only while active and never below 0; the same one does not stack.
 	var sim := CombatSimulator.new()
 	sim._log = BattleLog.new()
@@ -240,9 +241,65 @@ func _check_monster_skills() -> void:
 	sim._add_status(caster, slow, u)
 	sim._add_status(caster, slow, u)
 	_check(int(sim._stats(u).move) == 1, "slow takes 2 tiles, once")
-	sim._expire_statuses(u)
-	sim._expire_statuses(u)
-	_check(int(sim._stats(u).move) == 3 and u.statuses.is_empty(), "slow ends after 2 turns")
+	sim._units = [u]
+	sim._time = 199.0
+	sim._expire_statuses()
+	_check(int(sim._stats(u).move) == 1, "slow still holds just before 2 beats are over")
+	sim._time = 200.0
+	sim._expire_statuses()
+	_check(int(sim._stats(u).move) == 3 and u.statuses.is_empty(), "slow ends after 2 beats")
+
+
+## Timeline: heavier skills mean a longer wait, faster units act more often (at most twice as often),
+## cooldowns last the same time for everyone, master skills wind up and can be interrupted.
+func _check_timeline() -> void:
+	for s in DB.get_all("skills"):
+		_check(not s.has("weight") or DB.bal("combat/timeline/weights/" + s.weight) != null, "skill '%s': unknown weight" % s.id)
+	var fighter := func(agi: float, skill_changes: Dictionary = {}) -> Dictionary:
+		var u := CombatantFactory.from_character(_make_char("warrior", "old_sword"))
+		u.stats = u.stats.duplicate()
+		u.stats.agi = agi
+		u.stats.def = 1000000.0  # nobody falls
+		u.hp = 9999
+		u.max_hp = 9999
+		u.slots = u.slots.duplicate(true)
+		if skill_changes.is_empty():
+			u.slots = []
+		else:
+			u.slots[0].skill.merge(skill_changes, true)
+		return u
+	var turns_of := func(events: Array, uid: int) -> Array:
+		return events.filter(func(e): return e.type == "turn" and e.uid == uid)
+	var ev: Array = CombatSimulator.new().simulate([fighter.call(100.0)], [fighter.call(1.0)], 3).events
+	var ratio: float = float(turns_of.call(ev, 0).size()) / turns_of.call(ev, 1).size()
+	_check(ratio > 1.9 and ratio < 2.1, "the fastest unit acts twice as often as the slowest (got %.2f)" % ratio)
+	_check(ev.filter(func(e): return e.type == "beat").size() == 40, "one beat per 100 units of time")
+	for e in ev:
+		if e.type == "turn":
+			_check(e.timeline[0].get("uid", -1) == e.uid, "the acting unit leads the timeline")
+			_check(e.timeline.any(func(x): return x.has("beat")), "the timeline shows a beat")
+			break
+	var counts := {}
+	for w in ["light", "medium", "heavy"]:
+		ev = CombatSimulator.new().simulate([fighter.call(10.0, {"weight": w, "cooldown": 0})], [fighter.call(10.0)], 3).events
+		counts[w] = turns_of.call(ev, 0).size()
+	_check(counts.light > counts.medium and counts.medium > counts.heavy, "heavy skills mean fewer turns (got %s)" % [counts])
+	# Cooldown 4: a fast unit does not get the skill back earlier than a slow one.
+	for agi in [100.0, 1.0]:
+		ev = CombatSimulator.new().simulate([fighter.call(agi, {"cooldown": 4})], [fighter.call(10.0)], 3).events
+		var beats: Array = ev.filter(func(e): return e.type == "action" and e.uid == 0 and e.skill == "slash").map(func(e): return e.turn)
+		_check(beats.size() > 2 and range(1, beats.size()).all(func(i): return beats[i] - beats[i - 1] >= 4), "cooldown counts in beats at agi %d (got %s)" % [agi, beats])
+	# Wind-up: announced first, lands later; a hit above 20 % of max HP breaks it.
+	var master := {"weight": "master", "cooldown": 4}
+	ev = CombatSimulator.new().simulate([fighter.call(10.0, master)], [fighter.call(10.0)], 3).events
+	var kinds: Array = ev.filter(func(e): return e.get("uid", -1) == 0 and (e.type == "windup" or (e.type == "action" and e.skill == "slash"))).map(func(e): return e.type)
+	_check(kinds.size() >= 4 and kinds.slice(0, 4) == ["windup", "action", "windup", "action"], "master skills wind up before they land")
+	_check(not ev.any(func(e): return e.type == "interrupt"), "small hits do not interrupt")
+	var fragile: Dictionary = fighter.call(10.0, master)
+	fragile.max_hp = 4
+	fragile.hp = 4
+	ev = CombatSimulator.new().simulate([fragile], [fighter.call(100.0)], 3).events
+	_check(ev.any(func(e): return e.type == "interrupt" and e.uid == 0), "a hard hit interrupts the wind-up")
 
 
 ## Every base skill can be learned from some item, by a class that may use it, and really fires.

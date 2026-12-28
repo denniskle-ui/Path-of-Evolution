@@ -76,6 +76,7 @@
 		"range": [1, 3],
 		"area": "plus",
 		"cooldown": 2,
+		"weight": "light",
 		"anim": "spellcast",
 		"projectile": "wind_ball",
 		"impact": "wind_burst",

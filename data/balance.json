@@ -26,7 +26,16 @@
 		"_info": "Schaden = Skill-% x Stat x Element x Krit, danach x 100/(100+VER oder RES). Magie trifft immer.",
 		"grid_width": 10,
 		"grid_height": 7,
-		"max_rounds": 40,
+		"_timeline": "Zeitleiste: beat = ein Takt in Zeiteinheiten. weights = Wartezeit nach einem Skill in Takten (Skill-Feld weight). Tempo = eigene AGI / Durchschnitt aller Kämpfenden, begrenzt auf tempo_min bis tempo_max. windup = Ausholzeit der Meisterfusionen (weight master) in Takten, ein Treffer ab interrupt_hp der max. LP unterbricht.",
+		"max_beats": 40,
+		"timeline": {
+			"beat": 100,
+			"weights": {"light": 0.7, "medium": 1.0, "heavy": 1.5, "master": 1.5},
+			"tempo_min": 0.75,
+			"tempo_max": 1.5,
+			"windup": 0.5,
+			"interrupt_hp": 0.2
+		},
 		"hit_base": 0.9,
 		"hit_per_point": 0.01,
 		"hit_min": 0.5,

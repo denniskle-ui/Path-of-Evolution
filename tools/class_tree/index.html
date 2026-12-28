@@ -112,6 +112,9 @@ const STATUS={game:'Im Spiel',planned:'Geplant',idea:'Idee'};
 const KINDS={active:'Aktiv',passive:'Passiv',basic:'Grundskill'};
 /* animation types: the prompts for the sprites follow only these, never single skills */
 const ANIMS={'':'Noch offen',strike:'Hieb, Schlag, Biss',thrust:'Stoß, Stich',shoot:'Schuss, Wurf, Spucken',cast:'Zauber',leap:'Sprungangriff',spin:'Rundum, Stampfen',guard:'Haltung (Schutz, Stärkung)',none:'Keine eigene Animation'};
+// waiting time after the skill on the battle timeline; without a value basic skills are light, all others medium
+const WEIGHTS={light:'Leicht',medium:'Mittel',heavy:'Schwer',master:'Schwer, mit Ausholen'};
+const weightOf=d=>d.kind=='passive'?'':d.weight||(d.kind=='basic'?'light':'medium');
 const RANKS={normal:'Normal',rare:'Selten',boss:'Sub-Boss'};
 const D={classes:{},skills:{},weapons:{},monsters:{},mskills:{},elements:{},sync:{}};
 const loaded={};
@@ -375,7 +378,7 @@ function viewClasses(){
     return`<h2>${h} (${a.length})</h2>`+a.map(c=>`<div class="item">${fig(c.id)}<a href="${link('classes',c.id)}"><b>${esc(c.name)}</b><span class="soft">${esc([t=='open'?STATUS[c.status]:names(c.weapons,'weapons')||'ohne Waffe',countable(c.id)+' Skills'].join(', '))}</span></a>${seg('tier',c.id,TIERS,c.tier)}</div>`).join('')}).join('')};
   draw();$('#q').oninput=e=>{ui.q=e.target.value;draw()};
 }
-const skillLine=s=>[isFusion(s)?'Fusion aus '+s.inputs.map(i=>S(i)?.name||'?').join(' + '):KINDS[s.kind],s.element&&elName(s.element),names([...s.weapons,...s.offhand],'weapons')||'ohne Waffenbindung'].filter(Boolean).join(', ');
+const skillLine=s=>[isFusion(s)?'Fusion aus '+s.inputs.map(i=>S(i)?.name||'?').join(' + '):KINDS[s.kind],WEIGHTS[weightOf(s)],s.element&&elName(s.element),names([...s.weapons,...s.offhand],'weapons')||'ohne Waffenbindung'].filter(Boolean).join(', ');
 function viewSkills(){
   main.innerHTML=`<div class="row"><button class="btn main" data-a="newSkill">Neuer Skill</button><button class="btn" data-a="newFusion">Neue Fusion</button></div>
   <div class="two"><div><label class="f" for="qs">Skill suchen</label><input type="search" id="qs" value="${esc(ui.qs)}"></div>
@@ -385,7 +388,8 @@ function viewSkills(){
   draw();$('#qs').oninput=e=>{ui.qs=e.target.value;draw()};$('#fc').onchange=e=>{ui.fc=e.target.value;draw()};
 }
 const field=(c,id,k,label,area)=>`<label class="f" for="f-${k}">${label}</label>${area?`<textarea id="f-${k}" data-c="${c}" data-id="${id}" data-k="${k}">${esc(D[c][id][k])}</textarea>`:`<input type="text" id="f-${k}" data-c="${c}" data-id="${id}" data-k="${k}" value="${esc(D[c][id][k])}" autocomplete="off">`}`;
-const choice=(c,id,k,label,opts)=>`<label class="f" for="f-${k}">${label}</label><select id="f-${k}" data-c="${c}" data-id="${id}" data-k="${k}">${Object.entries(opts).map(([v,t])=>`<option value="${v}" ${D[c][id][k]==v?'selected':''}>${t}</option>`).join('')}</select>`;
+const choice=(c,id,k,label,opts,cur=D[c][id][k])=>`<label class="f" for="f-${k}">${label}</label><select id="f-${k}" data-c="${c}" data-id="${id}" data-k="${k}">${Object.entries(opts).map(([v,t])=>`<option value="${v}" ${cur==v?'selected':''}>${t}</option>`).join('')}</select>`;
+const weightChoice=(c,id)=>D[c][id].kind=='passive'?'':`${choice(c,id,'weight','Gewicht',WEIGHTS,weightOf(D[c][id]))}<p class="soft small">Bestimmt, wie lange die Figur danach auf ihren nächsten Zug wartet: leicht kurz, schwer lang. Mit Ausholen landet der Skill erst später und kann unterbrochen werden.</p>`;
 const weaponChecks=(c,id)=>['weapon','offhand'].map(slot=>{const k=slot=='weapon'?'weapons':'offhand';return`<p class="soft small">${slot=='weapon'?'Hauptwaffe':'Zweithand'}</p><div class="checks">${list('weapons').filter(w=>w.slot==slot).map(w=>`<label><input type="checkbox" id="w-${w.id}" data-a="tog" data-c="${c}" data-id="${id}" data-k="${k}" data-v="${w.id}" ${D[c][id][k].includes(w.id)?'checked':''}>${esc(w.name)}</label>`).join('')}</div>`}).join('')+`<button class="btn" data-a="newWeapon">Neue Waffenart</button>`;
 const chip=(txt,href,a,id,v)=>`<span class="chip"><a href="${href}">${esc(txt)}</a><button data-a="${a}" data-id="${id}" data-v="${v}" aria-label="${esc(txt)} entfernen">×</button></span>`;
 const back=`<div class="back"><button class="btn" data-a="back">Zurück</button></div>`;
@@ -418,16 +422,17 @@ function viewClass(id){
 }
 function viewSkill(id){
   const s=S(id),fu=isFusion(s)||ui.fusion==id,used=list('classes').filter(c=>c.reqSkills.includes(id)),into=list('skills').filter(x=>x.inputs.includes(id));
-  const opts=i=>`<select id="in-${i}" data-a2="input" data-id="${id}" data-i="${i}"><option value="">Skill wählen</option>${list('skills').filter(x=>x.id!=id&&x.kind!='basic'&&(!isFusion(x)||s.inputs[i]==x.id)).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${x.id}" ${s.inputs[i]==x.id?'selected':''}>${esc(x.name)} (${esc(names(x.classes,'classes')||'ohne Klasse')})</option>`).join('')}</select>`;
+  const opts=i=>`<select id="in-${i}" data-a2="input" data-id="${id}" data-i="${i}"><option value="">Skill wählen</option>${list('skills').filter(x=>x.id!=id&&x.kind!='basic'&&(!isFusion(x)||!x.inputs.some(k=>S(k)&&isFusion(S(k)))||s.inputs[i]==x.id)).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${x.id}" ${s.inputs[i]==x.id?'selected':''}>${esc(x.name)} (${esc(names(x.classes,'classes')||'ohne Klasse')})</option>`).join('')}</select>`;
   main.innerHTML=`${back}<h2>${esc(s.name)}</h2>
   ${used.length?`<p>Bedingung für: ${used.map(c=>`<a href="${link('classes',c.id)}">${esc(c.name)}</a>`).join(', ')}</p>`:''}${into.length?`<p>Wird fusioniert zu: ${into.map(c=>`<a href="${link('skills',c.id)}">${esc(c.name)}</a>`).join(', ')}</p>`:''}
   <div class="two"><div>${field('skills',id,'name','Name')}</div><div>${field('skills',id,'en','Englischer Name')}</div></div>
   <label class="f">Art</label>${seg('kind',id,KINDS,s.kind)}
   <label class="f">Herkunft</label>${seg('fusion',id,{no:'Normaler Skill',yes:'Fusion aus zwei Skills'},fu?'yes':'no')}
-  ${fu?`<div class="box"><label class="f" for="in-0">Erster Skill</label>${opts(0)}<label class="f" for="in-1">Zweiter Skill</label>${opts(1)}<p class="soft small">Fusionen stehen nicht zur Wahl, weil es vorerst nur eine Fusionsstufe gibt.</p></div>`:''}
+  ${fu?`<div class="box"><label class="f" for="in-0">Erster Skill</label>${opts(0)}<label class="f" for="in-1">Zweiter Skill</label>${opts(1)}<p class="soft small">Normale Fusionen bestehen aus zwei normalen Skills. Nur Meisterfusionen für Endklassen bestehen aus zwei Fusionen und lassen sich nicht weiter fusionieren.</p></div>`:''}
   <label class="f">${fu?'Welche Klassen können sie herstellen?':'Gehört zu'}</label><div class="row">${s.classes.filter(C).map(c=>chip(C(c).name,link('classes',c),'rmClass',id,c)).join('')}<button class="btn" data-a="pickClasses" data-id="${id}">Klassen wählen</button></div>
   ${field('skills',id,'desc','Wirkung',1)}
   <div class="two"><div>${choice('skills',id,'element','Element',elOpts())}</div>${s.kind=='passive'?'':`<div>${choice('skills',id,'anim','Animationstyp',ANIMS)}</div>`}</div>
+  ${weightChoice('skills',id)}
   <h2>Benötigte Waffe</h2><p class="soft">Nichts angekreuzt heißt: geht mit jeder Waffe. Bei mehreren reicht eine davon.</p>${weaponChecks('skills',id)}${foot('skills',id)}`;
 }
 
@@ -443,7 +448,7 @@ function viewMonsters(){
   ${free.length?`<h2>Skills ohne Monster</h2>${free.map(s=>`<div class="item"><a href="${link('mskills',s.id)}"><b>${esc(s.name)}</b></a></div>`).join('')}`:''}
   ${syncBox(list('monsters').filter(m=>m.rank!='family').map(m=>m.id))}`;
 }
-const mLine=s=>[KINDS[s.kind],s.element&&elName(s.element),s.kind!='passive'&&(s.anim?ANIMS[s.anim]:'Animationstyp noch offen')].filter(Boolean).join('. ');
+const mLine=s=>[KINDS[s.kind],WEIGHTS[weightOf(s)],s.element&&elName(s.element),s.kind!='passive'&&(s.anim?ANIMS[s.anim]:'Animationstyp noch offen')].filter(Boolean).join('. ');
 function viewMonster(id){
   const m=M(id),fam=m.rank=='family',own=mOwn(id),inh=fam?[]:mAll(id).filter(s=>!s.owners.includes(id));
   main.innerHTML=`${back}<h2>${esc(m.name)}</h2>${!fam&&M(m.family)?`<p>Gehört zu <a href="${link('monsters',m.family)}">${esc(M(m.family).name)}</a></p>`:''}
@@ -465,7 +470,8 @@ function viewMskill(id){
   <label class="f">Art</label>${seg('mkind',id,KINDS,s.kind)}
   <label class="f">Gehört zu</label><div class="row">${s.owners.filter(M).map(o=>chip(M(o).name,link('monsters',o),'rmOwner',id,o)).join('')}<button class="btn" data-a="pickOwners" data-id="${id}">Monster wählen</button></div>
   ${field('mskills',id,'desc','Wirkung',1)}
-  <div class="two"><div>${choice('mskills',id,'element','Element',elOpts())}</div>${s.kind=='passive'?'':`<div>${choice('mskills',id,'anim','Animationstyp',ANIMS)}</div>`}</div>${foot('mskills',id)}`;
+  <div class="two"><div>${choice('mskills',id,'element','Element',elOpts())}</div>${s.kind=='passive'?'':`<div>${choice('mskills',id,'anim','Animationstyp',ANIMS)}</div>`}</div>
+  ${weightChoice('mskills',id)}${foot('mskills',id)}`;
 }
 
 function viewElements(){
