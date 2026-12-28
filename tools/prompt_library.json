@@ -1845,6 +1845,11 @@
      "grid": "1 column x 1 row, the piece fills most of the image",
      "items": "one single paved area with one single big round hole in its middle. The warm grey cobbles break off in an irregular edge, a few cobbles hang over it, thin cracks run outwards. On the far side of the hole we look at the inner wall: cut paving, a layer of brown earth with root ends, then dark rock that fades into black. The near side hides its own wall, there the broken cobbles end directly above the black depth. The bottom is not visible, only plain black.",
      "shape": "The paved area is one flat 2:1 diamond, exactly 5 x 5 ground tiles big, with straight outer edges and the same cobbles as in Image 1, so that it fits between normal ground tiles without a seam. It has NO side walls and no thickness. The hole is about 3.5 tiles wide and touches no outer edge. NOT several blocks, NO grid lines, no lift, no crane, no fence, no objects."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_hole.jpg"
+     ]
     }
    },
    {
@@ -1860,6 +1865,11 @@
      "grid": "4 columns x 2 rows",
      "items": "\n- Row 1: a lift platform of planks whose four ropes meet in one iron ring above its middle, a crane frame with a winch and a big wheel and a rope that ends in an iron hook, a heap of coiled rope with spare planks, a wooden ladder top with two handles that sticks up over an edge.\n- Row 2: a wooden barrier along the down-right diagonal, the same barrier along the up-right diagonal, a barrier corner, a single barrier post with a burning torch.",
      "shape": "The lift platform covers one ground tile, the crane frame 2 x 2 tiles and is twice as tall as a character, every barrier is one tile long and reaches to a character's hip, neighbouring barriers join without gaps. Every piece stands directly on the plain background: NO ground tile, NO cobbles under it."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_lift.jpg"
+     ]
     }
    },
    {
@@ -1877,6 +1887,11 @@
      "grid": "4 columns x 2 rows",
      "items": "corner pieces for a river that bends, same water and same bank as in Image 1.\n- Row 1, inner corners: the bank runs along TWO neighbouring diamond edges and water fills the rest. 1) bank along both back edges, 2) bank along both right edges, 3) bank along both front edges, 4) bank along both left edges.\n- Row 2, outer corners: water covers almost the whole top and only ONE small corner of the diamond is bank. 5) back corner, 6) right corner, 7) front corner, 8) left corner.\nAll 8 pieces are different, none is drawn twice.",
      "shape": "Every piece is a block with the same diamond footprint and size as in Image 1. The water surface lies slightly lower than the bank. The water is an OPAQUE flat surface without bright border lines and without glass edges, so that neighbouring water pieces join without a visible seam."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_shore_corners.jpg"
+     ]
     }
    },
    {
@@ -1893,6 +1908,11 @@
      "grid": "2 columns x 2 rows",
      "items": "\n- 1) a narrow two-storey half-timbered house with a dark slate-blue shingle roof and flower boxes.\n- 2) a low cottage with a thick straw thatched roof, a round window and firewood at the wall.\n- 3) a small stone house with a moss-green shingle roof, a rounded door for short people and a tiny round chimney.\n- 4) a wide family house with a brown wooden shingle roof, an outside staircase and a small balcony with cloth hung up to dry.\nNo red roofs: every roof has its own color as described. Simpler and smaller than the buildings in Image 1, no torches, no banners, no shop front.",
      "shape": "Every building is seen from the same side as in Image 1, the entrance faces down-right, and covers 2 x 2 ground tiles, the door has the same size as the doors in Image 1. Nothing sticks out over the footprint except the roof. It stands directly on the plain background: NO ground tile, NO grass or street under it."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_homes.jpg"
+     ]
     }
    },
    {
@@ -1909,6 +1929,11 @@
      "grid": "2 columns x 2 rows",
      "items": "\n- 1) a corner house with an L-shaped floor plan, two gables and an ochre-yellow shingle roof.\n- 2) a tall narrow house, three floors, each floor juts out a little over the one below, dark grey slate roof.\n- 3) a gardener's cottage with a straw thatched roof, climbing roses on the wall and a wooden porch with a rocking chair.\n- 4) two small houses built wall to wall, one with light blue plaster, one with pale green plaster, one shared brown roof.\nNo red roofs. Simpler and smaller than the buildings in Image 1, warm light in the windows, no torches, no banners, no shop front.",
      "shape": "Same viewing angle and scale as in Image 1, but the entrance faces DOWN-LEFT, so the door is on the left visible wall. Every building covers 2 x 2 ground tiles, the door has the same size as the doors in Image 1. Nothing sticks out over the footprint except the roof. It stands directly on the plain background: NO ground tile, NO grass or street under it."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_homes_more.jpg"
+     ]
     }
    },
    {
@@ -1945,6 +1970,11 @@
      "grid": "4 columns x 4 rows",
      "items": "\n- Row 1, small stalls, each with its own cloth color: vegetables and fruit under green and white cloth, fish and shells under blue cloth, bread and cakes under ochre cloth, flowers in buckets under a rose-colored cloth.\n- Row 2, more stalls: pottery under a brown cloth, fabrics and ribbons under a purple cloth, a cheese cart with two wheels, a tinker's cart hung with pans and lanterns.\n- Row 3, goods without a roof: a carpet on the ground with small finds, a table with potions, a rack with baskets and brooms, a barrel with pickles and a ladle.\n- Row 4, small things: open sacks with spices, a stack of cages with hens, scales on a crate, an empty stall frame without cloth.",
      "shape": "The stalls of rows 1 and 2 cover one ground tile and are a bit taller than a character, their open side faces down-right. Everything else is at most waist-high to a character. No written signs. Every piece stands directly on the plain background without ground under it."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_market.jpg"
+     ]
     }
    },
    {
@@ -1961,6 +1991,11 @@
      "grid": "4 columns x 4 rows",
      "items": "\n- Row 1, balloons: a bunch of round balloons in red, gold, blue and green tied to a post, a small bunch of three balloons on a string with a stone as weight, one single red balloon with a hanging string, a balloon seller's hand cart with many balloons.\n- Row 2, over the street: a garland of paper lanterns between two poles along the down-right diagonal, a flower garland between two poles along the up-right diagonal, a wooden flower arch, a tall maypole with a wreath and colored ribbons.\n- Row 3, games: a ring toss game, a wooden target with three thrown balls, a small puppet theatre with a red curtain, a tub of water with floating apples.\n- Row 4: a sweets cart with candied apples, a round table with mugs and a cake, a pile of wrapped presents, a small heap of confetti and paper streamers.",
      "shape": "Garlands cover two ground tiles in a row and hang above head height, the poles stand at both ends. The maypole is three times as tall as a character. The bunches of balloons are as tall as a character, everything else covers one tile and is at most as tall as a character. Balloons are solid with one small highlight, not transparent. Every piece stands directly on the plain background without ground under it."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_party.jpg"
+     ]
     }
    },
    {
@@ -1977,6 +2012,11 @@
      "grid": "4 columns x 4 rows",
      "items": "\n- Row 1, trees: an apple tree with red apples, a blossoming cherry tree, a slender poplar, a round linden tree with a swing on one branch.\n- Row 2, edges: a low trimmed hedge along the down-right diagonal, the same hedge along the up-right diagonal, a hedge corner, a wooden garden gate with climbing roses.\n- Row 3, for the herbalist: a raised bed with lavender, a bed with tall medicinal herbs and flowers, a trellis with vines, a small garden pond with reeds.\n- Row 4, for the stable: a fence with a grass edge along the down-right diagonal, the same fence along the up-right diagonal, a hay bale stack with clover, a drinking trough between tall grass.",
      "shape": "The trees are two to three times as tall as a character and their trunk stands on one ground tile. Hedges and fences are one tile long, waist-high, and neighbouring pieces join without gaps. Everything else fits on one tile. Every piece stands directly on the plain background without ground under it."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_green.jpg"
+     ]
     }
    },
    {
