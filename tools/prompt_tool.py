@@ -108,7 +108,9 @@ def build_config() -> dict:
         art = it.get("art", {})
         if (art.get("icon") or art.get("sprite")) and not art.get("standin"):
             with_art[t] = with_art.get(t, 0) + 1
+    used = weapon_pictures()
     for e in lib["items"]:
+        e["used_by"] = used.get(e["code"], [])
         e["steps"] = [{"title": "Sheet", "text": fmt.item(e.pop("prompt"), e["refs"]), "attach": e.pop("attach"), "refs": e.pop("refs")}]
         built = all(with_art.get(t, 0) > 0 for t in e["types"])
         e["state"] = "built" if built else ("received" if has_sources(e) else "open")
@@ -381,6 +383,20 @@ def monster_forms(lib: dict) -> list:
     return [f for m in lib["monsters"] for f in m["forms"]]
 
 
+def weapon_pictures() -> dict:
+    """{sheet code: ["1 Altes Schwert", "3 Stahlschwert (gold)" ...]} from tools/weapon_pictures.json."""
+    with open(os.path.join(ROOT, "tools/weapon_pictures.json"), encoding="utf-8") as f:
+        data = json.load(f)
+    out, seen = {}, set()
+    for w in data["items"]:
+        code, cell = w["pic"].split(".")
+        text = cell + " " + w["name"] + (" (" + w["tint"] + ")" if "tint" in w else "")
+        if (code, text) not in seen:
+            seen.add((code, text))
+            out.setdefault(code, []).append((int(cell), text))
+    return {code: [t for _, t in sorted(rows)] for code, rows in out.items()}
+
+
 def add_codes(lib: dict) -> None:
     """Short ids to talk about prompts: entry "code" (layout: area code + "-" + entry code), each step
     "<code>.<n>" counted from 1. Single objects of a sheet are "<code>.<n>" read row by row (layout)."""
@@ -423,10 +439,10 @@ def expand_layout(layout: dict, de: dict) -> list:
                 ref = with_file(ref, made["file"])
             text = fmt.map_sheet({**e["prompt"], "items": area.get("items", {}).get(e["id"], e["prompt"]["items"])}, image)
             for key, value in area.items():
-                if not isinstance(value, str) or key in ("code", "name", "ref", "style"):
+                if not isinstance(value, str) or key in ("code", "name", "plan", "ref", "style"):
                     continue
                 text = text.replace("{" + key + "}", value)
-            out.append({"id": area_id + "_" + e["id"], "code": area.get("code", area_id) + "-" + e.get("code", e["id"]), "kind": e["kind"], "area": area_id, "area_name": name,
+            out.append({"id": area_id + "_" + e["id"], "code": area.get("code", area_id) + "-" + e.get("code", e["id"]), "kind": e["kind"], "area": area_id, "area_name": name, "area_plan": area.get("plan", ""),
                         "title": e["title"], "state": state, "sources": sources,
                         "steps": [{"title": "Sheet", "attach": ref["name"], "text": text,
                                    "refs": [ref]}]})
