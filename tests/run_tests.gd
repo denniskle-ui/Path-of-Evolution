@@ -447,12 +447,16 @@ func _check_class_skills() -> void:
 			var weapon: String = "normal_bow" if bow else item.id
 			var weapon_type: String = DB.get_entry("items", weapon).get("weapon_type", "")
 			if weapon_type == "":
-				weapon = "old_sword"  # taught by a shield
-				weapon_type = "one_hand_sword"
+				# taught by a shield
+				var bearers: Array = DB.get_all("classes").filter(func(k): return k.get("offhand_types", []).has("shield") and LearningSystem.fits_class(s, k.id))
+				weapon_type = bearers[0].weapon_types[0] if not bearers.is_empty() else ""
+				weapon = "guardian_mace" if weapon_type == "mace" else "old_sword"
 			var fits: Array = DB.get_all("classes").filter(func(k): return k.weapon_types.has(weapon_type) and LearningSystem.fits_class(s, k.id))
 			_check(not fits.is_empty(), "'%s' teaches '%s' to someone" % [item.id, s.id])
 			if fits.is_empty():
 				continue
+			if s.get("others", false) or s.get("spread", false) or s.get("area", "") == "shadows":
+				continue  # needs company or preparation, see _check_follow_up_classes
 			var class_id: String = fits[0].id
 			var c := _make_char(class_id, weapon)
 			c.offhand_id = item.id if item.has("item_type") else ("buckler" if s.has("requires_offhand") else "")
@@ -538,6 +542,51 @@ func _check_follow_up_classes(gs: Node) -> void:
 	_check(r[0].events.any(func(e): return e.type == "action" and e.skill == "elemental_blade" and e.element == "fire"), "the blade takes on the fire of the last spell")
 	r = use.call("elementalist", "prism_staff", ["water_orb", "elemental_ray"], [foe.call(5000)])
 	_check(r[0].events.any(func(e): return e.type == "action" and e.skill == "elemental_ray" and e.element == "water"), "the ray repeats the last element")
+	# second group
+	r = use.call("duelist", "bramble_rapier", ["mercy_thrust", "wound_of_honor"], [foe.call(5000)])
+	_check(has.call(r, "opening") and has.call(r, "bleeding"), "thrusts open gaps and bleed")
+	_check(r[0].events.any(func(e): return e.type == "damage" and e.get("status", "") == "bleeding"), "bleeding costs HP")
+	r = use.call("duelist", "duelist_rapier", ["challenge"], [foe.call(5000), foe.call(5000)])
+	_check(has.call(r, "taunted") and has.call(r, "dueling"), "a duel binds both")
+	r = use.call("dragoon", "winged_spear", ["sky_dive"], [foe.call(5000)])
+	_check(has.call(r, "airborne") and int(deeds.call(r).get("landing", 0)) > 0, "the dragoon stays in the air after a jump")
+	r = use.call("dragoon", "long_pike", ["spear_whirl"], [foe.call(5000), foe.call(5000)])
+	_check(r[0].events.any(func(e): return e.type == "push"), "the whirl pushes back")
+	r = use.call("monk", "prayer_wraps", ["prayer_blow"], [foe.call(5000)])
+	_check(r[0].events.any(func(e): return e.type == "heal" and e.uid == 0), "hits heal the monk")
+	r = use.call("poisoner", "mercury_flask", ["contagion", "poison_brew", "blood_poison", "numbing_poison"], [foe.call(5000), foe.call(5000), foe.call(5000)])
+	_check(["brew", "blood_poison", "numbed"].all(func(p): return has.call(r, p)), "three poisons")
+	_check(r[0].events.any(func(e): return e.type == "damage" and e.get("status", "") == "blood_poison"), "blood poison bites with every attack")
+	_check(r[0].events.any(func(e): return e.type == "action" and e.skill == "contagion"), "poisons spread")
+	r = use.call("shadow_runner", "shadow_dagger", ["shadow_step", "night_stab", "shadow_net"], [foe.call(5000), foe.call(5000)])
+	_check(int(deeds.call(r).get("hit_in_shadow", 0)) > 0 and has.call(r, "snared"), "stabs and nets use shadows")
+	_check(r[0].events.any(func(e): return e.type == "shadow_end"), "shadows fade")
+	var guard := _make_char("guardian", "guardian_mace")
+	guard.offhand_id = "crest_shield"
+	guard.slots_by_class["guardian"] = [{"skill": "intercept", "condition": "always", "value": 0, "target": "lowest_hp"}, {"skill": "honor_guard", "condition": "always", "value": 0, "target": "lowest_hp"}, {"skill": "payback", "condition": "always", "value": 0, "target": "nearest"}]
+	for s in ["intercept", "honor_guard", "payback"]:
+		guard.skill_state(s).learned = true
+	var pair := [CombatantFactory.from_character(guard), CombatantFactory.from_character(_make_char("mage", "burnt_wand"))]
+	for u in pair:
+		u.max_hp = 3000
+		u.hp = 2500
+	var watched := CombatSimulator.new().simulate(pair, [foe.call(3000), foe.call(3000), foe.call(3000)], 5)
+	for s in ["intercepted", "honor_guard"]:
+		_check(watched.events.any(func(e): return e.type == "status" and e.uid == 1 and e.status == s), "the guardian gives '%s'" % s)
+	_check(watched.events.any(func(e): return e.type == "action" and e.skill == "payback"), "the guardian strikes back")
+	var healer := _make_char("monk", "crane_wraps")
+	healer.skill_state("pressure_point").learned = true
+	healer.slots_by_class["monk"] = [{"skill": "pressure_point", "condition": "always", "value": 0, "target": "lowest_hp"}]
+	pair = [CombatantFactory.from_character(_make_char("warrior", "old_sword")), CombatantFactory.from_character(healer)]
+	for u in pair:
+		u.max_hp = 3000
+		u.hp = 3000
+	var poisoned := CombatSimulator.new().simulate(pair, [foe.call(3000, "spider"), foe.call(3000, "spider")], 5)
+	_check(poisoned.events.any(func(e): return e.type == "action" and e.skill == "pressure_point"), "the pressure point frees an ally")
+	var calm := _make_char("monk", "prayer_wraps")
+	calm.skill_state("equanimity").learned = true
+	calm.passives = ["equanimity"]
+	_check(CombatantFactory.from_character(calm).passives.get("calm", 0.0) > 0.0, "passives reach the unit")
 	_check(BattleRules.sweep_tiles(Vector2i(2, 2), Vector2i(3, 2)) == [Vector2i(3, 2), Vector2i(3, 3), Vector2i(3, 1)], "three tiles side by side")
 
 

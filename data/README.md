@@ -79,7 +79,7 @@ Unterstützung und Sonderfälle (`skills/stage1_class2.json`):
 | `requires_offhand: ["shield"]` | nur mit passender Zweithand nutzbar. Klassen mit `auto_offhand` legen sie beim Wechsel selbst an |
 | `status.per_level` | Zuwachs von `counter`, `cover`, `taken`, `dealt`, `ward`, `mark`, `parry_spell` bzw. `pct` pro Skillstufe |
 
-Folgeklassen (`classes/stage2_spec.json`, `skills/stage2_spec.json`, Logik `src/core/learning/class_rules.gd`):
+Folgeklassen (`classes/stage2_spec*.json`, `skills/stage2_spec*.json`, Logik `src/core/learning/class_rules.gd`):
 
 | Feld | Wirkung |
 |---|---|
@@ -97,6 +97,14 @@ Folgeklassen (`classes/stage2_spec.json`, `skills/stage2_spec.json`, Logik `src/
 | `element: "last"` | Element des eigenen letzten Zaubers |
 | `status.mods` / `dealt` / `taken` | mehrere Stats auf einmal / mehr oder weniger Schaden verursacht / erlitten |
 | `status.ward` / `mark` / `silence` / `parry_spell` | Schutz gegen das zuletzt erlittene Element / Angreifer heilen sich / nur Grundskill / schwächt den nächsten Zauber und lädt die Klinge |
+| `opens`, `spends: 0.35` | Blößen (Merkmal `openings`, `duel`): Stiche öffnen bis zu 3, ein Abschluss verbraucht sie und wird je Blöße 35 % stärker |
+| `lone`, `vs_flying`, `in_shadow` | stärker gegen allein stehende Ziele, gegen Flieger, wenn Anwender oder Ziel im Schatten steht |
+| `payback`, `knockback`, `heal_weakest`, `drain_missing` | Schaden zurückgeben, den man für andere genommen hat; wegstoßen; schwächsten Verbündeten heilen; sich heilen je nach fehlenden LP |
+| `cleanse`, `spread`, `duel`, `shade`, `others` | negativen Zustand lösen; Gifte überspringen lassen; Zweikampf; Schatten legen; nur Verbündete ohne den Anwender |
+| `area: "behind"` / `"diamond_2"` / `"shadows"` | Ziel und das Feld dahinter / alles bis 2 Felder / alle eigenen Schattenfelder |
+| `status.untargetable` / `bite` / `grow` / `jealous` / `once` | nicht angreifbar / Schaden bei jedem eigenen Angriff / `pct` wächst jeden Takt / doppelt, wenn jemand anderes angegriffen wird / Deckung nur für einen Treffer |
+
+Weitere Merkmale: `openings`, `duel`, `high_jump`, `giving_hands`, `poison_mix`, `bodyguard`, `shadow_trail`. Weitere passive Wirkungen: `kill_heal`, `landing`, `calm`, `long_poison`, `second_wind`, `silent`.
 
 Klassen-Felder: `figure` = Figur (`sprite_layers`) für alle ohne eigenes `alt_sprites`-Bild dieser Klasse;
 `unarmed: true` = kämpft auch ohne Waffe voll (Faustkämpfer). Platzhalter-Figuren und -Waffen erzeugt `tools/standin_art.py`.

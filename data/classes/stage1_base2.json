@@ -102,6 +102,7 @@
 	},
 	{
 		"id": "fencer",
+		"trait": "openings",
 		"outfit": {"male": ["pants_male", "boots_male", "leather_torso_male"], "female": ["pants_female", "boots_female", "leather_torso_female"]},
 		"figure": "standin_fencer",
 		"tier": "base",

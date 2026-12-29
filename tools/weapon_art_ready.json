@@ -13,18 +13,6 @@
    ],
    "icon": "res://assets/sprites/weapons/icons/studded_wraps.png"
   },
-  "prayer_wraps": {
-   "sprite": "res://assets/sprites/weapons/prayer_wraps.png",
-   "size": [
-    7,
-    7
-   ],
-   "grip": [
-    3,
-    3
-   ],
-   "icon": "res://assets/sprites/weapons/icons/prayer_wraps.png"
-  },
   "ancestor_wraps": {
    "sprite": "res://assets/sprites/weapons/ancestor_wraps.png",
    "size": [

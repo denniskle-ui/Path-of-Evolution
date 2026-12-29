@@ -39,7 +39,9 @@ const STATUS_COLORS := {"poison": Color("#c070f0"), "slow": Color("#7ddc6a"), "c
 	"taunted": Color("#ff7050"), "covered": Color("#d8dde8"), "snared": Color("#b08850"), "enraged": Color("#ff3030"),
 	"burning": Color("#ff8a30"), "wet": Color("#6ac0ff"), "exposed": Color("#b090ff"), "laid_bare": Color("#b090ff"), "guard_broken": Color("#d08850"),
 	"inspired": Color("#ffd75e"), "harnessed": Color("#c0c8d8"), "banished": Color("#8060f0"), "warded": Color("#90e8e0"), "blood_marked": Color("#e02040"),
-	"spell_parry": Color("#c8a8ff")}
+	"spell_parry": Color("#c8a8ff"), "opening": Color("#ffffff"), "airborne": Color("#a0e0ff"), "light_feet": Color("#a0e0ff"), "dueling": Color("#ff7050"),
+	"bleeding": Color("#d02030"), "blood_poison": Color("#e050a0"), "numbed": Color("#a090d0"), "brew": Color("#90c040"), "second_wind": Color("#80ff90"),
+	"honor_guard": Color("#ffe27a"), "watching": Color("#c0c8d8"), "intercepted": Color("#d8dde8")}
 
 var grid_w := 10
 var grid_h := 7
@@ -56,6 +58,7 @@ var _highlight: Array = []
 var _highlight_color := Color(1, 1, 0.6, 0.4)
 var _highlight_until := 0.0
 var _traps := {}  # Vector2i -> true
+var _shadows := {}  # Vector2i -> true
 var _fx: Array = []
 var _floaters: Array = []
 var _screen_shake_until := 0.0
@@ -110,6 +113,7 @@ func setup(start_event: Dictionary) -> void:
 	_floaters.clear()
 	_highlight = []
 	_traps.clear()
+	_shadows.clear()
 	timeline = []
 	actor_uid = -1
 	_outline = DB.bal("view/outline", {})
@@ -270,7 +274,7 @@ func _draw_cell(cell: Vector2i, tile: String) -> int:
 		# Low decoration sits on the back corner so it does not cover the unit's feet.
 		var d: Array = _deco_at[cell]
 		_draw_item(_terrain.deco, d[0], _top(cell) + Vector2(0, -3), 0, d[1])
-	if _traps.has(cell):
+	if _traps.has(cell) or _shadows.has(cell):
 		_draw_trap(cell)
 	if _clock < _highlight_until and _highlight.has(cell):
 		_draw_highlight(cell)
@@ -312,6 +316,11 @@ func _draw_highlight(cell: Vector2i) -> void:
 
 ## Laid trap: open steel jaws flat on the ground.
 func _draw_trap(cell: Vector2i) -> void:
+	if _shadows.has(cell):
+		var mid := _tile_center(Vector2(cell))
+		draw_colored_polygon(PackedVector2Array([mid + Vector2(-13, 0), mid + Vector2(-5, -5), mid + Vector2(7, -5), mid + Vector2(13, 1), mid + Vector2(4, 6), mid + Vector2(-7, 5)]), Color(0.12, 0.05, 0.22, 0.6))
+	if not _traps.has(cell):
+		return
 	var c := _tile_center(Vector2(cell))
 	var ring := PackedVector2Array()
 	for i in 13:
@@ -470,6 +479,14 @@ func apply_event(e: Dictionary) -> float:
 			return 0.0
 		"status_end":
 			units[e.uid].statuses.erase(e.status)
+			return 0.0
+		"shadow":
+			for c in e.tiles:
+				_shadows[c] = true
+			return 0.0
+		"shadow_end":
+			for c in e.tiles:
+				_shadows.erase(c)
 			return 0.0
 		"trap_set":
 			_traps[e.pos] = true
@@ -799,6 +816,8 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 	var foot := _iso(tp) - Vector2(0, LEVEL_PX * lerpf(_stand(Vector2i(u.from.round())), _stand(u.pos), walk))
 	if u.leap and walk < 1.0:
 		foot.y -= LEAP_PX * 4.0 * walk * (1.0 - walk)
+	elif u.alive and u.statuses.has("airborne"):
+		foot.y -= LEAP_PX * 0.6
 	var tile := Rect2(foot.x - UNIT_BOX / 2.0, foot.y + 3 - UNIT_BOX, UNIT_BOX, UNIT_BOX)
 	var center := tile.get_center()
 	var anim_age: float = _clock - u.anim_t0

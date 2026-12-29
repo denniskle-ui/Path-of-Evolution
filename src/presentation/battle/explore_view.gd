@@ -119,6 +119,7 @@ func apply_event(e: Dictionary) -> float:
 			timeline = []
 			actor_uid = -1
 			_traps.clear()
+			_shadows.clear()
 			return 0.35
 		"recover":
 			for uid in e.hp:
@@ -212,7 +213,7 @@ func _draw_world(offset: Vector2) -> void:
 		for c in _highlight:
 			_into(marks, c.x + c.y, c)
 	var traps := {}
-	for c in _traps:
+	for c in _traps.keys() + _shadows.keys().filter(func(s): return not _traps.has(s)):
 		_into(traps, c.x + c.y, c)
 	var boxes := _unit_boxes()
 	for row in range(first, last + 1):
