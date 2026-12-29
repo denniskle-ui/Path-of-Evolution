@@ -1,7 +1,7 @@
 [
 {"id": "herbalist",
 "tile": [32, 16], "lights": [], "evening": {"ambient": [1, 1, 1], "warm": [0, 0, 0]}, "keeper": "herbalist",
-"actions": ["talk"], "stages": [
+"actions": ["talk"], "start_stage": 0, "costs": [{"gold": 150, "items": {"wild_herb": 5}}, {"gold": 500, "items": {"wild_herb": 12, "forest_mushroom": 10}}, {"gold": 1600, "items": {"wild_herb": 25, "slime_gel": 15}}], "works": false, "stages": [
 {"size": [464, 296], "origin": [136.0, 4.0], "room": 256, "guests": 0, "doors": [[6.75, 11.25]], "square": [10.8, 10.8, 5], "keeper": [], "views": {"herb_shop": [136, 136], "garden": [296, 176]}, "fires": [], "grid": [
 "..........................................",
 "..........................................",

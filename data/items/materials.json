@@ -1,0 +1,11 @@
+[
+	{"id": "forest_mushroom", "_info": "Materialien für den Ausbau der Häuser und die Küche. found_only: nur Beute, der Laden kauft sie an, verkauft sie aber nicht. price = fester Preis.", "item_type": "herb", "found_only": true, "price": 8, "art": {"icon": "res://assets/sprites/materials/forest_mushroom.png"}},
+	{"id": "wild_herb", "item_type": "herb", "found_only": true, "price": 8, "art": {"icon": "res://assets/sprites/materials/wild_herb.png"}},
+	{"id": "wolf_meat", "item_type": "monster_part", "found_only": true, "price": 14, "art": {"icon": "res://assets/sprites/materials/wolf_meat.png"}},
+	{"id": "wolf_pelt", "item_type": "monster_part", "found_only": true, "price": 20, "art": {"icon": "res://assets/sprites/materials/wolf_pelt.png"}},
+	{"id": "spider_silk", "item_type": "monster_part", "found_only": true, "price": 14, "art": {"icon": "res://assets/sprites/materials/spider_silk.png"}},
+	{"id": "slime_gel", "item_type": "monster_part", "found_only": true, "price": 8, "art": {"icon": "res://assets/sprites/materials/slime_gel.png"}},
+	{"id": "crow_feather", "item_type": "monster_part", "found_only": true, "price": 10, "art": {"icon": "res://assets/sprites/materials/crow_feather.png"}},
+	{"id": "bat_wing", "item_type": "monster_part", "found_only": true, "price": 14, "art": {"icon": "res://assets/sprites/materials/bat_wing.png"}},
+	{"id": "scrap_iron", "item_type": "ore", "found_only": true, "price": 16, "art": {"icon": "res://assets/sprites/materials/scrap_iron.png"}}
+]

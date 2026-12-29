@@ -1,11 +1,12 @@
 [
 {"id": "tavern",
 "tile": [32, 16], "lights": [], "evening": {"ambient": [1, 1, 1], "warm": [0, 0, 0]}, "keeper": "tavern",
-"actions": ["talk"], "options": [{"id": "mushroom_stew",
-"stage": 1}, {"id": "wolf_roast",
-"stage": 2}, {"id": "herb_tea",
-"stage": 2}, {"id": "feast",
-"stage": 3}], "stages": [
+"actions": ["cook",
+"talk"], "options": [{"id": "mushroom_stew",
+"stage": 1, "items": {"forest_mushroom": 3}, "bonus": {"hp": 0.15}, "hunts": 1}, {"id": "wolf_roast",
+"stage": 2, "items": {"wolf_meat": 2, "wild_herb": 1}, "bonus": {"str": 0.12, "dex": 0.12}, "hunts": 1}, {"id": "herb_tea",
+"stage": 2, "items": {"wild_herb": 3}, "bonus": {"int": 0.12}, "immune": ["poison"], "hunts": 1}, {"id": "feast",
+"stage": 3, "items": {"wolf_meat": 4, "forest_mushroom": 4, "wild_herb": 2}, "bonus": {"hp": 0.2, "str": 0.1, "dex": 0.1, "int": 0.1}, "hunts": 3}], "start_stage": 1, "costs": [null, {"gold": 300, "items": {"forest_mushroom": 6, "wolf_meat": 3}}, {"gold": 1200, "items": {"wild_herb": 10, "wolf_meat": 8, "scrap_iron": 8}}], "works": true, "stages": [
 {"size": [688, 352], "origin": [344.0, 4.0], "room": 256, "guests": 0, "doors": [[6.75, 11.25]], "square": [10.8, 10.8, 5], "keeper": [], "views": {"taproom": [344, 136], "kitchen": [512, 172], "backroom": [176, 172], "beer_garden": [344, 256]}, "fires": [], "grid": [
 "..........................................",
 ".............................#############",

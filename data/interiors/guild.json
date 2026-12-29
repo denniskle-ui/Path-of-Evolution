@@ -2,7 +2,7 @@
 {"id": "guild",
 "tile": [32, 16], "lights": [], "evening": {"ambient": [1, 1, 1], "warm": [0, 0, 0]}, "keeper": "guild",
 "actions": ["team",
-"talk"], "stages": [
+"talk"], "start_stage": 1, "costs": [null, {"gold": 400, "items": {"wolf_pelt": 4, "crow_feather": 8}}, {"gold": 1500, "items": {"scrap_iron": 12, "wolf_pelt": 10}}], "works": false, "stages": [
 {"size": [496, 304], "origin": [136.0, 4.0], "room": 256, "guests": 0, "doors": [[6.75, 11.25]], "square": [10.8, 10.8, 5], "keeper": [], "views": {"guild_hall": [136, 136], "map_room": [312, 176]}, "fires": [], "grid": [
 "............................................",
 ".............................######.########",

@@ -25,6 +25,7 @@ func _run() -> void:
 	_check_expedition()
 	_check_town(registry)
 	_check_interiors(registry)
+	_check_houses(root.get_node("GameState"))
 	_check_shop(root.get_node("GameState"))
 
 	if _failures.is_empty():
@@ -148,6 +149,50 @@ func _check_interiors(registry: Node) -> void:
 				var at := Vector2(p.x + p.y, p.y - p.x) / 2.0
 				_check(walk.nearest(at).distance_to(at) < 3.0, name + ": nobody can walk in room '%s'" % v)
 				_check(not walk.path(Vector2(s.doors[0][0], s.doors[0][1]), at).is_empty(), name + ": no way to room '%s'" % v)
+
+
+## Houses are extended with gold and material, dishes strengthen the team for a hunt; both are saved.
+func _check_houses(gs: Node) -> void:
+	for house in DB.get_all("interiors"):
+		_check(house.costs.size() == house.stages.size() - 1, "interior '%s': a price for every stage" % house.id)
+		for i in house.costs.size():
+			_check(Loc.t("house.%s.%d" % [house.id, i + 1]) != "house.%s.%d" % [house.id, i + 1], "interior '%s': no text for stage %d" % [house.id, i + 1])
+			_check((house.costs[i] == null) == (i < int(house.start_stage)), "interior '%s': price of stage %d" % [house.id, i + 1])
+			for id in (house.costs[i].items if house.costs[i] != null else {}):
+				_check(DB.has_entry("items", id), "interior '%s': unknown material '%s'" % [house.id, id])
+	var dropped := {}
+	for m in DB.get_all("monsters"):
+		for l in m.get("loot", []):
+			dropped[l.item] = true
+	for item in DB.get_all("items"):
+		_check(not item.get("found_only", false) or dropped.has(item.id), "nobody drops '%s'" % item.id)
+	gs.new_game(3)
+	_check(gs.house_stage("healer") == 1 and gs.house_stage("smithy") == 0, "the houses at the start")
+	gs.gold = 100000
+	_check(not gs.extend_house("healer"), "no material, no extension")
+	for id in gs.house_cost("healer").items:
+		gs.inventory[id] = int(gs.house_cost("healer").items[id])
+	gs.send_home()
+	var before: int = gs.recovery_left()
+	_check(gs.extend_house("healer") and gs.house_stage("healer") == 2 and not gs.inventory.has("slime_gel"), "extending takes the material")
+	gs.send_home()
+	_check(gs.recovery_left() < before, "a better house of healing is faster")
+	gs.recovery = {}
+	_check(not gs.cook("feast") and not gs.cook("mushroom_stew"), "no feast yet, no stew without mushrooms")
+	gs.inventory["forest_mushroom"] = 3
+	var plain: int = gs._team_units()[0].max_hp
+	_check(gs.cook("mushroom_stew") and gs.meal.left == 1, "the cook makes a stew")
+	gs.houses["healer"] = 3
+	gs.save_game()
+	gs.houses = {}
+	gs.meal = {}
+	gs.load_game()
+	_check(gs.house_stage("healer") == 3 and gs.meal.get("id", "") == "mushroom_stew", "houses and dish are saved")
+	gs.start_expedition()
+	_check(gs._team_units()[0].max_hp > plain and gs.meal.is_empty(), "the stew gives more HP for one hunt")
+	gs.start_expedition()
+	_check(gs._team_units()[0].max_hp == plain, "afterwards it is gone")
+	gs.new_game(7)
 
 
 func _check_shop(gs: Node) -> void:

@@ -1,7 +1,7 @@
 [
 {"id": "stable",
 "tile": [32, 16], "lights": [], "evening": {"ambient": [1, 1, 1], "warm": [0, 0, 0]}, "keeper": "stable",
-"actions": ["talk"], "stages": [
+"actions": ["talk"], "start_stage": 0, "costs": [{"gold": 150, "items": {"wolf_meat": 4}}, {"gold": 500, "items": {"wolf_meat": 10, "forest_mushroom": 10}}, {"gold": 1600, "items": {"wolf_meat": 20, "wolf_pelt": 12}}], "works": false, "stages": [
 {"size": [528, 328], "origin": [136.0, 4.0], "room": 256, "guests": 0, "doors": [[18.25, 13.25]], "square": [10.8, 10.8, 5], "keeper": [], "views": {"stalls": [136, 136], "meadow": [328, 192]}, "fires": [], "grid": [
 "..................................................",
 "..................................................",

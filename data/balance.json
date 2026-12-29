@@ -70,7 +70,7 @@
 		"get_up": 0.1,
 		"_way_home": "Nach einer Niederlage: Sekunden für die Heimreise zum Heilerhaus und für die Heilung dort. So lange kann das Team nicht losziehen.",
 		"way_home": 25,
-		"healing": 45
+		"healing": 45, "_healing_stage": "Anteil der Heilzeit je Ausbaustufe des Heilerhauses (0 bis 3).", "healing_stage": [1, 1, 0.6, 0.3]
 	},
 	"learning": {
 		"_info": "Skill-Lernen: uses/count steht beim Skill. Hier: XP pro Einsatz und XP pro Skillstufe je Skill-Rang.",

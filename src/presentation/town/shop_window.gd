@@ -42,7 +42,7 @@ func _ready() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size.x = 88
 	_head.add_child(gap)
-	var title := PaperBox.label(Loc.t("ui.talk.sell" if _selling else "ui.talk.buy"), 26, PaperBox.ACCENT)
+	var title := PaperBox.label(_title(), 26, PaperBox.ACCENT)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_head.add_child(title)
 	_gold = PaperBox.label("", 24, Color("#8a5a14"))
@@ -67,6 +67,10 @@ func _ready() -> void:
 	resized.connect(_layout)
 	_fill()
 	_layout()
+
+
+func _title() -> String:
+	return Loc.t("ui.talk.sell" if _selling else "ui.talk.buy")
 
 
 func _items() -> Array:

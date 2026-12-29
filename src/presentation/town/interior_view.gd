@@ -3,7 +3,7 @@ extends Control
 ## The inside of a building (data/interiors): one picture of the whole house per stage, larger than
 ## the screen and moved with the finger, guests who walk around the furniture, flickering fires and
 ## the person who works here. A tap on them opens the talk window, there also the shop.
-## The stage is only chosen here for looking at it, until buildings can really be extended.
+## The panel shows what the next stage brings and costs; other stages can be looked at before.
 
 signal left
 ## The talk leads to a tab of the game ("team").
@@ -11,7 +11,7 @@ signal open_requested(tab: String)
 
 const TAP_SLOP := 8.0
 
-## Chosen stage per building, kept while the game runs.
+## Stage to look at per building instead of the built one.
 static var stages := {}
 
 var entry: Dictionary
@@ -59,7 +59,7 @@ func _ready() -> void:
 
 
 func stage() -> int:
-	return stages.get(entry.id, 1)
+	return stages.get(entry.id, GameState.house_stage(entry.id))
 
 
 func now() -> Dictionary:
@@ -159,31 +159,73 @@ func _build_panel() -> void:
 	var head := _row()
 	var title := _label(head, Loc.name_of("town", entry.id), 14, Color("#ffce3a"))
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_button(head, Loc.t("ui.room.back"), func(): left.emit())
+	_button(head, Loc.t("ui.room.back"), _leave)
 	if now().views.size() > 1:
 		var rooms := _row()
 		for id in now().views:
 			_button(rooms, Loc.t("room." + id), _look_at.bind(id))
 	if stage() == 0:
 		_text(Loc.t("ui.room.closed"))
-	elif entry.has("options"):
-		var parts: PackedStringArray = []
-		for o in entry.options:
-			var dish := Loc.t("dish." + o.id)
-			if int(o.stage) > stage():
-				dish += " (%s)" % Loc.t("ui.room.from_stage", {"n": int(o.stage)})
-			parts.append(dish)
-		_text("%s: %s. %s." % [Loc.t("ui.room.dishes"), ", ".join(parts), Loc.t("ui.town.later")])
+	_build_offer()
 	var look := _row()
 	_label(look, Loc.t("ui.room.stage"), 10, Color.WHITE).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for i in entry.stages.size():
 		_button(look, str(i), _set_stage.bind(i), i == stage())
 
 
+## The next stage: what it brings, what it costs and the button to build it.
+func _build_offer() -> void:
+	var built := GameState.house_stage(entry.id)
+	var later: String = "" if entry.get("works", false) else " " + Loc.t("ui.house.later")
+	if stage() != built:
+		_text(Loc.t("ui.house.preview", {"n": stage()}))
+	var cost := GameState.house_cost(entry.id)
+	if cost.is_empty():
+		_text(Loc.t("ui.house.done"))
+		return
+	_text(Loc.t("ui.house.next", {"n": built + 1, "text": Loc.t("house.%s.%d" % [entry.id, built + 1])}) + later)
+	var row := _row()
+	var needs := GridContainer.new()
+	needs.columns = 2
+	needs.add_theme_constant_override("h_separation", 7)
+	needs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	needs.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(needs)
+	_need(needs, ShopWindow._coin(), GameState.gold, int(cost.gold), "")
+	for id in cost.items:
+		var icon := ShopWindow._icon(id)
+		icon.custom_minimum_size = Vector2(20, 20)
+		_need(needs, icon, GameState.free_count(id), int(cost.items[id]), Loc.name_of("items", id))
+	_button(row, Loc.t("ui.house.build" if built > 0 else "ui.house.open"), _extend)
+	(row.get_child(-1) as Button).disabled = not GameState.can_pay(cost)
+
+
+func _need(parent: Control, icon: Control, have: int, want: int, what: String) -> void:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 2)
+	h.add_child(icon)
+	parent.add_child(h)
+	_label(h, ("%d/%d %s" % [mini(have, want), want, what]).strip_edges(), 10, Color("#9be08a") if have >= want else Color("#ff9d8a"))
+
+
+func _extend() -> void:
+	if GameState.extend_house(entry.id):
+		_set_stage(GameState.house_stage(entry.id))
+
+
 func _set_stage(i: int) -> void:
-	stages[entry.id] = i
+	if i == GameState.house_stage(entry.id):
+		stages.erase(entry.id)
+	else:
+		stages[entry.id] = i
 	_show()
 	_look_at(now().views.keys()[0])
+
+
+## The next visit shows the house as it is built.
+func _leave() -> void:
+	stages.erase(entry.id)
+	left.emit()
 
 
 func _row() -> HBoxContainer:
@@ -246,12 +288,18 @@ func _on_chosen(action: String) -> void:
 			close_talk()
 			open_requested.emit("team")
 		"buy", "sell": _open_shop(action == "sell")
+		"cook": _open_window(MealWindow.new())
 
 
 func _open_shop(selling: bool) -> void:
+	var shop := ShopWindow.new()
+	shop.setup(entry.keeper, GameState.house_stage(entry.id), selling)
+	_open_window(shop)
+
+
+func _open_window(window: ShopWindow) -> void:
 	_talk.hide()
-	_shop = ShopWindow.new()
-	_shop.setup(entry.keeper, stage(), selling)
+	_shop = window
 	_shop.closed.connect(func():
 		_shop.queue_free()
 		_shop = null
