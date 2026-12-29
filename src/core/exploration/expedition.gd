@@ -327,5 +327,5 @@ func _use_own_uids(events: Array, uids: Array) -> void:
 				t.uid = uids[t.uid]
 		for u in e.get("units", []):
 			u.uid = uids[u.uid]
-		if e.type in ["move", "leap"]:
+		if e.type in ["move", "leap", "push"]:
 			_pos[e.uid] = e.to

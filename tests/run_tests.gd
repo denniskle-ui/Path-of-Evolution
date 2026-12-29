@@ -283,6 +283,7 @@ func _check_combat() -> void:
 	_check_monster_skills()
 	_check_class_skills()
 	_check_new_classes()
+	_check_follow_up_classes(root.get_node("GameState"))
 	_check_flying()
 	_check_battle_map()
 	_check_formations()
@@ -445,15 +446,99 @@ func _check_class_skills() -> void:
 			var bow: bool = item.get("item_type", "") == "quiver"
 			var weapon: String = "normal_bow" if bow else item.id
 			var weapon_type: String = DB.get_entry("items", weapon).get("weapon_type", "")
-			var class_id: String = DB.get_all("classes").filter(func(k): return k.weapon_types.has(weapon_type))[0].id
+			if weapon_type == "":
+				weapon = "old_sword"  # taught by a shield
+				weapon_type = "one_hand_sword"
+			var fits: Array = DB.get_all("classes").filter(func(k): return k.weapon_types.has(weapon_type) and LearningSystem.fits_class(s, k.id))
+			_check(not fits.is_empty(), "'%s' teaches '%s' to someone" % [item.id, s.id])
+			if fits.is_empty():
+				continue
+			var class_id: String = fits[0].id
 			var c := _make_char(class_id, weapon)
-			c.offhand_id = item.id if bow else ("buckler" if s.has("requires_offhand") else "")
+			c.offhand_id = item.id if item.has("item_type") else ("buckler" if s.has("requires_offhand") else "")
 			c.slots_by_class[class_id] = [{"skill": s.id, "condition": "always", "value": 0, "target": "nearest"}]
-			var foe := CombatantFactory.from_monster("goblin", 1)
+			var foe := CombatantFactory.from_monster("slime_blue" if s.id == "elemental_ward" else "goblin", 1)
 			foe.max_hp = 9999
 			foe.hp = 9999
 			var log := CombatSimulator.new().simulate([CombatantFactory.from_character(c)], [foe], 5)
 			_check(int(log.usage.get(c.id, {"uses": {}}).uses.get(s.id, 0)) > 0, "'%s' with %s is used in battle" % [s.id, item.id])
+
+
+## Follow-up classes: conditions, one skill book per family, traits and the new skill effects.
+func _check_follow_up_classes(gs: Node) -> void:
+	for cls in DB.get_all("classes"):
+		for p in cls.get("parents", []):
+			_check(DB.has_entry("classes", p) and int(cls.requires.classes.get(p, 0)) > 0, "class '%s': parent '%s' with a level" % [cls.id, p])
+		for s in cls.get("requires", {}).get("skills", []):
+			_check(DB.has_entry("skills", s), "class '%s': unknown required skill '%s'" % [cls.id, s])
+		if cls.has("trait"):
+			_check(Loc.desc_of("class_traits", cls.trait) != "", "class '%s': trait without text" % cls.id)
+		if cls.get("requires", {}).has("deed"):
+			_check(Loc.t("deed." + cls.requires.deed.id) != "deed." + cls.requires.deed.id, "class '%s': deed without text" % cls.id)
+	gs.new_game(7)
+	var c: CharacterData = gs.roster[0]
+	gs.switch_class(c, "greatswordsman")
+	_check(c.active_class_id == "warrior", "a locked class cannot be chosen")
+	c.class_xp["warrior"] = 130
+	_check(c.class_level("warrior") == 5, "130 class XP are level 5")
+	LearningSystem.apply_usage(c, {"uses": {"slash": 10}, "deeds": {"one_hit": 9}})
+	_check(not ClassRules.is_unlocked(c, "greatswordsman"), "one deed is still missing")
+	LearningSystem.apply_usage(c, {"deeds": {"one_hit": 1}})
+	c.skill_state("slash").learned = false
+	_check(ClassRules.is_unlocked(c, "greatswordsman"), "level, skill (used up since) and deed open the class")
+	var saved := CharacterData.from_dict(JSON.parse_string(JSON.stringify(c.to_dict())))
+	_check(ClassRules.is_unlocked(saved, "greatswordsman"), "deeds are saved")
+	gs.add_item("claymore", 1, false)
+	gs.switch_class(c, "greatswordsman")
+	_check(c.active_class_id == "greatswordsman" and c.weapon_id == "claymore" and LearningSystem.can_use(c, "great_swing"), "the new class takes the claymore")
+	var plain := _make_char("warrior", "claymore")
+	_check(not LearningSystem.can_use(plain, "great_swing"), "a warrior does not learn the great swing")
+	var knight := _make_char("knight", "old_sword")
+	for s in ["slash", "fireball"]:
+		knight.skill_state(s).learned = true
+	_check(LearningSystem.available_fusions(knight).any(func(r): return r.result == "fire_slash"), "a knight knows the warrior's fusions")
+	LearningSystem.apply_usage(knight, {"deeds": {"ally_hit_beside": 15}})
+	_check(knight.is_learned("role_model") and knight.passives.has("role_model"), "a passive learned by deeds")
+	gs.new_game(7)
+
+	var foe := func(hp: int, id := "goblin") -> Dictionary:
+		var m := CombatantFactory.from_monster(id, 1)
+		m.hp = hp
+		m.max_hp = hp
+		return m
+	var use := func(class_id: String, weapon: String, skills: Array, foes: Array, level := 1) -> Array:
+		var who := _make_char(class_id, weapon)
+		who.xp = 0 if level == 1 else 4000
+		var slots := []
+		for s in skills:
+			who.skill_state(s).learned = true
+			slots.append({"skill": s, "condition": "always", "value": 0, "target": "nearest"})
+		who.slots_by_class[class_id] = slots
+		var u := CombatantFactory.from_character(who)
+		u.max_hp = 5000
+		u.hp = 5000
+		return [CombatSimulator.new().simulate([u], foes, 5), who.id]
+	var deeds := func(r: Array) -> Dictionary: return r[0].usage.get(r[1], {"deeds": {}}).deeds
+	var has := func(r: Array, status: String) -> bool: return r[0].events.any(func(e): return e.type == "status" and e.status == status)
+	var r: Array = use.call("mage", "burnt_wand", ["fireball", "water_orb", "lightning_bolt"], [foe.call(5000)])
+	_check(int(deeds.call(r).get("three_elements", 0)) == 1 and has.call(r, "wet"), "three elements on one enemy count once per fight")
+	r = use.call("warrior", "old_sword", ["slash"], [foe.call(1)])
+	_check(int(deeds.call(r).get("one_hit", 0)) == 1 and int(deeds.call(r).get("clean_win", 0)) == 1, "defeated with one hit, nobody fell")
+	r = use.call("greatswordsman", "claymore", ["shield_breaker"], [foe.call(800), foe.call(800), foe.call(800)])
+	_check(int(deeds.call(r).get("strike_two", 0)) > 0, "the wide blade hits a second enemy")
+	r = use.call("arcane_archer", "rune_bow", ["arcane_volley"], [foe.call(900), foe.call(900), foe.call(900)])
+	var volley: Array = r[0].events.filter(func(e): return e.type == "action" and e.skill == "arcane_volley")
+	_check(volley.any(func(e): return e.repeat) and volley.all(func(e): return e.tiles.size() == 1), "the volley picks several targets")
+	r = use.call("arcane_archer", "rune_bow", ["banishing_arrow"], [foe.call(900)])
+	_check(has.call(r, "banished"), "the banishing arrow silences")
+	r = use.call("blood_mage", "blood_staff", ["blood_lance"], [foe.call(5000)])
+	_check(r[0].events.any(func(e): return e.type == "damage" and e.uid == 0 and e.amount == 300) and r[0].events.any(func(e): return e.type == "damage" and e.uid == 0 and e.amount == 500),
+		"the blood lance costs HP, and more on cooldown")
+	r = use.call("spellblade", "rune_rapier", ["fireball", "elemental_blade"], [foe.call(5000)])
+	_check(r[0].events.any(func(e): return e.type == "action" and e.skill == "elemental_blade" and e.element == "fire"), "the blade takes on the fire of the last spell")
+	r = use.call("elementalist", "prism_staff", ["water_orb", "elemental_ray"], [foe.call(5000)])
+	_check(r[0].events.any(func(e): return e.type == "action" and e.skill == "elemental_ray" and e.element == "water"), "the ray repeats the last element")
+	_check(BattleRules.sweep_tiles(Vector2i(2, 2), Vector2i(3, 2)) == [Vector2i(3, 2), Vector2i(3, 3), Vector2i(3, 1)], "three tiles side by side")
 
 
 ## Second wave of base classes: spear reach, healing, stealing, riposte, fists without a weapon.
@@ -466,7 +551,7 @@ func _check_new_classes() -> void:
 			wearer.offhand_id = "buckler" if cls.get("auto_offhand", false) else ""
 			LearningSystem.fill_free_slots(wearer)
 			var unit := CombatantFactory.from_character(wearer)
-			_check(unit.slots.size() > 0 or item.weapon_type == "one_hand_sword", "class '%s' can use a start skill with %s" % [cls.id, item.id])
+			_check(unit.slots.size() > 0 or item.weapon_type == "one_hand_sword" or not item.teaches.any(func(t): return LearningSystem.fits_class(LearningSystem.skill_data(t), cls.id)), "class '%s' can use a start skill with %s" % [cls.id, item.id])
 		if cls.has("figure"):
 			var sheet := Appearance.resolved_sheet(cls.figure)
 			_check(ResourceLoader.exists(sheet.get("file", "")) and sheet.rows.size() == 12, "class '%s': figure '%s' exists" % [cls.id, cls.figure])

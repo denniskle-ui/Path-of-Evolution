@@ -4,7 +4,8 @@ extends RefCounted
 ## figures, the whole body of flat monsters, cut from the unit's standing frame.
 
 const ELEMENT_COLORS := {"fire": Color("#ff6a3a"), "water": Color("#4aa8ff"), "wind": Color("#8fe6b0"),
-	"earth": Color("#c89050"), "light": Color("#ffe88a"), "dark": Color("#9a6ad8")}
+	"earth": Color("#c89050"), "light": Color("#ffe88a"), "dark": Color("#9a6ad8"),
+	"lightning": Color("#ffe040"), "arcane": Color("#b090ff")}
 ## Head part of the 64x64 LPC frame.
 const LPC_HEAD := Rect2(20, 12, 24, 24)
 

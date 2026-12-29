@@ -36,7 +36,10 @@ const MOVE_TIME := 0.22
 const LEAP_PX := 16.0
 const STATUS_COLORS := {"poison": Color("#c070f0"), "slow": Color("#7ddc6a"), "corroded": Color("#4ad0b0"),
 	"blessed": Color("#ffe27a"), "riposte": Color("#8fc8ff"),
-	"taunted": Color("#ff7050"), "covered": Color("#d8dde8"), "snared": Color("#b08850"), "enraged": Color("#ff3030")}
+	"taunted": Color("#ff7050"), "covered": Color("#d8dde8"), "snared": Color("#b08850"), "enraged": Color("#ff3030"),
+	"burning": Color("#ff8a30"), "wet": Color("#6ac0ff"), "exposed": Color("#b090ff"), "laid_bare": Color("#b090ff"), "guard_broken": Color("#d08850"),
+	"inspired": Color("#ffd75e"), "harnessed": Color("#c0c8d8"), "banished": Color("#8060f0"), "warded": Color("#90e8e0"), "blood_marked": Color("#e02040"),
+	"spell_parry": Color("#c8a8ff")}
 
 var grid_w := 10
 var grid_h := 7
@@ -431,6 +434,13 @@ func apply_event(e: Dictionary) -> float:
 			u.pos = e.to
 			actor_uid = e.uid
 			return MOVE_TIME + 0.03
+		"push":
+			var u: Dictionary = units[e.uid]
+			u.leap = false
+			u.from = Vector2(e.from)
+			u.move_t0 = _clock
+			u.pos = e.to
+			return MOVE_TIME * 0.6
 		"action":
 			return _apply_action(e)
 		"damage":

@@ -191,7 +191,7 @@ func _log_event(e: Dictionary) -> void:
 		"heal":
 			_write(Loc.t("log.heal", {"unit": _name(e.uid), "amount": e.amount}))
 		"damage":
-			if e.get("status", "") == "poison":
+			if e.get("status", "") in ["poison", "burning"]:
 				_write(Loc.t("log.poison", {"unit": _name(e.uid), "amount": e.amount}))
 				return
 			var extra := ""

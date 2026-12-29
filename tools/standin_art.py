@@ -38,6 +38,12 @@ FIGURES = {
     "shieldbearer": ("ai_warrior_aron.png", "ai_warrior_aron_bare_battle.png", PLATE, dict(hue=0.62, sat_add=0.3, val=0.8)),
     "axeman": ("ai_warrior_aron.png", "ai_warrior_aron_bare_battle.png", PLATE, dict(hue=0.0, sat_add=0.4, val=0.7)),
     "trapper": ("ai_archer_lysa.png", "ai_archer_fenn_bare_battle.png", CLOTH, dict(hue=0.14, sat=0.8, val=1.3)),
+    "greatswordsman": ("ai_warrior_aron.png", "ai_warrior_aron_bare_battle.png", PLATE, dict(hue=0.6, sat=0.3, val=0.62)),
+    "knight": ("ai_warrior_aron.png", "ai_warrior_aron_bare_battle.png", PLATE, dict(hue=0.6, sat_add=0.42, val=1.05)),
+    "arcane_archer": ("ai_archer_lysa.png", "ai_archer_fenn_bare_battle.png", CLOTH, dict(hue=0.58, sat=0.9, val=1.35)),
+    "elementalist": ("ai_mage_mira.png", "ai_mage_edrin_m_battle.png", CLOTH, dict(hue=0.75, sat=0.75, val=1.4)),
+    "blood_mage": ("ai_mage_mira.png", "ai_mage_edrin_m_battle.png", CLOTH, dict(hue=0.98, sat=1.1, val=1.0)),
+    "spellblade": ("ai_archer_lysa.png", "ai_archer_fenn_bare_battle.png", CLOTH, dict(hue=0.8, sat=0.85, val=1.3)),
     "fencer": ("ai_archer_lysa.png", "ai_archer_fenn_bare_battle.png", CLOTH, dict(hue=0.61, sat=1.0, val=1.25)),
 }
 

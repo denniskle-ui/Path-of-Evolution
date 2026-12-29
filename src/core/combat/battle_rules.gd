@@ -73,6 +73,13 @@ static func area_tiles(area: String, center: Vector2i) -> Array[Vector2i]:
 	return tiles
 
 
+## Three tiles side by side: the target and the tiles left and right of it, seen from the user.
+static func sweep_tiles(from: Vector2i, target: Vector2i) -> Array[Vector2i]:
+	var d := target - from
+	var side := Vector2i.DOWN if absi(d.x) >= absi(d.y) else Vector2i.RIGHT
+	return [target, target + side, target - side]
+
+
 ## Straight line of `length` tiles from the user through `target` (spear thrusts). Only the target's
 ## tile while the two are not in one row or column.
 static func line_tiles(from: Vector2i, target: Vector2i, length: int) -> Array[Vector2i]:

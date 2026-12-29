@@ -34,7 +34,8 @@ static func granted_skill_ids(c: CharacterData) -> Array:
 
 
 ## Puts active skills granted by the equipment into free slots of the active class, so they are
-## used (and learned) right away. Never replaces a slot; "slot_rule" of the skill sets the rule.
+## used (and learned) right away. With all slots taken it replaces the last one whose skill is not
+## known yet (a mere suggestion of the class), never a working one; "slot_rule" of the skill sets the rule.
 static func fill_free_slots(c: CharacterData) -> void:
 	var slots := c.active_slots()
 	var limit := int(DB.get_entry("classes", c.active_class_id).get("active_slots", 5))
@@ -50,6 +51,11 @@ static func fill_free_slots(c: CharacterData) -> void:
 			slots[free] = slot
 		elif slots.size() < limit:
 			slots.append(slot)
+		else:
+			for i in range(slots.size() - 1, -1, -1):
+				if not c.is_learned(slots[i].skill) and not granted_skill_ids(c).has(slots[i].skill):
+					slots[i] = slot
+					break
 
 
 ## True if the skill may be used right now (learned or granted by the weapon,
@@ -60,14 +66,19 @@ static func can_use(c: CharacterData, skill_id: String) -> bool:
 		return false
 	if not (c.is_learned(skill_id) or granted_skill_ids(c).has(skill_id)):
 		return false
-	var bound: String = s.get("class_bound", "")
-	if bound != "" and bound != c.active_class_id:
+	if not fits_class(s, c.active_class_id):
 		return false
 	var off: Array = s.get("requires_offhand", [])
 	if not off.is_empty() and not off.has(DB.get_entry("items", c.offhand_id).get("item_type", "")):
 		return false
 	var req: Array = s.get("requires_weapon", [])
 	return req.is_empty() or req.has(weapon_type(c))
+
+
+## Class skills ("class_bound") belong to the class and all that grow out of it.
+static func fits_class(s: Dictionary, class_id: String) -> bool:
+	var bound: String = s.get("class_bound", "")
+	return bound == "" or ClassRules.lineage(class_id).has(bound)
 
 
 static func usable_skills(c: CharacterData, kind: String) -> Array:
@@ -97,6 +108,13 @@ static func apply_usage(c: CharacterData, usage: Dictionary, efficiency: float =
 	var uses: Dictionary = usage.get("uses", {})
 	for skill_id in uses:
 		messages.append_array(_progress(c, skill_id, int(uses[skill_id]), xp_per_use, efficiency))
+	var deeds: Dictionary = usage.get("deeds", {})
+	for deed in deeds:
+		var count := maxi(1, roundi(int(deeds[deed]) * efficiency))
+		c.deeds[deed] = int(c.deeds.get(deed, 0)) + count
+		for s in DB.get_all("skills"):
+			if s.get("learn", {}).get("deed", "") == deed and fits_class(s, c.active_class_id) and (not c.is_learned(s.id) or c.passives.has(s.id)):
+				messages.append_array(_progress(c, s.id, count, xp_per_use, efficiency))
 	var crits: Dictionary = usage.get("crits", {})
 	for wt in crits:
 		for s in DB.get_all("skills"):
@@ -124,11 +142,12 @@ static func _progress(c: CharacterData, skill_id: String, count: int, xp_per_use
 		var after := skill_level(c, skill_id)
 		if after > before:
 			messages.append(Loc.msg("msg.skill_level_up", {"name": c.display_name, "skill": Loc.name_of("skills", skill_id), "level": after}))
-	elif granted_skill_ids(c).has(skill_id):
+	elif granted_skill_ids(c).has(skill_id) or s.get("learn", {}).get("type", "") == "deed":
 		var needed := int(s.get("learn", {}).get("count", 10))
 		state.progress = mini(needed, int(state.progress) + maxi(1, roundi(count * efficiency)))
 		if state.progress >= needed:
 			state.learned = true
+			state["once"] = true
 			state.progress = 0
 			if s.get("kind", "") == "passive" and not c.passives.has(skill_id):
 				c.passives.append(skill_id)
@@ -150,7 +169,7 @@ static func available_fusions(c: CharacterData) -> Array:
 	var result := []
 	var seen := {}
 	for r in DB.get_all("fusions"):
-		if r.get("class", "") != c.active_class_id or seen.has(r.result):
+		if not ClassRules.lineage(c.active_class_id).has(r.get("class", "")) or seen.has(r.result):
 			continue
 		var ok := true
 		for input_id in r.inputs:
@@ -171,10 +190,12 @@ static func fuse(c: CharacterData, recipe_id: String) -> String:
 		var st := c.skill_state(input_id)
 		gained += roundi(int(st.xp) * ratio)
 		st.learned = false
+		st["once"] = true
 		st.progress = 0
 		c.passives.erase(input_id)
 	var result_state := c.skill_state(r.result)
 	result_state.learned = true
+	result_state["once"] = true
 	result_state.xp = int(result_state.xp) + gained
 	return Loc.t("msg.fused", {"a": Loc.name_of("skills", r.inputs[0]), "b": Loc.name_of("skills", r.inputs[1]),
 		"result": Loc.name_of("skills", r.result), "level": skill_level(c, r.result)})
