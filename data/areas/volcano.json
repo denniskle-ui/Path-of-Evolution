@@ -1,0 +1,134 @@
+[
+	{
+		"id": "volcano",
+		"level_range": [12, 16],
+		"element": "fire",
+		"explore": {
+			"_info": "Siehe stage1.json, green_forest. Startwerte.",
+			"groups": [1, 3],
+			"group_size": [[2, 3], [3, 4], [4, 2], [5, 1]],
+			"monsters": [["bat", 5], ["goblin_shaman", 3], ["goblin_brute", 3], ["wolf", 2], ["goblin", 2]],
+			"chest_chance": 0.005,
+			"chest_items": [2, 4],
+			"secret_chance": 0.005,
+			"secret_chance_keen": 0.00667,
+			"secret_items": [4, 6],
+			"secret_doors": [["boulder", 3], ["basalt_column", 3], ["rock_veins", 2]],
+			"engage": 5
+		},
+		"terrain": {
+			"_info": "Bilder aus KI-Sheets (tools/ai_tiles_import.py); Wände, Wege, Treppen und Brücken macht tools/area_ways.py daraus. Einstellungen: siehe BattleMap und green_forest.",
+			"tiles": {
+				"file": "res://assets/terrain/volcano_tiles.png",
+				"cell": [32, 32],
+				"anchor": [16, 8],
+				"columns": 8,
+				"items": {"ash": 0, "basalt": 1, "ash_embers": 2, "scorched": 3, "black_sand": 4, "ash_rocks": 5, "lava": 6, "lava_cooling": 7, "cracked_glow": 8, "obsidian": 9, "magma": 10, "rock_red": 11, "rock_layered": 12, "rock_sulfur": 13, "basalt_hex": 14, "crystal_floor": 15, "vent": 16, "cliff_basalt": 17, "cliff_lava": 18, "grate": 19, "rune": 20}
+			},
+			"deco": {
+				"file": "res://assets/terrain/volcano_deco.png",
+				"cell": [64, 64],
+				"anchor": [32, 60],
+				"columns": 8,
+				"items": {"tree_burnt": 0, "stump_charred": 1, "fire_flower": 2, "crystal_red": 3, "geyser": 4, "flame": 5, "obsidian": 6, "boulder": 7, "basalt_column": 8, "rock_smoking": 9, "rock_veins": 10, "ash_pile": 11, "skull": 12, "lava_bubble": 13, "bush_burning": 14, "dragon_egg": 15, "beast_bones": 16, "sign": 17, "minecart": 18, "pickaxe": 19, "brazier": 20, "altar": 21, "gate_post": 22, "forge": 23, "ash_pile_small": {"index": 11, "scale": 0.5}, "skull_small": {"index": 12, "scale": 0.45}, "flame_small": {"index": 5, "scale": 0.45}, "fire_flower_small": {"index": 2, "scale": 0.55}, "obsidian_small": {"index": 6, "scale": 0.4}}
+			},
+			"deco_big": {
+				"_info": "Bilder aus dem Grünwald, die auch hier passen.",
+				"file": "res://assets/terrain/green_forest_deco_big.png",
+				"cell": [96, 100],
+				"anchor": [48, 96],
+				"columns": 8,
+				"items": {"chest": 43}
+			},
+			"cliffs": {
+				"file": "res://assets/terrain/volcano_cliffs.png",
+				"cell": [32, 48],
+				"anchor": [16, 8],
+				"columns": 8,
+				"items": {"basalt": 0, "rock_layered": 1, "rock_red": 2, "cliff_basalt": 3, "obsidian": 4, "stairs_stone": 5, "path_wide": 6, "p0": 7, "p0m": {"index": 7, "flip": true}, "p1": 8, "p1m": {"index": 8, "flip": true}, "p2": 9, "p2m": {"index": 9, "flip": true}, "p3": 10, "p3m": {"index": 10, "flip": true}, "p4": 11, "p4m": {"index": 11, "flip": true}, "p5": 12, "p5m": {"index": 12, "flip": true}, "p6": 13, "p6m": {"index": 13, "flip": true}, "p7": 14, "p7m": {"index": 14, "flip": true}, "p8": 15, "p8m": {"index": 15, "flip": true}, "p9": 16, "p9m": {"index": 16, "flip": true}, "p10": 17, "p10m": {"index": 17, "flip": true}, "p11": 18, "p11m": {"index": 18, "flip": true}, "bridge_a": 19, "bridge_b": 20},
+				"walls": [["basalt", 4], ["rock_layered", 1]],
+				"edges": [["basalt", 3], ["cliff_basalt", 2], ["obsidian", 1]],
+				"stairs": [["stairs_stone", 1]]
+			},
+			"ground": [["ash", 5], ["basalt", 2], ["scorched", 4], ["ash_rocks", 1], ["black_sand", 2]],
+			"patches": [
+				{"tiles": [["lava_cooling", 3], ["cracked_glow", 3]], "count": [2, 4], "size": [3, 9]},
+				{"tiles": [["rock_red", 2], ["rock_layered", 2]], "count": [1, 2], "size": [3, 7]},
+				{"tiles": [["basalt_hex", 1]], "count": [1, 2], "size": [4, 9]},
+				{"tiles": [["black_sand", 1]], "count": [1, 3], "size": [4, 9]},
+				{"tiles": [["ash_embers", 1]], "count": [1, 2], "size": [3, 6]},
+				{"tiles": [["rock_sulfur", 1]], "count": [0, 1], "size": [2, 4]}
+			],
+			"path": {
+				"pieces": {"UL+LR": [["p0", 4], ["p6", 1], ["p7", 1], ["p5m", 2]], "UR+LL": [["p5", 2], ["p0m", 4], ["p6m", 1], ["p7m", 1]], "UR+LR": [["p1", 2], ["p3m", 1], ["p4m", 1]], "UL+LL": [["p3", 1], ["p4", 1], ["p1m", 2]], "LR+LL": [["p2", 1], ["p2m", 1]], "UL+UR": [["path_wide", 1]], "UL": [["p8", 1], ["p10m", 1]], "LR": [["p9", 1], ["p11m", 1]], "UR": [["p10", 1], ["p8m", 1]], "LL": [["p11", 1], ["p9m", 1]]},
+				"tiles": [["path_wide", 1]],
+				"wiggle": 2.0
+			},
+			"heights": {"hills": [2, 5], "size": [10, 24], "peak_chance": 0.7, "max": 3},
+			"water": {
+				"_info": "Hier Lava: Ströme mit Brücke oder Seen.",
+				"chance": 0.55,
+				"stream": 0.55,
+				"wide": 0.5,
+				"ponds": [1, 3],
+				"size": [4, 9],
+				"tiles": [["lava", 4], ["magma", 2]],
+				"bridge_x": "bridge_a",
+				"bridge_y": "bridge_b"
+			},
+			"obstacles": {
+				"count": [8, 13],
+				"items": [["boulder", 3], ["basalt_column", 3], ["rock_smoking", 2], ["rock_veins", 3], ["tree_burnt", 3], ["stump_charred", 2], ["crystal_red", 2], ["obsidian", 1], ["geyser", 1], ["beast_bones", 1], ["bush_burning", 1]],
+				"rim": 0.4
+			},
+			"ground_deco": {
+				"chance": 0.08,
+				"path_factor": 0.2,
+				"items": [["ash_pile_small", 3], ["skull_small", 1], ["flame_small", 1], ["fire_flower_small", 2], ["obsidian_small", 2]]
+			},
+			"surroundings": {
+				"_info": "Rund um die Karten der Erkundung, bis zum Bildschirmrand (nur Kulisse). front = Boden zum Betrachter hin: [bis zu dieser Reihe, Kacheln], der letzte Eintrag gilt für alles dahinter, dort steht nichts mehr. Siehe green_forest.",
+				"tiles": [["basalt", 5], ["ash", 2], ["scorched", 2], ["ash_rocks", 1]],
+				"light": 0.8,
+				"bank": 3,
+				"bank_rows": 3,
+				"front": [[1, [["basalt", 2], ["scorched", 1]]], [3, [["cracked_glow", 1], ["lava_cooling", 1]]], [4, [["lava_cooling", 2], ["lava", 3]]], [5, [["lava", 5], ["magma", 2]]]],
+				"trees": [["tree_burnt", 4], ["basalt_column", 4], ["boulder", 3], ["rock_smoking", 2], ["rock_veins", 2], ["crystal_red", 1], ["geyser", 1]],
+				"tree_chance": 0.2,
+				"low": [["ash_pile_small", 2], ["obsidian_small", 2], ["skull_small", 1], ["stump_charred", 1]],
+				"low_chance": 0.15,
+				"low_rows": 2
+			},
+			"minimap": {
+				"land": "#5c5458",
+				"high": "#857a80",
+				"way": "#b3a8a4",
+				"trees": "#38323a",
+				"back": "#5a1e12",
+				"water": "#ff7a20"
+			},
+			"border": {
+				"tiles": [["cliff_basalt", 3], ["cliff_lava", 1], ["lava", 1]],
+				"deco_chance": 0.75,
+				"deco_tiles": ["cliff_basalt", "cliff_lava"],
+				"deco": [["tree_burnt", 3], ["basalt_column", 2], ["boulder", 2], ["rock_veins", 2], ["crystal_red", 1], ["geyser", 1], ["rock_smoking", 1], ["stump_charred", 1], ["beast_bones", 1]]
+			},
+			"deploy": [6, 6],
+			"deploy_gap": 8,
+			"free_columns": 2,
+			"size": [[26, 30], [14, 17]],
+			"shape": "blob",
+			"chest": "chest",
+			"layouts": [
+				{"id": "field", "weight": 3},
+				{"id": "ridge", "weight": 2, "shape": "pass", "size": [[28, 32], [13, 16]]},
+				{"id": "forge", "weight": 1, "shape": "ellipse", "size": [[26, 30], [16, 18]], "obstacles": {"count": [8, 12], "items": [["forge", 2], ["altar", 1], ["brazier", 2], ["gate_post", 2], ["minecart", 2], ["pickaxe", 1], ["sign", 1], ["boulder", 2], ["basalt_column", 2]], "rim": 0.25}, "heights": {"hills": [0, 2], "size": [8, 14], "peak_chance": 0.3, "max": 2}}
+			]
+		},
+		"encounters": [
+			{"monsters": ["bat", "bat", "goblin_shaman", "goblin_brute"], "weight": 3},
+			{"monsters": ["goblin_brute", "goblin_brute", "goblin_shaman", "wolf"], "weight": 2},
+			{"monsters": ["bat", "bat", "bat", "goblin_shaman"], "weight": 1}
+		]
+	}
+]

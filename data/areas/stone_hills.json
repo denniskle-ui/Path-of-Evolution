@@ -1,0 +1,123 @@
+[
+	{
+		"id": "stone_hills",
+		"level_range": [4, 8],
+		"element": "earth",
+		"explore": {
+			"_info": "Siehe stage1.json, green_forest. Startwerte.",
+			"groups": [1, 3],
+			"group_size": [[2, 3], [3, 4], [4, 2], [5, 1]],
+			"monsters": [["goblin", 5], ["wolf", 3], ["slime_teal", 3], ["goblin_archer", 3], ["crow", 2], ["spider", 2], ["goblin_brute", 1]],
+			"chest_chance": 0.005,
+			"chest_items": [2, 4],
+			"secret_chance": 0.005,
+			"secret_chance_keen": 0.00667,
+			"secret_items": [4, 6],
+			"secret_doors": [["boulder_mossy", 3], ["boulder", 3], ["rocks_stacked", 2], ["bush_large", 2]],
+			"engage": 5
+		},
+		"terrain": {
+			"_info": "Bilder aus KI-Sheets (tools/ai_tiles_import.py); Wände, Wege, Treppen und Brücken macht tools/area_ways.py daraus. Einstellungen: siehe BattleMap und green_forest.",
+			"tiles": {
+				"file": "res://assets/terrain/stone_hills_tiles.png",
+				"cell": [32, 32],
+				"anchor": [16, 8],
+				"columns": 8,
+				"items": {"grass": 0, "grass_flowers": 1, "grass_pebbles": 2, "grass_tall": 3, "grass_dry": 4, "grass_clover": 5, "dirt": 6, "dirt_path": 7, "dirt_stones": 8, "dirt_mud": 9, "stone_rough": 10, "stone_slabs": 11, "stone_cracked": 12, "stone_mossy": 13, "gravel": 14, "stone_puddle": 15, "water": 16, "cliff_grass": [17, 3], "cliff_stone": [18, 3]}
+			},
+			"deco": {
+				"file": "res://assets/terrain/stone_hills_deco.png",
+				"cell": [64, 64],
+				"anchor": [32, 60],
+				"columns": 8,
+				"items": {"bush_small": 0, "bush_large": 1, "bush_berries": 2, "fern": 3, "grass_clump": 4, "flowers": 5, "pine_small": 6, "pine_tall": 7, "oak": 8, "tree_dead": 9, "stump": 10, "log": 11, "rock_small": 12, "boulder": 13, "boulder_mossy": 14, "rocks": 15, "standing_stone": 16, "crystal_rock": 17, "signpost": 18, "fence": 19, "barrel": 20, "crate": 21, "campfire": 22, "pillar": 23, "flowers_small": {"index": 5, "scale": 0.5}, "grass_clump_small": {"index": 4, "scale": 0.6}, "bush_tiny": {"index": 0, "scale": 0.6}}
+			},
+			"deco_big": {
+				"_info": "Bilder aus dem Grünwald, die auch hier passen.",
+				"file": "res://assets/terrain/green_forest_deco_big.png",
+				"cell": [96, 100],
+				"anchor": [48, 96],
+				"columns": 8,
+				"items": {"boulder_round": 25, "rock_jagged": 26, "rocks_stacked": 27, "boulder_split": 28, "boulders_three": 32, "rock_ledge": 33, "rock_wall": 34, "rock_arch": 35, "standing_stone": 31, "runestone": 23, "pillar_tall": 66, "pillar_broken": 67, "wall_corner": 68, "wall_fallen": 64, "altar_stone": 73, "pine_young": 12, "tree_dead": 6, "chest": 43, "pine_big": 11}
+			},
+			"cliffs": {
+				"file": "res://assets/terrain/stone_hills_cliffs.png",
+				"cell": [32, 48],
+				"anchor": [16, 8],
+				"columns": 8,
+				"items": {"stone_rough": 0, "stone_cracked": 1, "stone_mossy": 2, "dirt_stones": 3, "cliff_stone": 4, "cliff_grass": 5, "stairs_stone": 6, "ramp_earth": 7, "path_wide": 8, "p0": 9, "p0m": {"index": 9, "flip": true}, "p1": 10, "p1m": {"index": 10, "flip": true}, "p2": 11, "p2m": {"index": 11, "flip": true}, "p3": 12, "p3m": {"index": 12, "flip": true}, "p4": 13, "p4m": {"index": 13, "flip": true}, "p5": 14, "p5m": {"index": 14, "flip": true}, "p6": 15, "p6m": {"index": 15, "flip": true}, "p7": 16, "p7m": {"index": 16, "flip": true}, "p8": 17, "p8m": {"index": 17, "flip": true}, "p9": 18, "p9m": {"index": 18, "flip": true}, "p10": 19, "p10m": {"index": 19, "flip": true}, "p11": 20, "p11m": {"index": 20, "flip": true}, "bridge_a": 21, "bridge_b": 22},
+				"walls": [["stone_rough", 4], ["stone_cracked", 2], ["stone_mossy", 1]],
+				"edges": [["stone_rough", 2], ["stone_mossy", 2], ["dirt_stones", 1]],
+				"stairs": [["stairs_stone", 2], ["ramp_earth", 1]]
+			},
+			"ground": [["grass", 12], ["grass_clover", 2], ["grass_pebbles", 2], ["grass_flowers", 1]],
+			"patches": [
+				{"tiles": [["stone_rough", 3], ["stone_cracked", 2], ["stone_mossy", 2], ["stone_slabs", 1]], "count": [3, 6], "size": [5, 14]},
+				{"tiles": [["gravel", 3], ["dirt_stones", 1]], "count": [2, 4], "size": [3, 8]},
+				{"tiles": [["dirt", 3], ["dirt_stones", 2]], "count": [1, 2], "size": [3, 6]},
+				{"tiles": [["grass_tall", 2], ["grass_flowers", 1]], "count": [1, 3], "size": [3, 6]}
+			],
+			"path": {
+				"pieces": {"UL+LR": [["p0", 4], ["p6", 1], ["p7", 1], ["p5m", 2]], "UR+LL": [["p5", 2], ["p0m", 4], ["p6m", 1], ["p7m", 1]], "UR+LR": [["p1", 2], ["p3m", 1], ["p4m", 1]], "UL+LL": [["p3", 1], ["p4", 1], ["p1m", 2]], "LR+LL": [["p2", 1], ["p2m", 1]], "UL+UR": [["path_wide", 1]], "UL": [["p8", 1], ["p10m", 1]], "LR": [["p9", 1], ["p11m", 1]], "UR": [["p10", 1], ["p8m", 1]], "LL": [["p11", 1], ["p9m", 1]]},
+				"tiles": [["path_wide", 1]],
+				"wiggle": 2.0
+			},
+			"heights": {"hills": [3, 6], "size": [10, 26], "peak_chance": 0.8, "max": 3},
+			"water": {
+				"chance": 0.3,
+				"stream": 0.6,
+				"wide": 0.3,
+				"ponds": [1, 2],
+				"size": [4, 8],
+				"tiles": [["water", 1]],
+				"bridge_x": "bridge_a",
+				"bridge_y": "bridge_b"
+			},
+			"obstacles": {
+				"count": [8, 13],
+				"items": [["boulder", 3], ["boulder_mossy", 2], ["rocks", 2], ["boulder_round", 2], ["rock_jagged", 2], ["rocks_stacked", 2], ["boulder_split", 1], ["boulders_three", 2], ["rock_ledge", 1], ["rock_arch", 1], ["standing_stone", 1], ["crystal_rock", 1], ["pine_tall", 2], ["pine_big", 2], ["tree_dead", 1], ["stump", 1], ["log", 1], ["bush_large", 1], ["bush_berries", 1]],
+				"rim": 0.4
+			},
+			"spans": {"wall_fallen": "y"},
+			"ground_deco": {
+				"chance": 0.13,
+				"path_factor": 0.2,
+				"items": [["flowers_small", 2], ["grass_clump_small", 4], ["rock_small", 2], ["bush_tiny", 1]]
+			},
+			"surroundings": {
+				"_info": "Rund um die Karten der Erkundung, bis zum Bildschirmrand (nur Kulisse). front = Boden zum Betrachter hin: [bis zu dieser Reihe, Kacheln], der letzte Eintrag gilt für alles dahinter, dort steht nichts mehr. Siehe green_forest.",
+				"tiles": [["stone_rough", 3], ["grass", 4], ["stone_mossy", 2], ["grass_pebbles", 2], ["gravel", 1]],
+				"light": 0.86,
+				"bank": 3,
+				"bank_rows": 3,
+				"trees": [["pine_big", 4], ["pine_tall", 4], ["pine_young", 2], ["boulder_round", 2], ["rock_jagged", 2], ["boulders_three", 2], ["rock_wall", 1], ["boulder_mossy", 1], ["tree_dead", 1], ["oak", 1]],
+				"tree_chance": 0.22,
+				"low": [["grass_clump_small", 4], ["fern", 1], ["bush_small", 2], ["rock_small", 2], ["flowers_small", 2], ["stump", 1]],
+				"low_chance": 0.28,
+				"low_rows": 8
+			},
+			"minimap": {"land": "#6f9a45", "high": "#a8a698", "way": "#c98a54", "trees": "#56604e", "back": "#1b211b"},
+			"border": {
+				"tiles": [["cliff_grass", 3], ["cliff_stone", 1]],
+				"deco_chance": 0.75,
+				"deco": [["pine_tall", 3], ["pine_small", 2], ["oak", 2], ["bush_large", 2], ["bush_berries", 1], ["boulder", 1], ["boulder_mossy", 1], ["rocks", 1], ["standing_stone", 1], ["tree_dead", 1], ["stump", 1]]
+			},
+			"deploy": [6, 6],
+			"deploy_gap": 8,
+			"free_columns": 2,
+			"size": [[26, 30], [14, 17]],
+			"shape": "blob",
+			"chest": "chest",
+			"layouts": [
+				{"id": "slope", "weight": 3},
+				{"id": "pass", "weight": 2, "shape": "pass", "size": [[28, 32], [13, 16]]},
+				{"id": "ruins", "weight": 1, "shape": "ellipse", "size": [[26, 30], [16, 18]], "obstacles": {"count": [9, 13], "items": [["pillar", 2], ["pillar_tall", 2], ["pillar_broken", 2], ["wall_corner", 2], ["wall_fallen", 1], ["altar_stone", 1], ["standing_stone", 2], ["boulder", 1], ["rocks", 1], ["bush_large", 1]], "rim": 0.2}, "heights": {"hills": [1, 2], "size": [8, 14], "peak_chance": 0.3, "max": 2}}
+			]
+		},
+		"encounters": [
+			{"monsters": ["goblin", "goblin", "wolf", "wolf"], "weight": 2},
+			{"monsters": ["goblin", "goblin_archer", "slime_teal", "crow"], "weight": 2},
+			{"monsters": ["goblin_brute", "goblin", "goblin_archer", "spider"], "weight": 1}
+		]
+	}
+]

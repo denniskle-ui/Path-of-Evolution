@@ -43,6 +43,7 @@ func _update_shapes() -> void:
 	var high := Color(own.get("high", HIGH))
 	var way := Color(own.get("way", WAY))
 	var trees := Color(own.get("trees", TREES))
+	var water := Color(own.get("water", WATER))
 	_back = Color(own.get("back", BACK))
 	for s in view.segments:
 		var known := {}
@@ -50,7 +51,7 @@ func _update_shapes() -> void:
 		for c in s.layers.cells:
 			var color := land
 			if s.layers.water.has(c):
-				color = WATER
+				color = water
 			elif s.layers.obstacles.has(c):
 				color = trees
 			elif int(s.layers.heights.get(c, 0)) > 0:

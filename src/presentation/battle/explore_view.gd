@@ -13,6 +13,8 @@ const REACH := Vector2(48, 140)
 const REDO := 12
 ## Seconds a hidden wall takes to disappear in the ground.
 const SINK_TIME := 1.2
+## How far the ground in front of the maps is worked out row by row (terrain "surroundings/front").
+const FRONT_ROWS := 9
 
 ## Active maps, oldest first: { "n", "x0", "x1", "path", "layers" }.
 var segments: Array = []
@@ -353,8 +355,15 @@ func _make_cell(cell: Vector2i) -> Array:
 		flip = _pick.randf() < 0.5
 		var bank_rows := int(s.get("bank_rows", 3))
 		var behind := _rows_to_map(cell, 1, bank_rows)
-		var before := _rows_to_map(cell, -1, int(s.low_rows))
+		var before := _rows_to_map(cell, -1, FRONT_ROWS if s.has("front") else int(s.low_rows))
 		var low := before > 0
+		var bare := false  # open sea or lava: nothing stands there
+		if s.has("front") and behind == 0 and _is_front(cell):
+			# Other ground towards the viewer, row by row away from the map (beach, sea).
+			var row: Array = s.front.filter(func(f): return low and before <= int(f[0])).slice(0, 1) + [s.front[-1]]
+			tile = BattleMap.pick(_pick, row[0][1])
+			bare = not low or before > int(s.low_rows)
+			low = true
 		light = float(s.get("light", 1.0))
 		if s.has("light_far"):
 			# Darker the further away from the maps (caves).
@@ -369,7 +378,7 @@ func _make_cell(cell: Vector2i) -> Array:
 					top = maxi(top, _level(cell + d))
 			_heights[cell] = top + (1 if low else int(s.get("bank", 1)))
 			_walls[cell] = [BattleMap.pick(_pick, _terrain.cliffs.walls), BattleMap.pick(_pick, _terrain.cliffs.edges)]
-		if _pick.randf() < float(s.low_chance if low else s.tree_chance):
+		if not bare and _pick.randf() < float(s.low_chance if low else s.tree_chance):
 			thing = BattleMap.pick(_pick, s.low if low else s.trees)
 	var pics := _cell_pictures(cell, tile)
 	var object := []
@@ -395,6 +404,17 @@ func _make_cell(cell: Vector2i) -> Array:
 	_pictures[cell] = pics
 	_objects[cell] = object
 	return pics
+
+
+## True if the cell lies on the viewer's side of the way (the maps run along +x).
+func _is_front(cell: Vector2i) -> bool:
+	var c := Vector2i(clampi(cell.x, segments[0].x0, segments[-1].x1), cell.y)  # beyond both ends: like the end itself
+	for k in 40:
+		if _cells.has(c - Vector2i(0, k)):
+			return true
+		if _cells.has(c + Vector2i(0, k)):
+			return false
+	return true
 
 
 ## How many rows in front of (dir 1: towards the viewer) or behind the cell (dir -1) the next map
