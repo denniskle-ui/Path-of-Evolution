@@ -153,7 +153,7 @@ func _team_row(parent: Control) -> void:
 	for i in GameState.teams.size():
 		var trip := GameState.team_trip(i)
 		var state := Loc.t("ui.trip.ill") if GameState.is_recovering(i) else Loc.name_of("areas", trip.area) if not trip.is_empty() else Loc.t("ui.trip.ready") if not GameState.members(i).is_empty() else Loc.t("ui.trip.empty")
-		var b := button(row, "%s\n%s" % [Loc.t("ui.team.team", {"n": i + 1}), state], func(): GameState.choose_team(i), 17, i == GameState.team_index)
+		var b := button(row, "%s\n%s" % [GameState.team_name(i), state], func(): GameState.choose_team(i), 17, i == GameState.team_index)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.clip_text = true
 
@@ -194,7 +194,7 @@ func _trip_part(parent: Control, area: String) -> void:
 	var found := 0
 	for id in trip["items"]:
 		found += int(trip["items"][id])
-	label(parent, Loc.t("ui.trip.state", {"n": GameState.team_in(area) + 1, "map": trip.exp.map_number, "won": trip.won, "gold": trip.gold, "found": found}), 18, TeamView.OK)
+	label(parent, Loc.t("ui.trip.state", {"team": GameState.team_name(GameState.team_in(area)), "map": trip.exp.map_number, "won": trip.won, "gold": trip.gold, "found": found}), 18, TeamView.OK)
 	var row := row_in(parent, 6)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var bars := Control.new()
@@ -225,7 +225,7 @@ func _update_buttons() -> void:
 	_start_btn.disabled = ill or out or taken or GameState.members().is_empty()
 	_instant_btn.disabled = ill or out or GameState.members().is_empty()
 	_recovery.visible = ill or out or taken
-	_recovery.text = GameState.recovery_text() if ill else Loc.t("ui.trip.out", {"n": GameState.team_index + 1}) if out else Loc.t("ui.trip.taken")
+	_recovery.text = GameState.recovery_text() if ill else Loc.t("ui.trip.out", {"team": GameState.team_name(GameState.team_index)}) if out else Loc.t("ui.trip.taken")
 
 
 ## The screen has been left. A team that explores stays, everybody else is back.

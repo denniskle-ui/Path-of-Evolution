@@ -202,7 +202,6 @@ func _place() -> void:
 			f.position = _middle() + Vector2(sin(angle), cos(angle)) * _reach() * _wide(ring) - Vector2(f.size.x / 2.0, f.size.y * (1.0 - f.feet))
 			f.z_index = clampi(roundi(f.position.y + f.size.y * (1.0 - f.feet)), 0, 4000)
 			f.modulate = Color(Color.WHITE.lerp(Color("#8a7a88"), clampf(1.0 - depth + 0.3 * absf(q), 0.0, 1.0)), there)
-			f.queue_redraw()
 	var front := posmod(roundi(_at), _ids.size())
 	if front != _front:
 		_front = front
@@ -214,6 +213,7 @@ func _figure(id: String) -> FigureSprite:
 	var f := FigureSprite.new()
 	f.setup(GameState.with_class(c, id) if _stages[id] == Archive.KNOWN else _plain(id), _stages[id] < Archive.KNOWN)
 	f.zoom = 1.2
+	f.rim = Color("#a98fb8") if f.shadow else PaperBox.LIGHT
 	_stage.add_child(f)
 	return f
 

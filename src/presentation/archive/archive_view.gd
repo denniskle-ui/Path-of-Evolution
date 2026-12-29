@@ -118,23 +118,9 @@ func _class_picture(id: String, side: float, shadow: bool) -> Control:
 	var pic := CharacterPortrait.new()
 	pic.setup(c)
 	pic.modulate = DARK if shadow else Color.WHITE
-	return _framed(pic, side, "#d9c69c" if shadow else "#4a3322")
-
-
-func _framed(pic: Control, side: float, field: String, edge := "#b98d4a") -> Control:
-	var frame := Control.new()
-	frame.custom_minimum_size = Vector2(z(side), z(side))
-	frame.size = frame.custom_minimum_size
-	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.draw.connect(func():
-		frame.draw_rect(Rect2(Vector2.ZERO, frame.size), Color(edge))
-		frame.draw_rect(Rect2(Vector2.ZERO, frame.size).grow(-z(3)), Color(field)))
-	pic.position = Vector2(z(4), z(4))
-	pic.size = frame.size - Vector2(z(8), z(8))
-	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.add_child(pic)
-	return frame
+	if not shadow:
+		pic.rim = PaperBox.LIGHT
+	return framed(pic, side, "#d9c69c" if shadow else "#4a3322")
 
 
 ## A card to tap: picture on the left, lines [text, size, colour] beside it. Returns the text column.
@@ -421,4 +407,4 @@ func _monster_picture(id: String) -> Control:
 			var src := UnitIcon.crop(sheet, tex)
 			var s := minf(pic.size.x / src.size.x, pic.size.y / src.size.y)
 			pic.draw_texture_rect_region(tex, Rect2((pic.size - src.size * s) / 2.0, src.size * s), src))
-	return _framed(pic, 58, "#4a3322")
+	return framed(pic, 58, "#4a3322")

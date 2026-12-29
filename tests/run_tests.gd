@@ -1150,6 +1150,10 @@ func _check_teams(gs: Node) -> void:
 	gs.remove_from_team(1, aron)
 	_check(gs.team_of(aron) == -1, "minus takes a character out of the team")
 	gs.set_team_formation(1, gs.teams[0].formation)
+	gs.set_team_name(0, "  Night   watch of the north ")
+	_check(gs.team_name(0) == "Night watch of" and gs.team_name(1) == Loc.t("ui.team.team", {"n": 2}), "a team can have its own name, cut to its length")
+	gs.set_team_name(0, " ")
+	_check(gs.team_name(0) == Loc.t("ui.team.team", {"n": 1}), "without a name it is called by its number")
 	gs.remove_team(1)
 	_check(gs.teams.size() == 1 and gs.add_to_team(0, aron), "a team can be given up")
 	# Sets

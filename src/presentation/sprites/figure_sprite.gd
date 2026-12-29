@@ -1,5 +1,5 @@
 class_name FigureSprite
-extends Control
+extends RimmedPicture
 ## A moving figure for the pages: the character in his class, breathing, with weapon and off-hand item.
 ## `feet` = where it stands, from the bottom. A `shadow` figure is only black, with a question mark.
 
@@ -11,26 +11,6 @@ var feet := 0.12
 var zoom := 1.0
 ## The whole figure stays inside the control, whatever its size.
 var fit := false
-## Colour of a line around the whole figure, weapon included; transparent = none.
-var rim := Color.TRANSPARENT:
-	set(value):
-		rim = value
-		if _front == null:
-			material = ShaderMaterial.new()
-			material.shader = preload("res://src/presentation/sprites/rim.gdshader")
-			_front = Control.new()
-			_front.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			_front.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			_front.draw.connect(func():
-				_on = _front
-				_draw_all()
-				_on = self)
-			add_child(_front)
-			resized.connect(_repaint)
-		material.set_shader_parameter("rim", rim)
-var _front: Control  # with a rim: the figure itself, this node then only paints the line behind it
-var _on: CanvasItem = self  # what the figure is painted on: this node or _front
-var _shift := Vector2.ZERO
 var _sheet := {}
 var _layers: Array = []
 var _tex: Texture2D
@@ -90,32 +70,19 @@ func _now() -> Array:
 	return [idle, int(_clock / maxf(0.3, float(_sheet.get("idle_time", 0.3)))) % maxi(1, int(frames.get(idle, 1)))]
 
 
-func _repaint() -> void:
-	queue_redraw()
-	if _front != null:
-		_front.queue_redraw()
+func _rim_width() -> float:
+	return size.y * zoom / 74.0
 
 
-func _draw() -> void:
-	if _front == null:
-		_draw_all()
-		return
-	var px := maxf(1.0, size.y * zoom / 74.0)  # about one pixel of the figure
-	for d in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1), Vector2(-0.7, -0.7), Vector2(0.7, -0.7), Vector2(-0.7, 0.7), Vector2(0.7, 0.7)]:
-		_shift = d * px
-		_draw_figure(Color.WHITE)
-	_shift = Vector2.ZERO
-
-
-func _draw_all() -> void:
+func _paint() -> void:
 	var tint := Color(0.04, 0.03, 0.06) if shadow else Color.WHITE
-	_draw_figure(tint)
+	_paint_shape(tint)
 	if shadow:
 		var px := int(size.y * 0.34)
 		_on.draw_string(PaperBox.font(), Vector2(0, size.y * (0.76 - feet)), "?", HORIZONTAL_ALIGNMENT_CENTER, size.x, px, PaperBox.GOLD)
 
 
-func _draw_figure(tint: Color) -> void:
+func _paint_shape(tint: Color) -> void:
 	var ground := size.y * (1.0 - feet)
 	if _tex == null:
 		var side := size.y * 0.95 * zoom
