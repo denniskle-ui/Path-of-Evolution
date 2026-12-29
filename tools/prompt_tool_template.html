@@ -762,9 +762,12 @@ if (LIVE) {
   addEventListener("beforeunload", e => { if (Object.keys(running).length) e.preventDefault(); });
   if (password) login(); else $("login").hidden = false;
 } else {
-  start(CONFIG);
-  window.claude?.use?.("downloads").then(d => { if (d) { canSave = d; render(); } });
-  startUploads();
+  (async () => {
+    const packed = Uint8Array.from(atob(CONFIG), c => c.charCodeAt(0));
+    start(await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("gzip"))).json());
+    window.claude?.use?.("downloads").then(d => { if (d) { canSave = d; render(); } });
+    startUploads();
+  })().catch(e => { $("list").textContent = "Die Prompts konnten nicht geladen werden: " + e.message; });
 }
 </script>
 </body>

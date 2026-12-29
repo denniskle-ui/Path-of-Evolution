@@ -79,7 +79,7 @@ Unterstützung und Sonderfälle (`skills/stage1_class2.json`):
 | `requires_offhand: ["shield"]` | nur mit passender Zweithand nutzbar. Klassen mit `auto_offhand` legen sie beim Wechsel selbst an |
 | `status.per_level` | Zuwachs von `counter`, `cover`, `taken`, `dealt`, `ward`, `mark`, `parry_spell` bzw. `pct` pro Skillstufe |
 
-Folgeklassen (`classes/spec1.json`, `skills/spec1.json`, Logik `src/core/learning/class_rules.gd`):
+Folgeklassen (`classes/stage2_spec.json`, `skills/stage2_spec.json`, Logik `src/core/learning/class_rules.gd`):
 
 | Feld | Wirkung |
 |---|---|
