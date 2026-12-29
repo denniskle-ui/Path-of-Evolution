@@ -78,7 +78,8 @@ static func _sort_key(item_id: String, item_order: Dictionary, cat_order: Dictio
 		key.append(int(cat_order.get(id, 9999)))
 	while key.size() < 3:
 		key.append(9999)
-	key.append(int(item_order.get(item_id, 9999)))
+	key.append(int(item_order.get(ItemForge.base_of(item_id), 9999)))
+	key.append(ItemForge.quality(item_id))
 	return key
 
 

@@ -17,6 +17,7 @@ Engine: **Godot 4.8** (2D, Renderer „Compatibility“), Ziele: **Web** (Vercel
 - Fusion: Hieb + Feuerball → Feuerhieb (Krieger), Starker Schuss + Feuerball → Feuerschuss (Bogenschütze); Grund-Skills merken sich ihre Stufe
 - Autobattle auf 10×7-Kachelfeld, Grundskill ohne Abklingzeit + 5 aktive Slots, je mit Bedingung + Zielwahl, Abklingzeiten, kein Mana, kein Friendly Fire
 - Stats = Grundwert(Charakterstufe) × Affinität × Klassen-Skalierung (+ Klassenstufen-Bonus) + Waffe
+- Handwerk in der Stadt: Ausrüstung in 4 Qualitätsstufen aufwerten, Edelsteine einsetzen, Geräte, Tränke und Begleiter für die Jagd, Monsterbuch (`src/core/inventory/item_forge.gd`, `data/interiors/`, `balance.json` „forge“)
 - Nebenquests: Leute in der Stadt vergeben 8 Aufträge, die Handwerksklassen und ihre Häuser öffnen (`data/quests/`, Tab Aufträge)
 - Team-Ansicht: Charaktere mit Ausrüstung am Körperumriss, bis zu 3 Sets, mehrere Teams mit 3 Plätzen; auch unterwegs offen, Änderungen gelten nach der Rückkehr (`src/presentation/team/`)
 - Stadt als Startseite: ziehen und zoomen, Bewohner, Tag und Abend nach Uhrzeit, gelbe Icons und Ortsliste öffnen Team, Inventar und Jagd (Daten in `data/town/`, Bilder in `assets/town/`)

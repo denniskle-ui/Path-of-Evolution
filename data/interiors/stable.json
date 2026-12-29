@@ -1,7 +1,8 @@
 [
 {"id": "stable",
 "tile": [32, 16], "lights": [], "evening": {"ambient": [1, 1, 1], "warm": [0, 0, 0]}, "keeper": "stable",
-"actions": ["talk"], "start_stage": 0, "costs": [null, {"gold": 500, "items": {"wolf_meat": 10, "forest_mushroom": 10}}, {"gold": 1600, "items": {"wolf_meat": 20, "wolf_pelt": 12}}], "works": false, "stages": [
+"class": "monster_breeder", "actions": ["companions", "talk"], "start_stage": 0, "costs": [null, {"gold": 500, "items": {"wolf_meat": 10, "forest_mushroom": 10}}, {"gold": 1600, "items": {"wolf_meat": 20, "wolf_pelt": 12}}], "works": true, "options": [{"id": "pup", "stage": 1, "items": {"wolf_meat": 2}, "one": true, "rules": [{"on": "start", "do": [{"do": "summon", "minion": "pup", "n": 1, "max": 1}]}], "hunts": 1}, {"id": "beast_mushroom", "stage": 2, "items": {"forest_mushroom": 3, "wild_herb": 2}, "one": true, "rules": [{"on": "start", "do": [{"do": "summon", "minion": "beast_mushroom", "n": 1, "max": 1}]}], "hunts": 1}, {"id": "beast", "stage": 2, "items": {"wolf_meat": 5}, "one": true, "rules": [{"on": "start", "do": [{"do": "summon", "minion": "beast", "n": 1, "max": 1}]}], "hunts": 1}, {"id": "young_dragon", "stage": 3, "items": {"wolf_meat": 8, "bat_wing": 3}, "one": true, "rules": [{"on": "start", "do": [{"do": "summon", "minion": "young_dragon", "n": 1, "max": 1}]}], "hunts": 1}],
+"stages": [
 {"size": [528, 328], "origin": [136.0, 4.0], "room": 256, "guests": 0, "doors": [[18.25, 13.25]], "square": [10.8, 10.8, 5], "keeper": [], "views": {"stalls": [136, 136], "meadow": [328, 192]}, "fires": [], "grid": [
 "..................................................",
 "..................................................",

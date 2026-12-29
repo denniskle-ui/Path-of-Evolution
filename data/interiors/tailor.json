@@ -1,7 +1,8 @@
 [
 {"id": "tailor",
 "tile": [32, 16], "lights": [], "evening": {"ambient": [1, 1, 1], "warm": [0, 0, 0]}, "keeper": "tailor",
-"actions": ["talk"], "start_stage": 0, "costs": [null, {"gold": 500, "items": {"spider_silk": 12, "crow_feather": 8}}, {"gold": 1600, "items": {"spider_silk": 25, "slime_gel": 15}}], "works": false, "stages": [
+"class": "tailor", "actions": ["forge", "talk"], "start_stage": 0, "costs": [null, {"gold": 500, "items": {"spider_silk": 12, "crow_feather": 8}}, {"gold": 1600, "items": {"spider_silk": 25, "slime_gel": 15}}], "works": true, "forge": {"kinds": ["robe", "hat", "cloth_gloves", "cloth_shoes", "cape"], "items": [{"spider_silk": 3}, {"spider_silk": 6, "crow_feather": 4}, {"spider_silk": 12, "bat_wing": 6}]},
+"stages": [
 {"size": [272, 240], "origin": [136.0, 4.0], "room": 256, "guests": 0, "doors": [[6.75, 10.75]], "square": [10.8, 10.8, 5], "keeper": [], "views": {"main": [136, 136]}, "fires": [], "grid": [
 "............................",
 "............................",

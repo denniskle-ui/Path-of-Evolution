@@ -373,6 +373,10 @@ static func about_item(id: String) -> String:
 		parts.append(Loc.t("ui.inv.block", {"block": roundi(float(item.block) * 100)}))
 	for s in item.get("teaches", []):
 		parts.append(Loc.t("ui.shop.teaches", {"skill": Loc.name_of("skills", s)}))
+	if ItemForge.places(id) > 0:
+		parts.append(GemWindow.places_text(id))
+	if item.has("gem"):
+		parts.append(Loc.t("ui.gem.about", {"bonus": GemWindow.gem_text(id, 0)}))
 	return ", ".join(parts)
 
 

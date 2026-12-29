@@ -65,12 +65,16 @@ static func t(key: String, args: Dictionary = {}) -> String:
 static func name_of(category: String, id: String) -> String:
 	if id == "":
 		return ""
+	if category == "items" and id.contains("+"):  # improved equipment: the quality behind the name
+		var plain := t("items." + ItemForge.base_of(id))
+		var q := ItemForge.quality(id)
+		return t("ui.forge.name", {"item": plain, "quality": t("quality.%d" % q)}) if q > 0 else plain
 	return t("%s.%s" % [category, id])
 
 
 ## Description of a data entry, "" if there is none.
 static func desc_of(category: String, id: String) -> String:
-	var key := "%s.%s.desc" % [category, id]
+	var key := "%s.%s.desc" % [category, ItemForge.base_of(id) if category == "items" else id]
 	var text := t(key)
 	return "" if text == key else text
 

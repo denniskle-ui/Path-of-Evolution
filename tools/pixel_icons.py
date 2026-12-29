@@ -139,6 +139,24 @@ def draw(colors: dict, rows: str, scale: int = 2) -> Image.Image:
     return im.resize((im.width * scale, im.height * scale), 0)
 
 
+GEM = """
+............
+..OOOOOOOO..
+.OllllmmmmO.
+OlwllmmmmmdO
+OllllmmmmddO
+OOOOOOOOOOOO
+.OllmmmmddO.
+..OllmmddO..
+...OlmmdO...
+....OmdO....
+.....OO.....
+............"""
+for _name, _m in {"ruby": "#e0433c", "sapphire": "#4a86e8", "emerald": "#3fbf6a", "amber": "#e8952e", "citrine": "#f2dc4a"}.items():
+    _c = [int(_m[i:i + 2], 16) for i in (1, 3, 5)]
+    ICONS[_name] = ({"m": _m, "l": "#%02x%02x%02x" % tuple((v + 255) // 2 for v in _c), "d": "#%02x%02x%02x" % tuple(v * 2 // 3 for v in _c), "w": "#ffffff"}, GEM)
+
+
 POT = ({"b": "#8a5a34", "s": "#d9a03c", "l": "#b98253"}, """
 ...O..O...
 ..O..O....
@@ -152,13 +170,79 @@ OOOOOOOOOO
 ....OO....""")
 
 
+# Further signs of the talk window: hammer, gem, book, bottle, cog, paw.
+SIGNS = [({"i": "#8d95a1", "l": "#c3cad3", "b": "#8a5a34"}, """
+.OOOOOO...
+OllliiiO..
+OlliiiiiO.
+OiiiiiOO..
+.OOObO....
+...ObO....
+...ObO....
+...ObO....
+...ObO....
+....O....."""), ({"m": "#4a86e8", "l": "#a4c2f3", "d": "#31599a"}, """
+..........
+.OOOOOOOO.
+OllmmmmddO
+OlmmmmmmdO
+OOOOOOOOOO
+.OlmmmmdO.
+..OlmmdO..
+...OmdO...
+....OO....
+.........."""), ({"r": "#8c3b2a", "w": "#f4e6c8", "g": "#d9a03c"}, """
+..........
+OOOOOOOOO.
+OrrrrrrrwO
+OrggggrrwO
+OrrrrrrrwO
+OrgggrrrwO
+OrrrrrrrwO
+OrrrrrrrwO
+OwwwwwwwwO
+OOOOOOOOO."""), ({"g": "#5fae58", "l": "#a7e08f", "c": "#b98253"}, """
+...OOOO...
+...OccO...
+...OOOO...
+...O..O...
+..Ol..gO..
+.OlgggggO.
+.OlgggggO.
+.OggggggO.
+.OggggggO.
+..OOOOOO.."""), ({"i": "#8d95a1", "l": "#c3cad3"}, """
+....OO....
+.O.OllO.O.
+OlOlliiOiO
+.OlliiiiO.
+OllOOOOiiO
+OllO..OiiO
+.OlOOOOiO.
+OiOiiiiOiO
+.O.OiiO.O.
+....OO...."""), ({"b": "#8a5a34", "l": "#b98253"}, """
+..OO..OO..
+.ObbOObbO.
+OOObOObOOO
+ObbOOOObbO
+ObOObbOObO
+.OObbbbOO.
+..ObllbO..
+.ObbbbbbO.
+.ObbOObbO.
+..OO..OO..""")]
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for name, (colors, rows) in ICONS.items():
         draw(colors, rows).save(f"{OUT}/{name}.png")
     path = ROOT + "/assets/town/dialog_icons.png"
     strip = Image.open(path).convert("RGBA")
-    wide = Image.new("RGBA", (60, 10))
+    wide = Image.new("RGBA", (120, 10))
     wide.paste(strip.crop((0, 0, 50, 10)), (0, 0))
     wide.paste(draw(*POT, 1), (50, 0))
+    for i, sign in enumerate(SIGNS):
+        wide.paste(draw(*sign, 1), (60 + i * 10, 0))
     wide.save(path)

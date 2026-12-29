@@ -1,8 +1,7 @@
 [
 {"id": "tavern",
 "tile": [32, 16], "lights": [], "evening": {"ambient": [1, 1, 1], "warm": [0, 0, 0]}, "keeper": "tavern",
-"actions": ["cook",
-"talk"], "options": [{"id": "mushroom_stew",
+"class": "cook", "actions": ["cook", "talk"], "options": [{"id": "mushroom_stew",
 "stage": 1, "items": {"forest_mushroom": 3}, "bonus": {"hp": 0.15}, "hunts": 1}, {"id": "wolf_roast",
 "stage": 2, "items": {"wolf_meat": 2, "wild_herb": 1}, "bonus": {"str": 0.12, "dex": 0.12}, "hunts": 1}, {"id": "herb_tea",
 "stage": 2, "items": {"wild_herb": 3}, "bonus": {"int": 0.12}, "immune": ["poison"], "hunts": 1}, {"id": "feast",

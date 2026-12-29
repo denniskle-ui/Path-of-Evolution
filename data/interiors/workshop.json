@@ -1,7 +1,8 @@
 [
 {"id": "workshop",
 "tile": [32, 16], "lights": [], "evening": {"ambient": [1, 1, 1], "warm": [0, 0, 0]}, "keeper": "workshop",
-"actions": ["talk"], "start_stage": 0, "costs": [null, {"gold": 600, "items": {"scrap_iron": 10, "spider_silk": 6}}, {"gold": 1800, "items": {"scrap_iron": 22, "bat_wing": 8}}], "works": false, "stages": [
+"class": "mechanic", "actions": ["devices", "gems", "talk"], "start_stage": 0, "costs": [null, {"gold": 600, "items": {"scrap_iron": 10, "spider_silk": 6}}, {"gold": 1800, "items": {"scrap_iron": 22, "bat_wing": 8}}], "works": true, "options": [{"id": "hard_bolts", "stage": 1, "items": {"scrap_iron": 2, "crow_feather": 2}, "mods": [{"add": 0.12, "if": {"kind": "shot"}}], "hunts": 1}, {"id": "small_device", "stage": 1, "items": {"scrap_iron": 3, "spider_silk": 1}, "one": true, "rules": [{"on": "start", "do": [{"do": "summon", "minion": "device", "n": 1, "max": 1, "rounds": 6}]}], "hunts": 1}, {"id": "field_turret", "stage": 2, "items": {"scrap_iron": 7, "spider_silk": 3}, "one": true, "rules": [{"on": "start", "do": [{"do": "summon", "minion": "turret", "n": 1, "max": 1}]}], "hunts": 1}],
+"stages": [
 {"size": [496, 304], "origin": [136.0, 4.0], "room": 256, "guests": 0, "doors": [[6.75, 11.25]], "square": [11.4, 10.8, 5], "keeper": [], "views": {"workbench": [144, 140], "grinding_room": [320, 180]}, "fires": [], "grid": [
 "............................................",
 "...............................#############",

@@ -1,7 +1,8 @@
 [
 {"id": "smithy",
 "tile": [32, 16], "lights": [], "evening": {"ambient": [1, 1, 1], "warm": [0, 0, 0]}, "keeper": "smithy",
-"actions": ["talk"], "start_stage": 0, "costs": [null, {"gold": 600, "items": {"scrap_iron": 12, "wolf_pelt": 4}}, {"gold": 1800, "items": {"scrap_iron": 25, "bat_wing": 10}}], "works": false, "stages": [
+"class": "smith_apprentice", "actions": ["forge", "talk"], "start_stage": 0, "costs": [null, {"gold": 600, "items": {"scrap_iron": 12, "wolf_pelt": 4}}, {"gold": 1800, "items": {"scrap_iron": 25, "bat_wing": 10}}], "works": true, "forge": {"kinds": ["weapon", "shield", "parry_dagger", "hand_crossbow", "helmet", "heavy_armor", "plate_gloves", "plate_boots", "ring", "amulet", "earring"], "items": [{"scrap_iron": 3}, {"scrap_iron": 6, "slime_gel": 4}, {"scrap_iron": 12, "bat_wing": 6}]},
+"stages": [
 {"size": [272, 240], "origin": [136.0, 4.0], "room": 256, "guests": 0, "doors": [[6.75, 10.75]], "square": [10.8, 10.8, 5], "keeper": [], "views": {"main": [136, 136]}, "fires": [], "grid": [
 "............................",
 "............................",

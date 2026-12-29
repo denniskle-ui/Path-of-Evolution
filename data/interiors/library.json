@@ -1,7 +1,7 @@
 [
 {"id": "library",
 "tile": [32, 16], "lights": [], "evening": {"ambient": [1, 1, 1], "warm": [0, 0, 0]}, "keeper": "library",
-"actions": ["talk"], "start_stage": 0, "costs": [null, {"gold": 500, "items": {"crow_feather": 12, "wolf_pelt": 4}}, {"gold": 1600, "items": {"crow_feather": 25, "bat_wing": 10}}], "works": false, "stages": [
+"class": "scholar", "actions": ["book", "talk"], "start_stage": 0, "costs": [null, {"gold": 500, "items": {"crow_feather": 12, "wolf_pelt": 4}}, {"gold": 1600, "items": {"crow_feather": 25, "bat_wing": 10}}], "works": true, "stages": [
 {"size": [496, 304], "origin": [360.0, 4.0], "room": 256, "guests": 0, "doors": [[6.75, 11.25]], "square": [10.8, 10.8, 5], "keeper": [], "views": {"reading_hall": [360, 136], "archive": [184, 176]}, "fires": [], "grid": [
 "............................................",
 "............................................",

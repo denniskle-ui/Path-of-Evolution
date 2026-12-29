@@ -104,6 +104,23 @@ func give_up(item_id: String) -> void:
 			other_sets[i] = s
 
 
+## One copy has been worked on: its new id takes the place of the old one in every set.
+func swap(item_id: String, new_id: String) -> void:
+	for i in [set_index] + other_sets.keys():
+		var s: Dictionary = set_at(i).duplicate(true)
+		var spots: Array = ["weapon", "armor", "offhand", "head"].filter(func(k): return s.get(k, "") == item_id)
+		if not spots.is_empty():
+			s[spots[0]] = new_id
+		else:
+			var worn: Variant = s.get("gear", {}).find_key(item_id)
+			if worn != null:
+				s.gear[worn] = new_id
+		if i == set_index:
+			wear(s)
+		else:
+			other_sets[i] = s
+
+
 ## All that is decided at home (class, equipment, skills): what a team takes along on a hunt.
 func plan() -> Dictionary:
 	return {"class": active_class_id, "set": set_index, "worn": loadout(), "others": other_sets.duplicate(true), "slots": slots_by_class.duplicate(true),

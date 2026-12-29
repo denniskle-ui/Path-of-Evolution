@@ -28,6 +28,7 @@ func _run() -> void:
 	_check_houses(root.get_node("GameState"))
 	_check_shop(root.get_node("GameState"))
 	_check_quests(root.get_node("GameState"))
+	_check_crafts(root.get_node("GameState"))
 
 	if _failures.is_empty():
 		print("All checks passed.")
@@ -234,6 +235,78 @@ func _check_quests(gs: Node) -> void:
 	log.restore({})
 	gs.load_game()
 	_check(log.is_done("cook") and log.is_ready("monster_breeder", gs.free_count), "quests are saved")
+	gs.new_game(7)
+
+
+## Quality and gems of equipment, supplies of the houses, monster book.
+func _check_crafts(gs: Node) -> void:
+	for item in DB.get_all("items"):
+		if ItemForge.is_equipment(item.id):
+			var houses := DB.get_all("interiors").filter(func(h): return ItemForge.fits(h.id, item.id))
+			_check(houses.size() == 1, "item '%s': exactly one craft improves it" % item.id)
+			for q in 3:
+				var a := ItemForge.make_id({"base": item.id, "quality": q, "extra": 0, "gems": []})
+				var b := ItemForge.with(a, {"quality": q + 1})
+				_check(ShopModel.price(b) >= ShopModel.price(a) and InventoryModel.path_of(b) == InventoryModel.path_of(item.id), "item '%s': better with quality %d" % [item.id, q + 1])
+	for h in DB.get_all("interiors"):
+		for list in [h.get("forge", {}).get("items", []), h.get("options", []).map(func(o): return o["items"])]:
+			for need in list:
+				for id in need:
+					_check(DB.has_entry("items", id), "interior '%s': unknown material '%s'" % [h.id, id])
+		for o in h.get("options", []):
+			for r in o.get("rules", []):
+				for act in r["do"]:
+					_check(act["do"] != "summon" or DB.has_entry("minions", act.get("minion", "")), "interior '%s': unknown companion in '%s'" % [h.id, o.id])
+	var full := "old_sword+3x1:ruby,amber"
+	_check(ItemForge.make_id(ItemForge.parse(full)) == full and ItemForge.places(full) == 3, "an improved item keeps what was done to it")
+	_check(int(DB.get_entry("items", full).stat_bonus.str) == 2 + 3 + 5 and DB.has_entry("items", full) and not DB.has_entry("items", "no_sword+1"), "quality and gems add to the values")
+	gs.new_game(9)
+	gs.gold = 100000
+	for id in ["scrap_iron", "bat_wing", "slime_gel"]:
+		gs.inventory[id] = 200
+	var aron: CharacterData = gs.roster.filter(func(c): return c.weapon_id == "old_sword")[0]
+	_check(gs.upgrade_item("smithy", "old_sword", aron.id, 0.0) == "", "a closed smithy improves nothing")
+	gs.houses["smithy"] = 1
+	var before: int = gs.gold
+	var str_before: int = CombatantFactory.from_character(aron).stats.str
+	_check(gs.upgrade_item("smithy", "old_sword", aron.id, 0.999) == "fail" and aron.weapon_id == "old_sword" and gs.gold < before, "a failed try costs gold, the item stays")
+	var chance: float = gs.upgrade_chance("smithy", "old_sword")
+	_check(gs.upgrade_item("smithy", "old_sword", aron.id, 0.0) == "old_sword+1" and aron.weapon_id == "old_sword+1", "the worn sword is refined in place")
+	_check(gs.upgrade_chance("smithy", "old_sword") < chance, "luck starts again after a success")
+	_check(not gs.inventory.has("old_sword") and gs.inventory["old_sword+1"] == 1 and CombatantFactory.from_character(aron).stats.str > str_before, "it is the same copy and stronger")
+	_check(gs.upgrade_item("smithy", "old_sword+1", aron.id, 0.0) == "" and gs.upgrade_item("tannery", "old_sword+1", aron.id, 0.0) == "", "stage and craft are the limit")
+	_check(Loc.name_of("items", "old_sword+1") != Loc.name_of("items", "old_sword"), "the name tells the quality")
+	gs.inventory["ruby"] = 1
+	_check(gs.set_gem("old_sword+1", aron.id, "ruby") == "", "without the gem cutter no gems")
+	gs.houses["workshop"] = 2
+	gs.quests.finish("gem_cutter")
+	_check(gs.set_gem("old_sword+1", aron.id, "ruby") == "old_sword+1:ruby" and gs.free_count("ruby") == 0, "the ruby is set")
+	_check(gs.drill_item("old_sword+1:ruby", aron.id) == "old_sword+1x1:ruby" and gs.drill_item("old_sword+1x1:ruby", aron.id) == "", "stage 2 drills one place")
+	gs.save_game()
+	gs.load_game()
+	aron = gs.character(aron.id)
+	_check(aron.weapon_id == "old_sword+1x1:ruby" and gs.inventory.has(aron.weapon_id), "improved items are saved")
+	_check(gs.take_gem(aron.weapon_id, aron.id, 0) == "old_sword+1x1" and gs.free_count("ruby") == 1, "the gem comes out unharmed")
+	gs.inventory["spider_silk"] = 9
+	_check(gs.prepare("workshop", "small_device") and gs.supplies.workshop.left == 1, "the workshop builds a device")
+	gs.start_expedition()
+	var units: Array = gs._team_units()
+	_check(units[0].rules.any(func(r): return r["do"][0].get("minion", "") == "device") and not units[1].rules.any(func(r): return r["do"][0].get("minion", "") == "device"), "one device per team")
+	_check(not gs.supplies.has("workshop"), "it lasts for one hunt")
+	gs.houses["stable"] = 3
+	gs.inventory["wolf_meat"] = 20
+	for o in ["pup", "beast", "young_dragon"]:
+		gs.supplies = {}
+		_check(gs.prepare("stable", o), "the stable lends '%s'" % o)
+		gs._use_supplies()
+		var sim := CombatSimulator.new()
+		sim.simulate(gs._team_units(), [CombatantFactory.from_monster("goblin", 3), CombatantFactory.from_monster("goblin", 3)], 5, "green_forest", "triangle", "")
+		_check(sim._units.any(func(u): return u.get("minion", false) and u.get("kind", "") == o), "'%s' fights along" % o)
+	gs.known_monsters = {}
+	gs.area_id = "green_forest"
+	gs.come_home()
+	gs.run_battle()
+	_check(not gs.known_monsters.is_empty(), "beaten monsters are noted")
 	gs.new_game(7)
 
 
