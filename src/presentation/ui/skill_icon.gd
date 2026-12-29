@@ -36,9 +36,12 @@ func _draw() -> void:
 	var u := maxf(1.0, roundf(size.x / 18.0))
 	var all := Rect2(Vector2.ZERO, size)
 	var s := DB.get_entry("skills", id)
-	draw_rect(all, UnitIcon.ELEMENT_COLORS.get(s.get("element", ""), PLAIN))
-	draw_rect(all.grow(-u), Color("#d9c69c") if shadow or id == "" else InventoryGrid.FIELD)
-	var inner := all.grow(-u * 2.0)
+	if shadow or id == "":
+		draw_rect(all, PaperBox.RIM)
+		draw_rect(all.grow(-u), Color("#d9c69c"))
+	else:
+		InventoryGrid.draw_field(self, all, UnitIcon.ELEMENT_COLORS.get(s.get("element", ""), PLAIN))
+	var inner := all.grow(-u * 3.0)
 	if id == "":
 		_letter("+", PaperBox.SOFT)
 		return

@@ -26,6 +26,9 @@ func _run() -> void:
 	_check_bosses()
 	_check_archive()
 	_check_comparison()
+	_check_trips()
+	_check_secrets()
+	_check_signs()
 	_check_town(registry)
 	_check_interiors(registry)
 	_check_houses(root.get_node("GameState"))
@@ -305,9 +308,9 @@ func _check_crafts(gs: Node) -> void:
 	for o in ["pup", "beast", "young_dragon"]:
 		gs.supplies = {}
 		_check(gs.prepare("stable", o), "the stable lends '%s'" % o)
-		gs._use_supplies()
+		var lent: Array = gs._use_supplies()
 		var sim := CombatSimulator.new()
-		sim.simulate(gs._team_units(), [CombatantFactory.from_monster("goblin", 3), CombatantFactory.from_monster("goblin", 3)], 5, "green_forest", "triangle", "")
+		sim.simulate(gs._team_units(lent), [CombatantFactory.from_monster("goblin", 3), CombatantFactory.from_monster("goblin", 3)], 5, "green_forest", "triangle", "")
 		_check(sim._units.any(func(u): return u.get("minion", false) and u.get("kind", "") == o), "'%s' fights along" % o)
 	gs.known_monsters = {}
 	gs.area_id = "green_forest"
@@ -345,7 +348,7 @@ func _check_town(registry: Node) -> void:
 		var walk := TownWalk.new(town)
 		for b in town.buildings:
 			_check(Loc.t("town." + b.id) != "town." + b.id, "town: no name for '%s'" % b.id)
-			_check(b.get("opens", "") in ["", "team", "inventory", "hunt"], "town '%s': unknown tab" % b.id)
+			_check(b.get("opens", "") in ["", "team", "inventory", "hole"], "town '%s': unknown tab" % b.id)
 			var d := Vector2(b.door[0], b.door[1])
 			_check(walk.nearest(d).distance_to(d) < 2.0, "town '%s': nobody can reach the door" % b.id)
 		var a := walk.nearest(Vector2(town.buildings[0].door[0], town.buildings[0].door[1]))
@@ -1217,9 +1220,9 @@ func _check_team_view(gs: Node) -> void:
 			for sub in ["gear", "skills", "values"]:
 				view._sub = sub
 				view._rebuild()
-			for t in tiles.TILES:
-				if tiles.tile(gs.roster[0], t[0]).state == "":
-					view._pick_item(t[0])
+			for slot in tiles.slots():
+				if tiles.tile(gs.roster[0], slot).state == "":
+					view._pick_item(slot)
 			view._pick_class()
 		view._page = "teams"
 		view._rebuild()
@@ -1311,6 +1314,7 @@ func _check_expedition() -> void:
 	var area := DB.get_entry("areas", "green_forest")
 	var boss: Dictionary = area.boss
 	area.erase("boss")  # the long walk is about the trail, see _check_bosses
+	explore.secret_chance = 0.0
 	explore.chest_chance = 0.15  # so that this short walk meets some
 	gs.new_game(11)
 	var again := Expedition.new("green_forest", 5, "triangle")
@@ -1385,6 +1389,7 @@ func _check_expedition() -> void:
 	gs.recovery.well -= wait
 	_check(not gs.is_recovering(), "afterwards the team can set out again")
 	explore.chest_chance = chance
+	explore.secret_chance = 0.005
 	area["boss"] = boss
 	gs.new_game(7)
 
@@ -1598,3 +1603,127 @@ func _check_comparison() -> void:
 	for d in BattleRules.TARGETS:
 		_check(Loc.t("say.to." + d.id) != "say.to." + d.id, "target '%s' has a sentence" % d.id)
 	state.free()
+
+
+## Two teams hunt in two areas at the same time; nobody has to watch.
+func _check_trips() -> void:
+	var gs: Node = root.get_node("GameState")
+	gs.new_game(21)
+	for i in 3:
+		var c: CharacterData = CharacterData.from_dict(gs.roster[i].to_dict())
+		c.id = "second_%d" % i
+		gs.roster.append(c)
+	gs.add_team()
+	for i in 3:
+		gs.add_to_team(1, gs.roster[-1 - i])
+	gs.area_id = "green_forest"
+	gs.start_expedition()
+	gs.choose_team(1)
+	gs.area_id = "collapsed_shaft"
+	gs.start_expedition()
+	_check(gs.trips.size() == 2 and gs.team_in("green_forest") == 0 and gs.team_in("collapsed_shaft") == 1, "one team per area")
+	_check(not gs.add_to_team(1, gs.roster[0]) and gs.members(0).size() == 3, "who is out stays together")
+	gs.watch("green_forest", false)
+	gs.watch("collapsed_shaft", true)
+	var news := {"n": 0}
+	var hear := func(area: String, _lines: Array): news.n += 1 if area == "green_forest" else 100
+	gs.trip_news.connect(hear)
+	var xp: int = gs.roster[0].xp
+	var other: int = gs.roster[-1].xp
+	for i in 4:
+		gs._process(1000.0)
+	gs.trip_news.disconnect(hear)
+	var trip: Dictionary = gs.trips.green_forest
+	_check(news.n == 4 and trip.won + int(trip.exp.over) >= 3 and gs.roster[0].xp > xp and gs.roster[-1].xp == other, "the team alone goes on, the watched one waits (%d)" % news.n)
+	_check(trip.wait > 2.0, "the next fight takes its time (%.1f s)" % trip.wait)
+	# Visiting it again shows where everybody is by now.
+	var view: Control = load("res://src/presentation/battle/explore_view.gd").new()
+	view.area_id = "green_forest"
+	view.skip_fx = true
+	view.setup(trip.exp.snapshot()[0])
+	_check(view.map_number == trip.exp.map_number and trip.exp._team.all(func(u): return view.units[u].pos == trip.exp._pos[u]), "the picture starts where the team is")
+	_check(view._cells.size() == trip.exp.trail.world.cells.size(), "with the whole world around it")
+	gs.watch("green_forest", true)
+	gs.area_id = "green_forest"
+	for i in 6:
+		for e in gs.next_stretch():
+			view.apply_event(e)
+		if trip.exp.over:
+			break
+	_check(trip.exp._team.all(func(u): return view.units[u].pos == trip.exp._pos[u]), "and goes on from there")
+	view.free()
+	# A beaten team comes home by itself, the other one stays out.
+	gs.watch("green_forest", false)
+	trip.exp.over = true
+	gs.send_home(0)
+	gs._process(1000.0)
+	_check(not gs.trips.has("green_forest") and gs.is_recovering(0) and not gs.is_recovering(1) and gs.ill_team() == 0 and gs.trips.size() == 1, "every team has its own way home")
+	gs.save_game()
+	gs.load_game()
+	_check(gs.trips.is_empty() and gs.is_recovering(0), "after loading everybody is home, the ill are still ill")
+	var page: GDScript = load("res://src/presentation/battle/hunt_panel.gd")
+	var hunt: Control = page.new()
+	root.add_child(hunt)
+	hunt.size = Vector2(540, 1000)
+	for only in [false, true]:
+		hunt.open(only)
+		hunt._rebuild()
+		_check(page.areas_of(hunt.place).any(func(a): return a.id == gs.area_id), "an area of the place is chosen")
+	_check(page.areas_of("hole").map(func(a): return a.id) == ["collapsed_shaft"] and page.areas_of("land").size() == 4, "the hole leads only to what lies in it")
+	hunt.free()
+	gs.new_game(7)
+
+
+## Hidden places: found on the way, reachable, and the wall is gone afterwards.
+func _check_secrets() -> void:
+	_check(Expedition.finds_secrets(["trapper"]) and Expedition.finds_secrets(["tracker"]) and not Expedition.finds_secrets(["warrior"]), "trappers and what grows out of them have an eye for switches")
+	var gs: Node = root.get_node("GameState")
+	for area_id in ["green_forest", "collapsed_shaft"]:
+		var area := DB.get_entry("areas", area_id)
+		var chance: float = area.explore.secret_chance
+		_check(is_equal_approx(chance, 0.005) and is_equal_approx(area.explore.secret_chance_keen, 0.00667), "1 of 200, with the right class 1 of 150")
+		var known: Dictionary = area.terrain.deco.items.merged(area.terrain.get("deco_big", {}).get("items", {}))
+		_check(area.explore.secret_doors.all(func(d): return known.has(d[0])), "pictures of the hidden walls")
+		var boss: Dictionary = area.boss
+		area.erase("boss")
+		area.explore.secret_chance = 1.0
+		gs.new_game(5)
+		gs.area_id = area_id
+		var found := 0
+		var view: Control = load("res://src/presentation/battle/explore_view.gd").new()
+		view.area_id = area_id
+		view.setup(gs.start_expedition()[0])
+		for i in 14:
+			var events: Array = gs.next_stretch()
+			var seen := {}
+			for e in events:
+				if e.type == "secret_seen":
+					_check(view.switches.has(e.pos), "the switch lies there")
+				if e.type == "secret_open":
+					_check(view._obstacles.has(e.pos) and view._obstacles.has(e.chest) and BattleRules.distance(e.pos, e.chest) == 1, "the wall hides the chest")
+					seen = e
+				if e.type == "chest" and not seen.is_empty():
+					found += 1
+					_check(e.pos == seen.chest and gs.expedition._pos[e.uid] == seen.pos and not view._obstacles.has(e.pos), "somebody stands where the wall was")
+				view.apply_event(e)
+			if gs.expedition.over:
+				break
+		_check(found >= 2 * mini(gs.expedition.map_number, 4), "hidden places in %s (%d on %d maps)" % [area_id, found, gs.expedition.map_number])
+		view.free()
+		area.explore.secret_chance = chance
+		area["boss"] = boss
+	gs.new_game(7)
+
+
+## Every sign of the texts is in our fonts: the web has no others.
+func _check_signs() -> void:
+	var font := PaperBox.font()
+	var missing := {}
+	var look := func(text: String) -> void:
+		for ch in text:
+			if ch.unicode_at(0) > 126 and not font.has_char(ch.unicode_at(0)) and not font.fallbacks[0].has_char(ch.unicode_at(0)):
+				missing[ch] = true
+	for file in DirAccess.get_files_at("res://data/i18n"):
+		look.call(FileAccess.get_file_as_string("res://data/i18n/" + file))
+	look.call("▲▼✓×·‹›–×")
+	_check(missing.is_empty(), "signs without a picture: %s" % [missing.keys()])

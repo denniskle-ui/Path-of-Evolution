@@ -94,7 +94,7 @@ func _build_legend() -> void:
 		mark.custom_minimum_size = Vector2(z(18), z(18))
 		mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		mark.draw.connect(func():
-			mark.draw_rect(Rect2(Vector2.ZERO, mark.size), InventoryGrid.FIELD)
+			InventoryGrid.draw_field(mark, Rect2(Vector2.ZERO, mark.size))
 			if active:
 				mark.draw_rect(Rect2(Vector2.ZERO, mark.size).grow(-z(3)), InventoryGrid.WORN)
 			else:
@@ -116,7 +116,7 @@ func _show_details(index: int) -> void:
 	pic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	pic.draw.connect(func():
-		pic.draw_rect(Rect2(Vector2.ZERO, pic.size), InventoryGrid.FIELD)
+		InventoryGrid.draw_field(pic, Rect2(Vector2.ZERO, pic.size))
 		InventoryGrid.draw_item(pic, s.item, Rect2(Vector2.ZERO, pic.size).grow(-z(8))))
 	row.add_child(pic)
 	var texts := VBoxContainer.new()
@@ -151,7 +151,7 @@ func _who_gains(list: Control, item: String) -> void:
 			if slot == "ear2" or not GameState.fits_slot(c, item, slot):
 				continue
 			var card := PanelContainer.new()
-			card.add_theme_stylebox_override("panel", _flat(PaperBox.CARD, 7))
+			card.add_theme_stylebox_override("panel", card_box(PaperBox.CARD, 7))
 			card.mouse_filter = Control.MOUSE_FILTER_PASS
 			list.add_child(card)
 			var row := row_in(card, 8)

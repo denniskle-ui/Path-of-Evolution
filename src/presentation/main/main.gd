@@ -5,6 +5,8 @@ extends Control
 
 var _tabs: TabContainer
 var _bar: NavBar
+var _hunt: HuntPanel
+var _note: Label  # a line of news on top of any page
 var _tab_index := {}  # "team" -> number of the page
 
 
@@ -15,6 +17,7 @@ func _ready() -> void:
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	GameState.language_changed.connect(_rebuild.call_deferred)
+	GameState.trip_ended.connect(func(_area, text): tell(text))
 	resized.connect(_layout)
 	_build_pages(0)
 
@@ -40,6 +43,8 @@ func _build_pages(current: int) -> void:
 	hunt.home_requested.connect(func():
 		open_page("town")
 		town.show_patients())
+	hunt.town_requested.connect(open_page.bind("town"))
+	_hunt = hunt
 	_add_page(hunt, "hunt")
 	_add_page(TeamView.new(), "team")
 	_add_page(InventoryView.new(), "inventory")
@@ -58,9 +63,31 @@ func _build_pages(current: int) -> void:
 	open_page(_tab_index.keys()[current])
 
 
+## "hole" = the hunt page with only the places inside the hole.
 func open_page(page: String) -> void:
+	if page in ["hunt", "hole"]:
+		_hunt.open(page == "hole")
+		page = "hunt"
 	_tabs.current_tab = _tab_index[page]
 	_bar.page = page if NavBar.PAGES.has(page) else "town"
+
+
+## Shows a line of news for a while.
+func tell(text: String) -> void:
+	if is_instance_valid(_note):
+		_note.queue_free()
+	_note = PaperBox.label(text, maxi(17, int(size.x / 30.0) if size.y > size.x else 17), PaperBox.ACCENT)
+	_note.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_note.add_theme_stylebox_override("normal", PaperBox.make(12))
+	add_child(_note)
+	_note.position = Vector2(size.x * 0.06, 44)
+	_note.size = Vector2(size.x * 0.88, 0)
+	var t := _note.create_tween()
+	t.tween_interval(5.0)
+	t.tween_property(_note, "modulate:a", 0.0, 0.6)
+	t.tween_callback(_note.queue_free)
 
 
 func _layout() -> void:

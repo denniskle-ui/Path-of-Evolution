@@ -3,7 +3,7 @@ extends PaperPage
 ## "Archive" tab: classes by family, skills with filters, monsters. How much shows of each follows
 ## Archive (shadow, hint, exact conditions, known). Read only; a tap opens the details.
 
-const OK := Color("#4f7a2a")
+const OK := Color("#3a681a")
 const DARK := Color(0, 0, 0, 0.42)
 const PAGE := 30  # skills built at a time
 
@@ -140,7 +140,7 @@ func _framed(pic: Control, side: float, field: String, edge := "#b98d4a") -> Con
 ## A card to tap: picture on the left, lines [text, size, colour] beside it. Returns the text column.
 func _card(pic: Control, lines: Array, tapped: Callable, strong := false) -> VBoxContainer:
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _flat(Color("#f3d77f") if strong else PaperBox.CARD, 7))
+	card.add_theme_stylebox_override("panel", card_box(Color("#f3d77f") if strong else PaperBox.CARD, 7))
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	_list.add_child(card)
 	return _fill_card(card, pic, lines, tapped)
@@ -192,7 +192,7 @@ func _build_classes() -> void:
 
 func _class_card(id: String, stage: int) -> void:
 	var c := _person()
-	var lines := [[Loc.name_of("classes", id), 22, PaperBox.TEXT]]
+	var lines := [[Archive.title(GameState.roster, id), 22, PaperBox.TEXT]]
 	if stage == Archive.KNOWN:
 		var players := GameState.roster.filter(func(x): return x.class_xp.has(id) or x.active_class_id == id)
 		players.sort_custom(func(a, b): return a.class_level(id) > b.class_level(id))
@@ -213,7 +213,7 @@ func _class_card(id: String, stage: int) -> void:
 func _show_class(id: String) -> void:
 	var stage := _stage(id)
 	var k := DB.get_entry("classes", id)
-	var list := open_sheet(Loc.name_of("classes", id))
+	var list := open_sheet(Archive.title(GameState.roster, id))
 	var top := row_in(list, 10)
 	top.add_child(_class_picture(id, 84, stage < Archive.KNOWN))
 	var texts := VBoxContainer.new()
@@ -251,7 +251,7 @@ func _leads_to(list: Control, ids: Array) -> void:
 		if _stage(f) == Archive.SHADOW:
 			dark = true
 			continue
-		button(list, Loc.name_of("classes", f), _show_class.bind(f), 20).alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button(list, Archive.title(GameState.roster, f), _show_class.bind(f), 20).alignment = HORIZONTAL_ALIGNMENT_LEFT
 	if dark:
 		_unknown(list, "archive.dark_class")
 
@@ -367,7 +367,7 @@ func _show_skill(id: String) -> void:
 	label(list, Archive.skill_source(id, info, GameState.roster), 19)
 	var bound := LearningSystem.bound_to(s)
 	if not bound.is_empty():
-		label(list, Loc.t("archive.for_classes", {"list": ", ".join(bound.map(func(b): return Loc.name_of("classes", b) if _stage(b) > Archive.SHADOW else "???"))}), 18, PaperBox.SOFT)
+		label(list, Loc.t("archive.for_classes", {"list": ", ".join(bound.map(func(b): return Archive.title(GameState.roster, b)))}), 18, PaperBox.SOFT)
 	if info.stage < Archive.EXACT:
 		label(list, Loc.t("archive.more_later"), 17, PaperBox.SOFT)
 		return

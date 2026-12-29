@@ -5,7 +5,7 @@ extends Control
 
 signal chosen(action: String)
 
-const ICONS := {"buy": 0, "sell": 1, "talk": 2, "leave": 3, "team": 4, "back": 3, "cook": 5, "forge": 6, "gems": 7, "book": 8, "potions": 9, "devices": 10, "companions": 11}
+const ICONS := {"buy": 0, "sell": 1, "talk": 2, "leave": 3, "team": 4, "back": 3, "cook": 5, "forge": 6, "gems": 7, "book": 8, "potions": 9, "devices": 10, "companions": 11, "extend": 10, "travel": 4}
 
 ## Where the tail points to (in this control), set by the view.
 var target := Vector2.ZERO:
@@ -16,7 +16,7 @@ var target := Vector2.ZERO:
 var _keeper := ""
 var _actions: Array = []
 var _house := ""
-var _rows: Array[Button] = []
+var _rows: Array[Control] = []
 var _line := 0
 var _panel := PanelContainer.new()
 var _list := VBoxContainer.new()
@@ -106,6 +106,48 @@ func _show_quest(id: String) -> void:
 	_fill(rows)
 
 
+## What the next stage of the house brings and costs, with a look at it before.
+func _show_extend() -> void:
+	var cost := GameState.house_cost(_house)
+	if cost.is_empty():
+		_text.text = Loc.t("ui.house.done")
+		_fill([_row("back", Loc.t("ui.quest.back"), _start_page)])
+		return
+	_text.text = next_stage_text(_house)
+	var box := MarginContainer.new()
+	for side in ["left", "right", "bottom"]:
+		box.add_theme_constant_override("margin_" + side, 10)
+	box.add_child(needs(cost))
+	var build := _row("extend", Loc.t("ui.house.build"), func():
+		if GameState.extend_house(_house):
+			chosen.emit("extended"))
+	build.disabled = not GameState.can_pay(cost)
+	_fill([box, build, _row("book", Loc.t("ui.house.look"), func(): chosen.emit("preview")), _row("back", Loc.t("ui.quest.back"), _start_page)])
+
+
+static func next_stage_text(house: String) -> String:
+	var n := GameState.house_stage(house) + 1
+	return Loc.t("ui.house.next", {"n": n, "text": Loc.t("house.%s.%d" % [house, n])}) + ("" if DB.get_entry("interiors", house).get("works", false) else " " + Loc.t("ui.house.later"))
+
+
+## Pictures with "have/needed", green where there is enough.
+static func needs(cost: Dictionary) -> Control:
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 12)
+	var parts := [[ShopWindow._coin(), GameState.gold, int(cost.gold), ""]]
+	for id in cost.items:
+		parts.append([ShopWindow._icon(id), GameState.free_count(id), int(cost.items[id]), Loc.name_of("items", id)])
+	for p: Array in parts:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 3)
+		if p[3] != "":
+			p[0].custom_minimum_size = Vector2(26, 26)
+		h.add_child(p[0])
+		h.add_child(PaperBox.label(("%d/%d %s" % [mini(p[1], p[2]), p[2], p[3]]).strip_edges(), 18, TeamView.OK if p[1] >= p[2] else PaperPage.BAD))
+		flow.add_child(h)
+	return flow
+
+
 func _hand_over(id: String) -> void:
 	if not GameState.finish_quest(id):
 		return
@@ -140,6 +182,8 @@ func _row(action: String, text := "", tapped := Callable()) -> Button:
 			tapped.call()
 		elif action == "talk":
 			next_line()
+		elif action == "extend":
+			_show_extend()
 		else:
 			chosen.emit(action))
 	b.draw.connect(func():

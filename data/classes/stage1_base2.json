@@ -65,6 +65,7 @@
 	},
 	{
 		"id": "thief",
+		"finds_secrets": true,
 		"trait": "opportunity",
 		"outfit": {"male": ["pants_male", "boots_male", "leather_torso_male"], "female": ["pants_female", "boots_female", "leather_torso_female"]},
 		"figure": "standin_thief",
@@ -172,6 +173,7 @@
 	},
 	{
 		"id": "trapper",
+		"finds_secrets": true,
 		"trait": "patience",
 		"outfit": {"male": ["pants_male", "boots_male", "leather_torso_male"], "female": ["pants_female", "boots_female", "leather_torso_female"]},
 		"figure": "standin_trapper",

@@ -2,8 +2,9 @@ class_name InteriorView
 extends Control
 ## The inside of a building (data/interiors): one picture of the whole house per stage, larger than
 ## the screen and moved with the finger, guests who walk around the furniture, flickering fires and
-## the person who works here. A tap on them opens the talk window, there also the shop.
-## The panel shows what the next stage brings and costs; other stages can be looked at before.
+## the person who works here. A tap on them opens the talk window, there also the shop, quests and what
+## the next stage of the house brings and costs. A card at the bottom only shows where nobody works yet
+## and while the next stage is looked at.
 
 signal left
 ## The talk leads to a tab of the game ("team").
@@ -18,6 +19,8 @@ var entry: Dictionary
 var _world := Node2D.new()
 var _fires: Array[Sprite2D] = []
 var _clock := 0.0
+var _plate := Label.new()  # name of the house
+var _exit: Button
 var _panel := PanelContainer.new()
 var _list := VBoxContainer.new()
 var _focus := Vector2.ZERO
@@ -42,17 +45,20 @@ func _ready() -> void:
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 	add_child(_world)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#1d2b53", 0.94)
-	sb.border_color = Color("#ffce3a")
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(3)
-	sb.set_content_margin_all(6)
-	_panel.add_theme_stylebox_override("panel", sb)
+	_panel.add_theme_stylebox_override("panel", PaperBox.make(12))
 	add_child(_panel)
-	_list.add_theme_constant_override("separation", 3)
+	_list.add_theme_constant_override("separation", 6)
 	_panel.add_child(_list)
 	_panel.minimum_size_changed.connect(_layout.call_deferred)  # wrapped texts know their height late
+	_plate.add_theme_stylebox_override("normal", PaperBox.make(7))
+	_plate.add_theme_font_override("font", PaperBox.font())
+	_plate.add_theme_font_size_override("font_size", 19)
+	_plate.add_theme_color_override("font_color", PaperBox.ACCENT)
+	_plate.text = Loc.name_of("town", entry.id)
+	_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_plate.position = Vector2(4, 4)
+	add_child(_plate)
+	_exit = _button(self, Loc.t("ui.room.back"), _leave)
 	resized.connect(_layout)
 	_show()
 	_look_at(now().views.keys()[0])
@@ -156,62 +162,25 @@ func _build_panel() -> void:
 	for c in _list.get_children():
 		_list.remove_child(c)
 		c.queue_free()
-	var head := _row()
-	var title := _label(head, Loc.name_of("town", entry.id), 14, Color("#ffce3a"))
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_button(head, Loc.t("ui.room.back"), _leave)
-	if now().views.size() > 1:
-		var rooms := _row()
-		for id in now().views:
-			_button(rooms, Loc.t("room." + id), _look_at.bind(id))
-	if stage() == 0:
-		_text(Loc.t("ui.room.closed"))
-	var quest := GameState.house_quest(entry.id)
-	if quest != "" and GameState.house_stage(entry.id) == 0:
-		var giver: String = DB.get_entry("quests", quest).giver
-		_text(Loc.t("ui.quest.house_unknown") if GameState.quests.status(quest) == "hidden" else Loc.t("ui.quest.house_closed", {"name": Loc.name_of("quests", quest), "house": Loc.name_of("town", giver)}))
-	_build_offer()
-	var look := _row()
-	_label(look, Loc.t("ui.room.stage"), 10, Color.WHITE).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for i in entry.stages.size():
-		_button(look, str(i), _set_stage.bind(i), i == stage())
-
-
-## The next stage: what it brings, what it costs and the button to build it.
-func _build_offer() -> void:
 	var built := GameState.house_stage(entry.id)
-	var later: String = "" if entry.get("works", false) else " " + Loc.t("ui.house.later")
+	_panel.visible = _talk == null and (stage() != built or not _keeper)
 	if stage() != built:
 		_text(Loc.t("ui.house.preview", {"n": stage()}))
-	var cost := GameState.house_cost(entry.id)
-	if cost.is_empty():
-		if built == 0:
-			return  # a quest opens it
-		_text(Loc.t("ui.house.done"))
+		_button(_list, Loc.t("ui.house.preview_end"), func():
+			_set_stage(built)
+			open_talk())
 		return
-	_text(Loc.t("ui.house.next", {"n": built + 1, "text": Loc.t("house.%s.%d" % [entry.id, built + 1])}) + later)
-	var row := _row()
-	var needs := GridContainer.new()
-	needs.columns = 2
-	needs.add_theme_constant_override("h_separation", 7)
-	needs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	needs.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(needs)
-	_need(needs, ShopWindow._coin(), GameState.gold, int(cost.gold), "")
-	for id in cost.items:
-		var icon := ShopWindow._icon(id)
-		icon.custom_minimum_size = Vector2(20, 20)
-		_need(needs, icon, GameState.free_count(id), int(cost.items[id]), Loc.name_of("items", id))
-	_button(row, Loc.t("ui.house.build" if built > 0 else "ui.house.open"), _extend)
-	(row.get_child(-1) as Button).disabled = not GameState.can_pay(cost)
-
-
-func _need(parent: Control, icon: Control, have: int, want: int, what: String) -> void:
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 2)
-	h.add_child(icon)
-	parent.add_child(h)
-	_label(h, ("%d/%d %s" % [mini(have, want), want, what]).strip_edges(), 10, Color("#9be08a") if have >= want else Color("#ff9d8a"))
+	if _keeper:
+		return
+	_text(Loc.t("ui.room.closed"))
+	var quest := GameState.house_quest(entry.id)
+	if quest != "" and built == 0:
+		var giver: String = DB.get_entry("quests", quest).giver
+		_text(Loc.t("ui.quest.house_unknown") if GameState.quests.status(quest) == "hidden" else Loc.t("ui.quest.house_closed", {"name": Loc.name_of("quests", quest), "house": Loc.name_of("town", giver)}))
+	if not GameState.house_cost(entry.id).is_empty():
+		_text(TalkWindow.next_stage_text(entry.id))
+		_list.add_child(TalkWindow.needs(GameState.house_cost(entry.id)))
+		_button(_list, Loc.t("ui.house.open"), _extend).disabled = not GameState.can_pay(GameState.house_cost(entry.id))
 
 
 func _extend() -> void:
@@ -234,35 +203,20 @@ func _leave() -> void:
 	left.emit()
 
 
-func _row() -> HBoxContainer:
-	var r := HBoxContainer.new()
-	r.add_theme_constant_override("separation", 4)
-	_list.add_child(r)
-	return r
-
-
-func _label(parent: Control, text: String, font_size: int, color: Color) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", color)
-	parent.add_child(l)
-	return l
-
-
 func _text(text: String) -> void:
-	_label(_list, text, 10, Color.WHITE).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var l := PaperBox.label(text, 18)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_list.add_child(l)
 
 
-func _button(parent: Control, text: String, cb: Callable, chosen := false) -> void:
+func _button(parent: Control, text: String, cb: Callable) -> Button:
 	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(28, 26)
-	b.add_theme_font_size_override("font_size", 11)
-	if chosen:
-		b.add_theme_color_override("font_color", Color("#ffce3a"))
+	b.text = " %s " % text
+	b.custom_minimum_size = Vector2(28, 36)
+	PaperBox.style_button(b, PaperBox.CARD, 19)
 	b.pressed.connect(cb)
 	parent.add_child(b)
+	return b
 
 
 # --- Talking ------------------------------------------------------------------------
@@ -273,10 +227,13 @@ func open_talk() -> void:
 	_talk = TalkWindow.new()
 	var kitchen := "cook"
 	var actions: Array = entry.actions.filter(func(a): return a != kitchen or GameState.quests.is_done(kitchen))
+	if entry.get("costs", []).size() > 0:
+		actions = actions.filter(func(a): return a != "talk") + ["extend", "talk"]
 	_talk.setup(entry.keeper, actions, entry.id)
 	_talk.chosen.connect(_on_chosen)
 	add_child(_talk)
-	_panel.hide()
+	for part: Control in [_panel, _plate, _exit]:
+		part.hide()
 	_layout()
 	_layout.call_deferred()
 
@@ -285,7 +242,9 @@ func close_talk() -> void:
 	if _talk:
 		_talk.queue_free()
 		_talk = null
-	_panel.show()
+	_plate.show()
+	_exit.show()
+	_build_panel()
 	_layout()
 
 
@@ -295,8 +254,18 @@ func _on_chosen(action: String) -> void:
 		"team":
 			close_talk()
 			open_requested.emit("team")
+		"travel":
+			close_talk()
+			open_requested.emit("hunt")
 		"buy", "sell": _open_shop(action == "sell")
-		"quest_done": _build_panel()
+		"quest_done": pass
+		"extended":
+			close_talk()
+			_set_stage(GameState.house_stage(entry.id))
+			open_talk()
+		"preview":
+			close_talk()
+			_set_stage(GameState.house_stage(entry.id) + 1)
 		"cook", "devices", "potions", "companions": _open_window(SupplyWindow.new().for_house(entry.id))
 		"forge": _open_window(ForgeWindow.new().for_house(entry.id))
 		"gems": _open_window(GemWindow.new())
@@ -331,6 +300,8 @@ func _look_at(view: String) -> void:
 func _area() -> Rect2:
 	if _talk:
 		return _talk.free_area()
+	if not _panel.visible:
+		return Rect2(Vector2.ZERO, size)
 	if _is_wide():
 		return Rect2(0, 0, _panel.position.x, size.y)
 	return Rect2(0, 0, size.x, _panel.position.y)
@@ -344,6 +315,8 @@ func _is_wide() -> bool:
 func _layout() -> void:
 	if size.x < 1 or size.y < 1:
 		return
+	_exit.reset_size()
+	_exit.position = Vector2(size.x - _exit.size.x - 4, 4)
 	var w := minf(size.x - 8, 420) if not _is_wide() else minf(size.x * 0.4, 260)
 	_panel.custom_minimum_size.x = w
 	_panel.reset_size()
