@@ -1202,7 +1202,7 @@ func _check_team_view(gs: Node) -> void:
 	gs.add_team()
 	var view: Control = load("res://src/presentation/team/team_view.gd").new()
 	root.add_child(view)
-	var figure: GDScript = load("res://src/presentation/team/equipment_figure.gd")
+	var tiles: GDScript = load("res://src/presentation/team/equipment_grid.gd")
 	for shape in [Vector2(540, 1100), Vector2(480, 250)]:
 		view.size = shape
 		for id in ["warrior", "archer", "mage", "weapon_master"]:
@@ -1210,15 +1210,22 @@ func _check_team_view(gs: Node) -> void:
 			for sub in ["gear", "skills", "values"]:
 				view._sub = sub
 				view._rebuild()
-			for p in figure.PLACES:
-				if not figure.place(gs.roster[0], p[0], p[1]).is_empty():
-					view._pick_item(p[0], p[1])
+			for t in tiles.TILES:
+				if tiles.tile(gs.roster[0], t[0]).state == "":
+					view._pick_item(t[0])
 			view._pick_class()
 		view._page = "teams"
 		view._rebuild()
 		view._pick_member(1)
 		_check(view.find_children("*", "Button", true, false).size() > 8, "the team view shows its buttons")
 		view._page = "chars"
+	view._team_filter = -1
+	view._class_filter = "archer"
+	_check(view.listed().size() > 0 and view.listed().all(func(c): return c.active_class_id == "archer"), "the character list filters by class")
+	view._class_filter = ""
+	view._sort = "level"
+	gs.roster[1].xp = 1000000
+	_check(view.listed().size() == gs.roster.size() and view.listed()[0] == gs.roster[1], "the character list sorts by level")
 	view.free()
 	var bag: Control = load("res://src/presentation/ui/inventory_panel.gd").new()
 	root.add_child(bag)
@@ -1230,9 +1237,11 @@ func _check_team_view(gs: Node) -> void:
 		bag._show_details(i)
 	bag.free()
 	var fenn: CharacterData = gs.roster[2]
-	_check(figure.place(fenn, "offhand", "back").item == "leather_quiver" and figure.place(fenn, "offhand", "hand").state == "both", "quiver on the back, the bow takes both hands")
+	_check(tiles.tile(fenn, "weapon").item == fenn.weapon_id and tiles.tile(fenn, "offhand").item == "leather_quiver", "bow in one hand, quiver in the second")
 	gs.new_game(7)
-	_check(figure.place(gs.roster[0], "offhand", "hand").item == "buckler" and figure.place(gs.roster[0], "offhand", "back").is_empty(), "the shield is in the free hand")
+	_check(tiles.tile(gs.roster[0], "offhand").item == "buckler", "the shield is in the second hand")
+	gs.roster[0].weapon_id = "claymore"
+	_check(tiles.tile(gs.roster[0], "offhand").state == "both", "a two-handed sword takes both hands")
 
 
 func _check_game_state() -> void:
