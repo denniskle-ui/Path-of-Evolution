@@ -322,6 +322,8 @@ func _use_own_uids(events: Array, uids: Array) -> void:
 			e.uid = uids[e.uid]
 		if e.type == "steal":
 			e.from = uids[e.from]
+		if e.type == "block":
+			e["for"] = uids[e["for"]]
 		for t in e.get("timeline", []):
 			if t.has("uid"):
 				t.uid = uids[t.uid]
