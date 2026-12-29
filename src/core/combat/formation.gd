@@ -44,8 +44,9 @@ static func apply(unit: Dictionary, list: Array) -> void:
 			var v: float = float(unit.stats[e.stat]) * (1.0 + float(e.get("pct", 0)) / 100.0) + float(e.get("add", 0))
 			unit.stats[e.stat] = int(round(v)) if unit.stats[e.stat] is int else v
 			if e.stat == "hp":
+				var share: float = float(unit.hp) / unit.max_hp  # may start wounded
 				unit.max_hp = unit.stats.hp
-				unit.hp = unit.stats.hp
+				unit.hp = maxi(1, roundi(share * unit.max_hp))
 		else:
 			if not unit.has("formation_effects"):
 				unit.formation_effects = []

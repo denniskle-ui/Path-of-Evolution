@@ -102,13 +102,7 @@ func setup(start_event: Dictionary) -> void:
 	grid_h = int(start_event.get("height", 7))
 	units.clear()
 	for u in start_event.units:
-		units[u.uid] = {"name": u.name, "label": u.label, "color": Color(u.color), "team": u.team,
-			"pos": u.pos, "hp": u.hp, "max_hp": u.max_hp, "alive": true, "sprite": u.get("sprite", []),
-			"attack_anim": u.get("attack_anim", ""), "msprite": u.get("msprite", {}),
-			"dir": LayeredSprite.DIR_RIGHT if u.team == "a" else LayeredSprite.DIR_LEFT,
-			"facing": Vector2i(1, 0) if u.team == "a" else Vector2i(-1, 0),
-			"from": Vector2(u.pos), "move_t0": -10.0, "anim": "", "anim_t0": 0.0, "anim_hold": false,
-			"lunge_to": Vector2.ZERO, "leap": false, "statuses": [], "casting": "", "element": u.get("element", "neutral"), "flash_until": 0.0, "shake_until": 0.0}
+		units[u.uid] = _new_unit(u)
 	_fx.clear()
 	_floaters.clear()
 	_highlight = []
@@ -120,6 +114,22 @@ func setup(start_event: Dictionary) -> void:
 	_cam_manual_until = -1.0
 	snap_camera()
 	queue_redraw()
+
+
+## State of a unit from its description (CombatSimulator.describe).
+func _new_unit(u: Dictionary) -> Dictionary:
+	return {"name": u.name, "label": u.label, "color": Color(u.color), "team": u.team,
+		"pos": u.pos, "hp": u.hp, "max_hp": u.max_hp, "alive": true, "sprite": u.get("sprite", []),
+		"attack_anim": u.get("attack_anim", ""), "msprite": u.get("msprite", {}),
+		"dir": LayeredSprite.DIR_RIGHT if u.team == "a" else LayeredSprite.DIR_LEFT,
+		"facing": Vector2i(1, 0) if u.team == "a" else Vector2i(-1, 0),
+		"from": Vector2(u.pos), "move_t0": -10.0, "anim": "", "anim_t0": 0.0, "anim_hold": false,
+		"lunge_to": Vector2.ZERO, "leap": false, "statuses": [], "casting": "", "element": u.get("element", "neutral"), "flash_until": 0.0, "shake_until": 0.0}
+
+
+## Units shown in the icon column of a side.
+func column_uids(team: String) -> Array:
+	return units.keys().filter(func(uid): return units[uid].team == team)
 
 
 # --- Terrain ----------------------------------------------------------------------
@@ -204,23 +214,32 @@ static func _shrink(tex: Texture2D, src: Rect2, scale: float) -> Texture2D:
 ## Draws a terrain sheet item with its anchor on the given point (tile centre or deco base),
 ## optionally mirrored around the anchor. Returns the item's own lift.
 func _draw_item(sheet: Dictionary, name: String, at: Vector2, lift_extra: int = 0, flip := false, color := Color.WHITE) -> int:
+	var p := _item_picture(sheet, name, at, lift_extra, flip, color)
+	if p.is_empty():
+		return 0
+	draw_texture_rect_region(p[0], p[1], p[2], p[3])
+	return p[4]
+
+
+## The same as arguments for draw_texture_rect_region: [texture, rect, source rect, color, own lift],
+## [] if unknown. A negative width mirrors the picture.
+func _item_picture(sheet: Dictionary, name: String, at: Vector2, lift_extra: int = 0, flip := false, color := Color.WHITE) -> Array:
 	# Big objects (trees, logs, boulders) come from "deco_big" in their own size when listed there.
 	var big: Dictionary = _terrain.get("deco_big", {})
 	if not big.is_empty() and is_same(sheet, _terrain.get("deco")) and big.items.has(name):
 		sheet = big
 	var it := _sheet_item(sheet, name)
 	if it.is_empty():
-		return 0
+		return []
 	var lift: int = it[3] + lift_extra
 	var anchor: Vector2 = it[2]
 	if it[4]:
 		flip = not flip  # item defined as a mirrored variant ({"index", "flip": true})
+	var rect := Rect2(at - anchor - Vector2(0, lift), it[1].size)
 	if flip:
-		_xf(_draw_offset + Vector2(2.0 * at.x, 0), Vector2(-1, 1))
-	draw_texture_rect_region(it[0], Rect2(at - anchor - Vector2(0, lift), it[1].size), it[1], color)
-	if flip:
-		_xf(_draw_offset)
-	return it[3]
+		rect.position.x = at.x + anchor.x - rect.size.x
+		rect.size.x = -rect.size.x
+	return [it[0], rect, it[1], color, it[3]]
 
 
 func _level(cell: Vector2i) -> int:
@@ -240,6 +259,24 @@ func _top(cell: Vector2i) -> Vector2:
 ## One ground cell: wall blocks for each level it is raised (terrain "cliffs"), then its top tile,
 ## its small decoration and the action highlight.
 func _draw_cell(cell: Vector2i, tile: String) -> int:
+	var lift := 0
+	for p in _cell_pictures(cell, tile):
+		draw_texture_rect_region(p[0], p[1], p[2], p[3])
+		lift = p[4]
+	if _deco_at.has(cell):
+		# Low decoration sits on the back corner so it does not cover the unit's feet.
+		var d: Array = _deco_at[cell]
+		_draw_item(_terrain.deco, d[0], _top(cell) + Vector2(0, -3), 0, d[1])
+	if _traps.has(cell):
+		_draw_trap(cell)
+	if _clock < _highlight_until and _highlight.has(cell):
+		_draw_highlight(cell)
+	return lift
+
+
+## Pictures (see _item_picture) of the bare cell, the top tile last.
+func _cell_pictures(cell: Vector2i, tile: String) -> Array:
+	var out := []
 	var base := _iso(Vector2(cell))
 	var h := _level(cell)
 	if h > 0 and _terrain.has("cliffs"):
@@ -249,30 +286,25 @@ func _draw_cell(cell: Vector2i, tile: String) -> int:
 			# a bit darker further down so cliffs read as depth.
 			var shade := 0.78 + 0.07 * j
 			var piece: String = w[1] if j == h and w[1] != "" else w[0]
-			_draw_item(_terrain.cliffs, piece, base - Vector2(0, LEVEL_PX * j), 0, false, Color(shade, shade, shade))
+			out.append(_item_picture(_terrain.cliffs, piece, base - Vector2(0, LEVEL_PX * j), 0, false, Color(shade, shade, shade)))
 	# Higher ground slightly brighter (like FFTA's light from above).
 	var light := 1.0 + HEIGHT_LIGHT * h
-	var lift := 0
 	if _stairs.has(cell):
 		# Stairs fill the cell from its own level up to the next one (towards the back).
-		_draw_item(_terrain.cliffs, _stairs[cell][0], base - Vector2(0, LEVEL_PX * (h + 1)), 0, _stairs[cell][1], Color(light, light, light))
+		out.append(_item_picture(_terrain.cliffs, _stairs[cell][0], base - Vector2(0, LEVEL_PX * (h + 1)), 0, _stairs[cell][1], Color(light, light, light)))
 	else:
 		var sheet: Dictionary = _terrain.tiles if _terrain.tiles.items.has(tile) else _terrain.get("cliffs", _terrain.tiles)
-		lift = _draw_item(sheet, tile, base - Vector2(0, LEVEL_PX * h), 0, false, Color(light, light, light))
-	if _deco_at.has(cell):
-		# Low decoration sits on the back corner so it does not cover the unit's feet.
-		var d: Array = _deco_at[cell]
-		_draw_item(_terrain.deco, d[0], _top(cell) + Vector2(0, -3), 0, d[1])
-	if _traps.has(cell):
-		_draw_trap(cell)
-	if _clock < _highlight_until and _highlight.has(cell):
-		var col := _highlight_color
-		col.a *= 0.75 + 0.25 * sin(_clock * 20.0)
-		var poly := _diamond(Vector2(cell))
-		draw_colored_polygon(poly, col)
-		poly.append(poly[0])
-		draw_polyline(poly, Color(col, 0.9), 1.0)
-	return lift
+		out.append(_item_picture(sheet, tile, base - Vector2(0, LEVEL_PX * h), 0, false, Color(light, light, light)))
+	return out.filter(func(p): return not p.is_empty())
+
+
+func _draw_highlight(cell: Vector2i) -> void:
+	var col := _highlight_color
+	col.a *= 0.75 + 0.25 * sin(_clock * 20.0)
+	var poly := _diamond(Vector2(cell))
+	draw_colored_polygon(poly, col)
+	poly.append(poly[0])
+	draw_polyline(poly, Color(col, 0.9), 1.0)
 
 
 ## Laid trap: open steel jaws flat on the ground.

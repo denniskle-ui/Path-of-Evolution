@@ -145,6 +145,31 @@ func to_dict() -> Dictionary:
 		"pads": [pad_left, pad_right] if deploy != Vector2i.ZERO else []}
 
 
+## Per-cell layers of the map moved by `offset`, without the scenery border: what an endless trail
+## (Trail) joins into one world. "deco" is a dictionary here: Vector2i -> [name, flip].
+const LAYERS := ["cells", "ground", "deco", "obstacles", "heights", "walls", "stairs", "water", "bridges"]
+
+
+func layers_at(offset: Vector2i) -> Dictionary:
+	var out := {}
+	for layer in LAYERS:
+		var from: Variant = get(layer)
+		var moved := {}
+		if layer == "deco":
+			for d in from:
+				moved[d[0] + offset] = [d[1], d[2]]
+		else:
+			for c in from:
+				if not cells.has(c):
+					continue  # heights of the border
+				var value: Variant = from[c]
+				if layer == "obstacles" and value.size() > 2:
+					value = [value[0], value[1], value[2] + offset]
+				moved[c + offset] = value
+		out[layer] = moved
+	return out
+
+
 # --- Shape and start zones -------------------------------------------------------------
 
 func _make_shape(shape: String, rng: RandomNumberGenerator) -> void:
@@ -515,7 +540,7 @@ func _place_obstacles(cfg: Dictionary, rng: RandomNumberGenerator, spans: Dictio
 		obstacles[cell] = [name, flip] if back == cell else [name, flip, back]
 		if back != cell:
 			obstacles[back] = ["", flip, cell]
-		if not _free_tiles_connected():
+		if not _still_connected_around([cell, back]) and not _free_tiles_connected():
 			obstacles.erase(cell)
 			obstacles.erase(back)
 
@@ -543,10 +568,42 @@ func _free_tiles_connected() -> bool:
 			free += 1
 			if start.x < 0 or cell < start:
 				start = cell
-	return _reach(start, false) == free and _reach(start, true) == free
+	return reachable(start, false).size() == free and reachable(start, true).size() == free
 
 
-func _reach(start: Vector2i, backwards: bool) -> int:
+## Quick test after blocking `gone` on a connected map: if their free neighbours still reach each
+## other close by, both ways, every route through the blocked cells has a detour, so the whole map
+## stays connected. False only means "not sure" (then the full check decides).
+func _still_connected_around(gone: Array) -> bool:
+	var near := {}
+	var rim: Array[Vector2i] = []
+	for g in gone:
+		for dy in range(-2, 3):
+			for dx in range(-2, 3):
+				var c: Vector2i = g + Vector2i(dx, dy)
+				if not near.has(c) and not blocked(c):
+					near[c] = true
+					if gone.any(func(o): return absi(o.x - c.x) + absi(o.y - c.y) == 1):
+						rim.append(c)
+	if rim.size() < 2:
+		return not rim.is_empty()
+	for backwards in [false, true]:
+		var seen := {rim[0]: true}
+		var queue: Array[Vector2i] = [rim[0]]
+		while not queue.is_empty():
+			var p: Vector2i = queue.pop_back()
+			for d in DIRS:
+				var n: Vector2i = p + d
+				if near.has(n) and not seen.has(n) and (can_step(n, p) if backwards else can_step(p, n)):
+					seen[n] = true
+					queue.append(n)
+		if rim.any(func(c): return not seen.has(c)):
+			return false
+	return true
+
+
+## Free cells a walker gets to from `start` (backwards: cells from which it gets to `start`).
+func reachable(start: Vector2i, backwards: bool) -> Dictionary:
 	var seen := {start: true}
 	var queue: Array[Vector2i] = [start]
 	while not queue.is_empty():
@@ -558,7 +615,7 @@ func _reach(start: Vector2i, backwards: bool) -> int:
 			if (can_step(n, p) if backwards else can_step(p, n)):
 				seen[n] = true
 				queue.append(n)
-	return seen.size()
+	return seen
 
 
 ## Stream (top to bottom, between the pads) or ponds; see the header.
