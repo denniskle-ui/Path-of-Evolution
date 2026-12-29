@@ -30,6 +30,10 @@ var _evening_picture := Sprite2D.new()
 var _markers := {}  # building id -> Sprite2D
 var _motion := TownMotion.new()
 var _walkers: Array[TownWalker] = []
+var _walk: TownWalk
+var _patients: Array[TownPatient] = []
+## Start of the recovery the patients belong to (GameState.recovery).
+var _patients_from := 0.0
 var _depth_image: Image
 var _focus := Vector2.ZERO
 var _zoom := 0.0
@@ -38,6 +42,8 @@ var _clock := 0.0
 var _touches := {}  # finger -> position
 var _moved := 0.0
 var _glide: Tween
+## The picture follows the beaten team until it is home or the player looks elsewhere.
+var _follow := false
 var _icons: Texture2D
 var _light_btn: Button
 var _places: ScrollContainer
@@ -48,6 +54,7 @@ var _card_text: Label
 var _card_open: Button
 var _selected: Dictionary = {}
 var _curtain := ColorRect.new()
+var _outside_zoom := 1.0  # as it was before entering a house
 var _interior: InteriorView
 
 
@@ -92,6 +99,7 @@ func _ready() -> void:
 
 func _add_walkers(depth: Texture2D) -> void:
 	var walk := TownWalk.new(town)
+	_walk = walk
 	var shadow := _shadow_texture()
 	for id in town.walkers:
 		var w := TownWalker.new()
@@ -108,6 +116,50 @@ func _add_walkers(depth: Texture2D) -> void:
 		_walkers.append(a)
 	for w in _walkers:
 		_world.add_child(w)
+
+
+## A beaten team comes in from the forest's edge and goes to the house of healing.
+func _update_patients() -> void:
+	if GameState.is_recovering() and _patients_from != GameState.recovery.from:
+		_patients_from = GameState.recovery.from
+		for p in _patients:
+			_walkers.erase(p)
+			p.queue_free()
+		_patients.clear()
+		var from := _building(town.way_home[0])
+		var to := _building(town.way_home[1])
+		var way := _walk.path(Vector2(from.door[0], from.door[1]), Vector2(to.door[0], to.door[1]))
+		for c in GameState.roster:
+			var sheet: Dictionary = CombatantFactory.from_character(c).get("msprite", {})
+			if sheet.is_empty():
+				continue  # classic figures have no town pictures
+			var p := TownPatient.new()
+			p.setup(town, _walk, sheet, load("res://assets/town/town_depth.png"), _shadow_texture())
+			p.lag = _patients.size() * 1.1
+			p.set_way(way)
+			_patients.append(p)
+			_walkers.append(p)
+			_world.add_child(p)
+	if _selected.get("id", "") == town.way_home[1]:
+		_card_text.text = GameState.recovery_text() if GameState.is_recovering() else Loc.desc_of("town", _selected.id)
+		_layout_card()  # the text changes, and right after a fight the size of the tab does too
+
+
+## Opens the card of the house of healing and follows the team on its way there.
+func show_patients() -> void:
+	_update_patients()
+	_places.hide()
+	_select(_building(town.way_home[1]))
+	if _glide:
+		_glide.kill()
+	if _curtain.visible or _interior:  # the player was inside a house
+		if _interior:
+			_interior.queue_free()
+			_interior = null
+		_world.show()
+		_curtain.hide()
+		_zoom = _outside_zoom
+	_follow = true
 
 
 ## A flat ellipse in whole pixels.
@@ -241,6 +293,7 @@ func _select(b: Dictionary) -> void:
 
 
 func _jump_to(b: Dictionary) -> void:
+	_follow = false
 	_places.hide()
 	_select(b)
 	if _glide:
@@ -263,6 +316,7 @@ func _enter(b: Dictionary) -> void:
 	_places.hide()
 	_select({})
 	var from := _zoom
+	_outside_zoom = from
 	if _glide:
 		_glide.kill()
 	_curtain.show()
@@ -326,6 +380,12 @@ func _show_light_name() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	_update_patients()
+	if _follow:
+		if _patients.is_empty() or GameState.way_home_done() >= 1.0 or not GameState.is_recovering():
+			_follow = false
+		else:
+			_focus = to_map(town, _patients[0].tile) - Vector2(0, 20)
 	var target := 1.0 if _is_evening() else 0.0
 	if _evening != target:
 		_evening = move_toward(_evening, target, delta / FADE_TIME)
@@ -391,6 +451,7 @@ func _gui_input(event: InputEvent) -> void:
 			if _touches.is_empty():
 				_moved = 0.0
 			_touches[event.index] = event.position
+			_follow = false
 			if _glide:
 				_glide.kill()
 		elif _touches.erase(event.index):

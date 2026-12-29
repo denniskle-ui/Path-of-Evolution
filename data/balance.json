@@ -63,6 +63,15 @@
 		"_unarmed_attack": "Ohne Waffe ersetzt der Faustschlag den Grundskill der Klasse.",
 		"unarmed_attack": { "stat": "str", "power": 0.5, "range": [1, 1], "damage_type": "physical", "element": "physical" }
 	},
+	"exploration": {
+		"_info": "Erkundung: Schaden bleibt von Kampf zu Kampf. regen = Erholung je Takt außerhalb des Kampfes (Anteil der max. LP, 0.015 = 1,5 %). steps_per_beat = so viele Schritte unterwegs sind ein Takt (wie im Kampf: 3 Felder je Zug). get_up = mit so viel LP steht eine gefallene Figur nach einem gewonnenen Kampf wieder auf.",
+		"regen": 0.015,
+		"steps_per_beat": 3,
+		"get_up": 0.1,
+		"_way_home": "Nach einer Niederlage: Sekunden für die Heimreise zum Heilerhaus und für die Heilung dort. So lange kann das Team nicht losziehen.",
+		"way_home": 25,
+		"healing": 45
+	},
 	"learning": {
 		"_info": "Skill-Lernen: uses/count steht beim Skill. Hier: XP pro Einsatz und XP pro Skillstufe je Skill-Rang.",
 		"xp_per_use": 1,

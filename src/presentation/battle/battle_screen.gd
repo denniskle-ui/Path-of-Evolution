@@ -8,6 +8,8 @@ extends CanvasLayer
 ## A battle is wanted right after this one ("Next battle" button or Auto).
 signal next_requested
 signal closed
+## A lost fight has been shown: the team goes home. `now` = the player wants to follow it at once.
+signal defeated(now: bool)
 ## Every replayed event, before it is applied (the hunt tab writes its log from it).
 signal event_played(event: Dictionary)
 
@@ -28,6 +30,12 @@ var _order_bar: TurnBar
 var _auto: CheckButton
 var _speed_btn: Button
 var _controls: HBoxContainer
+var _close_btn: Button
+## Text of the button that goes on from the result card.
+var next_key := "ui.battle.next"
+## The shown fight is lost; the result card then leads to the house of healing.
+var lost := false
+var _next_btn: Button
 var _speed_idx := 0
 ## Details of the tapped unit.
 var _info: Label
@@ -56,7 +64,7 @@ func _ready() -> void:
 	bg.color = Color("#12182c")
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(bg)
-	view = BattleView.new()
+	view = _make_view()
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(view)
 	log_label = RichTextLabel.new()
@@ -90,6 +98,10 @@ func _ready() -> void:
 		node = node.get_parent()
 
 
+func _make_view() -> BattleView:
+	return BattleView.new()
+
+
 func _exit_tree() -> void:
 	if visible:
 		hide()
@@ -97,10 +109,10 @@ func _exit_tree() -> void:
 
 
 func _build_controls() -> void:
-	var close_btn := _button(_root, "×", close)
-	close_btn.add_theme_font_size_override("font_size", 12)
-	close_btn.custom_minimum_size = Vector2(28, 26)
-	close_btn.position = Vector2(3, 2)
+	_close_btn = _button(_root, "×", close)
+	_close_btn.add_theme_font_size_override("font_size", 12)
+	_close_btn.custom_minimum_size = Vector2(28, 26)
+	_close_btn.position = Vector2(3, 2)
 	var right := HBoxContainer.new()
 	_root.add_child(right)
 	_auto = CheckButton.new()
@@ -142,7 +154,7 @@ func _build_result() -> void:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(row)
-	_button(row, Loc.t("ui.battle.next"), func(): next_requested.emit())
+	_next_btn = _button(row, "", _go_on)
 	_button(row, Loc.t("ui.battle.close"), close)
 
 
@@ -152,6 +164,14 @@ func _button(parent: Control, text: String, cb: Callable) -> Button:
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b
+
+
+func _go_on() -> void:
+	if lost:
+		close()
+		defeated.emit(true)
+	else:
+		next_requested.emit()
 
 
 ## Places the overlays and tells the camera which part of the field stays free.
@@ -233,6 +253,8 @@ func _open() -> void:
 
 ## Leaving early is fine: the fight is already decided, the rest only goes to the log.
 func close() -> void:
+	if lost and is_replaying():
+		defeated.emit(false)
 	while is_replaying():
 		var e: Dictionary = _events[_idx]
 		_idx += 1
@@ -268,7 +290,7 @@ func _process(delta: float) -> void:
 			_pause += view.apply_event(e)
 		if not is_replaying():
 			_finish()
-	elif _auto.button_pressed:
+	elif _auto.button_pressed and not lost:
 		if _auto_delay < 0.0:
 			_auto_delay = AUTO_PAUSE
 		_auto_delay -= delta * SPEEDS[_speed_idx]
@@ -280,7 +302,10 @@ func _process(delta: float) -> void:
 
 func _finish() -> void:
 	_result_text.text = "\n".join(_result_lines)
+	_next_btn.text = Loc.t("ui.recovery.go" if lost else next_key)
 	_result.show()
+	if lost:
+		defeated.emit(false)
 	_place_result()
 
 

@@ -37,7 +37,11 @@ func _build_tabs(current: int) -> void:
 	_add_tab(town, "ui.tab.town")
 	_add_tab(preload("res://src/presentation/ui/team_panel.gd").new(), "ui.tab.team")
 	_add_tab(preload("res://src/presentation/ui/inventory_panel.gd").new(), "ui.tab.inventory")
-	_add_tab(preload("res://src/presentation/battle/hunt_panel.gd").new(), "ui.tab.hunt")
+	var hunt := preload("res://src/presentation/battle/hunt_panel.gd").new()
+	hunt.home_requested.connect(func():
+		_tabs.current_tab = _tab_index["town"]
+		town.show_patients())
+	_add_tab(hunt, "ui.tab.hunt")
 	_add_tab(_make_help(), "ui.tab.help")
 	_add_tab(_make_settings(), "ui.tab.settings")
 	_tabs.current_tab = current
