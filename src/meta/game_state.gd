@@ -17,6 +17,9 @@ var base_seed: int = 0
 ## Formation of the player team (data/formations); kept per team, changeable any time.
 var formation_id := "triangle"
 var _last_encounter_formation := ""
+## Way home and stay in the house of healing after a lost fight: { "from", "home", "well" } in Unix
+## seconds, {} = the team is fit.
+var recovery: Dictionary = {}
 ## Running exploration of an area with "explore" (data/areas); null = the team is at home. Not saved.
 var expedition: Expedition
 
@@ -52,6 +55,7 @@ func new_game(seed_value: int = -1) -> void:
 	battle_counter = 0
 	base_seed = seed_value if seed_value >= 0 else randi()
 	formation_id = "triangle"
+	recovery = {}
 	save_game()
 	changed.emit()
 
@@ -254,6 +258,44 @@ func _after_change() -> void:
 	changed.emit()
 
 
+# --- Recovery --------------------------------------------------------------------
+
+## The beaten team sets out for the house of healing. Called when the fight is worked out and again
+## when it has been shown, so closing the game in between does not help.
+func send_home() -> void:
+	var now := Time.get_unix_time_from_system()
+	var home := now + float(DataRegistry.bal("exploration/way_home", 25))
+	recovery = {"from": now, "home": home, "well": home + float(DataRegistry.bal("exploration/healing", 45))}
+	save_game()
+
+
+func is_recovering() -> bool:
+	return recovery_left() > 0
+
+
+## Seconds until the team can set out again.
+func recovery_left() -> int:
+	if recovery.is_empty():
+		return 0
+	var now := Time.get_unix_time_from_system()
+	if now < recovery.from:
+		send_home()  # the device clock was set back: start over instead of waiting for the old time
+	return ceili(maxf(0.0, recovery.well - now))
+
+
+## Share of the way to the house of healing already walked, 0..1.
+func way_home_done() -> float:
+	if recovery.is_empty():
+		return 1.0
+	return clampf(inverse_lerp(recovery.from, recovery.home, Time.get_unix_time_from_system()), 0.0, 1.0)
+
+
+## "The team is on its way ..." / "The team recovers ..." with the time left.
+func recovery_text() -> String:
+	var left := recovery_left()
+	return Loc.t("ui.recovery.way" if way_home_done() < 1.0 else "ui.recovery.healing", {"time": "%d:%02d" % [left / 60, left % 60]})
+
+
 # --- Hunts -----------------------------------------------------------------------
 
 ## Runs one battle in the current area and applies all results.
@@ -302,6 +344,8 @@ func next_stretch() -> Array:
 	var stretch := expedition.next(_team_units(), rng.seed)
 	var messages := _apply_results(stretch.log, rng) if stretch.log != null else _open_chest(rng)
 	stretch.events.append({"turn": 0, "type": "messages", "list": messages})
+	if stretch.log != null and stretch.log.winner == "b":
+		send_home()
 	save_game()
 	changed.emit()
 	return stretch.events
@@ -394,7 +438,7 @@ func save_game() -> void:
 	for c in roster:
 		chars.append(c.to_dict())
 	var data := {"version": SAVE_VERSION, "roster": chars, "inventory": inventory, "granted": DataRegistry.bal("new_game/inventory", {}).keys(), "area": area_id,
-		"battle_counter": battle_counter, "seed": base_seed, "formation": formation_id, "language": Loc.language(),
+		"battle_counter": battle_counter, "seed": base_seed, "formation": formation_id, "recovery": recovery, "language": Loc.language(),
 		"settings": {"ai_characters": Appearance.use_ai_sprites, "ai_monsters": CombatantFactory.use_ai_monsters}}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
@@ -442,6 +486,7 @@ func load_game() -> bool:
 	formation_id = String(data.get("formation", "triangle"))
 	if not DataRegistry.has_entry("formations", formation_id):
 		formation_id = "triangle"
+	recovery = data.get("recovery", {})
 	var settings: Dictionary = data.get("settings", {})
 	Appearance.use_ai_sprites = bool(settings.get("ai_characters", true))
 	CombatantFactory.use_ai_monsters = bool(settings.get("ai_monsters", true))

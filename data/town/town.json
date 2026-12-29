@@ -5,6 +5,7 @@
 		"size": [3458, 1870],
 		"origin": [1690, 300],
 		"background": "#26342c",
+		"way_home": ["stable", "healer"],
 		"start_focus": "hole",
 		"buildings": [
 			{"id": "tavern", "icon": 0, "marker": [1879, 634], "door": [17.38, 13.56]},

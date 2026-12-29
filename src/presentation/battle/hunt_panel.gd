@@ -3,12 +3,16 @@ extends VBoxContainer
 ## instantly. Areas with "explore" (data/areas) are walked without a break instead (ExploreScreen).
 ## Keeps the log of the last fight or map.
 
+## Show the beaten team in the town.
+signal home_requested
+
 var _area: OptionButton
 var _log: RichTextLabel
 var _battle: BattleScreen
 var _explore: ExploreScreen
 var _screen: BattleScreen  # the one in use
 var _start_btn: Button
+var _recovery: Label
 
 
 func _ready() -> void:
@@ -25,6 +29,8 @@ func _ready() -> void:
 	bar.add_child(_area)
 	_start_btn = _button(bar, "", _start)
 	_button(bar, Loc.t("ui.hunt.instant"), _run_instant)
+	_recovery = Label.new()
+	add_child(_recovery)
 	_log = RichTextLabel.new()
 	_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_log.scroll_following = true
@@ -40,9 +46,26 @@ func _ready() -> void:
 	_explore.stretch_requested.connect(_next_stretch)
 	for screen in [_battle, _explore]:
 		screen.event_played.connect(_log_event)
+		screen.defeated.connect(_on_defeated)
 		add_child(screen)
 	_screen = _battle
 	_name_start_button()
+
+
+## A beaten team cannot set out until it is well again.
+func _process(_delta: float) -> void:
+	var ill := GameState.is_recovering()
+	_start_btn.disabled = ill
+	_recovery.visible = ill
+	if ill:
+		_recovery.text = GameState.recovery_text()
+
+
+func _on_defeated(now: bool) -> void:
+	if now:
+		home_requested.emit()
+	else:
+		GameState.send_home()
 
 
 func _on_area_selected(index: int) -> void:
@@ -60,6 +83,8 @@ func _name_start_button() -> void:
 
 
 func _start() -> void:
+	if GameState.is_recovering():
+		return
 	if _explores():
 		_start_exploring()
 	else:
@@ -84,13 +109,18 @@ func _start_battle() -> void:
 	var lines: Array = result.messages.map(_format_message)
 	_log.clear()
 	_log.append_text(header + "\n")
-	_screen.play(GameState.area_id, battle_log.events, header, lines)
+	_battle.lost = battle_log.winner == "b"
+	if _battle.lost:
+		GameState.send_home()
+		lines.append(Loc.t("ui.recovery.home"))
+	_battle.play(GameState.area_id, battle_log.events, header, lines)
 
 
 func _start_exploring() -> void:
 	if _screen.is_replaying():
 		return
 	_screen = _explore
+	_explore.lost = false
 	var events := GameState.start_expedition()
 	_log.clear()
 	_explore.play(GameState.area_id, events, _map_title(1), [])
@@ -100,7 +130,8 @@ func _start_exploring() -> void:
 func _next_stretch() -> void:
 	var events := GameState.next_stretch()
 	var trip := GameState.expedition
-	_explore.append(events, trip.over, [Loc.t("msg.defeat"), Loc.t("ui.explore.summary", {"n": trip.map_number, "wins": trip.fights_won})])
+	_explore.lost = GameState.is_recovering()
+	_explore.append(events, trip.over, [Loc.t("ui.recovery.home" if _explore.lost else "msg.draw"), Loc.t("ui.explore.summary", {"n": trip.map_number, "wins": trip.fights_won})])
 
 
 func _map_title(n: int) -> String:

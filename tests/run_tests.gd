@@ -126,6 +126,8 @@ func _check_town(registry: Node) -> void:
 		var a := walk.nearest(Vector2(town.buildings[0].door[0], town.buildings[0].door[1]))
 		for b in town.buildings:
 			_check(not walk.path(a, Vector2(b.door[0], b.door[1])).is_empty(), "town: no way from the first building to '%s'" % b.id)
+		var ends: Array = town.way_home.map(func(id): return town.buildings.filter(func(b): return b.id == id))
+		_check(ends.all(func(e): return e.size() == 1), "town: unknown place on the way home")
 		for id in town.walkers:
 			_check(registry.get_entry("sprite_layers", id).has("battle_sheet"), "town: unknown figure '%s'" % id)
 		for id in town.animals:
@@ -780,6 +782,25 @@ func _check_expedition() -> void:
 	for i in range(path.path_start() + 1, path.path_end() + 1):
 		_check(BattleRules.distance(path.path_at(i - 1), path.path_at(i)) == 1 and absi(path.world.level(path.path_at(i)) - path.world.level(path.path_at(i - 1))) <= 1, "the path has no gap at %d" % i)
 	view.free()
+	# Damage stays, comes back slowly on the way and never by a jump.
+	trip._encounters = [{"at": trip._progress(trip._leader()) + 20, "chest": Vector2i.ZERO}]
+	for uid in trip._team:
+		trip._health[uid] = 0.5
+	var beats: int = trip.next(gs._team_units(), 1).events.filter(func(e): return e.type == "regen").size()
+	_check(beats >= 5 and is_equal_approx(trip._health[trip._team[0]], 0.5 + beats * float(DB.bal("exploration/regen", 0))), "slow recovery on the way (%d beats)" % beats)
+	trip._health[trip._team[0]] = 0.01
+	var hurt := trip._hp(trip._team[0])
+	_check(hurt >= 1 and hurt < 5, "damage carries over")
+	# A beaten team goes home and has to recover; that is saved.
+	_check(not gs.is_recovering(), "nobody is ill at the start")
+	gs.send_home()
+	var wait: int = int(DB.bal("exploration/way_home", 0)) + int(DB.bal("exploration/healing", 0))
+	_check(gs.recovery_left() == wait and gs.way_home_done() < 0.1, "a beaten team needs %d seconds" % wait)
+	gs.recovery = {}
+	gs.load_game()
+	_check(gs.is_recovering(), "the recovery is saved")
+	gs.recovery.well -= wait
+	_check(not gs.is_recovering(), "afterwards the team can set out again")
 	explore.chest_chance = chance
 	gs.new_game(7)
 

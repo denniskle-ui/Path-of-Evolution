@@ -8,7 +8,10 @@ extends RefCounted
 ##   steps onto map n; everything left of column drop_x no longer exists
 ## - "march": { "moves": { uid: [from, to] } }, all of them at the same time
 ## - "fight_start" / "battle_end": units taking part (from the simulator)
-## - "recover": everyone in the team stands up with full HP
+## - "recover": { "hp": { uid: [hp, max] } }: after a won fight; fallen members get up again
+## - "regen": { "hp" } as above: the slow recovery on the way, once per beat (see _rest)
+## Damage stays from fight to fight. Outside of fights everyone regains a little per beat
+## (balance.json "exploration").
 ## - "chest": { "uid", "pos" }
 ## Numbers: data/areas "explore".
 
@@ -25,6 +28,9 @@ var _formation := ""
 var _encounters: Array = []
 var _team: Array = []  # uids in team order
 var _pos := {}  # uid -> Vector2i
+var _health := {}  # uid -> share of the maximum HP, 0..1
+var _max_hp := {}  # uid -> maximum HP
+var _steps := 0  # walked since the last beat
 
 
 func _init(area_id: String, seed_value: int, formation_id: String) -> void:
@@ -53,6 +59,7 @@ func start(team: Array) -> Array:
 	for i in team.size():
 		var u := _placed(team[i], "a", cells[i])
 		_team.append(u.uid)
+		_health[u.uid] = 1.0
 		units.append(CombatSimulator.describe(u))
 	return [{"turn": 0, "type": "trail_start", "units": units, "maps": maps}]
 
@@ -61,6 +68,8 @@ func start(team: Array) -> Array:
 ## the team lost or could not win in time.
 func next(team: Array, fight_seed: int) -> Dictionary:
 	var events := []
+	for i in _team.size():
+		_max_hp[_team[i]] = int(team[i].max_hp)  # may have grown with a new level
 	var e: Dictionary = _encounters.pop_front()
 	if e.has("chest"):
 		_march(e.at - 1, events)
@@ -76,16 +85,59 @@ func next(team: Array, fight_seed: int) -> Dictionary:
 		if other.has("chest"):
 			closed[other.chest] = true
 	var arena := trail.arena(front - 4, e.at + 5, 6, closed)
+	for i in _team.size():
+		team[i].hp = _hp(_team[i])
 	var log := CombatSimulator.new().simulate_at(arena, team, _team.map(func(uid): return _pos[uid]),
 		e.units, e.units.map(func(u): return u.pos), fight_seed, _formation)
 	_use_own_uids(log.events, _team + e.units.map(func(u): return u.uid))
 	events.append_array(log.events)
 	if log.winner == "a":
 		fights_won += 1
-		events.append({"turn": 0, "type": "recover", "uids": _team.duplicate()})
+		_keep_health(log.events)
+		events.append({"turn": 0, "type": "recover", "hp": _hp_list()})
 	else:
 		over = true
 	return {"events": events, "log": log}
+
+
+# --- Health ---------------------------------------------------------------------------
+
+func _hp(uid: int) -> int:
+	return clampi(roundi(_health[uid] * _max_hp[uid]), 1, _max_hp[uid])
+
+
+func _hp_list() -> Dictionary:
+	var out := {}
+	for uid in _team:
+		out[uid] = [_hp(uid), _max_hp[uid]]
+	return out
+
+
+## Takes over everyone's HP from the end of a fight.
+func _keep_health(events: Array) -> void:
+	var hp := {}
+	for e in events:
+		if e.type == "fight_start":
+			for u in e.units:
+				hp[u.uid] = [u.hp, u.max_hp]
+		elif e.type in ["damage", "heal"]:
+			hp[e.uid][0] = e.hp
+	for uid in _team:
+		var share: float = float(hp[uid][0]) / hp[uid][1]
+		_health[uid] = share if share > 0.0 else float(DB.bal("exploration/get_up", 0.1))
+
+
+## One step outside of a fight has passed.
+func _rest(events: Array) -> void:
+	_steps += 1
+	if _steps < int(DB.bal("exploration/steps_per_beat", 3)):
+		return
+	_steps = 0
+	if _team.all(func(uid): return _health[uid] >= 1.0):
+		return
+	for uid in _team:
+		_health[uid] = minf(1.0, _health[uid] + float(DB.bal("exploration/regen", 0.015)))
+	events.append({"turn": 0, "type": "regen", "hp": _hp_list()})
 
 
 # --- Maps and encounters --------------------------------------------------------------
@@ -215,6 +267,7 @@ func _march(to: int, events: Array) -> void:
 				else:
 					progress[uid] += 1
 		events.append({"turn": 0, "type": "march", "moves": moves})
+		_rest(events)
 		_open_maps(progress[lead], events)
 
 
@@ -233,6 +286,7 @@ func _take_places(cells: Array, events: Array) -> void:
 				if moves.has(uid):
 					routes[uid].pop_front()
 		events.append({"turn": 0, "type": "march", "moves": moves})
+		_rest(events)
 
 
 ## One step onto a neighbouring cell. If a companion stands there the unit waits one beat, then

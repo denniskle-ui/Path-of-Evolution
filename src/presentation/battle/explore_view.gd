@@ -119,18 +119,21 @@ func apply_event(e: Dictionary) -> float:
 			_traps.clear()
 			return 0.35
 		"recover":
-			for uid in e.uids:
+			for uid in e.hp:
 				var u: Dictionary = units[uid]
-				if u.hp < u.max_hp and not skip_fx:
-					_float(u.pos, "+%d" % (u.max_hp - u.hp), Color(0.5, 1, 0.5))
-				u.hp = u.max_hp
+				if not u.alive and not skip_fx:
+					_float(u.pos, "+%d" % e.hp[uid][0], Color(0.5, 1, 0.5))
 				u.alive = true
 				u.anim = ""
 				u.anim_hold = false
 				u.casting = ""
 				u.statuses = []
+			_set_hp(e.hp)
 			fighting = false
 			return 0.15
+		"regen":
+			_set_hp(e.hp)
+			return 0.0
 		"chest":
 			chests.erase(e.pos)
 			_fx.append({"kind": "burst", "def": {"color": "#ffd75e", "color2": "#fff6c8", "radius": 18, "particles": 14}, "t0": _clock, "dur": 0.7,
@@ -140,6 +143,12 @@ func apply_event(e: Dictionary) -> float:
 		"messages":
 			return 0.0
 	return super.apply_event(e)
+
+
+func _set_hp(list: Dictionary) -> void:
+	for uid in list:
+		units[uid].hp = list[uid][0]
+		units[uid].max_hp = list[uid][1]
 
 
 ## A step of the march. Follows on the last one without a gap, so the walk runs evenly at any
