@@ -1,6 +1,6 @@
 class_name TeamView
 extends PaperPage
-## The team: characters (equipment on a figure, skills, values) and teams (who sets out with whom).
+## The team: characters (a list, each with equipment, skills and values) and teams (who sets out with whom).
 ## Used as a tab and, with `overlay`, on top of a running battle; what is changed there counts once the
 ## team is back in town (GameState.come_home). Reads GameState and only calls GameState to change it.
 
@@ -12,6 +12,12 @@ var overlay := false
 var _page := "chars"
 var _sub := "gear"
 var _char_id := ""
+## A character is open; otherwise the list of all of them shows.
+var _open := false
+## Choice of the list: team number, -1 = all, -2 = without a team; class id, "" = all; order.
+var _team_filter := -1
+var _class_filter := ""
+var _sort := "team"
 var _scroll: ScrollContainer
 var _body: VBoxContainer
 var _message := ""
@@ -25,6 +31,7 @@ func character() -> CharacterData:
 func show_character(id: String) -> void:
 	_char_id = id
 	_page = "chars"
+	_open = true
 	_scroll_to_top()
 
 
@@ -41,8 +48,10 @@ func _build() -> void:
 		label(_box, Loc.t("ui.team.away"), 18, PaperBox.ACCENT)
 	if _message != "":
 		label(_box, _message, 18, OK)
-	if _page == "chars":
-		_build_strip()
+	if _page == "chars" and _open:
+		_build_way_back()
+	elif _page == "chars":
+		_build_filters()
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -53,8 +62,10 @@ func _build() -> void:
 	_scroll.add_child(_body)
 	if _page == "teams":
 		_build_teams()
-	else:
+	elif _open:
 		_build_character(character())
+	else:
+		_build_list()
 	await get_tree().process_frame
 	if _scroll != null:
 		_scroll.scroll_vertical = at
@@ -67,6 +78,7 @@ func _build_top() -> void:
 	for page in ["chars", "teams"]:
 		var b := button(row, Loc.t("ui.team.page_" + page), func():
 			_page = page
+			_open = false
 			_message = ""
 			_scroll_to_top(), 24, _page == page)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -76,26 +88,122 @@ func _build_top() -> void:
 		x.custom_minimum_size = Vector2(z(110), z(44))
 
 
-## All characters side by side; the badge names the team.
-func _build_strip() -> void:
-	var scroll := ScrollContainer.new()
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	_box.add_child(scroll)
-	var row := row_in(scroll, 6)
-	var order := GameState.roster.duplicate()
-	order.sort_custom(func(a, b): return _team_order(a) < _team_order(b))
-	for c: CharacterData in order:
-		var b := _portrait_button(c, 78, func(): show_character(c.id), c == character())
-		var team := GameState.team_of(c)
-		var badge := PaperBox.label(Loc.t("ui.team.badge", {"n": team + 1}) if team >= 0 else "–", z(15), PaperBox.PAPER)
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = PaperBox.ACCENT if team == GameState.team_index else PaperBox.SOFT
-		sb.content_margin_left = z(4)
-		sb.content_margin_right = z(4)
-		badge.add_theme_stylebox_override("normal", sb)
-		b.add_child(badge)
-		row.add_child(b)
+# --- All characters --------------------------------------------------------------
+
+## The characters that pass the filters, in the chosen order.
+func listed() -> Array:
+	var out := GameState.roster.filter(func(c):
+		var t := GameState.team_of(c)
+		return (_team_filter == -1 or t == (_team_filter if _team_filter >= 0 else -1)) and _class_filter in ["", c.active_class_id])
+	var key := func(c: CharacterData) -> Array:
+		match _sort:
+			"level": return [-c.level(), _team_order(c)]
+			"name": return [c.display_name, _team_order(c)]
+			"class": return [Loc.name_of("classes", c.active_class_id), -c.level()]
+		return [_team_order(c), 0]
+	out.sort_custom(func(a, b): return key.call(a) < key.call(b))
+	return out
+
+
+func _build_filters() -> void:
+	if _team_filter >= GameState.teams.size():
+		_team_filter = -1
+	var classes := []
+	for c in GameState.roster:
+		if not classes.has(c.active_class_id):
+			classes.append(c.active_class_id)
+	if not classes.has(_class_filter):
+		_class_filter = ""
+	classes.sort_custom(func(a, b): return Loc.name_of("classes", a) < Loc.name_of("classes", b))
+	var row := row_in(_box, 6)
+	var set_to := func(field: String, value: Variant) -> void:
+		set(field, value)
+		_scroll_to_top()
+	option(row, [[-1, Loc.t("ui.team.all_teams")]] + range(GameState.teams.size()).map(func(i): return [i, Loc.t("ui.team.team", {"n": i + 1})]) + [[-2, Loc.t("ui.team.without")]],
+			_team_filter, func(v): set_to.call("_team_filter", v))
+	option(row, [["", Loc.t("ui.team.all_classes")]] + classes.map(func(id): return [id, Loc.name_of("classes", id)]), _class_filter, func(v): set_to.call("_class_filter", v))
+	option(row, ["team", "level", "name", "class"].map(func(id): return [id, Loc.t("ui.team.sort_" + id)]), _sort, func(v): set_to.call("_sort", v))
+
+
+func _build_list() -> void:
+	var who := listed()
+	label(_body, Loc.t("ui.team.count", {"n": who.size(), "all": GameState.roster.size()}), 17, PaperBox.SOFT)
+	var grid := GridContainer.new()
+	grid.columns = 2 if wide() else 1
+	grid.add_theme_constant_override("h_separation", z(6))
+	grid.add_theme_constant_override("v_separation", z(5))
+	_body.add_child(grid)
+	for c: CharacterData in who:
+		_char_row(grid, c, func(): show_character(c.id))
+
+
+## One compact line: head, name with level, class, weapon, team.
+func _char_row(parent: Control, c: CharacterData, tapped: Callable) -> Button:
+	var b := Button.new()
+	PaperBox.style_button(b, PaperBox.CARD, z(18))
+	b.custom_minimum_size.y = z(56)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.mouse_filter = Control.MOUSE_FILTER_PASS
+	b.pressed.connect(tapped)
+	parent.add_child(b)
+	var row := row_in(b, 8)
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = z(6)
+	row.offset_right = -z(8)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pic := CharacterPortrait.new()
+	pic.setup(c)
+	pic.custom_minimum_size = Vector2(z(48), z(48))
+	pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(pic)
+	var texts := VBoxContainer.new()
+	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texts.alignment = BoxContainer.ALIGNMENT_CENTER
+	texts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texts.add_theme_constant_override("separation", -z(3))
+	row.add_child(texts)
+	for line: Array in [[c.display_name, 22, PaperBox.TEXT], [Loc.t("ui.team.class_row", {"class": Loc.name_of("classes", c.active_class_id), "level": c.class_level()}), 17, PaperBox.SOFT]]:
+		var l := PaperBox.label(line[0], z(line[1]), line[2])
+		l.clip_text = true
+		texts.add_child(l)
+	var level := PaperBox.label(Loc.t("ui.team.level", {"n": c.level()}), z(20), PaperBox.ACCENT)
+	row.add_child(level)
+	if c.weapon_id != "":
+		var icon := Control.new()
+		icon.custom_minimum_size = Vector2(z(40), z(40))
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.draw.connect(func():
+			icon.draw_rect(Rect2(Vector2.ZERO, icon.size), InventoryGrid.FIELD)
+			InventoryGrid.draw_item(icon, c.weapon_id, Rect2(Vector2.ZERO, icon.size).grow(-z(3))))
+		row.add_child(icon)
+	var team := GameState.team_of(c)
+	var badge := PaperBox.label(Loc.t("ui.team.badge", {"n": team + 1}) if team >= 0 else "–", z(16), PaperBox.PAPER)
+	badge.custom_minimum_size.x = z(62)
+	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	badge.add_theme_stylebox_override("normal", _flat(PaperBox.ACCENT if team >= 0 and team == GameState.team_index else PaperBox.SOFT, 3))
+	row.add_child(badge)
+	return b
+
+
+## Above an open character: back to the list and to the neighbours in it.
+func _build_way_back() -> void:
+	var row := row_in(_box, 6)
+	var back := button(row, "‹ " + Loc.t("ui.team.back_to_list"), func():
+		_open = false
+		_scroll_to_top(), 21)
+	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	back.custom_minimum_size.y = z(40)
+	var who := listed()
+	if not who.has(character()):
+		who = GameState.roster
+	for step in [-1, 1]:
+		var next: CharacterData = who[posmod(who.find(character()) + step, who.size())]
+		var b := button(row, "‹" if step < 0 else "›", func(): show_character(next.id), 26)
+		b.custom_minimum_size = Vector2(z(70), z(40))
+		b.disabled = who.size() < 2
 
 
 func _team_order(c: CharacterData) -> int:
@@ -129,13 +237,13 @@ func _build_character(c: CharacterData) -> void:
 	var lvl := StatCalculator.character_level_info(c.xp)
 	var cl := StatCalculator.class_level_info(int(c.class_xp.get(c.active_class_id, 0)))
 	var into: Control = _body
-	if wide() and _sub == "gear":  # lying screens: the figure on the left, everything else beside it
+	if wide() and _sub == "gear":  # lying screens: the equipment on the left, everything else beside it
 		var halves := row_in(_body, 12)
-		var figure := _figure(c)
-		var height := _scroll_height()
-		figure.custom_minimum_size = Vector2(height * EquipmentFigure.DESIGN.x / EquipmentFigure.DESIGN.y, height)
-		figure.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		halves.add_child(figure)
+		var tiles := _tiles(c)
+		var width := minf(_scroll_height() * EquipmentGrid.DESIGN.x / EquipmentGrid.DESIGN.y, size.x * 0.48)
+		tiles.custom_minimum_size = Vector2(width, width * EquipmentGrid.DESIGN.y / EquipmentGrid.DESIGN.x)
+		tiles.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		halves.add_child(tiles)
 		into = VBoxContainer.new()
 		into.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		into.add_theme_constant_override("separation", z(8))
@@ -180,12 +288,12 @@ func _scroll_height() -> float:
 	return maxf(z(300), size.y - used)
 
 
-func _figure(c: CharacterData) -> EquipmentFigure:
-	var figure := EquipmentFigure.new()
-	figure.c = c
-	figure.custom_minimum_size = Vector2(z(470), z(526))
-	figure.slot_tapped.connect(_pick_item)
-	return figure
+func _tiles(c: CharacterData) -> EquipmentGrid:
+	var tiles := EquipmentGrid.new()
+	tiles.c = c
+	tiles.custom_minimum_size = Vector2(z(496), z(496 * EquipmentGrid.DESIGN.y / EquipmentGrid.DESIGN.x))
+	tiles.slot_tapped.connect(_pick_item)
+	return tiles
 
 
 func _build_gear(into: Control, c: CharacterData) -> void:
@@ -199,16 +307,12 @@ func _build_gear(into: Control, c: CharacterData) -> void:
 		if not open:
 			b.modulate.a = 0.6
 	if not wide():
-		var figure := _figure(c)
-		figure.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		into.add_child(figure)
-	var hands := ""
-	if EquipmentFigure.two_handed(c):
-		hands = "ui.team.both_hands"
-	elif EquipmentFigure.offhand_types(c, "hand").is_empty():
-		hands = "ui.team.no_offhand"
-	if hands != "":
-		label(into, Loc.t(hands), 17, PaperBox.SOFT)
+		var tiles := _tiles(c)
+		tiles.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		into.add_child(tiles)
+	var second := EquipmentGrid.tile(c, "offhand")
+	if second.state != "":
+		label(into, Loc.t("ui.team.both_hands" if second.state == "both" else "ui.team.no_offhand"), 17, PaperBox.SOFT)
 	if DB.get_entry("classes", c.active_class_id).get("swaps_sets", false):
 		label(into, Loc.t("ui.team.swaps_sets"), 17, OK)
 	var taught := LearningSystem.granted_skill_ids(c)
@@ -272,17 +376,17 @@ func _explain_sets() -> void:
 
 
 ## Everything that fits the slot and the class, also what others wear.
-func _pick_item(slot: String, anchor: String) -> void:
+func _pick_item(slot: String) -> void:
 	var c := character()
-	var what := EquipmentFigure.place(c, slot, anchor)
-	var title: String = Loc.t("ui.slotname." + (slot if anchor == "" else anchor))
-	var list := open_sheet("%s: %s" % [title, c.display_name])
+	var what := EquipmentGrid.tile(c, slot)
+	var list := open_sheet("%s: %s" % [EquipmentGrid.caption(slot), c.display_name])
 	if what.state == "none":
 		label(list, Loc.t("ui.team.slot_none", {"class": Loc.name_of("classes", c.active_class_id)}), 20)
 		return
-	label(list, ", ".join(what.types.map(func(t): return Loc.name_of("item_categories", t))), 17, PaperBox.SOFT)
 	if what.state == "both":
-		label(list, Loc.t("ui.team.both_hands"), 18, PaperBox.ACCENT)
+		label(list, Loc.t("ui.team.both_hands"), 20)
+		return
+	label(list, ", ".join(what.types.map(func(t): return Loc.name_of("item_categories", t))), 17, PaperBox.SOFT)
 	var worn := GameState.worn_in(c, slot)
 	if worn != "" and what.item == worn:
 		var off := button(list, Loc.t("ui.team.take_off", {"item": Loc.name_of("items", worn)}), func():
@@ -373,6 +477,10 @@ static func about_item(id: String) -> String:
 		parts.append(Loc.t("ui.inv.block", {"block": roundi(float(item.block) * 100)}))
 	for s in item.get("teaches", []):
 		parts.append(Loc.t("ui.shop.teaches", {"skill": Loc.name_of("skills", s)}))
+	if ItemForge.places(id) > 0:
+		parts.append(GemWindow.places_text(id))
+	if item.has("gem"):
+		parts.append(Loc.t("ui.gem.about", {"bonus": GemWindow.gem_text(id, 0)}))
 	return ", ".join(parts)
 
 
@@ -408,10 +516,8 @@ func _build_teams() -> void:
 	var free := GameState.roster.filter(func(c): return GameState.team_of(c) < 0)
 	if not free.is_empty():
 		heading(_body, Loc.t("ui.team.without"))
-		var row := HFlowContainer.new()
-		_body.add_child(row)
 		for c: CharacterData in free:
-			row.add_child(_portrait_button(c, 78, func(): show_character(c.id)))
+			_char_row(_body, c, func(): show_character(c.id))
 	if GameState.teams.size() < int(DB.bal("team/teams_max", 5)):
 		button(_body, Loc.t("ui.team.new_team"), GameState.add_team, 21).custom_minimum_size.y = z(44)
 
@@ -477,17 +583,10 @@ func _pick_member(team: int) -> void:
 	var others := GameState.roster.filter(func(c): return GameState.team_of(c) != team)
 	if others.is_empty():
 		label(list, Loc.t("ui.team.nobody"), 20)
+	# Those without a team first, a tap takes them in.
+	others.sort_custom(func(a, b): return [GameState.team_of(a), -a.level()] < [GameState.team_of(b), -b.level()])
 	for c: CharacterData in others:
-		var t := GameState.team_of(c)
-		var line := row_in(list, 8)
-		line.add_child(_portrait_button(c, 70, func(): pass))
-		var texts := VBoxContainer.new()
-		texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		line.add_child(texts)
-		label(texts, Loc.t("ui.team.name", {"name": c.display_name, "level": c.level()}), 21)
-		label(texts, Loc.name_of("classes", c.active_class_id), 17, PaperBox.SOFT)
-		label(texts, Loc.t("ui.team.now_in", {"n": t + 1}) if t >= 0 else Loc.t("ui.team.no_team"), 16, PaperBox.ACCENT if t >= 0 else OK)
-		_action(line, "+", func():
+		_char_row(list, c, func():
 			close_sheet()
 			GameState.add_to_team(team, c))
 

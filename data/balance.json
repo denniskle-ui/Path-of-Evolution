@@ -19,6 +19,21 @@
 		"gold_per_level": 4,
 		"shop_limit": [0, 150, 400, 99999]
 	},
+	"forge": {
+		"_info": "Aufwerten: Listen je Schritt oder je Qualität (0 Gewöhnlich bis 3 Vollendet). chance = Grundchance je Schritt, per_level = mehr je Klassenstufe des besten Handwerkers, per_fail = mehr nach jedem Fehlschlag. stats = Zuschlag auf die Werte, der Hauptwert steigt mindestens um 1 je Schritt. places = Plätze für Edelsteine, gem_power = Wirkung der Edelsteine. gold + gold_share x Ladenpreis = Preis.",
+		"chance": [0.9, 0.7, 0.45],
+		"per_level": 0.02,
+		"per_fail": 0.1,
+		"chance_max": 0.98,
+		"gold": [60, 250, 900],
+		"gold_share": 0.3,
+		"stats": [0, 0.15, 0.3, 0.5],
+		"block": 0.01,
+		"places": [0, 1, 1, 2],
+		"gem_power": [1, 1, 1.5, 1.5],
+		"drill_gold": [400, 1200],
+		"drill_items": [{ "scrap_iron": 8 }, { "scrap_iron": 16, "bat_wing": 6 }]
+	},
 	"class_level": {
 		"_info": "Klassenstufe erhöht die Skalierung der Klasse um bonus_factor x ln(Stufe): Stufe 5 = +8 %, Stufe 10 = +11,5 %, ohne Obergrenze.",
 		"bonus_factor": 0.05,

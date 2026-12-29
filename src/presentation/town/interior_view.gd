@@ -297,7 +297,10 @@ func _on_chosen(action: String) -> void:
 			open_requested.emit("team")
 		"buy", "sell": _open_shop(action == "sell")
 		"quest_done": _build_panel()
-		"cook": _open_window(MealWindow.new())
+		"cook", "devices", "potions", "companions": _open_window(SupplyWindow.new().for_house(entry.id))
+		"forge": _open_window(ForgeWindow.new().for_house(entry.id))
+		"gems": _open_window(GemWindow.new())
+		"book": _open_window(BookWindow.new())
 
 
 func _open_shop(selling: bool) -> void:

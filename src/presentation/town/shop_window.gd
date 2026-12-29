@@ -79,11 +79,115 @@ func _items() -> Array:
 	return GameState.inventory.keys().filter(func(id): return GameState.free_count(id) > 0)
 
 
-func _fill() -> void:
+func _clear() -> void:
 	_gold.text = str(GameState.gold)
 	for c in _groups.get_children():
 		_groups.remove_child(c)
 		c.queue_free()
+
+
+## Fills anew and stays at the same place of the list.
+func _refill() -> void:
+	var at := _scroll.scroll_vertical
+	_fill()
+	_scroll.set_deferred("scroll_vertical", at)
+
+
+# --- Parts for the windows of the crafts ----------------------------------------------
+
+func _line(parent: Control, text: String, font_size: int, color: Color) -> void:
+	var l := PaperBox.label(text, font_size, color)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parent.add_child(l)
+
+
+## Column for the texts of a row.
+func _texts(row: Control) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(v)
+	return v
+
+
+func _card(content: Control, color := PaperBox.CARD) -> PanelContainer:
+	var card := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = color
+	sb.border_color = Color("#d9bd88")
+	sb.set_border_width_all(2)
+	sb.set_content_margin_all(8)
+	card.add_theme_stylebox_override("panel", sb)
+	card.mouse_filter = Control.MOUSE_FILTER_PASS
+	card.add_child(content)
+	return card
+
+
+## What something costs, each part green if there is enough of it.
+func _needs(price: Dictionary) -> Control:
+	var flow := HFlowContainer.new()
+	flow.mouse_filter = Control.MOUSE_FILTER_PASS
+	var parts := []
+	if price.has("gold"):
+		parts.append([_coin(), GameState.gold, int(price.gold), ""])
+	for id in price.items:
+		var icon := _icon(id)
+		icon.custom_minimum_size = Vector2(24, 24)
+		parts.append([icon, GameState.free_count(id), int(price.items[id]), Loc.name_of("items", id)])
+	for p in parts:
+		var pair := HBoxContainer.new()
+		pair.mouse_filter = Control.MOUSE_FILTER_PASS
+		flow.add_child(pair)
+		pair.add_child(p[0])
+		var text := str(p[2]) if p[3] == "" else "%d/%d %s" % [mini(p[1], p[2]), p[2], p[3]]
+		pair.add_child(PaperBox.label(text + " ", 17, Color("#4c7a34") if p[1] >= p[2] else PaperBox.ACCENT))
+	return flow
+
+
+func _do_button(text: String, blocked: bool, does: Callable) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(96, 44)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.mouse_filter = Control.MOUSE_FILTER_PASS
+	b.text = text
+	b.disabled = blocked
+	PaperBox.style_button(b, Color("#d8c9a4") if blocked else PaperBox.GOLD, 19)
+	b.pressed.connect(does)
+	return b
+
+
+## A group that opens and closes: { "id", "title", "copies" }, one row per entry made by `row`.
+func _fold(g: Dictionary, row: Callable) -> Control:
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 6)
+	var head := Button.new()
+	head.custom_minimum_size.y = 34
+	head.mouse_filter = Control.MOUSE_FILTER_PASS
+	head.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	PaperBox.style_button(head, PaperBox.CARD, 22)
+	head.text = "%s  %s (%d)" % ["-" if _open[g.id] else "+", g.title, g.copies.size()]
+	head.pressed.connect(func():
+		_open[g.id] = not _open[g.id]
+		_refill())
+	list.add_child(head)
+	if _open[g.id]:
+		for c in g.copies:
+			list.add_child(_card(row.call(c), PaperBox.PAPER))
+	return _card(list)
+
+
+## Name of a copy ({ "item", "who", "n" }) with the one who wears it or how many there are.
+func _name_of(c: Dictionary) -> String:
+	var name := Loc.name_of("items", c.item)
+	if c.who != "":
+		return "%s (%s)" % [name, GameState.character(c.who).display_name]
+	return "%d x %s" % [c.n, name] if int(c.n) > 1 else name
+
+
+func _fill() -> void:
+	_clear()
 	var groups := ShopModel.groups(_items())
 	if groups.is_empty():
 		var l := PaperBox.label(Loc.t("ui.shop.empty"), 20)
@@ -175,6 +279,10 @@ func _about(id: String) -> String:
 		parts.append(Loc.t("ui.inv.block", {"block": roundi(float(item.block) * 100)}))
 	for s in item.get("teaches", []):
 		parts.append(Loc.t("ui.shop.teaches", {"skill": Loc.name_of("skills", s)}))
+	if ItemForge.places(id) > 0:
+		parts.append(GemWindow.places_text(id))
+	if item.has("gem"):
+		parts.append(GemWindow.gem_text(id, 0))
 	var n := GameState.free_count(id) if _selling else int(GameState.inventory.get(id, 0))
 	if n > (1 if _selling else 0):
 		parts.append(Loc.t("ui.shop.owned", {"n": n}))
@@ -221,9 +329,7 @@ func _trade(id: String) -> void:
 		_note.text = Loc.t("ui.shop.bought", {"item": name})
 	else:
 		_note.text = Loc.t("ui.shop.full")
-	var at := _scroll.scroll_vertical
-	_fill()
-	_scroll.set_deferred("scroll_vertical", at)
+	_refill()
 
 
 static func _icon(id: String) -> TextureRect:
@@ -233,9 +339,11 @@ static func _icon(id: String) -> TextureRect:
 		t.texture = load(path)
 	t.custom_minimum_size = Vector2(40, 40)
 	t.size = t.custom_minimum_size
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	InventoryGrid.mark_quality(t, id)
 	return t
 
 

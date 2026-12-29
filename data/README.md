@@ -20,7 +20,7 @@ Neue Inhalte = neue Einträge oder neue Dateien, **kein Code nötig**. `DataRegi
 | `sprite_layers/` | Grafik-Ebenen (vom Import-Skript erzeugt): id + Zeichenreihenfolge `z` |
 | `town/` | Stadt: Gebäude (`opens` = Reiter, der sich öffnet, `marker`, `door`), Bewohner, Tiere, Lichter, Uhrzeiten für den Abend, begehbare Felder (`grid`, halbe Kacheln). Bilder in `assets/town/` |
 | `quests/` | Nebenquests: `giver` (Haus), `after` (vorherige Quests), `items` zum Abgeben, `finds` (Fundstücke je Gebiet mit Chance, `escort` = geht bei einer Niederlage verloren), Belohnung: `class`, `opens` (Haus), `reward` (Item) |
-| `interiors/` | Gebäude von innen: je Ausbaustufe ein Bild des ganzen Hauses (`assets/town/interior/<id>_<Stufe>.png` mit Tiefenbild), begehbare Felder, Feuer, Räume (`views`), Platz der Person (`keeper`) und ihre Möglichkeiten (`actions`: buy, sell, team, talk) |
+| `interiors/` | Gebäude von innen: je Ausbaustufe ein Bild des ganzen Hauses (`assets/town/interior/<id>_<Stufe>.png` mit Tiefenbild), begehbare Felder, Feuer, Räume (`views`), Platz der Person (`keeper`) und ihre Möglichkeiten (`actions`: buy, sell, team, talk, cook, devices, potions, companions, forge, gems, book). `class` = Handwerksklasse des Hauses, `options` = Vorrat für die nächsten Jagden (`stage`, `items`, `hunts`, `bonus`, `immune`, `rules`, `mods`; `one` = nur einmal je Team), `forge` = was hier aufgewertet wird (`kinds`) und das Material je Schritt (`items`). Aufgewertete Items haben eigene Ids wie `old_sword+2x1:ruby` (Qualität, Zusatzplätze, Edelsteine), siehe `ItemForge` |
 | `credits/` | Autoren und Lizenzen der Grafiken (vom Import-Skript erzeugt) |
 | `i18n/` | **Alle Texte** auf Englisch (`en`) und Deutsch (`de`), siehe unten |
 | `balance.json` | **eine** Datei (kein Array) mit allen Formeln und Kurven, Kommentare in `_info` |
@@ -124,7 +124,7 @@ Alle übrigen Klassen (`*/stage3.json`, `minions/minions.json`, Logik `src/core/
 | Klasse `requires.any` | eine der Klassenstufen genügt |
 | Klasse `move`, `slow_hands`, `follow`, `craft` | mehr Schritte / längere Pausen / verzögerte Schläge folgen dem Ziel / Handwerksklasse |
 
-Nebenwirkungen und Regeln wachsen je Skillstufe um 5 %. Die Werte sind Startwerte aus Probekämpfen, die Handwerksklassen öffnen sich bis zu den Nebenaufträgen über gewonnene Kämpfe.
+Nebenwirkungen und Regeln wachsen je Skillstufe um 5 %. Die Werte sind Startwerte aus Probekämpfen, die Handwerksklassen öffnen sich über die Nebenaufträge.
 Platzhalter-Figuren `standin_<klasse>` teilen sich vorhandene Bilder; `recolor` in `sprite_layers` färbt sie beim Laden um. Bilder der Helfer: `tools/minion_art.py`.
 
 Merkmale der Basisklassen: `steadfast`, `focus`, `steady_hand`, `overflow`, `keep_away`, `bare_hands`, `opportunity`, `herb_pouch`, `shield_wall`, `axe_lore`, `patience`.

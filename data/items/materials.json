@@ -7,5 +7,10 @@
 	{"id": "slime_gel", "item_type": "monster_part", "found_only": true, "price": 8, "art": {"icon": "res://assets/sprites/materials/slime_gel.png"}},
 	{"id": "crow_feather", "item_type": "monster_part", "found_only": true, "price": 10, "art": {"icon": "res://assets/sprites/materials/crow_feather.png"}},
 	{"id": "bat_wing", "item_type": "monster_part", "found_only": true, "price": 14, "art": {"icon": "res://assets/sprites/materials/bat_wing.png"}},
-	{"id": "scrap_iron", "item_type": "ore", "found_only": true, "price": 16, "art": {"icon": "res://assets/sprites/materials/scrap_iron.png"}}
+	{"id": "scrap_iron", "item_type": "ore", "found_only": true, "price": 16, "art": {"icon": "res://assets/sprites/materials/scrap_iron.png"}},
+	{"id": "ruby", "color": "#e0433c", "item_type": "gem", "found_only": true, "price": 60, "gem": {"str": 3}, "art": {"icon": "res://assets/sprites/materials/ruby.png"}},
+	{"id": "sapphire", "color": "#4a86e8", "item_type": "gem", "found_only": true, "price": 60, "gem": {"int": 3}, "art": {"icon": "res://assets/sprites/materials/sapphire.png"}},
+	{"id": "emerald", "color": "#3fbf6a", "item_type": "gem", "found_only": true, "price": 60, "gem": {"dex": 3}, "art": {"icon": "res://assets/sprites/materials/emerald.png"}},
+	{"id": "amber", "color": "#e8952e", "item_type": "gem", "found_only": true, "price": 60, "gem": {"vit": 3}, "art": {"icon": "res://assets/sprites/materials/amber.png"}},
+	{"id": "citrine", "color": "#f2dc4a", "item_type": "gem", "found_only": true, "price": 60, "gem": {"agi": 3}, "art": {"icon": "res://assets/sprites/materials/citrine.png"}}
 ]

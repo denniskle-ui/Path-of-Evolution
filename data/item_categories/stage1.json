@@ -64,5 +64,6 @@
 	{ "id": "potion", "parent": "consumable", "icon": "potion" },
 	{ "id": "monster_part", "parent": "material", "icon": "pelt" },
 	{ "id": "ore", "parent": "material", "icon": "ore" },
+	{ "id": "gem", "parent": "material", "icon": "earring" },
 	{ "id": "herb", "parent": "material", "icon": "herb" }
 ]

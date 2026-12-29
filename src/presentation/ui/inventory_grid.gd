@@ -220,15 +220,39 @@ static func _draw_icon(ci: CanvasItem, icon: String, c: Vector2, col: Color, fon
 const FIELD := Color("#4a3322")
 
 
+## Quality of improved equipment as golden points in the corner, set gems in their own colour.
+static func draw_quality(ci: CanvasItem, item_id: String, rect: Rect2) -> void:
+	if not item_id.contains("+"):
+		return
+	var u := maxf(1.0, roundf(rect.size.x / 24.0))
+	var work := ItemForge.parse(item_id)
+	for i in int(work.quality):
+		var r := Rect2(rect.position.x + i * 5.0 * u, rect.end.y - 4.0 * u, 4.0 * u, 4.0 * u)
+		ci.draw_rect(r, Color("#3a2412"))
+		ci.draw_rect(r.grow(-u), PaperBox.GOLD)
+	for i in ItemForge.places(item_id):
+		var r := Rect2(rect.end.x - 4.0 * u, rect.position.y + i * 5.0 * u, 4.0 * u, 4.0 * u)
+		ci.draw_rect(r, Color("#3a2412"))
+		ci.draw_rect(r.grow(-u), Color(String(DB.get_entry("items", work.gems[i]).get("color", "#ffffff"))) if i < work.gems.size() else Color("#8a6a48"))
+
+
+## The same on top of a picture that is a control.
+static func mark_quality(c: Control, item_id: String) -> void:
+	if item_id.contains("+"):
+		c.draw.connect(func(): draw_quality(c, item_id, Rect2(Vector2.ZERO, c.size)))
+
+
 ## Draws an item into a square of any size, for lists and equipment slots. "dim" = only a hint of it.
 static func draw_item(ci: CanvasItem, item_id: String, rect: Rect2, dim := false) -> void:
 	var tex := _art_icon(item_id)
 	if tex == null:
 		draw_type(ci, InventoryModel.type_of(item_id), rect, dim, item_id)
+		draw_quality(ci, item_id, rect)
 		return
 	var room := minf(rect.size.x / tex.get_width(), rect.size.y / tex.get_height())
 	var sz := tex.get_size() * (floorf(room * 2.0) / 2.0 if room >= 1.0 else room)
 	ci.draw_texture_rect(tex, Rect2((rect.get_center() - sz / 2).round(), sz), false, Color(1, 1, 1, 0.35) if dim else Color.WHITE)
+	draw_quality(ci, item_id, rect)
 
 
 ## The glyph of an item type.

@@ -14,9 +14,19 @@ var inventory: Dictionary = {}
 var gold := 0
 ## Built stage per house (data/interiors), see house_stage().
 var houses: Dictionary = {}
-## Dish the team has eaten: { "id" (tavern "options"), "left" (hunts it still lasts) }, {} = none.
-var meal: Dictionary = {}
-var _hunt_dish := ""  # the dish that counts on the current hunt
+## What the team takes along: house -> { "id" (its "options"), "left" (hunts it still lasts) }.
+var supplies: Dictionary = {}
+var _hunt_supplies := []  # the options that count on the current hunt
+## Dish the team has eaten, {} = none.
+var meal: Dictionary:
+	get:
+		return supplies.get("tavern", {})
+	set(m):
+		supplies["tavern"] = m
+## Failed tries since the last success: house -> count.
+var forge_fails: Dictionary = {}
+## Monster book: monster id -> how often it was beaten.
+var known_monsters: Dictionary = {}
 var area_id: String = ""
 var battle_counter: int = 0
 var base_seed: int = 0
@@ -75,7 +85,10 @@ func new_game(seed_value: int = -1) -> void:
 	area_id = DataRegistry.bal("new_game/start_area", "")
 	houses = {}
 	quests.restore({})
-	meal = {}
+	supplies = {}
+	_hunt_supplies = []
+	forge_fails = {}
+	known_monsters = {}
 	battle_counter = 0
 	base_seed = seed_value if seed_value >= 0 else randi()
 	teams = [{"members": roster.slice(0, team_slots()).map(func(c): return c.id), "formation": "triangle"}]
@@ -401,31 +414,159 @@ func extend_house(id: String) -> bool:
 	return true
 
 
-func dish(id: String) -> Dictionary:
-	for d in DataRegistry.get_entry("interiors", "tavern").get("options", []):
+## An entry of a house's "options" (dish, potion, device, companion).
+func option(house: String, id: String) -> Dictionary:
+	for d in DataRegistry.get_entry("interiors", house).get("options", []):
 		if d.id == id:
 			return d
 	return {}
 
 
-## Cooks and eats a dish; it replaces the one eaten before.
-func cook(id: String) -> bool:
-	var d := dish(id)
-	if d.is_empty() or house_stage("tavern") < int(d.stage) or not can_pay(d):
+## Hunts an option lasts: one more if the class of the house is in the team.
+func option_hunts(house: String, d: Dictionary) -> int:
+	return int(d.get("hunts", 1)) + (1 if in_team(DataRegistry.get_entry("interiors", house).get("class", "")) else 0)
+
+
+func in_team(class_id: String) -> bool:
+	return members().any(func(c): return c.active_class_id == class_id)
+
+
+## Buys an option for the next hunts; it replaces the one from the same house.
+func prepare(house: String, id: String) -> bool:
+	var d := option(house, id)
+	if d.is_empty() or house_stage(house) < int(d.stage) or not can_pay(d):
 		return false
 	_pay(d)
-	meal = {"id": id, "left": int(d.hunts)}
+	supplies[house] = {"id": id, "left": option_hunts(house, d)}
 	_after_change()
 	return true
 
 
-## A hunt begins: the dish counts for it.
-func _eat() -> void:
-	_hunt_dish = meal.get("id", "")
-	if _hunt_dish != "":
-		meal.left = int(meal.left) - 1
-		if meal.left <= 0:
-			meal = {}
+func cook(id: String) -> bool:
+	return prepare("tavern", id)
+
+
+## A hunt begins: what has been prepared counts for it.
+func _use_supplies() -> void:
+	_hunt_supplies = []
+	for house in supplies.keys():
+		if supplies[house].is_empty():
+			continue
+		_hunt_supplies.append(option(house, supplies[house].id))
+		supplies[house].left = int(supplies[house].left) - 1
+		if supplies[house].left <= 0:
+			supplies.erase(house)
+
+
+# --- Forge ---------------------------------------------------------------------------
+
+## Highest level anybody has in the class of the house.
+func craft_level(house: String) -> int:
+	var cls: String = DataRegistry.get_entry("interiors", house).get("class", "")
+	return roster.map(func(c): return c.class_level(cls) if c.class_xp.has(cls) else 1).max()
+
+
+## Every copy of the equipment that passes `wanted` (item id -> bool): [{ "item", "who" (character id, "" = nobody wears it), "n" }].
+func copies_of(wanted: Callable) -> Array:
+	var out := []
+	for c in roster:
+		var seen := {}
+		for id in c.gear_ids() + c.other_sets.values().map(CharacterData.ids_of).reduce(func(a, b): return a + b, []):
+			if not seen.has(id) and wanted.call(id):
+				seen[id] = true
+				out.append({"item": id, "who": c.id, "n": c.copies(id)})
+	for id in inventory:
+		if free_count(id) > 0 and ItemForge.is_equipment(id) and wanted.call(id):
+			out.append({"item": id, "who": "", "n": free_count(id)})
+	return out
+
+
+func upgrade_chance(house: String, item_id: String) -> float:
+	return ItemForge.chance(item_id, craft_level(house), int(forge_fails.get(house, 0)))
+
+
+## Tries to lift one copy to the next quality. "" = not possible, "fail" (the item stays as it is,
+## gold and material are gone, the next try is easier), else the new item id.
+func upgrade_item(house: String, item_id: String, who: String = "", roll: float = randf()) -> String:
+	var price := ItemForge.cost(house, item_id)
+	if not _has_copy(item_id, who) or not ItemForge.fits(house, item_id) or price.is_empty() \
+			or ItemForge.quality(item_id) >= house_stage(house) or not can_pay(price):
+		return ""
+	var works := roll < upgrade_chance(house, item_id)
+	_pay(price)
+	var result := "fail"
+	if works:
+		forge_fails.erase(house)
+		result = _change_copy(item_id, who, {"quality": ItemForge.quality(item_id) + 1})
+	else:
+		forge_fails[house] = int(forge_fails.get(house, 0)) + 1
+	_after_change()
+	return result
+
+
+## Extra places the workshop can drill into one item.
+func drill_limit() -> int:
+	return clampi(house_stage("workshop") - 1, 0, 2)
+
+
+func drill_item(item_id: String, who: String = "") -> String:
+	var price := ItemForge.drill_cost(item_id)
+	if not _has_copy(item_id, who) or not ItemForge.is_equipment(item_id) or ItemForge.parse(item_id).extra >= drill_limit() or not can_pay(price):
+		return ""
+	_pay(price)
+	var result := _change_copy(item_id, who, {"extra": int(ItemForge.parse(item_id).extra) + 1})
+	_after_change()
+	return result
+
+
+## The gem cutter works in the workshop as soon as his quest is done.
+func can_set_gems() -> bool:
+	return house_stage("workshop") > 0 and quests.is_done("gem_cutter")
+
+
+func set_gem(item_id: String, who: String, gem: String) -> String:
+	var gems: Array = ItemForge.parse(item_id).gems
+	if not can_set_gems() or not _has_copy(item_id, who) or gems.size() >= ItemForge.places(item_id) or free_count(gem) <= 0 or not DataRegistry.get_entry("items", gem).has("gem"):
+		return ""
+	_pay({"items": {gem: 1}})
+	var result := _change_copy(item_id, who, {"gems": gems + [gem]})
+	_after_change()
+	return result
+
+
+## The gem goes back into the inventory.
+func take_gem(item_id: String, who: String, index: int) -> String:
+	var gems: Array = ItemForge.parse(item_id).gems
+	if not can_set_gems() or not _has_copy(item_id, who) or index >= gems.size() or add_item(gems[index], 1, false) == 0:
+		return ""
+	gems.remove_at(index)
+	var result := _change_copy(item_id, who, {"gems": gems})
+	_after_change()
+	return result
+
+
+func _has_copy(item_id: String, who: String) -> bool:
+	return free_count(item_id) > 0 if who == "" else character(who) != null and character(who).copies(item_id) > 0
+
+
+func _change_copy(item_id: String, who: String, change: Dictionary) -> String:
+	var new_id := ItemForge.with(item_id, change)
+	inventory[item_id] = int(inventory[item_id]) - 1
+	if inventory[item_id] <= 0:
+		inventory.erase(item_id)
+	inventory[new_id] = int(inventory.get(new_id, 0)) + 1
+	if who != "":
+		character(who).swap(item_id, new_id)
+	return new_id
+
+
+# --- Monster book --------------------------------------------------------------------
+
+## Every beaten monster is noted, with a scholar in the team it counts twice.
+func _note_monsters(battle_log: BattleLog) -> void:
+	var n := 2 if in_team("scholar") else 1
+	for d in battle_log.defeated:
+		known_monsters[d.monster_id] = int(known_monsters.get(d.monster_id, 0)) + n
 
 
 ## Copies nobody wears, the ones that can be sold.
@@ -683,7 +824,7 @@ func run_battle() -> Dictionary:
 		team_b.append(CombatantFactory.from_monster(monster_id, rng.randi_range(int(lr[0]), int(lr[1]))))
 	if area.has("explore"):
 		team_b = Expedition.roll_group(area, rng)
-	_eat()
+	_use_supplies()
 	var team_a := _team_units()
 	# Monsters stand in a formation too (no bonuses): the encounter's own or a random one.
 	var monster_formations := Formation.ids_for("monsters")
@@ -697,19 +838,23 @@ func run_battle() -> Dictionary:
 
 func _team_units() -> Array:
 	var units := members().map(CombatantFactory.from_character) if _out.is_empty() else _out.keys().map(character).map(func(c): return _as_out(c, func(): return CombatantFactory.from_character(c)))
-	var d := dish(_hunt_dish)
-	for u in units:
-		for stat in d.get("bonus", {}):
-			u.stats[stat] = roundi(float(u.stats[stat]) * (1.0 + float(d.bonus[stat])))
-		u.hp = u.stats.hp
-		u.max_hp = u.stats.hp
-		u["immune"] = d.get("immune", [])
+	for d in _hunt_supplies:
+		for i in units.size():
+			var u: Dictionary = units[i]
+			for stat in d.get("bonus", {}):
+				u.stats[stat] = roundi(float(u.stats[stat]) * (1.0 + float(d.bonus[stat])))
+			u.hp = u.stats.hp
+			u.max_hp = u.stats.hp
+			u["immune"] = u.get("immune", []) + d.get("immune", [])
+			if i == 0 or not d.get("one", false):  # devices and companions come once per team
+				u.rules.append_array(d.get("rules", []).duplicate(true))
+				u.mods.append_array(d.get("mods", []).duplicate(true))
 	return units
 
 
 ## Sets out into the current area (needs "explore" in data/areas). Returns the first events.
 func start_expedition() -> Array:
-	_eat()
+	_use_supplies()
 	set_out()
 	expedition = Expedition.new(area_id, hash([base_seed, battle_counter]), formation_id)
 	return expedition.start(_team_units())
@@ -769,6 +914,7 @@ func _apply_results(battle_log: BattleLog, rng: RandomNumberGenerator) -> Array:
 		"b": messages.append(Loc.msg("msg.defeat"))
 		_: messages.append(Loc.msg("msg.draw"))
 	messages.append_array(quests.search(area_id, rng, is_away()) if battle_log.winner == "a" else quests.lose_escorts() if battle_log.winner == "b" else [])
+	_note_monsters(battle_log)
 	var xp := 0
 	var class_xp := 0
 	var earned := 0
@@ -832,7 +978,7 @@ func save_game() -> void:
 	var chars := []
 	for c in roster:
 		chars.append(c.to_dict())
-	var data := {"version": SAVE_VERSION, "roster": chars, "inventory": inventory, "gold": gold, "houses": houses, "meal": meal, "quests": quests.state, "granted": DataRegistry.bal("new_game/inventory", {}).keys(), "area": area_id,
+	var data := {"version": SAVE_VERSION, "roster": chars, "inventory": inventory, "gold": gold, "houses": houses, "supplies": supplies, "forge_fails": forge_fails, "monster_book": known_monsters, "quests": quests.state, "granted": DataRegistry.bal("new_game/inventory", {}).keys(), "area": area_id,
 		"battle_counter": battle_counter, "seed": base_seed, "teams": teams, "team": team_index, "recovery": recovery, "language": Loc.language(),
 		"settings": {"ai_characters": Appearance.use_ai_sprites, "ai_monsters": CombatantFactory.use_ai_monsters}}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -875,7 +1021,13 @@ func load_game() -> bool:
 			inventory[item_id] = int(inventory.get(item_id, 0)) + int(start_inv[item_id])
 	gold = int(data.get("gold", DataRegistry.bal("economy/start_gold", 0)))  # saves from before the shop
 	houses = data.get("houses", {})
-	meal = data.get("meal", {})
+	supplies = data.get("supplies", {"tavern": data.meal} if not data.get("meal", {}).is_empty() else {})
+	for house in supplies.keys():
+		if supplies[house].is_empty() or option(house, supplies[house].id).is_empty():
+			supplies.erase(house)
+	_hunt_supplies = []
+	forge_fails = data.get("forge_fails", {})
+	known_monsters = data.get("monster_book", {})
 	quests.restore(data.get("quests", {}))
 	if not data.has("quests"):
 		_quests_of_old_save()

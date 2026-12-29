@@ -13,6 +13,8 @@ const BALANCE_PATH := "res://data/balance.json"
 
 ## category -> { id -> Dictionary }
 var _tables: Dictionary = {}
+## Entries of improved items made so far, see ItemForge.
+var _made: Dictionary = {}
 var errors: PackedStringArray = []
 ## All tunable numbers from data/balance.json (one JSON object).
 var balance: Dictionary = {}
@@ -25,6 +27,7 @@ func _ready() -> void:
 
 func reload() -> void:
 	_tables.clear()
+	_made.clear()
 	errors.clear()
 	for category in CATEGORIES:
 		_tables[category] = _load_category(category)
@@ -39,11 +42,16 @@ func reload() -> void:
 
 
 func get_entry(category: String, id: String) -> Dictionary:
-	return _tables.get(category, {}).get(id, {})
+	var table: Dictionary = _tables.get(category, {})
+	if category == "items" and id.contains("+") and not table.has(id):  # improved equipment
+		if not _made.has(id):
+			_made[id] = ItemForge.derive(id)
+		return _made[id]
+	return table.get(id, {})
 
 
 func has_entry(category: String, id: String) -> bool:
-	return _tables.get(category, {}).has(id)
+	return _tables.get(category, {}).has(ItemForge.base_of(id) if category == "items" else id)
 
 
 ## All entries of a category in file order.
