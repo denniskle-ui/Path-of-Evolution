@@ -1,15 +1,15 @@
 class_name InteriorView
 extends Control
-## The inside of a building (data/interiors): one picture per stage, guests who walk around the
-## furniture, flickering fires and a panel with the rooms and what the building offers.
+## The inside of a building (data/interiors): one picture of the whole house per stage, larger than
+## the screen and moved with the finger, guests who walk around the furniture, flickering fires and
+## the person who works here. A tap on them opens the talk window, there also the shop.
 ## The stage is only chosen here for looking at it, until buildings can really be extended.
 
 signal left
+## The talk leads to a tab of the game ("team").
+signal open_requested(tab: String)
 
-## Interface pixels kept free for the panel.
-const PANEL_HEIGHT := 128.0
-## The door in the pictures of all side rooms.
-const BACK_DOOR := Rect2(74, 108, 34, 68)
+const TAP_SLOP := 8.0
 
 ## Chosen stage per building, kept while the game runs.
 static var stages := {}
@@ -20,7 +20,13 @@ var _fires: Array[Sprite2D] = []
 var _clock := 0.0
 var _panel := PanelContainer.new()
 var _list := VBoxContainer.new()
-var _room := 0
+var _focus := Vector2.ZERO
+var _zoom := 1.0
+var _moved := 0.0
+var _keeper: Sprite2D
+var _bubble: Sprite2D
+var _talk: TalkWindow
+var _shop: ShopWindow
 
 
 func setup(p_entry: Dictionary) -> void:
@@ -49,45 +55,52 @@ func _ready() -> void:
 	_panel.minimum_size_changed.connect(_layout.call_deferred)  # wrapped texts know their height late
 	resized.connect(_layout)
 	_show()
+	_look_at(now().views.keys()[0])
 
 
 func stage() -> int:
 	return stages.get(entry.id, 1)
 
 
+func now() -> Dictionary:
+	return entry.stages[stage()]
+
+
 func _show() -> void:
-	_build_room()
+	_build_house()
 	_build_panel()
 	_layout()
 
 
-func _build_room() -> void:
+func _build_house() -> void:
 	for c in _world.get_children():
 		c.queue_free()
 	_fires.clear()
-	var n := stage()
-	var room: Dictionary = entry.rooms[_room]
-	var now: Dictionary = room.stages[n]
-	var file := "res://assets/town/interior/%s_%s_%d" % [entry.id, room.id, n]
+	_keeper = null
+	_bubble = null
+	var state := now()
+	var file := "res://assets/town/interior/%s_%d" % [entry.id, stage()]
 	var picture := Sprite2D.new()
 	picture.centered = false
 	picture.texture = load(file + ".png")
 	_world.add_child(picture)
 	var depth: Texture2D = load(file + "_depth.png")
-	if int(now.guests) > 0:
-		# The walkers of the town work here too; the room is a very small town to them.
-		var walk := TownWalk.new(now)
-		var place := entry.merged({"doors": room.doors})
-		var shadow := TownView._shadow_texture()
+	var place := entry.merged(state)
+	var shadow := TownView._shadow_texture()
+	if int(state.guests) > 0:
+		# The walkers of the town come here too; the house is a very small town to them.
+		var walk := TownWalk.new(state)
 		var figures: Array = DB.get_entry("town", "home").walkers.duplicate()
 		figures.shuffle()
-		for id in figures.slice(0, int(now.guests)):
+		for i in int(state.guests):
 			var w := TownWalker.new()
-			w.setup(place, walk, Appearance.resolved_sheet(id), depth, shadow)
+			w.setup(place, walk, Appearance.resolved_sheet(figures[i % figures.size()]), depth, shadow)
 			w.speed = randf_range(1.6, 2.4)  # tiles are half as big as outside
 			w.tile = walk.random_point()
 			_world.add_child(w)
-	for f in now.fires:
+	if not state.keeper.is_empty():
+		_add_keeper(place, depth, shadow)
+	for f in state.fires:
 		var glow := Sprite2D.new()
 		glow.texture = TownMotion._glow_texture()
 		glow.position = Vector2(f[0], f[1])
@@ -99,8 +112,39 @@ func _build_room() -> void:
 		_fires.append(glow)
 
 
+## The person who works here, standing at their place, with a bubble that asks for a tap.
+func _add_keeper(place: Dictionary, depth: Texture2D, shadow: Texture2D) -> void:
+	var tile := Vector2(now().keeper[0], now().keeper[1])
+	_keeper = Sprite2D.new()
+	_keeper.texture = load("res://assets/town/keepers/%s.png" % entry.keeper)
+	_keeper.centered = false
+	_keeper.position = TownView.to_map(place, tile).round()
+	_keeper.offset = Vector2(-floorf(_keeper.texture.get_width() / 2.0), 3 - _keeper.texture.get_height())
+	var ground := Sprite2D.new()
+	ground.texture = shadow
+	ground.position = _keeper.position
+	ground.modulate = Color(0, 0, 0, 0.3)
+	for s: Sprite2D in [ground, _keeper]:
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://src/presentation/town/town_depth.gdshader")
+		m.set_shader_parameter("depth_map", depth)
+		m.set_shader_parameter("map_size", Vector2(place.size[0], place.size[1]))
+		m.set_shader_parameter("map_pos", s.position)
+		m.set_shader_parameter("depth", tile.x + tile.y)
+		s.material = m
+		_world.add_child(s)
+	_bubble = Sprite2D.new()
+	_bubble.texture = preload("res://assets/town/keepers/bubble.png")
+	_bubble.position = _keeper.position + Vector2(0, _keeper.offset.y - 9)
+	_bubble.z_index = 1
+	_world.add_child(_bubble)
+
+
 func _process(delta: float) -> void:
 	_clock += delta
+	if _bubble:
+		_bubble.visible = _talk == null
+		_bubble.offset.y = roundf(sin(_clock * 3.0) * 1.5)
 	for i in _fires.size():
 		var t := _clock + i * 1.7
 		_fires[i].modulate.a = float(_fires[i].get_meta("strength")) * (0.34 + 0.06 * sin(t * 7.0) + 0.05 * sin(t * 17.3))
@@ -116,41 +160,30 @@ func _build_panel() -> void:
 	var title := _label(head, Loc.name_of("town", entry.id), 14, Color("#ffce3a"))
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_button(head, Loc.t("ui.room.back"), func(): left.emit())
-
-	var rooms := _row()
-	for i in entry.rooms.size():
-		_button(rooms, Loc.t("room." + entry.rooms[i].id), _go_to_room.bind(i), i == _room)
-
-	var id: String = entry.rooms[_room].id
-	if id == "backroom":
-		_text(Loc.t("room.backroom.desc"))
-	elif stage() == 0:
+	if now().views.size() > 1:
+		var rooms := _row()
+		for id in now().views:
+			_button(rooms, Loc.t("room." + id), _look_at.bind(id))
+	if stage() == 0:
 		_text(Loc.t("ui.room.closed"))
-	else:
+	elif entry.has("options"):
 		var parts: PackedStringArray = []
 		for o in entry.options:
-			var name := Loc.t("dish." + o.id)
+			var dish := Loc.t("dish." + o.id)
 			if int(o.stage) > stage():
-				name += " (%s)" % Loc.t("ui.room.from_stage", {"n": int(o.stage)})
-			parts.append(name)
-		if id == "kitchen":
-			_text(Loc.t("room.kitchen.desc"))
+				dish += " (%s)" % Loc.t("ui.room.from_stage", {"n": int(o.stage)})
+			parts.append(dish)
 		_text("%s: %s. %s." % [Loc.t("ui.room.dishes"), ", ".join(parts), Loc.t("ui.town.later")])
-
 	var look := _row()
 	_label(look, Loc.t("ui.room.stage"), 10, Color.WHITE).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for i in entry.rooms[_room].stages.size():
+	for i in entry.stages.size():
 		_button(look, str(i), _set_stage.bind(i), i == stage())
-
-
-func _go_to_room(i: int) -> void:
-	_room = i
-	_show()
 
 
 func _set_stage(i: int) -> void:
 	stages[entry.id] = i
 	_show()
+	_look_at(now().views.keys()[0])
 
 
 func _row() -> HBoxContainer:
@@ -184,38 +217,132 @@ func _button(parent: Control, text: String, cb: Callable, chosen := false) -> vo
 	parent.add_child(b)
 
 
-# --- Layout -------------------------------------------------------------------------
+# --- Talking ------------------------------------------------------------------------
+
+func open_talk() -> void:
+	if _talk or not _keeper:
+		return
+	_talk = TalkWindow.new()
+	_talk.setup(entry.keeper, entry.actions)
+	_talk.chosen.connect(_on_chosen)
+	add_child(_talk)
+	_panel.hide()
+	_layout()
+	_layout.call_deferred()
+
+
+func close_talk() -> void:
+	if _talk:
+		_talk.queue_free()
+		_talk = null
+	_panel.show()
+	_layout()
+
+
+func _on_chosen(action: String) -> void:
+	match action:
+		"leave": close_talk()
+		"team":
+			close_talk()
+			open_requested.emit("team")
+		"buy", "sell": _open_shop(action == "sell")
+
+
+func _open_shop(selling: bool) -> void:
+	_talk.hide()
+	_shop = ShopWindow.new()
+	_shop.setup(entry.keeper, stage(), selling)
+	_shop.closed.connect(func():
+		_shop.queue_free()
+		_shop = null
+		_talk.show())
+	add_child(_shop)
+
+
+# --- Camera and touch ---------------------------------------------------------------
+
+func _look_at(view: String) -> void:
+	var at: Array = now().views[view]
+	_focus = Vector2(at[0], at[1])
+	_layout()
+
+
+## The part of the screen that is not covered by the panel.
+func _area() -> Rect2:
+	if _talk:
+		return _talk.free_area()
+	if _is_wide():
+		return Rect2(0, 0, _panel.position.x, size.y)
+	return Rect2(0, 0, size.x, _panel.position.y)
+
+
+## A phone lying on its side has the panel next to the room.
+func _is_wide() -> bool:
+	return size.x > size.y * 1.3
+
 
 func _layout() -> void:
 	if size.x < 1 or size.y < 1:
 		return
-	# A phone lying on its side has the panel next to the room.
-	var wide := size.x > size.y * 1.3
-	var w := minf(size.x - 8, 420) if not wide else minf(size.x * 0.4, 260)
+	var w := minf(size.x - 8, 420) if not _is_wide() else minf(size.x * 0.4, 260)
 	_panel.custom_minimum_size.x = w
 	_panel.reset_size()
-	_panel.position = (Vector2(size.x - w - 4, (size.y - _panel.size.y) / 2.0) if wide
+	w = _panel.size.x
+	_panel.position = (Vector2(size.x - w - 4, (size.y - _panel.size.y) / 2.0) if _is_wide()
 			else Vector2((size.x - w) / 2.0, size.y - _panel.size.y - 4)).round()
-	var area := Vector2(size.x - w - 4, size.y) if wide else Vector2(size.x, size.y - maxf(PANEL_HEIGHT, _panel.size.y))
-	var room := Vector2(entry.size[0], entry.size[1])
-	# Whole screen pixels per picture pixel, so the pixel art stays even; a small part of the outer posts
-	# may be cut when the next bigger size nearly fits.
-	var px := maxf(1.0, get_tree().root.get_final_transform().get_scale().x)
-	var fit := minf(area.x / (room.x - 30.0), area.y / (room.y - 40.0))
-	var zoom := maxf(floorf(fit * px + 0.15), 1.0) / px
-	_world.scale = Vector2.ONE * zoom
-	_world.position = ((area - room * zoom) / 2.0 * px).round() / px
+	if not _talk:
+		# Whole screen pixels per picture pixel, chosen so that the main room about fills the screen.
+		var area := _area()
+		var px := _pixel_scale()
+		var fit := minf(area.size.x / (float(now().room) + 10.0), area.size.y / 230.0)
+		_zoom = maxf(roundf(fit * px + 0.2), 1.0) / px
+	_apply_camera()
 
 
-## A door leads to the next room; from there the only door leads back to the first one.
+func _pixel_scale() -> float:
+	return maxf(1.0, get_tree().root.get_final_transform().get_scale().x)
+
+
+func _apply_camera() -> void:
+	var area := _area()
+	var house := Vector2(now().size[0], now().size[1])
+	var at := _focus
+	if _talk and _keeper:
+		# Next to the tail of the bubble.
+		var head := area.position + (Vector2(area.size.x * 0.5, area.size.y * 0.4) if _is_wide() else Vector2(area.size.x * 0.5, 30))
+		at = _keeper.position + Vector2(0, _keeper.offset.y) + (area.get_center() - head) / _zoom
+	else:
+		# The house stays in view: no farther than its edge in the middle third of the screen.
+		var half := area.size / 2.0 / _zoom
+		for k in 2:
+			var low := minf(half[k] - 24.0, house[k] / 2.0)
+			at[k] = clampf(at[k], low, house[k] - low)
+		_focus = at
+	var px := _pixel_scale()
+	_world.scale = Vector2.ONE * _zoom
+	_world.position = ((area.get_center() - at * _zoom) * px).round() / px
+	if _talk and _keeper:
+		_talk.target = _to_screen(_keeper.position + Vector2(0, _keeper.offset.y + 14))
+
+
+func _to_screen(p: Vector2) -> Vector2:
+	return _world.position + p * _zoom
+
+
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch and not event.pressed:
-		var at: Vector2 = (event.position - _world.position) / _world.scale
-		if _room > 0:
-			if BACK_DOOR.has_point(at):
-				_go_to_room(0)
-			return
-		for i in entry.rooms.size():
-			var d: Array = entry.rooms[i].get("door", [])
-			if not d.is_empty() and Rect2(d[0], d[1], d[2], d[3]).has_point(at):
-				_go_to_room(i)
+	if _talk:
+		return
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_moved = 0.0
+		elif _moved < TAP_SLOP:
+			_tap((event.position - _world.position) / _zoom)
+	elif event is InputEventScreenDrag:
+		_moved += event.relative.length()
+		_focus -= event.relative / _zoom
+		_apply_camera()
+
+
+func _tap(p: Vector2) -> void:
+	if _keeper and Rect2(_keeper.position + _keeper.offset - Vector2(0, 18), _keeper.texture.get_size() + Vector2(0, 18)).grow(6).has_point(p):
+		open_talk()

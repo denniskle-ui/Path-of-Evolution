@@ -275,6 +275,7 @@ func _enter(b: Dictionary) -> void:
 		_interior = InteriorView.new()
 		_interior.setup(DB.get_entry("interiors", b.id))
 		_interior.left.connect(_leave.bind(from))
+		_interior.open_requested.connect(func(tab: String): open_requested.emit(tab))
 		_interior.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		add_child(_interior)
 		move_child(_curtain, -1)

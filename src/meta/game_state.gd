@@ -11,6 +11,7 @@ const SAVE_PATH := "user://save.json"
 var roster: Array[CharacterData] = []
 ## item_id -> count owned
 var inventory: Dictionary = {}
+var gold := 0
 var area_id: String = ""
 var battle_counter: int = 0
 var base_seed: int = 0
@@ -46,6 +47,7 @@ func new_game(seed_value: int = -1) -> void:
 	var start_inv: Dictionary = DataRegistry.bal("new_game/inventory", {})
 	for item_id in start_inv:
 		inventory[item_id] = int(start_inv[item_id])
+	gold = int(DataRegistry.bal("economy/start_gold", 0))
 	area_id = DataRegistry.bal("new_game/start_area", "")
 	battle_counter = 0
 	base_seed = seed_value if seed_value >= 0 else randi()
@@ -93,6 +95,32 @@ func add_item(item_id: String, count: int = 1, notify: bool = true) -> int:
 		if notify:
 			_after_change()
 	return added
+
+
+## Copies nobody wears, the ones that can be sold.
+func free_count(item_id: String) -> int:
+	return int(inventory.get(item_id, 0)) - equipped_count(item_id)
+
+
+## Buys one copy; false if the gold or the room in the inventory is missing.
+func buy_item(item_id: String) -> bool:
+	var price := ShopModel.price(item_id)
+	if gold < price or add_item(item_id, 1, false) == 0:
+		return false
+	gold -= price
+	_after_change()
+	return true
+
+
+func sell_item(item_id: String) -> bool:
+	if free_count(item_id) <= 0:
+		return false
+	gold += ShopModel.sell_price(item_id)
+	inventory[item_id] = int(inventory[item_id]) - 1
+	if inventory[item_id] <= 0:
+		inventory.erase(item_id)
+	_after_change()
+	return true
 
 
 ## Settings tab: fills the inventory with random test items (data/items/samples.json).
@@ -304,10 +332,12 @@ func _apply_results(battle_log: BattleLog, rng: RandomNumberGenerator) -> Array:
 		_: messages.append(Loc.msg("msg.draw"))
 	var xp := 0
 	var class_xp := 0
+	var earned := 0
 	for d in battle_log.defeated:
 		var m := DataRegistry.get_entry("monsters", d.monster_id)
 		xp += int(m.get("xp", 0)) * int(d.level)
 		class_xp += int(m.get("class_xp", 0)) * int(d.level)
+		earned += int(DataRegistry.bal("economy/gold_per_level", 0)) * int(d.level)
 		for drop in m.get("loot", []):
 			if rng.randf() < float(drop.get("chance", 0)):
 				if add_item(drop.item, 1, false) > 0:
@@ -320,6 +350,9 @@ func _apply_results(battle_log: BattleLog, rng: RandomNumberGenerator) -> Array:
 			messages.append(Loc.msg("msg.stolen", {"item": Loc.name_of("items", item_id)}))
 	if xp > 0:
 		messages.append(Loc.msg("msg.xp", {"xp": xp, "class_xp": class_xp}))
+	if earned > 0:
+		gold += earned
+		messages.append(Loc.msg("msg.gold", {"gold": earned}))
 	for c in roster:
 		var lvl_before := c.level()
 		var cl_before := c.class_level()
@@ -352,7 +385,7 @@ func save_game() -> void:
 	var chars := []
 	for c in roster:
 		chars.append(c.to_dict())
-	var data := {"version": SAVE_VERSION, "roster": chars, "inventory": inventory, "granted": DataRegistry.bal("new_game/inventory", {}).keys(), "area": area_id,
+	var data := {"version": SAVE_VERSION, "roster": chars, "inventory": inventory, "gold": gold, "granted": DataRegistry.bal("new_game/inventory", {}).keys(), "area": area_id,
 		"battle_counter": battle_counter, "seed": base_seed, "formation": formation_id, "language": Loc.language(),
 		"settings": {"ai_characters": Appearance.use_ai_sprites, "ai_monsters": CombatantFactory.use_ai_monsters}}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -393,6 +426,7 @@ func load_game() -> bool:
 		var got: bool = item_id in data.granted if data.has("granted") else (inventory.has(item_id) or held.has(item_id))
 		if not got:
 			inventory[item_id] = int(inventory.get(item_id, 0)) + int(start_inv[item_id])
+	gold = int(data.get("gold", DataRegistry.bal("economy/start_gold", 0)))  # saves from before the shop
 	area_id = data.get("area", "")
 	if not DataRegistry.has_entry("areas", area_id):
 		area_id = DataRegistry.bal("new_game/start_area", "")
