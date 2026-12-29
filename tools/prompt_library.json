@@ -100,7 +100,7 @@
     "look": "round glasses, shoulder-length hair",
     "outfit": "long green scholar robe with gold trim, brown belt with a small book pouch",
     "shoes": "brown boots",
-    "no": "wand",
+    "no": "rod",
     "attack": "a quick flick of the right fist as if swinging a wand: 4 frames (wind up beside the head, strike forward, follow through, recover).",
     "skill": "channelling a spell: 3 frames (both arms raised, both arms stretched forward with the left palm open, recover).",
     "class_name": "Magier",
@@ -1435,6 +1435,419 @@
      "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
     }
    ]
+  },
+  {
+   "id": "staves_2",
+   "title": "Stäbe, neue Formen (8)",
+   "types": [
+    "staff"
+   ],
+   "note": "Schritt 3 des Item-Plans. Das Spiel färbt die Formen für weitere Stäbe um.",
+   "code": "I-HW",
+   "prompt": {
+    "what": "8 different TWO-HANDED MAGE STAVES",
+    "grid": "4 columns x 2 rows",
+    "items": "Clearly different heads, no two alike: 1) burnt staff: charred black wood, split tip with a glowing ember inside. 2) spring staff: pale wood, a ring at the top with one big blue water drop hanging in it. 3) thunder staff: dark wood, a two-pronged metal fork with a yellow crystal between the prongs. 4) arcane staff: straight silver shaft, a floating violet cut crystal held by three curved claws. 5) moon staff: white wood, a large silver crescent moon with a small star. 6) bone staff: shaft of long bones tied with cloth, a small horned skull on top. 7) thorn staff: twisted green-brown vine with big thorns and one closed red bud. 8) MASTER staff of the high school: polished dark wood with golden bands, a golden armillary sphere with a bright white core.",
+    "view": "diagonal at exactly 45 degrees, shaft end at the bottom-left, head at the top-right",
+    "size": "all the same length, a little shorter than the character in Image 1 is tall"
+   },
+   "attach": "Arons Referenz + Fertige Stäbe",
+   "refs": [
+    {
+     "name": "Arons Referenz",
+     "en": "Aron, the warrior",
+     "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
+    },
+    {
+     "name": "Fertige Stäbe",
+     "en": "the finished staves",
+     "file": "assets/sprites/weapons/source/ai_staves.jpg"
+    }
+   ]
+  },
+  {
+   "id": "rapiers_2",
+   "title": "Rapiere, neue Formen (8)",
+   "types": [
+    "rapier"
+   ],
+   "note": "Schritt 3 des Item-Plans.",
+   "code": "I-RW",
+   "prompt": {
+    "what": "8 different RAPIERS",
+    "grid": "4 columns x 2 rows",
+    "items": "Thin blades, clearly different hand guards: 1) thorn rapier: dark green guard of thorny stems, small barbs near the tip. 2) bell rapier: a big closed bell-shaped steel guard. 3) feint rapier: slightly wavy blade, asymmetric open guard of two rings. 4) mirror rapier: very bright polished blade, round flat mirror as guard. 5) acid rapier: blade with a green groove, guard like two small glass vials. 6) rune rapier: blue-grey blade with four bright runes, square guard. 7) feather rapier: white guard made of two spread feathers, very slim blade. 8) MASTER fencing sword: golden basket guard with fine bars, red grip, long straight blade.",
+    "view": "diagonal at exactly 45 degrees, handle at the bottom-left, blade tip at the top-right",
+    "size": "all the same length, about as long as the arm and hand of the character in Image 1 plus a third"
+   },
+   "attach": "Arons Referenz + Fertige Rapiere",
+   "refs": [
+    {
+     "name": "Arons Referenz",
+     "en": "Aron, the warrior",
+     "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
+    },
+    {
+     "name": "Fertige Rapiere",
+     "en": "the finished rapiers",
+     "file": "assets/sprites/weapons/source/ai_rapiers.jpg"
+    }
+   ]
+  },
+  {
+   "id": "daggers_2",
+   "title": "Dolche, neue Formen (8)",
+   "types": [
+    "dagger"
+   ],
+   "note": "Schritt 3 des Item-Plans.",
+   "code": "I-DW",
+   "prompt": {
+    "what": "8 different DAGGERS",
+    "grid": "4 columns x 2 rows",
+    "items": "Clearly different blade shapes: 1) acid dagger: jagged blade with bright green drops. 2) twin dagger: two parallel slim blades on one handle. 3) tanner's knife: wide half-moon blade, simple wooden handle. 4) net dagger: straight blade, a small bundle of net rope tied to the handle. 5) smoke dagger: grey wavy blade with two small holes, grey cloth on the handle. 6) trickster's dagger: colorful striped handle with a small bell, blade with a joint like a folding knife. 7) relic dagger: old bronze blade with an eye symbol, turquoise stones. 8) MASTER dagger shadow tooth: black curved blade like a fang with a violet edge, silver guard.",
+    "view": "diagonal at exactly 45 degrees, handle at the bottom-left, blade tip at the top-right",
+    "size": "all the same length, about as long as the forearm of the character in Image 1"
+   },
+   "attach": "Arons Referenz + Fertige Dolche",
+   "refs": [
+    {
+     "name": "Arons Referenz",
+     "en": "Aron, the warrior",
+     "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
+    },
+    {
+     "name": "Fertige Dolche",
+     "en": "the finished daggers",
+     "file": "assets/sprites/weapons/source/ai_daggers.jpg"
+    }
+   ]
+  },
+  {
+   "id": "spears_2",
+   "title": "Speere, neue Formen (6)",
+   "types": [
+    "spear"
+   ],
+   "note": "Schritt 3 des Item-Plans.",
+   "code": "I-SV",
+   "prompt": {
+    "what": "6 different SPEARS and LANCES",
+    "grid": "3 columns x 2 rows",
+    "items": "Clearly different heads: 1) a bundle of three short throwing spears tied with a leather strap. 2) tusk spear: two curved boar tusks as the head, brown fur below. 3) skull spear: long iron tip, a small animal skull and red ribbons below it. 4) scale spear: leaf-shaped blade with a pattern of blue-green scales, fin-like side blades. 5) dragon lance: long conical lance with a round hand guard shaped like a dragon wing, dark red and gold. 6) MASTER hunting lance of the deep: harpoon head with two barbs, dark blue steel, a coil of rope at the shaft, pearl inlays.",
+    "view": "diagonal at exactly 45 degrees, shaft end at the bottom-left, tip at the top-right",
+    "size": "all the same length except the short throwing spears, a little longer than the character in Image 1 is tall"
+   },
+   "attach": "Arons Referenz + Fertige Speere",
+   "refs": [
+    {
+     "name": "Arons Referenz",
+     "en": "Aron, the warrior",
+     "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
+    },
+    {
+     "name": "Fertige Speere",
+     "en": "the finished spears",
+     "file": "assets/sprites/weapons/source/ai_spears.jpg"
+    }
+   ]
+  },
+  {
+   "id": "maces_2",
+   "title": "Hämmer und Kolben, neue Formen (8)",
+   "types": [
+    "mace"
+   ],
+   "note": "Schritt 3 des Item-Plans.",
+   "code": "I-KW",
+   "prompt": {
+    "what": "8 different ONE-HANDED HAMMERS and MACES",
+    "grid": "4 columns x 2 rows",
+    "items": "Clearly different heads: 1) smith's hammer: plain iron block head, short wooden handle. 2) whetting hammer: round grindstone as one side, small steel hammer face as the other. 3) master smith's hammer: dark steel head with golden inlays, leather-wrapped handle. 4) crystal club: a cluster of violet crystals grown around a wooden club. 5) spark hammer: copper head with a coil and two small yellow sparks as solid pixels. 6) judge's hammer: large dark wooden gavel with golden rings. 7) patching hammer: small tinker's hammer with rivets and a patched metal head. 8) MASTER temple hammer: white stone head with a golden sun, golden handle rings.",
+    "view": "diagonal at exactly 45 degrees, handle at the bottom-left, head at the top-right",
+    "size": "all the same length, about as long as the arm and hand of the character in Image 1"
+   },
+   "attach": "Arons Referenz + Fertige Streitkolben",
+   "refs": [
+    {
+     "name": "Arons Referenz",
+     "en": "Aron, the warrior",
+     "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
+    },
+    {
+     "name": "Fertige Streitkolben",
+     "en": "the finished maces",
+     "file": "assets/sprites/weapons/source/ai_maces.jpg"
+    }
+   ]
+  },
+  {
+   "id": "master_weapons",
+   "title": "Meisterwaffen der übrigen Arten (8)",
+   "types": [
+    "one_hand_sword",
+    "axe",
+    "bow",
+    "sling",
+    "rod",
+    "vine_staff",
+    "flask"
+   ],
+   "note": "Schritt 3 des Item-Plans. Bild 9 ist der gespannte Bogen aus Bild 3.",
+   "code": "I-MW",
+   "prompt": {
+    "what": "8 different MASTER WEAPONS of different kinds, one of them shown twice",
+    "grid": "3 columns x 3 rows",
+    "items": "1) ancestral blade: one-handed sword, old bright steel with a line of engraved names, guard like two open wings. 2) executioner's axe: one-handed axe with a wide black blade, red leather grip, a small bone ring. 3) ghost horn bow: recurved bow made of two pale blue antlers, string straight and relaxed. 4) powder sling: forked slingshot of dark metal with a red cartridge belt. 5) wand of primal forces: short wand with three small stones, red, blue and brown, around the tip. 6) wand of fate: short white wand with a silver thread wound around it and a small spindle at the tip. 7) jungle staff: long staff of living wood with leaves, moss and one golden fruit. 8) master flask: round bulb of thick glass with a golden stand and rainbow liquid. 9) the SAME bow as in cell 3, drawn: string pulled back to the bottom-left, limbs bent.",
+    "view": "diagonal at exactly 45 degrees, handle at the bottom-left, head or tip at the top-right; the bow with its string towards the bottom-left; the flask upright",
+    "size": "natural sizes compared to the character in Image 1: one-handed weapons as long as his arm and hand, wands as long as his forearm, bow and staff a little shorter than he is tall, flask as big as his head"
+   },
+   "attach": "Arons Referenz",
+   "refs": [
+    {
+     "name": "Arons Referenz",
+     "en": "Aron, the warrior",
+     "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
+    }
+   ]
+  },
+  {
+   "id": "heavy_set",
+   "title": "Schwere Rüstung in 4 Stufen (16)",
+   "types": [
+    "heavy_armor",
+    "plate_gloves",
+    "plate_boots"
+   ],
+   "note": "Schritt 4 des Item-Plans. Nur Inventar-Symbole, auf der Figur zeigt die Rüstungsart das Aussehen.",
+   "code": "I-RP",
+   "prompt": {
+    "what": "16 INVENTORY ICONS of HEAVY ARMOR",
+    "grid": "4 columns x 4 rows, equal square cells. In each row the pieces go from plain (column 1) over improved (column 2) and masterly (column 3) to perfect (column 4). The four pieces of one column belong together as a set.",
+    "items": "Row 1 chest pieces: simple chain shirt with iron plate, full steel breastplate with shoulder plates, breastplate with layered shoulders and engraved edges, royal plate armor with golden rims, a gem on the chest and a short cloak.\nRow 2 helmets: open iron cap, steel helmet with cheek plates, closed knight's helmet with a visor, closed helmet with golden wings.\nRow 3 gauntlets (one pair each) and row 4 greaves (one pair each) in the same four styles. Keep the main metal grey-blue in all columns, because it is recolored later in code; only rims and ornaments change from iron over silver to gold.",
+    "view": "straight from the front, slightly tilted for depth, centered in the cell",
+    "size": "same pixel scale for all icons, clearly readable at 18 x 18 pixels"
+   },
+   "attach": "Fertige Rüstungs-Icons",
+   "refs": [
+    {
+     "name": "Fertige Rüstungs-Icons",
+     "en": "the finished armor icons",
+     "file": "assets/sprites/items/source/ai_armor_icons.jpg"
+    }
+   ]
+  },
+  {
+   "id": "leather_set",
+   "title": "Lederrüstung in 4 Stufen (16)",
+   "types": [
+    "light_armor",
+    "leather_gloves",
+    "boots"
+   ],
+   "note": "Schritt 4 des Item-Plans. Nur Inventar-Symbole, auf der Figur zeigt die Rüstungsart das Aussehen.",
+   "code": "I-RL",
+   "prompt": {
+    "what": "16 INVENTORY ICONS of LEATHER ARMOR",
+    "grid": "4 columns x 4 rows, equal square cells. In each row the pieces go from plain (column 1) over improved (column 2) and masterly (column 3) to perfect (column 4). The four pieces of one column belong together as a set.",
+    "items": "Row 1 chest pieces: simple leather vest, vest with stitched plates and a belt, hunter's coat with shoulder guards and small pouches, masterly coat of scaled leather with a fur collar and golden buckles.\nRow 2 headgear: leather cap, hood, hood with a leather mask, hood with a feather and a golden clasp.\nRow 3 gloves (one pair each) and row 4 boots (one pair each) in the same four styles. Keep the main leather brown in all columns, because it is recolored later in code; only buckles, fur and ornaments change.",
+    "view": "straight from the front, slightly tilted for depth, centered in the cell",
+    "size": "same pixel scale for all icons, clearly readable at 18 x 18 pixels"
+   },
+   "attach": "Fertige Rüstungs-Icons",
+   "refs": [
+    {
+     "name": "Fertige Rüstungs-Icons",
+     "en": "the finished armor icons",
+     "file": "assets/sprites/items/source/ai_armor_icons.jpg"
+    }
+   ]
+  },
+  {
+   "id": "cloth_set",
+   "title": "Stoffrüstung in 4 Stufen (16)",
+   "types": [
+    "robe",
+    "cloth_gloves",
+    "cloth_shoes"
+   ],
+   "note": "Schritt 4 des Item-Plans. Nur Inventar-Symbole, auf der Figur zeigt die Rüstungsart das Aussehen.",
+   "code": "I-RT",
+   "prompt": {
+    "what": "16 INVENTORY ICONS of CLOTH ARMOR",
+    "grid": "4 columns x 4 rows, equal square cells. In each row the pieces go from plain (column 1) over improved (column 2) and masterly (column 3) to perfect (column 4). The four pieces of one column belong together as a set.",
+    "items": "Row 1 robes laid out flat: simple linen robe with a rope belt, robe with a collar and embroidered hem, long robe with wide sleeves and a sash, ceremonial robe with golden star embroidery, high collar and a gem clasp.\nRow 2 headgear: cloth headband, soft pointed hat, wide hat with a ribbon, silver circlet with a gem and a short veil.\nRow 3 gloves and sleeves (one pair each) and row 4 shoes (one pair each) in the same four styles. Keep the main cloth green in all columns, because it is recolored later in code; only trims and ornaments change from white over silver to gold.",
+    "view": "straight from the front, slightly tilted for depth, centered in the cell",
+    "size": "same pixel scale for all icons, clearly readable at 18 x 18 pixels"
+   },
+   "attach": "Fertige Rüstungs-Icons",
+   "refs": [
+    {
+     "name": "Fertige Rüstungs-Icons",
+     "en": "the finished armor icons",
+     "file": "assets/sprites/items/source/ai_armor_icons.jpg"
+    }
+   ]
+  },
+  {
+   "id": "legendary_1",
+   "title": "Legendäre Klingen, Äxte und Kolben (8)",
+   "types": [
+    "rapier",
+    "one_hand_sword",
+    "two_hand_sword",
+    "axe",
+    "mace"
+   ],
+   "note": "Schritt 5 des Item-Plans, passend zu den Bossen und seltenen Ereignissen.",
+   "code": "I-L1",
+   "prompt": {
+    "what": "8 different LEGENDARY MELEE WEAPONS",
+    "grid": "4 columns x 2 rows",
+    "items": "Each one is unique, precious and clearly tells where it comes from. 1) Oath of Silver, from a fallen angel of light: rapier of pure white silver, guard of one bright and one black wing. 2) Crimson Thorn, from a phoenix: rapier with a glowing crimson blade, guard of red-golden phoenix feathers. 3) Needle of a Thousand Faces, from a troupe of jesters: very slim rapier, guard shaped like a white theater mask with ribbons. 4) Mother of Blades, from a singing crystal cave: one-handed sword whose clear crystal blade holds several tiny swords inside. 5) Crown of the Four Winds, from a storm griffin: two-handed sword, golden feather guard like a crown, four stones in white, yellow, blue and green. 6) World Breaker, from a stone colossus: huge two-handed sword of rough dark rock with a violet crystal core showing in the cracks. 7) Red Hunger, from a pack leader wolf: one-handed axe, blade shaped like an open wolf's jaw with red teeth, fur at the grip. 8) Gate Hammer of the Old City, from a frost giant: one-handed hammer, head like a small frozen stone gate with icicles.",
+    "view": "diagonal at exactly 45 degrees, handle at the bottom-left, tip or head at the top-right",
+    "size": "rapiers, one-handed sword, axe and hammer as long as the arm and hand of the character in Image 1 plus a quarter; both two-handed swords almost as long as he is tall"
+   },
+   "attach": "Arons Referenz",
+   "refs": [
+    {
+     "name": "Arons Referenz",
+     "en": "Aron, the warrior",
+     "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
+    }
+   ]
+  },
+  {
+   "id": "legendary_2",
+   "title": "Legendäre Speere, Fäuste und Stiefel (8)",
+   "types": [
+    "mace",
+    "spear",
+    "fist",
+    "kick_boots"
+   ],
+   "note": "Schritt 5 des Item-Plans, passend zu den Bossen und seltenen Ereignissen.",
+   "code": "I-L2",
+   "prompt": {
+    "what": "8 different LEGENDARY WEAPONS: one mace, three spears, three pairs of fist weapons, one pair of combat boots",
+    "grid": "4 columns x 2 rows",
+    "items": "Each one is unique, precious and clearly tells where it comes from. 1) Scales of Dusk, from a fallen angel of light: one-handed mace, its head is a disc, one half bright gold, one half black. 2) Tooth of the First Dragon, from a volcano dragon: spear with one huge glowing-hot dragon tooth as tip, black scales on the shaft. 3) Leviathan's Rib, from a sea serpent: harpoon spear made of one long curved blue-white bone with barbs and a rope. 4) Bone of the First Beast, from a wild ghost hunt: spear of an ancient thigh bone with a stone tip and claw marks. 5) Bandages of the Nameless, from a mirror lake: a pair of hand wraps, white cloth with silver shine and a black sign on each. 6) Fist of the Dead Star, from a rain of stars: a pair of knuckle dusters of black meteor iron with one bright white point. 7) Claws of the Ancestral Mother, from an ancient tree spirit: a pair of claws of dark living wood with green runes. 8) Boots of the Storm Rider, from a storm griffin: a pair of combat boots with golden feathers at the heels and yellow jagged marks.",
+    "view": "mace and spears diagonal at exactly 45 degrees, handle at the bottom-left, head at the top-right; fist weapons and boots as a pair side by side from the front",
+    "size": "spears a little longer than the character in Image 1 is tall, the mace as long as his arm and hand, fist weapons and boots a little larger than his own hands and feet"
+   },
+   "attach": "Arons Referenz",
+   "refs": [
+    {
+     "name": "Arons Referenz",
+     "en": "Aron, the warrior",
+     "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
+    }
+   ]
+  },
+  {
+   "id": "legendary_3",
+   "title": "Legendäre Dolche und Schusswaffen (8)",
+   "types": [
+    "dagger",
+    "bow",
+    "crossbow",
+    "sling"
+   ],
+   "note": "Schritt 5 des Item-Plans, passend zu den Bossen und seltenen Ereignissen. Die Bilder 9 bis 12 zeigen die Schusswaffen gespannt.",
+   "code": "I-L3",
+   "prompt": {
+    "what": "8 different LEGENDARY WEAPONS: three daggers, two bows, two crossbows, one sling. Four of them are shown twice",
+    "grid": "4 columns x 3 rows",
+    "items": "Each one is unique, precious and clearly tells where it comes from. 1) Fifth Finger, from a greedy goblin king: dagger like a long crooked golden finger bone, handle of melted spoons. 2) Midnight Hand, from a grave king: black dagger shaped like the hand of a clock, silver roman ornament. 3) Shard of the Empty Mirror, from a mirror lake: dagger made of one silver mirror shard, handle wrapped in grey cloth. 4) Bow of Phoenix Embers: red-golden bow of phoenix wings, string relaxed. 5) Horn and Sinew of the Wild Night: heavy bow of two black goat horns with pale blue ghostly ornaments, string relaxed. 6) Heart of the Fortress, from a stone colossus: heavy crossbow like a small stone tower with a violet crystal, string relaxed. 7) Star Catcher: elegant dark blue crossbow with golden stars, a ring as sight, string relaxed. 8) Last Fuse, from a goblin king: forked slingshot of bent forks with a round black bomb and a fuse. Then the SAME weapons ready to shoot: 9) the bow of cell 4 drawn, 10) the bow of cell 5 drawn, 11) the crossbow of cell 6 loaded with a bolt, 12) the crossbow of cell 7 loaded with a bolt.",
+    "view": "diagonal at exactly 45 degrees, handle at the bottom-left, tip or front at the top-right; bows with the string towards the bottom-left",
+    "size": "daggers as long as the forearm of the character in Image 1, bows a little shorter than he is tall, crossbows and sling as long as his arm"
+   },
+   "attach": "Arons Referenz",
+   "refs": [
+    {
+     "name": "Arons Referenz",
+     "en": "Aron, the warrior",
+     "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
+    }
+   ]
+  },
+  {
+   "id": "legendary_4",
+   "title": "Legendäre Wurfwaffen, Peitschen und Stäbe (8)",
+   "types": [
+    "throwing_knife",
+    "whip",
+    "staff",
+    "rod"
+   ],
+   "note": "Schritt 5 des Item-Plans, passend zu den Bossen und seltenen Ereignissen. Die Bilder 9 bis 11 zeigen die Peitschen im Schlag.",
+   "code": "I-L4",
+   "prompt": {
+    "what": "8 different LEGENDARY WEAPONS: two throwing weapons, three whips, one staff, two wands. The whips are shown twice",
+    "grid": "4 columns x 3 rows",
+    "items": "Each one is unique, precious and clearly tells where it comes from. 1) The Fifty-Second Card, from a troupe of jesters: a fan of three sharp metal playing cards with plain colored ornaments, no numbers and no letters. 2) Return, from a sea serpent: curved throwing blade of blue-white bone like a boomerang with a wave pattern. 3) Seam of Creation, from a spider queen: whip of shining white spider silk braided with red thread, a big needle at its tip, coiled at rest. 4) Call of the Lead Wolf, from a pack leader wolf: whip of grey fur and leather, handle a carved wolf's head, coiled at rest. 5) Slime Crown, from a slime emperor: whip of solid blue-green jelly, handle a small five-pointed crown, coiled at rest. 6) Axis of the World: long staff of dark metal with a small globe turning between two golden rings. 7) Heart of the Geode, from a singing crystal cave: short wand with a split geode, violet crystals inside. 8) Splinter of the Last Ice Age, from a frost giant: short wand, one long clear-blue splinter of ice in a silver mount. Then the SAME whips while striking, the lash stretched out in one long gentle S-curve: 9) the whip of cell 3, 10) the whip of cell 4, 11) the whip of cell 5. Cell 12 stays empty.",
+    "view": "diagonal at exactly 45 degrees, handle at the bottom-left, head or lash towards the top-right",
+    "size": "staff a little shorter than the character in Image 1 is tall, wands and throwing weapons as long as his forearm, whips at rest as long as his arm and stretched as long as his body"
+   },
+   "attach": "Arons Referenz",
+   "refs": [
+    {
+     "name": "Arons Referenz",
+     "en": "Aron, the warrior",
+     "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
+    }
+   ]
+  },
+  {
+   "id": "legendary_5",
+   "title": "Legendäre Zauberstäbe und Phiolen (6)",
+   "types": [
+    "rod",
+    "vine_staff",
+    "flask"
+   ],
+   "note": "Schritt 5 des Item-Plans, passend zu den Bossen und seltenen Ereignissen.",
+   "code": "I-L5",
+   "prompt": {
+    "what": "6 different LEGENDARY MAGIC WEAPONS: three wands, one long staff, two flasks",
+    "grid": "3 columns x 2 rows",
+    "items": "Each one is unique, precious and clearly tells where it comes from. 1) Vent of the First Volcano, from a volcano dragon: short wand of black basalt shaped like a small volcano at the tip, bright orange inside. 2) Spindle of Time: short white wand with a golden spindle and a small hourglass. 3) Phylactery, from a grave king: short wand of dark bone with a small locked silver box at the tip, a violet glow in the keyhole. 4) Sapling of the World Tree, from an ancient tree spirit: long staff of light living wood that ends in a small crown of leaves with golden fruits. 5) Spark of Life, from a slime emperor: round flask with blue-green jelly and one bright golden spark inside. 6) Chalice of the Ten Plagues, from a spider queen: dark goblet with spider legs as its foot, filled with bright green liquid.",
+    "view": "wands and staff diagonal at exactly 45 degrees, handle at the bottom-left, tip at the top-right; flask and chalice upright",
+    "size": "wands as long as the forearm of the character in Image 1, the staff a little shorter than he is tall, flask and chalice as big as his head"
+   },
+   "attach": "Arons Referenz",
+   "refs": [
+    {
+     "name": "Arons Referenz",
+     "en": "Aron, the warrior",
+     "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
+    }
+   ]
+  },
+  {
+   "id": "cook_weapons",
+   "title": "Kochwaffen (6)",
+   "types": [
+    "mace"
+   ],
+   "note": "Für den Koch: Kochlöffel (lehrt Kräftige Suppe), Bratpfanne (Heiße Pfanne), Nudelholz (Scharf gewürzt). Obere Reihe einfach, untere Reihe Meisterstück.",
+   "code": "I-KC",
+   "prompt": {
+    "what": "6 different KITCHEN TOOLS used as one-handed weapons",
+    "grid": "3 columns x 2 rows. Row 1: the simple versions. Row 2: the masterly version of the same tool directly below.",
+    "items": "1) big wooden cooking spoon with a dent. 2) black iron frying pan. 3) plain wooden rolling pin. 4) large ladle-like spoon of dark polished wood with golden rings and a small carved leaf. 5) copper frying pan with a golden rim, red handle wrap and a hammered pattern. 6) marble rolling pin with golden handles and a pattern of small stars.",
+    "view": "diagonal at exactly 45 degrees, handle at the bottom-left, head at the top-right; pans show their inside",
+    "size": "about as long as the arm and hand of the character in Image 1, sturdy enough for a weapon",
+    "no": "no food"
+   },
+   "attach": "Arons Referenz",
+   "refs": [
+    {
+     "name": "Arons Referenz",
+     "en": "Aron, the warrior",
+     "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
+    }
+   ]
   }
  ],
  "layout": {
@@ -1507,7 +1920,9 @@
      "workshop_bench",
      "workshop_grinding",
      "tannery_inside",
-     "stable_inside", "house_parts", "stable_parts"
+     "stable_inside",
+     "house_parts",
+     "stable_parts"
     ],
     "desc": "a cozy medieval festival town: light plaster, dark timber, warm grey stone, red and golden cloth, warm torch light"
    },
@@ -3570,6 +3985,176 @@
     "walk": "slow heavy hops: squash, stretch upwards, short flight, land flat so that the hem spreads",
     "attack": "it rears up, tips forward and crushes with the front of its body",
     "down": "it sinks in, the crown slides down, it melts into a wide puddle with the swallowed things on it"
+   },
+   {
+    "id": "tree_spirit",
+    "code": "BO-BG",
+    "name": "Uralter Baumgeist",
+    "zone_boss": true,
+    "kinds": [
+     "tree_spirit"
+    ],
+    "kind": "ANCIENT TREE SPIRIT, the boss of the green forest",
+    "like": "mushroom",
+    "look": "a huge, very old walking oak. The trunk is the body, a stern face with deep-set golden eyes and a beard of moss grows in the bark. Two mighty root arms with wooden fingers, four thick root feet, a broad flat crown of dark green leaves with a few golden ones, a small bird's nest and mushrooms on the shoulders",
+    "mood": "calm, ancient and angry",
+    "size": "about two and a half times as tall as a human figure, the crown as wide as the body is tall",
+    "walk": "a slow heavy walk, the root feet lift and dig in one after the other, the crown sways",
+    "attack": "it swings one root arm back over its shoulder and slams it down in front",
+    "down": "the eyes go out, the leaves fall, it freezes into a dead stump that tips over"
+   },
+   {
+    "id": "pack_alpha",
+    "code": "BO-RA",
+    "name": "Rudelalpha",
+    "zone_boss": true,
+    "kinds": [
+     "pack_alpha"
+    ],
+    "kind": "PACK ALPHA, the boss of the plains",
+    "like": "wolf",
+    "look": "a gigantic wolf with mighty shoulders, a mane of stiff dark grey spikes with pale wind-green tips, three long scars across the muzzle, one blind white eye, long fangs, a torn ear and claws like knives",
+    "mood": "wild, clever and fearless",
+    "size": "its shoulders are higher than a human figure is tall, long powerful body",
+    "walk": "a prowling trot on four legs with a lowered head",
+    "attack": "it crouches, snaps forward with wide open jaws and returns",
+    "down": "its front legs give way, it falls heavily on its side"
+   },
+   {
+    "id": "spider_queen",
+    "code": "BO-SQ",
+    "name": "Spinnenkönigin",
+    "zone_boss": true,
+    "kinds": [
+     "spider_queen"
+    ],
+    "kind": "SPIDER QUEEN, the boss of the glowing garden",
+    "like": "spider",
+    "look": "a giant spider with a huge armored dark violet abdomen, between its plates bright green glowing eggs are visible. A small head with eight green eyes in the shape of a crown of horn spikes, long curved fangs with green drops, EIGHT clearly separate long legs with thorny joints",
+    "mood": "cold, patient and cruel",
+    "size": "about one and a half times as tall as a human figure and three times as wide",
+    "walk": "a slow crawling cycle, the legs move in turn, the heavy abdomen sways",
+    "attack": "it raises its front legs high, lunges and bites",
+    "down": "it collapses, rolls onto its back and folds its legs, the eggs go dark"
+   },
+   {
+    "id": "stone_colossus",
+    "code": "BO-KO",
+    "name": "Steinkoloss",
+    "zone_boss": true,
+    "kinds": [
+     "stone_colossus"
+    ],
+    "kind": "STONE COLOSSUS, the boss of the crystal cave",
+    "like": "goblin_brute",
+    "look": "a walking cliff: a massive two-legged body of layered dark rock, no neck, a small head like a boulder with two violet eye slits, enormous arms that almost reach the ground. In the middle of the chest an open crack with one big glowing violet crystal as its heart, more crystals on shoulders and back",
+    "mood": "mute, heavy and unstoppable",
+    "size": "about two and a half times as tall as a human figure, very broad",
+    "walk": "a slow stomping walk, small stones fall off",
+    "attack": "it lifts one foot and one fist and slams both down in front",
+    "down": "the crystal heart goes out, the body breaks apart into a pile of blocks"
+   },
+   {
+    "id": "volcano_dragon",
+    "code": "BO-VD",
+    "name": "Vulkandrache",
+    "zone_boss": true,
+    "kinds": [
+     "volcano_dragon"
+    ],
+    "kind": "VOLCANO DRAGON, the boss of the ember caves",
+    "like": "slime",
+    "look": "a fully grown dragon with four strong legs, black-red scales with bright orange lava lines between them, wide dark wings with torn edges, a long neck, a crown of six backward horns, a jaw glowing from inside and a long tail with a club of cooled lava",
+    "mood": "proud, old and furious",
+    "size": "body about twice as high as a human figure and four times as long, wings folded at rest",
+    "walk": "a heavy crawling walk on four legs, wings folded, the tail swings",
+    "attack": "it rears its head back, snaps forward with glowing jaws and returns",
+    "down": "it sinks down, the wings drop, the lava lines go dark and the scales turn to grey stone"
+   },
+   {
+    "id": "grave_king",
+    "code": "BO-GR",
+    "name": "Grabkönig",
+    "zone_boss": true,
+    "kinds": [
+     "grave_king"
+    ],
+    "kind": "GRAVE KING, the boss of the city of shades",
+    "like": "goblin_shaman",
+    "look": "a crowned skeleton king who never stands up: he sits on a throne built of cracked blank gravestones without any writing. The throne walks on four big skeleton hands that grow out of its bottom. He wears a tall black iron crown, a rotten violet royal cloak with a fur rim, holds a long scepter with a small skull in his RIGHT hand, violet lights glow in his eye sockets",
+    "mood": "arrogant, tired and merciless",
+    "size": "throne and king together about twice as tall as a human figure",
+    "walk": "the four bone hands under the throne walk like a beetle, the king sways slightly",
+    "attack": "he leans forward and thrusts the scepter ahead",
+    "down": "the crown falls, the king crumbles into bones, the throne breaks into gravestones"
+   },
+   {
+    "id": "leviathan",
+    "code": "BO-LE",
+    "name": "Leviathan",
+    "zone_boss": true,
+    "kinds": [
+     "leviathan"
+    ],
+    "kind": "LEVIATHAN, the boss of the coast",
+    "like": "slime_blue",
+    "look": "an enormous sea serpent of which only the head, a long curved neck and the tip of the tail show. Dark blue scales with a pale belly, a crest of webbed spines from forehead to neck, long whisker barbels, glowing light-blue eyes, a wide jaw with many teeth. The neck and the tail tip end below in a solid flat ring of white-blue foam",
+    "mood": "majestic, ancient and hungry",
+    "size": "the raised neck is about three times as tall as a human figure",
+    "walk": "it never leaves the water: the neck sways from side to side and glides forward, the foam ring moves along",
+    "attack": "it pulls the neck back like a bow, darts forward and bites",
+    "down": "the neck collapses in an arc, the head hits the ground, it sinks into the foam ring until only foam is left"
+   },
+   {
+    "id": "frost_giant",
+    "code": "BO-FR",
+    "name": "Frostriese",
+    "zone_boss": true,
+    "kinds": [
+     "frost_giant"
+    ],
+    "kind": "FROST GIANT, the boss of the frost cave",
+    "like": "goblin_brute",
+    "look": "a bearded giant with light-blue skin of ice, a long beard and hair of icicles, a heavy kilt and shoulder fur of white bear hide, iron bands around the arms and a huge hammer in his RIGHT hand whose head is a block of glacier ice with a rock frozen inside",
+    "mood": "grim, slow and stubborn",
+    "size": "about two and a half times as tall as a human figure, very broad shoulders",
+    "walk": "a heavy stomping walk, the hammer rests on his shoulder",
+    "attack": "he lifts the hammer with both hands over his head and slams it down in front",
+    "down": "he falls to his knees, cracks run over his body, he breaks into big blocks of ice"
+   },
+   {
+    "id": "storm_griffin",
+    "code": "BO-SG",
+    "name": "Sturmgreif",
+    "zone_boss": true,
+    "kinds": [
+     "storm_griffin"
+    ],
+    "kind": "STORM GRIFFIN, the boss of the mountains",
+    "like": "crow",
+    "look": "the front half of a giant eagle, the back half of a lion: grey-blue feathers with golden edges, a white head with a fierce golden beak and a crest of upright feathers, sharp front claws, strong tawny lion hind legs, a tail with a feather tuft, two mighty wings with yellow jagged marks and a few solid yellow spark pixels between the feathers",
+    "mood": "noble, alert and furious",
+    "size": "standing about twice as tall as a human figure, spread wings three times as wide",
+    "walk": "a proud striding walk on four legs with half-opened wings",
+    "attack": "it rears up, strikes down with both front claws and returns",
+    "down": "the wings drop, it staggers and falls on its side, feathers scatter"
+   },
+   {
+    "id": "fallen_herald",
+    "code": "BO-LB",
+    "name": "Gefallener Lichtbote",
+    "zone_boss": true,
+    "kinds": [
+     "fallen_herald"
+    ],
+    "kind": "FALLEN HERALD OF LIGHT, the last boss in the hall of seals",
+    "like": "goblin_archer",
+    "look": "an empty winged suit of knight's armor that floats just above the ground, no body inside, only light in the visor slit. Its own RIGHT half is radiant white and gold with a white feathered wing and a bright eye, its own LEFT half is black and cracked with a black tattered wing and a violet eye. A broken halo floats behind the helmet. Its RIGHT hand always holds a long lance, golden on one end and black on the other",
+    "mood": "solemn, torn and merciless",
+    "size": "about twice as tall as a human figure, spread wings two and a half times as wide",
+    "walk": "it glides upright, the wings beat slowly, cloth strips at the hips wave",
+    "attack": "it draws the lance back and thrusts it far forward",
+    "down": "the lights go out, the armor falls apart piece by piece, one white and one black feather remain"
    },
    {
     "id": "custom",
