@@ -1486,6 +1486,16 @@
     "transition": "cobbles to short grass, and cobbles to packed earth",
     "water": "a clear small river with paved banks, a stone bridge with low walls, washing steps, a mill channel, a duck"
    },
+   "interiors": {
+    "name": "Stadt, Gebäude von innen",
+    "plan": "zum Betreten in der Stadt",
+    "ref": "assets/terrain/source/town_houses.jpg",
+    "code": "IN",
+    "entries": [
+     "tavern_inside"
+    ],
+    "desc": "a cozy medieval festival town: light plaster, dark timber, warm grey stone, red and golden cloth, warm torch light"
+   },
    "green_forest": {
     "name": "Grünwald",
     "plan": "Zone 1, Stufe 1 bis 3",
@@ -2685,6 +2695,21 @@
      "town": [
       "assets/terrain/source/town_library.jpg"
      ]
+    }
+   },
+   {
+    "id": "tavern_inside",
+    "kind": "objects",
+    "title": "Taverne von innen (4 Ausbaustufen)",
+    "only": [
+     "interiors"
+    ],
+    "code": "TA",
+    "prompt": {
+     "what": "ONE ROOM, the inside of a TAVERN, in 4 building stages",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) CLOSED: dusty and dark, boarded window, cold fireplace with cobwebs, one broken table, two tipped chairs, an empty shelf, a cracked barrel.\n- 2) JUST OPENED: swept floor, small fire with a soup pot, a plain wooden counter at the back right wall, one table with two benches, two barrels, one shelf with cups.\n- 3) COZY: bigger fireplace with a roasting spit and copper pans, a long counter with bottles, two tables with candles and bread, a red rug, herbs and sausages hanging from the beam.\n- 4) FAMOUS: large kitchen hearth with an oven and golden pans, carved counter, three tables set for a feast, banners in red and gold, a chandelier, a small stage with cushions, a trophy on the wall.\nIt is the SAME room in every cell: same walls, same door, same window, same place for fireplace and counter, only state and furniture change.",
+     "shape": "A cutaway room like a doll house: a diamond-shaped wooden floor of 6 x 6 ground tiles, only the two back walls are drawn (upper left and upper right), about as high as the ground floor of the buildings in Image 1, no ceiling and no front walls, so that everything inside is visible. Fireplace at the upper left wall, counter at the upper right wall, door in the upper left wall near the left corner. The middle of the floor stays free enough for people to walk. The four rooms have exactly the same size and position in their cells."
     }
    }
   ]

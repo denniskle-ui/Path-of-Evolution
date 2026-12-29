@@ -1,0 +1,905 @@
+{
+ "about": "Cut-out weapon pictures that are ready but whose items are not in data/items yet. _drawn = loaded crossbow, whip while striking.",
+ "art": {
+  "studded_wraps": {
+   "sprite": "res://assets/sprites/weapons/studded_wraps.png",
+   "size": [
+    7,
+    7
+   ],
+   "grip": [
+    3,
+    3
+   ],
+   "icon": "res://assets/sprites/weapons/icons/studded_wraps.png"
+  },
+  "prayer_wraps": {
+   "sprite": "res://assets/sprites/weapons/prayer_wraps.png",
+   "size": [
+    7,
+    7
+   ],
+   "grip": [
+    3,
+    3
+   ],
+   "icon": "res://assets/sprites/weapons/icons/prayer_wraps.png"
+  },
+  "ancestor_wraps": {
+   "sprite": "res://assets/sprites/weapons/ancestor_wraps.png",
+   "size": [
+    7,
+    8
+   ],
+   "grip": [
+    3,
+    4
+   ],
+   "icon": "res://assets/sprites/weapons/icons/ancestor_wraps.png"
+  },
+  "master_wraps": {
+   "sprite": "res://assets/sprites/weapons/master_wraps.png",
+   "size": [
+    7,
+    8
+   ],
+   "grip": [
+    3,
+    4
+   ],
+   "icon": "res://assets/sprites/weapons/icons/master_wraps.png"
+  },
+  "thunder_knuckles": {
+   "sprite": "res://assets/sprites/weapons/thunder_knuckles.png",
+   "size": [
+    8,
+    9
+   ],
+   "grip": [
+    4,
+    4
+   ],
+   "icon": "res://assets/sprites/weapons/icons/thunder_knuckles.png"
+  },
+  "spiked_knuckles": {
+   "sprite": "res://assets/sprites/weapons/spiked_knuckles.png",
+   "size": [
+    9,
+    9
+   ],
+   "grip": [
+    4,
+    4
+   ],
+   "icon": "res://assets/sprites/weapons/icons/spiked_knuckles.png"
+  },
+  "ghost_claws": {
+   "sprite": "res://assets/sprites/weapons/ghost_claws.png",
+   "size": [
+    11,
+    11
+   ],
+   "grip": [
+    3,
+    7
+   ],
+   "icon": "res://assets/sprites/weapons/icons/ghost_claws.png"
+  },
+  "leather_claws": {
+   "sprite": "res://assets/sprites/weapons/leather_claws.png",
+   "size": [
+    10,
+    11
+   ],
+   "grip": [
+    2,
+    7
+   ],
+   "icon": "res://assets/sprites/weapons/icons/leather_claws.png"
+  },
+  "silver_claws": {
+   "sprite": "res://assets/sprites/weapons/silver_claws.png",
+   "size": [
+    12,
+    12
+   ],
+   "grip": [
+    2,
+    7
+   ],
+   "icon": "res://assets/sprites/weapons/icons/silver_claws.png"
+  },
+  "bone_stylus": {
+   "sprite": "res://assets/sprites/weapons/bone_stylus.png",
+   "size": [
+    14,
+    14
+   ],
+   "grip": [
+    2,
+    10
+   ],
+   "icon": "res://assets/sprites/weapons/icons/bone_stylus.png"
+  },
+  "copper_stylus": {
+   "sprite": "res://assets/sprites/weapons/copper_stylus.png",
+   "size": [
+    14,
+    14
+   ],
+   "grip": [
+    2,
+    11
+   ],
+   "icon": "res://assets/sprites/weapons/icons/copper_stylus.png"
+  },
+  "rune_stylus": {
+   "sprite": "res://assets/sprites/weapons/rune_stylus.png",
+   "size": [
+    14,
+    14
+   ],
+   "grip": [
+    2,
+    11
+   ],
+   "icon": "res://assets/sprites/weapons/icons/rune_stylus.png"
+  },
+  "reed_blowpipe": {
+   "sprite": "res://assets/sprites/weapons/reed_blowpipe.png",
+   "size": [
+    20,
+    20
+   ],
+   "grip": [
+    3,
+    15
+   ],
+   "icon": "res://assets/sprites/weapons/icons/reed_blowpipe.png"
+  },
+  "dark_blowpipe": {
+   "sprite": "res://assets/sprites/weapons/dark_blowpipe.png",
+   "size": [
+    20,
+    20
+   ],
+   "grip": [
+    3,
+    15
+   ],
+   "icon": "res://assets/sprites/weapons/icons/dark_blowpipe.png"
+  },
+  "hunter_blowpipe": {
+   "sprite": "res://assets/sprites/weapons/hunter_blowpipe.png",
+   "size": [
+    20,
+    20
+   ],
+   "grip": [
+    3,
+    14
+   ],
+   "icon": "res://assets/sprites/weapons/icons/hunter_blowpipe.png"
+  },
+  "leather_whip": {
+   "sprite": "res://assets/sprites/weapons/leather_whip.png",
+   "size": [
+    21,
+    19
+   ],
+   "grip": [
+    2,
+    16
+   ],
+   "icon": "res://assets/sprites/weapons/icons/leather_whip.png"
+  },
+  "crack_whip": {
+   "sprite": "res://assets/sprites/weapons/crack_whip.png",
+   "size": [
+    21,
+    19
+   ],
+   "grip": [
+    2,
+    15
+   ],
+   "icon": "res://assets/sprites/weapons/icons/crack_whip.png"
+  },
+  "ribbon_whip": {
+   "sprite": "res://assets/sprites/weapons/ribbon_whip.png",
+   "size": [
+    21,
+    19
+   ],
+   "grip": [
+    2,
+    16
+   ],
+   "icon": "res://assets/sprites/weapons/icons/ribbon_whip.png"
+  },
+  "bone_whip": {
+   "sprite": "res://assets/sprites/weapons/bone_whip.png",
+   "size": [
+    23,
+    21
+   ],
+   "grip": [
+    2,
+    16
+   ],
+   "icon": "res://assets/sprites/weapons/icons/bone_whip.png"
+  },
+  "royal_whip": {
+   "sprite": "res://assets/sprites/weapons/royal_whip.png",
+   "size": [
+    22,
+    20
+   ],
+   "grip": [
+    2,
+    14
+   ],
+   "icon": "res://assets/sprites/weapons/icons/royal_whip.png"
+  },
+  "wild_whip": {
+   "sprite": "res://assets/sprites/weapons/wild_whip.png",
+   "size": [
+    23,
+    21
+   ],
+   "grip": [
+    2,
+    16
+   ],
+   "icon": "res://assets/sprites/weapons/icons/wild_whip.png"
+  },
+  "leather_whip_drawn": {
+   "sprite": "res://assets/sprites/weapons/leather_whip_drawn.png",
+   "size": [
+    24,
+    23
+   ],
+   "grip": [
+    2,
+    20
+   ]
+  },
+  "crack_whip_drawn": {
+   "sprite": "res://assets/sprites/weapons/crack_whip_drawn.png",
+   "size": [
+    22,
+    22
+   ],
+   "grip": [
+    2,
+    18
+   ]
+  },
+  "ribbon_whip_drawn": {
+   "sprite": "res://assets/sprites/weapons/ribbon_whip_drawn.png",
+   "size": [
+    23,
+    23
+   ],
+   "grip": [
+    2,
+    20
+   ]
+  },
+  "bone_whip_drawn": {
+   "sprite": "res://assets/sprites/weapons/bone_whip_drawn.png",
+   "size": [
+    24,
+    23
+   ],
+   "grip": [
+    2,
+    19
+   ]
+  },
+  "royal_whip_drawn": {
+   "sprite": "res://assets/sprites/weapons/royal_whip_drawn.png",
+   "size": [
+    23,
+    23
+   ],
+   "grip": [
+    2,
+    20
+   ]
+  },
+  "wild_whip_drawn": {
+   "sprite": "res://assets/sprites/weapons/wild_whip_drawn.png",
+   "size": [
+    23,
+    23
+   ],
+   "grip": [
+    2,
+    19
+   ]
+  },
+  "workshop_crossbow": {
+   "sprite": "res://assets/sprites/weapons/workshop_crossbow.png",
+   "size": [
+    17,
+    17
+   ],
+   "grip": [
+    6,
+    9
+   ],
+   "icon": "res://assets/sprites/weapons/icons/workshop_crossbow.png"
+  },
+  "spark_crossbow": {
+   "sprite": "res://assets/sprites/weapons/spark_crossbow.png",
+   "size": [
+    17,
+    18
+   ],
+   "grip": [
+    6,
+    10
+   ],
+   "icon": "res://assets/sprites/weapons/icons/spark_crossbow.png"
+  },
+  "heavy_crossbow": {
+   "sprite": "res://assets/sprites/weapons/heavy_crossbow.png",
+   "size": [
+    18,
+    18
+   ],
+   "grip": [
+    6,
+    10
+   ],
+   "icon": "res://assets/sprites/weapons/icons/heavy_crossbow.png"
+  },
+  "winch_crossbow": {
+   "sprite": "res://assets/sprites/weapons/winch_crossbow.png",
+   "size": [
+    18,
+    18
+   ],
+   "grip": [
+    6,
+    9
+   ],
+   "icon": "res://assets/sprites/weapons/icons/winch_crossbow.png"
+  },
+  "crystal_crossbow": {
+   "sprite": "res://assets/sprites/weapons/crystal_crossbow.png",
+   "size": [
+    17,
+    18
+   ],
+   "grip": [
+    6,
+    10
+   ],
+   "icon": "res://assets/sprites/weapons/icons/crystal_crossbow.png"
+  },
+  "siege_crossbow": {
+   "sprite": "res://assets/sprites/weapons/siege_crossbow.png",
+   "size": [
+    21,
+    22
+   ],
+   "grip": [
+    7,
+    13
+   ],
+   "icon": "res://assets/sprites/weapons/icons/siege_crossbow.png"
+  },
+  "workshop_crossbow_drawn": {
+   "sprite": "res://assets/sprites/weapons/workshop_crossbow_drawn.png",
+   "size": [
+    17,
+    17
+   ],
+   "grip": [
+    6,
+    9
+   ]
+  },
+  "spark_crossbow_drawn": {
+   "sprite": "res://assets/sprites/weapons/spark_crossbow_drawn.png",
+   "size": [
+    17,
+    18
+   ],
+   "grip": [
+    6,
+    10
+   ]
+  },
+  "heavy_crossbow_drawn": {
+   "sprite": "res://assets/sprites/weapons/heavy_crossbow_drawn.png",
+   "size": [
+    18,
+    18
+   ],
+   "grip": [
+    6,
+    10
+   ]
+  },
+  "winch_crossbow_drawn": {
+   "sprite": "res://assets/sprites/weapons/winch_crossbow_drawn.png",
+   "size": [
+    18,
+    18
+   ],
+   "grip": [
+    6,
+    9
+   ]
+  },
+  "crystal_crossbow_drawn": {
+   "sprite": "res://assets/sprites/weapons/crystal_crossbow_drawn.png",
+   "size": [
+    17,
+    18
+   ],
+   "grip": [
+    6,
+    10
+   ]
+  },
+  "siege_crossbow_drawn": {
+   "sprite": "res://assets/sprites/weapons/siege_crossbow_drawn.png",
+   "size": [
+    21,
+    22
+   ],
+   "grip": [
+    7,
+    13
+   ]
+  },
+  "claymore": {
+   "sprite": "res://assets/sprites/weapons/claymore.png",
+   "size": [
+    25,
+    33
+   ],
+   "grip": [
+    4,
+    26
+   ],
+   "icon": "res://assets/sprites/weapons/icons/claymore.png"
+  },
+  "mountain_splitter": {
+   "sprite": "res://assets/sprites/weapons/mountain_splitter.png",
+   "size": [
+    25,
+    33
+   ],
+   "grip": [
+    4,
+    26
+   ],
+   "icon": "res://assets/sprites/weapons/icons/mountain_splitter.png"
+  },
+  "executioner_sword": {
+   "sprite": "res://assets/sprites/weapons/executioner_sword.png",
+   "size": [
+    26,
+    33
+   ],
+   "grip": [
+    4,
+    27
+   ],
+   "icon": "res://assets/sprites/weapons/icons/executioner_sword.png"
+  },
+  "king_greatsword": {
+   "sprite": "res://assets/sprites/weapons/king_greatsword.png",
+   "size": [
+    25,
+    33
+   ],
+   "grip": [
+    4,
+    27
+   ],
+   "icon": "res://assets/sprites/weapons/icons/king_greatsword.png"
+  },
+  "old_throwing_knife": {
+   "sprite": "res://assets/sprites/weapons/old_throwing_knife.png",
+   "size": [
+    12,
+    12
+   ],
+   "grip": [
+    2,
+    8
+   ],
+   "icon": "res://assets/sprites/weapons/icons/old_throwing_knife.png"
+  },
+  "fan_knives": {
+   "sprite": "res://assets/sprites/weapons/fan_knives.png",
+   "size": [
+    13,
+    13
+   ],
+   "grip": [
+    1,
+    10
+   ],
+   "icon": "res://assets/sprites/weapons/icons/fan_knives.png"
+  },
+  "feather_knife": {
+   "sprite": "res://assets/sprites/weapons/feather_knife.png",
+   "size": [
+    12,
+    12
+   ],
+   "grip": [
+    2,
+    9
+   ],
+   "icon": "res://assets/sprites/weapons/icons/feather_knife.png"
+  },
+  "circus_knife": {
+   "sprite": "res://assets/sprites/weapons/circus_knife.png",
+   "size": [
+    12,
+    13
+   ],
+   "grip": [
+    3,
+    10
+   ],
+   "icon": "res://assets/sprites/weapons/icons/circus_knife.png"
+  },
+  "nail_knife": {
+   "sprite": "res://assets/sprites/weapons/nail_knife.png",
+   "size": [
+    12,
+    12
+   ],
+   "grip": [
+    2,
+    7
+   ],
+   "icon": "res://assets/sprites/weapons/icons/nail_knife.png"
+  },
+  "ricochet_knife": {
+   "sprite": "res://assets/sprites/weapons/ricochet_knife.png",
+   "size": [
+    12,
+    12
+   ],
+   "grip": [
+    2,
+    8
+   ],
+   "icon": "res://assets/sprites/weapons/icons/ricochet_knife.png"
+  },
+  "thread_knife": {
+   "sprite": "res://assets/sprites/weapons/thread_knife.png",
+   "size": [
+    11,
+    12
+   ],
+   "grip": [
+    2,
+    8
+   ],
+   "icon": "res://assets/sprites/weapons/icons/thread_knife.png"
+  },
+  "throwing_needles": {
+   "sprite": "res://assets/sprites/weapons/throwing_needles.png",
+   "size": [
+    13,
+    12
+   ],
+   "grip": [
+    2,
+    8
+   ],
+   "icon": "res://assets/sprites/weapons/icons/throwing_needles.png"
+  },
+  "juggler_knife": {
+   "sprite": "res://assets/sprites/weapons/juggler_knife.png",
+   "size": [
+    12,
+    13
+   ],
+   "grip": [
+    2,
+    10
+   ],
+   "icon": "res://assets/sprites/weapons/icons/juggler_knife.png"
+  },
+  "sickle_boots": {
+   "sprite": "res://assets/sprites/weapons/sickle_boots.png",
+   "size": [
+    14,
+    14
+   ],
+   "grip": [
+    7,
+    7
+   ],
+   "icon": "res://assets/sprites/weapons/icons/sickle_boots.png"
+  },
+  "jump_boots": {
+   "sprite": "res://assets/sprites/weapons/jump_boots.png",
+   "size": [
+    14,
+    14
+   ],
+   "grip": [
+    7,
+    7
+   ],
+   "icon": "res://assets/sprites/weapons/icons/jump_boots.png"
+  },
+  "steel_cap_boots": {
+   "sprite": "res://assets/sprites/weapons/steel_cap_boots.png",
+   "size": [
+    13,
+    14
+   ],
+   "grip": [
+    6,
+    7
+   ],
+   "icon": "res://assets/sprites/weapons/icons/steel_cap_boots.png"
+  },
+  "cloud_boots": {
+   "sprite": "res://assets/sprites/weapons/cloud_boots.png",
+   "size": [
+    14,
+    14
+   ],
+   "grip": [
+    7,
+    7
+   ],
+   "icon": "res://assets/sprites/weapons/icons/cloud_boots.png"
+  },
+  "workshop_tome": {
+   "sprite": "res://assets/sprites/weapons/workshop_tome.png",
+   "size": [
+    10,
+    14
+   ],
+   "grip": [
+    5,
+    7
+   ],
+   "icon": "res://assets/sprites/weapons/icons/workshop_tome.png"
+  },
+  "scribbled_tome": {
+   "sprite": "res://assets/sprites/weapons/scribbled_tome.png",
+   "size": [
+    11,
+    13
+   ],
+   "grip": [
+    5,
+    6
+   ],
+   "icon": "res://assets/sprites/weapons/icons/scribbled_tome.png"
+  },
+  "circle_tome": {
+   "sprite": "res://assets/sprites/weapons/circle_tome.png",
+   "size": [
+    10,
+    13
+   ],
+   "grip": [
+    5,
+    6
+   ],
+   "icon": "res://assets/sprites/weapons/icons/circle_tome.png"
+  },
+  "forbidden_tome": {
+   "sprite": "res://assets/sprites/weapons/forbidden_tome.png",
+   "size": [
+    11,
+    13
+   ],
+   "grip": [
+    5,
+    6
+   ],
+   "icon": "res://assets/sprites/weapons/icons/forbidden_tome.png"
+  },
+  "ash_tome": {
+   "sprite": "res://assets/sprites/weapons/ash_tome.png",
+   "size": [
+    10,
+    13
+   ],
+   "grip": [
+    5,
+    6
+   ],
+   "icon": "res://assets/sprites/weapons/icons/ash_tome.png"
+  },
+  "storm_tome": {
+   "sprite": "res://assets/sprites/weapons/storm_tome.png",
+   "size": [
+    10,
+    13
+   ],
+   "grip": [
+    5,
+    6
+   ],
+   "icon": "res://assets/sprites/weapons/icons/storm_tome.png"
+  },
+  "hour_tome": {
+   "sprite": "res://assets/sprites/weapons/hour_tome.png",
+   "size": [
+    10,
+    13
+   ],
+   "grip": [
+    5,
+    6
+   ],
+   "icon": "res://assets/sprites/weapons/icons/hour_tome.png"
+  },
+  "red_tome": {
+   "sprite": "res://assets/sprites/weapons/red_tome.png",
+   "size": [
+    10,
+    13
+   ],
+   "grip": [
+    5,
+    6
+   ],
+   "icon": "res://assets/sprites/weapons/icons/red_tome.png"
+  },
+  "light_hand_crossbow": {
+   "sprite": "res://assets/sprites/weapons/light_hand_crossbow.png",
+   "size": [
+    15,
+    14
+   ],
+   "grip": [
+    4,
+    8
+   ],
+   "icon": "res://assets/sprites/weapons/icons/light_hand_crossbow.png"
+  },
+  "hook_hand_crossbow": {
+   "sprite": "res://assets/sprites/weapons/hook_hand_crossbow.png",
+   "size": [
+    15,
+    15
+   ],
+   "grip": [
+    4,
+    9
+   ],
+   "icon": "res://assets/sprites/weapons/icons/hook_hand_crossbow.png"
+  },
+  "jagged_hand_crossbow": {
+   "sprite": "res://assets/sprites/weapons/jagged_hand_crossbow.png",
+   "size": [
+    15,
+    14
+   ],
+   "grip": [
+    4,
+    8
+   ],
+   "icon": "res://assets/sprites/weapons/icons/jagged_hand_crossbow.png"
+  },
+  "short_hand_crossbow": {
+   "sprite": "res://assets/sprites/weapons/short_hand_crossbow.png",
+   "size": [
+    12,
+    12
+   ],
+   "grip": [
+    3,
+    7
+   ],
+   "icon": "res://assets/sprites/weapons/icons/short_hand_crossbow.png"
+  },
+  "heavy_cape": {
+   "sprite": "res://assets/sprites/weapons/heavy_cape.png",
+   "size": [
+    19,
+    22
+   ],
+   "grip": [
+    9,
+    1
+   ],
+   "icon": "res://assets/sprites/weapons/icons/heavy_cape.png"
+  },
+  "silk_cape": {
+   "sprite": "res://assets/sprites/weapons/silk_cape.png",
+   "size": [
+    19,
+    22
+   ],
+   "grip": [
+    9,
+    1
+   ],
+   "icon": "res://assets/sprites/weapons/icons/silk_cape.png"
+  },
+  "travel_cape": {
+   "sprite": "res://assets/sprites/weapons/travel_cape.png",
+   "size": [
+    19,
+    22
+   ],
+   "grip": [
+    9,
+    1
+   ],
+   "icon": "res://assets/sprites/weapons/icons/travel_cape.png"
+  },
+  "white_cape": {
+   "sprite": "res://assets/sprites/weapons/white_cape.png",
+   "size": [
+    19,
+    22
+   ],
+   "grip": [
+    9,
+    1
+   ],
+   "icon": "res://assets/sprites/weapons/icons/white_cape.png"
+  },
+  "catch_dagger": {
+   "sprite": "res://assets/sprites/weapons/catch_dagger.png",
+   "size": [
+    16,
+    16
+   ],
+   "grip": [
+    3,
+    12
+   ],
+   "icon": "res://assets/sprites/weapons/icons/catch_dagger.png"
+  },
+  "notched_dagger": {
+   "sprite": "res://assets/sprites/weapons/notched_dagger.png",
+   "size": [
+    16,
+    16
+   ],
+   "grip": [
+    3,
+    12
+   ],
+   "icon": "res://assets/sprites/weapons/icons/notched_dagger.png"
+  },
+  "long_parry_dagger": {
+   "sprite": "res://assets/sprites/weapons/long_parry_dagger.png",
+   "size": [
+    16,
+    16
+   ],
+   "grip": [
+    3,
+    12
+   ],
+   "icon": "res://assets/sprites/weapons/icons/long_parry_dagger.png"
+  },
+  "golden_parry_dagger": {
+   "sprite": "res://assets/sprites/weapons/golden_parry_dagger.png",
+   "size": [
+    16,
+    16
+   ],
+   "grip": [
+    3,
+    12
+   ],
+   "icon": "res://assets/sprites/weapons/icons/golden_parry_dagger.png"
+  }
+ }
+}

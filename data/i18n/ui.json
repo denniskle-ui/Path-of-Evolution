@@ -163,7 +163,7 @@
 	{"id": "ui.town.evening", "en": "Evening", "de": "Abend"},
 	{"id": "town.home", "en": "Festival town", "de": "Feststadt"},
 	{"id": "town.tavern", "en": "Tavern", "de": "Taverne"},
-	{"id": "town.tavern.desc", "en": "New companions will gather here.", "de": "Hier triffst du später neue Gefährten."},
+	{"id": "town.tavern.desc", "en": "The cook's house. Later you eat here before a hunt and meet new companions.", "de": "Das Haus des Kochs. Hier isst du später vor der Jagd und triffst neue Gefährten."},
 	{"id": "town.guild", "en": "Guild hall", "de": "Gildenhaus"},
 	{"id": "town.guild.desc", "en": "Your team: classes, skills, gear and formation.", "de": "Dein Team: Klassen, Skills, Ausrüstung und Formation."},
 	{"id": "town.shop", "en": "Shop", "de": "Laden"},

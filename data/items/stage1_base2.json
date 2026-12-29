@@ -61,7 +61,7 @@
 		"stat_bonus": {"str": 2},
 		"attack": {"stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical"},
 		"teaches": ["combo"],
-		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/worn_knuckles.png", "icon": "res://assets/sprites/weapons/icons/worn_knuckles.png", "size": [6, 6], "grip": [3, 3]}
+		"art": {"sprite": "res://assets/sprites/weapons/worn_knuckles.png", "icon": "res://assets/sprites/weapons/icons/worn_knuckles.png", "size": [7, 8], "grip": [3, 4]}
 	},
 	{
 		"id": "iron_knuckles",
@@ -69,7 +69,7 @@
 		"stat_bonus": {"str": 4, "vit": 1},
 		"attack": {"stat": "str", "power": 1.05, "range": [1, 1], "damage_type": "physical", "element": "physical"},
 		"teaches": ["combo", "spin_kick"],
-		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/iron_knuckles.png", "icon": "res://assets/sprites/weapons/icons/iron_knuckles.png", "size": [6, 6], "grip": [3, 3]}
+		"art": {"sprite": "res://assets/sprites/weapons/iron_knuckles.png", "icon": "res://assets/sprites/weapons/icons/iron_knuckles.png", "size": [8, 8], "grip": [4, 4]}
 	},
 	{
 		"id": "tiger_claws",
@@ -78,7 +78,7 @@
 		"crit_chance": 0.05,
 		"attack": {"stat": "str", "power": 1.15, "range": [1, 1], "damage_type": "physical", "element": "physical"},
 		"teaches": ["combo", "inner_calm"],
-		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/tiger_claws.png", "icon": "res://assets/sprites/weapons/icons/tiger_claws.png", "size": [11, 12], "grip": [3, 9]}
+		"art": {"sprite": "res://assets/sprites/weapons/tiger_claws.png", "icon": "res://assets/sprites/weapons/icons/tiger_claws.png", "size": [11, 11], "grip": [3, 7]}
 	},
 	{
 		"id": "rusty_dagger",
@@ -210,7 +210,7 @@
 		"stat_bonus": {"dex": 2},
 		"attack": {"stat": "dex", "power": 1.0, "range": [2, 4], "damage_type": "physical", "element": "physical"},
 		"teaches": ["spike_trap"],
-		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/old_sling.png", "icon": "res://assets/sprites/weapons/icons/old_sling.png", "size": [7, 13], "grip": [3, 10]}
+		"art": {"sprite": "res://assets/sprites/weapons/old_sling.png", "icon": "res://assets/sprites/weapons/icons/old_sling.png", "size": [9, 13], "grip": [4, 10]}
 	},
 	{
 		"id": "hunter_sling",
@@ -218,7 +218,7 @@
 		"stat_bonus": {"dex": 4, "agi": 1},
 		"attack": {"stat": "dex", "power": 1.05, "range": [2, 4], "damage_type": "physical", "element": "physical"},
 		"teaches": ["spike_trap", "snare_trap"],
-		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/hunter_sling.png", "icon": "res://assets/sprites/weapons/icons/hunter_sling.png", "size": [7, 13], "grip": [3, 10]}
+		"art": {"sprite": "res://assets/sprites/weapons/hunter_sling.png", "icon": "res://assets/sprites/weapons/icons/hunter_sling.png", "size": [9, 13], "grip": [4, 10]}
 	},
 	{
 		"id": "viper_sling",
@@ -226,6 +226,6 @@
 		"stat_bonus": {"dex": 8, "agi": 2},
 		"attack": {"stat": "dex", "power": 1.15, "range": [2, 5], "damage_type": "physical", "element": "physical"},
 		"teaches": ["spike_trap", "poison_trap"],
-		"art": {"standin": true, "sprite": "res://assets/sprites/weapons/viper_sling.png", "icon": "res://assets/sprites/weapons/icons/viper_sling.png", "size": [7, 13], "grip": [3, 10]}
+		"art": {"sprite": "res://assets/sprites/weapons/viper_sling.png", "icon": "res://assets/sprites/weapons/icons/viper_sling.png", "size": [10, 13], "grip": [5, 10]}
 	}
 ]
