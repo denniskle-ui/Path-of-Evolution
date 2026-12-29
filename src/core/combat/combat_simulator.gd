@@ -1289,7 +1289,7 @@ func _steady(u: Dictionary, n: int) -> void:
 ## "keep_away": the first enemy of a beat who steps up to a spearman is stabbed at once.
 func _approach(u: Dictionary) -> void:
 	for o in _units:
-		if o.alive and o.team != u.get("team", o.team) and u.alive and o.get("trait", "") == "keep_away" and int(o.get("stabbed", 0)) != _round and BattleRules.distance(o.pos, u.pos) == 1 and _in_range(o.pos, u.pos, o.basic):
+		if o.alive and o.get("team", "") != u.get("team", "") and u.alive and o.get("trait", "") == "keep_away" and int(o.get("stabbed", 0)) != _round and BattleRules.distance(o.pos, u.pos) == 1 and _in_range(o.pos, u.pos, o.basic):
 			o["stabbed"] = _round
 			var skill: Dictionary = o.basic.duplicate()
 			skill.id = "counter"
