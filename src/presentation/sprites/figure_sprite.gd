@@ -11,6 +11,26 @@ var feet := 0.12
 var zoom := 1.0
 ## The whole figure stays inside the control, whatever its size.
 var fit := false
+## Colour of a line around the whole figure, weapon included; transparent = none.
+var rim := Color.TRANSPARENT:
+	set(value):
+		rim = value
+		if _front == null:
+			material = ShaderMaterial.new()
+			material.shader = preload("res://src/presentation/sprites/rim.gdshader")
+			_front = Control.new()
+			_front.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_front.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			_front.draw.connect(func():
+				_on = _front
+				_draw_all()
+				_on = self)
+			add_child(_front)
+			resized.connect(_repaint)
+		material.set_shader_parameter("rim", rim)
+var _front: Control  # with a rim: the figure itself, this node then only paints the line behind it
+var _on: CanvasItem = self  # what the figure is painted on: this node or _front
+var _shift := Vector2.ZERO
 var _sheet := {}
 var _layers: Array = []
 var _tex: Texture2D
@@ -34,14 +54,14 @@ func setup(c: CharacterData, only_shadow := false) -> void:
 			_tex = SpriteRecolor.texture(_sheet.file, _tex, _sheet.get("color_groups", {}), _sheet.recolor)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	queue_redraw()
+	_repaint()
 
 
 ## Plays a movement once ("attack", "cast"); sheets without it stay as they are.
 func act(anim: String) -> void:
 	_act = anim
 	_act_at = _clock
-	queue_redraw()
+	_repaint()
 
 
 func _process(delta: float) -> void:
@@ -51,7 +71,7 @@ func _process(delta: float) -> void:
 	var now := _now()
 	if str(now) != _frame_key:
 		_frame_key = str(now)
-		queue_redraw()
+		_repaint()
 
 
 ## [row, frame] to show.
@@ -70,17 +90,38 @@ func _now() -> Array:
 	return [idle, int(_clock / maxf(0.3, float(_sheet.get("idle_time", 0.3)))) % maxi(1, int(frames.get(idle, 1)))]
 
 
+func _repaint() -> void:
+	queue_redraw()
+	if _front != null:
+		_front.queue_redraw()
+
+
 func _draw() -> void:
+	if _front == null:
+		_draw_all()
+		return
+	var px := maxf(1.0, size.y * zoom / 74.0)  # about one pixel of the figure
+	for d in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1), Vector2(-0.7, -0.7), Vector2(0.7, -0.7), Vector2(-0.7, 0.7), Vector2(0.7, 0.7)]:
+		_shift = d * px
+		_draw_figure(Color.WHITE)
+	_shift = Vector2.ZERO
+
+
+func _draw_all() -> void:
 	var tint := Color(0.04, 0.03, 0.06) if shadow else Color.WHITE
+	_draw_figure(tint)
+	if shadow:
+		var px := int(size.y * 0.34)
+		_on.draw_string(PaperBox.font(), Vector2(0, size.y * (0.76 - feet)), "?", HORIZONTAL_ALIGNMENT_CENTER, size.x, px, PaperBox.GOLD)
+
+
+func _draw_figure(tint: Color) -> void:
 	var ground := size.y * (1.0 - feet)
 	if _tex == null:
 		var side := size.y * 0.95 * zoom
-		LayeredSprite.draw_layers(self, _layers, Rect2((size.x - side) / 2.0, ground - side * 0.95, side, side), LayeredSprite.DIR_DOWN, 0, Rect2(0, 0, 64, 64), tint)
+		LayeredSprite.draw_layers(_on, _layers, Rect2(Vector2((size.x - side) / 2.0, ground - side * 0.95) + _shift, Vector2(side, side)), LayeredSprite.DIR_DOWN, 0, Rect2(0, 0, 64, 64), tint)
 	else:
 		_draw_sheet(ground, tint)
-	if shadow:
-		var px := int(size.y * 0.34)
-		draw_string(PaperBox.font(), Vector2(0, ground - size.y * 0.24), "?", HORIZONTAL_ALIGNMENT_CENTER, size.x, px, PaperBox.GOLD)
 
 
 func _draw_sheet(ground: float, tint: Color) -> void:
@@ -91,7 +132,7 @@ func _draw_sheet(ground: float, tint: Color) -> void:
 	if fit:
 		s = minf(s, size.y * (0.97 - feet) / maxf(1.0, foot - _top()))
 	var rows: Array = _sheet.get("rows", ["idle", "walk", "attack", "death"])
-	var dest := Rect2(size.x / 2.0 - cell.x * s / 2.0, ground - foot * s, cell.x * s, cell.y * s)
+	var dest := Rect2(size.x / 2.0 - cell.x * s / 2.0 + _shift.x, ground - foot * s + _shift.y, cell.x * s, cell.y * s)
 	var held := []
 	for slot in [["weapon", "grips"], ["offhand", "offgrips"]]:
 		var grips: Array = _sheet.get(slot[1], {}).get(now[0], [])
@@ -100,7 +141,7 @@ func _draw_sheet(ground: float, tint: Color) -> void:
 	for h in held:
 		if String(h[1][3]) == "back":
 			_draw_held(h[0], h[1], dest, s, tint)
-	draw_texture_rect_region(_tex, dest, Rect2(now[1] * cell.x, maxi(0, rows.find(now[0])) * cell.y, cell.x, cell.y), tint)
+	_on.draw_texture_rect_region(_tex, dest, Rect2(now[1] * cell.x, maxi(0, rows.find(now[0])) * cell.y, cell.x, cell.y), tint)
 	for h in held:
 		if String(h[1][3]) != "back":
 			_draw_held(h[0], h[1], dest, s, tint)
@@ -134,7 +175,7 @@ func _draw_held(art: Dictionary, grip: Array, dest: Rect2, s: float, tint: Color
 	if _art[path] == null:
 		return
 	var turn := Vector2(BattleView.squash(grip, 5), BattleView.squash(grip, 6))
-	draw_set_transform_matrix(Transform2D(deg_to_rad(float(grip[2])), Vector2(s, s), 0.0, dest.position + Vector2(grip[0], grip[1]) * s)
+	_on.draw_set_transform_matrix(Transform2D(deg_to_rad(float(grip[2])), Vector2(s, s), 0.0, dest.position + Vector2(grip[0], grip[1]) * s)
 		* Transform2D(0.0, turn, 0.0, Vector2.ZERO) * Transform2D(0.0, -Vector2(float(at[0]) + 0.5, float(at[1]) + 0.5)))
-	draw_texture(_art[path], Vector2.ZERO, tint)
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+	_on.draw_texture(_art[path], Vector2.ZERO, tint)
+	_on.draw_set_transform_matrix(Transform2D.IDENTITY)

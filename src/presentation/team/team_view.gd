@@ -512,94 +512,101 @@ func _build_teams() -> void:
 func _team_card(i: int) -> void:
 	var active := i == GameState.team_index
 	var card := PanelContainer.new()
-	var sb := _flat(PaperBox.CARD, 8)
-	sb.border_color = PaperBox.ACCENT if active else PaperBox.RIM
-	sb.set_border_width_all(z(3))
+	var sb := _flat(PaperBox.CARD, 0)
+	sb.border_color = PaperBox.GOLD if active else PaperBox.EDGE
+	sb.set_border_width_all(z(4))
+	sb.set_corner_radius_all(z(5))
+	sb.set_content_margin_all(z(4))
+	sb.shadow_color = Color(0.2, 0.1, 0.03, 0.35)
+	sb.shadow_size = z(4)
+	sb.shadow_offset = Vector2(0, z(3))
 	card.add_theme_stylebox_override("panel", sb)
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	_body.add_child(card)
 	var list := VBoxContainer.new()
-	list.add_theme_constant_override("separation", z(8))
+	list.add_theme_constant_override("separation", 0)
 	list.mouse_filter = Control.MOUSE_FILTER_PASS
 	card.add_child(list)
-	var head := row_in(list, 8)
-	var title := PaperBox.label(Loc.t("ui.team.team", {"n": i + 1}), z(24), PaperBox.ACCENT)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(title)
-	var go := button(head, Loc.t("ui.team.goes" if active else "ui.team.let_go"), func(): GameState.choose_team(i), 19, active)
-	go.custom_minimum_size = Vector2(z(150), z(38))
-	if GameState.teams.size() > 1:
+	# Head: a band of dark wood with the pennant of the team.
+	var head := _band(list, Color("#4a2d1c"))
+	var pennant := Control.new()
+	pennant.custom_minimum_size = Vector2(z(142), z(42))
+	pennant.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pennant.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pennant.draw.connect(func(): _draw_pennant(pennant, i))
+	head.add_child(pennant)
+	var trip := GameState.team_trip(i)
+	if trip.is_empty():
+		var go := button(head, Loc.t("ui.team.goes" if active else "ui.team.let_go"), func(): GameState.choose_team(i), 19, active)
+		go.custom_minimum_size = Vector2(z(130), z(38))
+	else:
+		var out := PaperBox.label(Loc.name_of("areas", trip.area), z(19), PaperBox.GOLD)
+		out.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		head.add_child(out)
+	if GameState.teams.size() > 1 and trip.is_empty():
 		button(head, Loc.t("ui.team.give_up"), func(): GameState.remove_team(i), 17).custom_minimum_size.y = z(38)
 	var who := GameState.members(i)
 	var ids := who.map(func(c): return c.id)
-	list.add_child(_team_stage(i, who, ids.filter(func(id): return _seen_in_team.has(i) and not _seen_in_team[i].has(id))))
+	var stage := TeamStage.new()
+	stage.setup(i, who, ids.filter(func(id): return _seen_in_team.has(i) and not _seen_in_team[i].has(id)), z)
+	stage.chosen.connect(func(c): show_character(c.id))
+	stage.removed.connect(func(c): GameState.remove_from_team(i, c))
+	stage.wanted.connect(_pick_member.bind(i))
+	list.add_child(stage)
 	_seen_in_team[i] = ids
-	var form := row_in(list, 8)
-	form.add_child(PaperBox.label(Loc.t("ui.team.formation"), z(19)))
+	var form := _band(list, Color("#e8cf9a"))
+	var places := Control.new()
+	places.custom_minimum_size = Vector2(z(54), z(40))
+	places.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	places.draw.connect(func(): _draw_formation(places, i, who.size()))
+	form.add_child(places)
+	var word := PaperBox.label(Loc.t("ui.team.formation"), z(19))
+	word.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	form.add_child(word)
 	option(form, Formation.ids_for("team").map(func(id): return [id, Loc.name_of("formations", id)]), GameState.teams[i].formation, func(id): GameState.set_team_formation(i, id))
 
 
-## The team on its square: moving figures, a tap opens one, minus lets it go, plus takes one in.
-func _team_stage(i: int, who: Array, new: Array) -> Control:
-	var n := int(DB.bal("team/slots_max", 5))
-	var width := z(476.0 / n)
-	var stage := Control.new()
-	stage.custom_minimum_size = Vector2(width * n, z(204))
-	stage.mouse_filter = Control.MOUSE_FILTER_PASS
-	stage.draw.connect(func():
-		stage.draw_rect(Rect2(Vector2.ZERO, stage.size), Color("#6f8f5a"))
-		stage.draw_rect(Rect2(0, 0, stage.size.x, z(44)), Color("#8fb4c4"))
-		stage.draw_rect(Rect2(0, z(40), stage.size.x, z(8)), Color("#4f6f48"))
-		for s in n:
-			var at := Vector2(width * (s + 0.5), z(116))
-			var half := Vector2(width * 0.44, z(18))
-			var tile := PackedVector2Array([at - Vector2(half.x, 0), at - Vector2(0, half.y), at + Vector2(half.x, 0), at + Vector2(0, half.y)])
-			stage.draw_colored_polygon(tile, Color("#d9c08a") if s < who.size() else Color("#a9b57c") if s < GameState.team_slots() else Color("#5f7a50")))
-	for s in n:
-		var cell := Button.new()
-		cell.flat = true
-		cell.focus_mode = Control.FOCUS_NONE
-		cell.mouse_filter = Control.MOUSE_FILTER_PASS
-		cell.position = Vector2(width * s, 0)
-		cell.size = Vector2(width, z(156))
-		stage.add_child(cell)
-		if s >= who.size():
-			var open := s < GameState.team_slots() and GameState.team_trip(i).is_empty()
-			var sign := PaperBox.label("+" if open else Loc.t("ui.team.later"), z(44 if open else 15), PaperBox.PAPER)
-			sign.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			sign.offset_top = z(76)
-			sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			sign.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			cell.add_child(sign)
-			cell.disabled = not open
-			cell.pressed.connect(_pick_member.bind(i))
-			continue
-		var c: CharacterData = who[s]
-		cell.pressed.connect(func(): show_character(c.id))
-		var figure := FigureSprite.new()
-		figure.setup(c)
-		figure.feet = 0.0
-		figure.zoom = 1.45
-		figure.size = Vector2(width * 1.5, z(98))
-		figure.position = Vector2(-width * 0.25, z(24))
-		cell.add_child(figure)
-		if new.has(c.id):
-			figure.position.y -= z(90)
-			create_tween().set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT).tween_property(figure, "position:y", float(z(24)), 0.55)
-			figure.act("attack")
-		var name := PaperBox.label(c.display_name, z(17), PaperBox.PAPER)
-		name.position = Vector2(0, z(136))
-		name.size = Vector2(width, z(20))
-		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		name.clip_text = true
-		cell.add_child(name)
-		var minus := button(stage, "–", func(): GameState.remove_from_team(i, c), 24)
-		PaperBox.style_button(minus, PaperBox.PAPER, z(20), PaperBox.ACCENT)
-		minus.disabled = GameState.is_away(c)
-		minus.position = Vector2(width * s + z(8), z(160))
-		minus.set_deferred("size", Vector2(width - z(16), z(36)))  # its smallest size is only known inside the page
-		minus.tooltip_text = Loc.t("ui.team.minus")
-	return stage
+## A coloured strip across the card with things side by side.
+func _band(list: Control, color: Color) -> HBoxContainer:
+	var band := PanelContainer.new()
+	var sb := _flat(color, 6)
+	band.add_theme_stylebox_override("panel", sb)
+	band.mouse_filter = Control.MOUSE_FILTER_PASS
+	list.add_child(band)
+	return row_in(band, 8)
+
+
+func _draw_pennant(at: Control, team: int) -> void:
+	var color := TeamStage.color_of(team)
+	var w := minf(at.size.x, float(z(176)))
+	var h := at.size.y
+	var shape := PackedVector2Array([Vector2.ZERO, Vector2(w, 0), Vector2(w - z(14), h / 2.0), Vector2(w, h), Vector2(0, h)])
+	at.draw_colored_polygon(shape, color)
+	at.draw_rect(Rect2(0, 0, w - z(4), z(3)), color.lightened(0.28))
+	at.draw_rect(Rect2(0, h - z(4), w - z(4), z(4)), color.darkened(0.3))
+	shape.append(Vector2.ZERO)
+	at.draw_polyline(shape, Color("#1f120b"), maxf(1.0, z(2)))
+	var mid := Vector2(z(22), h / 2.0)
+	at.draw_circle(mid, z(14), Color("#1f120b"))
+	at.draw_circle(mid, z(12.5), PaperBox.GOLD)
+	at.draw_string(PaperBox.font(), mid + Vector2(-z(14), z(8)), str(team + 1), HORIZONTAL_ALIGNMENT_CENTER, z(28), z(22), Color("#3a2012"))
+	at.draw_string(PaperBox.font(), Vector2(z(44), h / 2.0 + z(8)), Loc.t("ui.team.team", {"n": team + 1}), HORIZONTAL_ALIGNMENT_LEFT, w - z(58), z(24), Color("#fff3d6"))
+
+
+## Small picture of the formation seen from above, front to the right.
+func _draw_formation(at: Control, team: int, count: int) -> void:
+	at.draw_rect(Rect2(Vector2.ZERO, at.size), Color("#4a2d1c"))
+	var slots: Array = DB.get_entry("formations", GameState.teams[team].formation).get("slots", [])
+	if slots.is_empty():
+		return
+	var ranks: Array = slots.map(func(s): return float(s.rank))
+	var files: Array = slots.map(func(s): return float(s.file))
+	var centre := Vector2((ranks.max() + ranks.min()) / 2.0, (files.max() + files.min()) / 2.0)
+	var step := minf(z(13), minf((at.size.x - z(12)) / maxf(1.0, ranks.max() - ranks.min() + 0.4), (at.size.y - z(12)) / maxf(1.0, files.max() - files.min() + 0.4)))
+	for i in slots.size():
+		var p := at.size / 2.0 + Vector2(centre.x - ranks[i], files[i] - centre.y) * step
+		at.draw_circle(p, step * 0.42, Color("#1f120b"))
+		at.draw_circle(p, step * 0.32, TeamStage.color_of(team).lightened(0.25) if i < count else Color("#8d7460"))
 
 
 func _pick_member(team: int) -> void:
