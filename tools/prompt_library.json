@@ -1489,10 +1489,12 @@
    "interiors": {
     "name": "Stadt, Gebäude von innen",
     "plan": "zum Betreten in der Stadt",
-    "ref": "assets/terrain/source/town_houses.jpg",
+    "ref": "assets/terrain/source/town_tavern_inside.jpg",
     "code": "IN",
     "entries": [
-     "tavern_inside"
+     "tavern_inside",
+     "tavern_kitchen",
+     "tavern_backroom"
     ],
     "desc": "a cozy medieval festival town: light plaster, dark timber, warm grey stone, red and golden cloth, warm torch light"
    },
@@ -2700,7 +2702,7 @@
    {
     "id": "tavern_inside",
     "kind": "objects",
-    "title": "Taverne von innen (4 Ausbaustufen)",
+    "title": "Taverne, Gastraum (4 Ausbaustufen)",
     "only": [
      "interiors"
     ],
@@ -2710,6 +2712,48 @@
      "grid": "2 columns x 2 rows",
      "items": "\n- 1) CLOSED: dusty and dark, boarded window, cold fireplace with cobwebs, one broken table, two tipped chairs, an empty shelf, a cracked barrel.\n- 2) JUST OPENED: swept floor, small fire with a soup pot, a plain wooden counter at the back right wall, one table with two benches, two barrels, one shelf with cups.\n- 3) COZY: bigger fireplace with a roasting spit and copper pans, a long counter with bottles, two tables with candles and bread, a red rug, herbs and sausages hanging from the beam.\n- 4) FAMOUS: large kitchen hearth with an oven and golden pans, carved counter, three tables set for a feast, banners in red and gold, a chandelier, a small stage with cushions, a trophy on the wall.\nIt is the SAME room in every cell: same walls, same door, same window, same place for fireplace and counter, only state and furniture change.",
      "shape": "A cutaway room like a doll house: a diamond-shaped wooden floor of 6 x 6 ground tiles, only the two back walls are drawn (upper left and upper right), about as high as the ground floor of the buildings in Image 1, no ceiling and no front walls, so that everything inside is visible. Fireplace at the upper left wall, counter at the upper right wall, door in the upper left wall near the left corner. The middle of the floor stays free enough for people to walk. The four rooms have exactly the same size and position in their cells."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_tavern_inside.jpg"
+     ]
+    },
+    "check": {
+     "files": {
+      "interiors": [
+       "assets/town/interior/tavern_3.png"
+      ]
+     }
+    }
+   },
+   {
+    "id": "tavern_kitchen",
+    "kind": "objects",
+    "title": "Taverne, Küche (4 Ausbaustufen)",
+    "only": [
+     "interiors"
+    ],
+    "code": "KU",
+    "prompt": {
+     "what": "ONE ROOM, the KITCHEN of a tavern, in 4 building stages",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) CLOSED: dark and dusty, a cold stove with cobwebs, a cracked work table, broken crockery, an empty shelf.\n- 2) FIRST KITCHEN: a small brick stove with one soup pot at the upper left wall, a plain work table with a knife and mushrooms at the upper right wall, a water barrel, one shelf with bowls.\n- 3) GOOD KITCHEN: a wide brick stove with two pots and a roasting spit, copper pans, a long work table with vegetables, bread and meat, a spice shelf with small jars, herbs hanging from the beam.\n- 4) MASTER KITCHEN: a large stone hearth with a bread oven and golden pans, a carved work table with a feast in the making, a big spice shelf, hanging hams and sausages, barrels and a crate of exotic ingredients such as glowing mushrooms and horns, lanterns.\nIt is the SAME room in every cell, only state and furniture change.",
+     "shape": "Exactly the same kind of room as in Image 1, same size, same angle, same position in every cell: a cutaway room like a doll house with a diamond-shaped wooden floor, only the two back walls (upper left and upper right) with the same dark timber beams and light plaster, no ceiling and no front walls, the same low stone edge in front. The door sits in the upper left wall near the left corner, exactly as in Image 1, and nothing stands in front of it. A window in the upper right wall. The front half of the floor stays completely empty so that people can walk there."
+    }
+   },
+   {
+    "id": "tavern_backroom",
+    "kind": "objects",
+    "title": "Taverne, Hinterzimmer (4 Ausbaustufen)",
+    "only": [
+     "interiors"
+    ],
+    "code": "HZ",
+    "prompt": {
+     "what": "ONE ROOM, the quiet BACK ROOM of a tavern where secret talks are held, in 4 building stages",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) CLOSED: a dark dusty storeroom with cobwebs, a broken chair, two old crates, a boarded window.\n- 2) QUIET ROOM: a small round table with two chairs and one candle, a plain curtain at the window, a lantern on the wall.\n- 3) MEETING ROOM: a larger round table with a spread-out map and four chairs, a bookshelf with scrolls, a dark blue rug, two lanterns.\n- 4) COUNCIL ROOM: a carved round table with a big old map, letters and an ink pot, seven different chairs, a tall bookshelf, a small fireplace, dark blue banners WITHOUT any signs, a locked iron chest, warm dim lantern light.\nNo readable letters on the map and the papers.\nIt is the SAME room in every cell, only state and furniture change.",
+     "shape": "Exactly the same kind of room as in Image 1, same size, same angle, same position in every cell: a cutaway room like a doll house with a diamond-shaped wooden floor, only the two back walls (upper left and upper right) with the same dark timber beams and light plaster, no ceiling and no front walls, the same low stone edge in front. The door sits in the upper left wall near the left corner, exactly as in Image 1, and nothing stands in front of it. A window in the upper right wall. The front half of the floor stays completely empty so that people can walk there."
     }
    }
   ]

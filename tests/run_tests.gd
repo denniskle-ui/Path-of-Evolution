@@ -23,6 +23,7 @@ func _run() -> void:
 	_check_learning()
 	_check_game_state()
 	_check_town(registry)
+	_check_interiors(registry)
 
 	if _failures.is_empty():
 		print("All checks passed.")
@@ -109,6 +110,28 @@ func _check_i18n(registry: Node) -> void:
 	_check(Loc.t("msg.level_up", {"name": "Aron", "level": 3}) == "Aron erreicht Stufe 3", "placeholders are filled")
 	Loc.set_language("en")
 	_check(Loc.name_of("classes", "warrior") == "Warrior", "English class name")
+
+
+## Rooms behind the doors: a picture and a depth picture per stage, guests reach both doors.
+func _check_interiors(registry: Node) -> void:
+	for room in registry.get_all("interiors"):
+		var houses: Array = registry.get_entry("town", "home").buildings.map(func(b): return b.id)
+		_check(room.id in houses, "interior '%s': no such building" % room.id)
+		for r in room.rooms:
+			_check(Loc.t("room." + r.id) != "room." + r.id, "interior '%s': no name for '%s'" % [room.id, r.id])
+		for o in room.options:
+			_check(Loc.t("dish." + o.id) != "dish." + o.id, "interior '%s': no name for '%s'" % [room.id, o.id])
+			_check(int(o.stage) < room.stages.size(), "interior '%s': unknown stage of '%s'" % [room.id, o.id])
+		for i in room.stages.size():
+			for file in ["%s_%d", "%s_%d_depth"]:
+				_check(ResourceLoader.exists("res://assets/town/interior/%s.png" % (file % [room.id, i])), "interior '%s': no picture for stage %d" % [room.id, i])
+			if int(room.stages[i].guests) == 0:
+				continue
+			var walk := TownWalk.new(room.stages[i])
+			for d in room.doors:
+				var at := Vector2(d[0], d[1])
+				_check(walk.nearest(at).distance_to(at) < 1.0, "interior '%s' stage %d: door is blocked" % [room.id, i])
+				_check(not walk.path(Vector2(room.doors[0][0], room.doors[0][1]), at).is_empty(), "interior '%s' stage %d: no way between the doors" % [room.id, i])
 
 
 ## Every place of the town has a name, a known tab and a door somebody can walk to.

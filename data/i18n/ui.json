@@ -185,5 +185,21 @@
 	{"id": "town.stable", "en": "Stable", "de": "Stall"},
 	{"id": "town.stable.desc", "en": "Tamed monsters live here and in the paddock.", "de": "Hier und im Gehege leben gezähmte Monster."},
 	{"id": "town.hole", "en": "The hole", "de": "Das Loch"},
-	{"id": "town.hole.desc", "en": "The lift takes your team out to hunt.", "de": "Der Aufzug bringt dein Team auf die Jagd."}
+	{"id": "town.hole.desc", "en": "The lift takes your team out to hunt.", "de": "Der Aufzug bringt dein Team auf die Jagd."},
+	{"id": "ui.town.enter", "en": "Enter", "de": "Betreten"},
+	{"id": "ui.room.back", "en": "Back", "de": "Zurück"},
+	{"id": "ui.room.stage", "en": "Look at stage", "de": "Ausbau ansehen"},
+	{"id": "ui.room.closed", "en": "Closed: nobody cooks here yet.", "de": "Geschlossen: Hier kocht noch niemand."},
+	{"id": "ui.room.dishes", "en": "Dishes", "de": "Gerichte"},
+	{"id": "ui.room.from_stage", "en": "from stage {n}", "de": "ab Stufe {n}"},
+	{"id": "ui.room.later", "en": "This room is still being built.", "de": "Dieser Raum wird noch gebaut."},
+	{"id": "room.taproom", "en": "Taproom", "de": "Gastraum"},
+	{"id": "room.kitchen", "en": "Kitchen", "de": "Küche"},
+	{"id": "room.backroom", "en": "Back room", "de": "Hinterzimmer"},
+	{"id": "room.kitchen.desc", "en": "The cook works here. Every extension of the kitchen brings new recipes.", "de": "Hier arbeitet der Koch. Jeder Ausbau der Küche bringt neue Rezepte."},
+	{"id": "room.backroom.desc", "en": "A quiet room for talks that are not meant for everybody.", "de": "Ein ruhiger Raum für Gespräche, die nicht jeder hören soll."},
+	{"id": "dish.mushroom_stew", "en": "Mushroom stew", "de": "Pilzeintopf"},
+	{"id": "dish.wolf_roast", "en": "Wolf roast", "de": "Wolfsbraten"},
+	{"id": "dish.herb_tea", "en": "Herb tea", "de": "Kräutertee"},
+	{"id": "dish.feast", "en": "Feast", "de": "Festmahl"}
 ]
