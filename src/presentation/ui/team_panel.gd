@@ -129,14 +129,20 @@ func _build_character(c: CharacterData) -> void:
 	_small(row, Loc.t("ui.team.class"))
 	var class_opt := OptionButton.new()
 	for cls in DataRegistry.get_all("classes"):
-		class_opt.add_item(Loc.name_of("classes", cls.id))
+		var open := ClassRules.is_unlocked(c, cls.id)
+		class_opt.add_item(Loc.name_of("classes", cls.id) + ("" if open else Loc.t("ui.class.locked")))
 		class_opt.set_item_metadata(class_opt.item_count - 1, cls.id)
+		class_opt.set_item_disabled(class_opt.item_count - 1, not open)
 		if cls.id == c.active_class_id:
 			class_opt.select(class_opt.item_count - 1)
 	class_opt.item_selected.connect(func(i): GameState.switch_class(c, class_opt.get_item_metadata(i)))
 	row.add_child(class_opt)
 	var cl := StatCalculator.class_level_info(int(c.class_xp.get(c.active_class_id, 0)))
 	_small(row, Loc.t("ui.team.class_level", {"level": cl.level, "into": cl.into, "needed": cl.needed, "bonus": "%.1f" % (100.0 * StatCalculator.class_level_bonus(cl.level))}))
+
+	var trait_id: String = DataRegistry.get_entry("classes", c.active_class_id).get("trait", "")
+	if trait_id != "":
+		_label(Loc.t("ui.class.trait", {"name": Loc.name_of("class_traits", trait_id), "desc": Loc.desc_of("class_traits", trait_id)}), 7, Color("#c8e0a0"))
 
 	row = _row()
 	_small(row, Loc.t("ui.team.weapon"))
@@ -187,6 +193,7 @@ func _build_character(c: CharacterData) -> void:
 		aff.append("%s %d %%" % [Loc.t("stat." + s), roundi(100.0 * float(c.affinity.get(s, 1.0)))])
 	_label(Loc.t("ui.team.affinity", {"values": "  ".join(aff)}), 7, Color(0.75, 0.75, 0.75))
 
+	_build_followers(c)
 	_header(Loc.t("ui.team.skills"))
 	_build_skills(c)
 	_build_fusions(c)
@@ -196,13 +203,32 @@ func _build_character(c: CharacterData) -> void:
 	_build_passives(c)
 
 
+## Which classes grow out of the active one and what is still missing for them.
+func _build_followers(c: CharacterData) -> void:
+	var ids := ClassRules.followers(c.active_class_id)
+	if ids.is_empty():
+		return
+	_header(Loc.t("ui.class.follow"))
+	for id in ids:
+		var needs := ClassRules.requirements(c, id)
+		if needs.all(func(q): return q.ok):
+			_label(Loc.t("ui.class.open", {"class": Loc.name_of("classes", id)}), 7, Color("#8fe07f"))
+			continue
+		_label(Loc.name_of("classes", id), 7, Color("#ffd75e"))
+		for q in needs:
+			_label("   " + q.text, 7, Color("#8fe07f") if q.ok else Color(0.8, 0.8, 0.8))
+
+
 func _build_skills(c: CharacterData) -> void:
 	var shown := 0
 	for s in DataRegistry.get_all("skills"):
 		var learned := c.is_learned(s.id)
 		var granted := LearningSystem.granted_skill_ids(c).has(s.id)
 		var xp := int(c.skills.get(s.id, {}).get("xp", 0))
-		if not (learned or granted or xp > 0):
+		var learn_deed: String = s.get("learn", {}).get("deed", "")
+		var by_deed: bool = learn_deed != "" and LearningSystem.fits_class(s, c.active_class_id) \
+				and (s.get("requires_offhand", []).is_empty() or s.requires_offhand.any(func(o): return DataRegistry.get_entry("classes", c.active_class_id).get("offhand_types", []).has(o)))
+		if not (learned or granted or xp > 0 or by_deed):
 			continue
 		shown += 1
 		var text := ""
@@ -211,6 +237,9 @@ func _build_skills(c: CharacterData) -> void:
 		var skill_name := Loc.name_of("skills", s.id)
 		if learned:
 			text = Loc.t("ui.skill.learned", {"name": skill_name, "level": info.level, "into": info.into, "needed": info.needed})
+		elif by_deed:
+			text = Loc.t("ui.skill.learning_deed", {"name": skill_name, "deed": Loc.t("deed." + learn_deed, {"have": int(c.skills.get(s.id, {}).get("progress", 0)), "need": int(s.learn.count)})})
+			color = Color("#9fd0ff")
 		elif granted:
 			var p := LearningSystem.learn_progress(c, s.id)
 			var learn: Dictionary = s.get("learn", {})
@@ -235,13 +264,16 @@ func _build_skills(c: CharacterData) -> void:
 			text += Loc.t("ui.skill.unusable", {"reason": _why_unusable(c, s)})
 			color = Color(0.85, 0.55, 0.45)
 		_label(text, 7, color)
+		var desc := Loc.desc_of("skills", s.id)
+		if desc != "" and (learned or granted or by_deed):
+			_label("   " + desc, 7, Color(0.7, 0.7, 0.7))
 	if shown == 0:
 		_label(Loc.t("ui.skill.none"), 7)
 
 
 func _why_unusable(c: CharacterData, s: Dictionary) -> String:
 	var bound: String = s.get("class_bound", "")
-	if bound != "" and bound != c.active_class_id:
+	if not LearningSystem.fits_class(s, c.active_class_id):
 		return Loc.t("ui.skill.only_class", {"class": Loc.name_of("classes", bound)})
 	if s.has("requires_offhand") and not s.requires_offhand.has(DataRegistry.get_entry("items", c.offhand_id).get("item_type", "")):
 		return Loc.t("ui.skill.needs_shield")

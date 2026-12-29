@@ -273,15 +273,18 @@ func equip(c: CharacterData, item_id: String, slot: String = "weapon") -> void:
 
 
 func switch_class(c: CharacterData, class_id: String) -> void:
-	if not DataRegistry.has_entry("classes", class_id):
+	if not DataRegistry.has_entry("classes", class_id) or not ClassRules.is_unlocked(c, class_id):
 		return
 	c.active_class_id = class_id
 	var cls := DataRegistry.get_entry("classes", class_id)
 	if not cls.get("weapon_types", []).has(DataRegistry.get_entry("items", c.weapon_id).get("weapon_type", "")):
 		c.weapon_id = ""
 		var options := equippable_items(c)
+		# rather a weapon that teaches this class something
+		var teaching := options.filter(func(id): return DataRegistry.get_entry("items", id).get("teaches", []).any(
+				func(t): return LearningSystem.fits_class(LearningSystem.skill_data(t), class_id)))
 		if not options.is_empty():
-			c.weapon_id = options[0]
+			c.weapon_id = teaching[0] if not teaching.is_empty() else options[0]
 	if not cls.get("armor_types", []).has(DataRegistry.get_entry("items", c.armor_id).get("item_type", "")):
 		c.armor_id = ""
 		var options := equippable_items(c, "armor")
@@ -304,9 +307,18 @@ func switch_class(c: CharacterData, class_id: String) -> void:
 
 
 func fuse(c: CharacterData, recipe_id: String) -> String:
+	var before := ClassRules.unlocked(c)
 	var msg := LearningSystem.fuse(c, recipe_id)
+	for m in _unlock_messages(c, before):
+		msg += "\n" + Loc.format_msg(m)
 	_after_change()
 	return msg
+
+
+## One message for every class that has opened since `before` (ClassRules.unlocked).
+func _unlock_messages(c: CharacterData, before: Array) -> Array:
+	return ClassRules.unlocked(c).filter(func(id): return not before.has(id)).map(func(id):
+		return Loc.msg("msg.class_unlocked", {"name": c.display_name, "class": Loc.name_of("classes", id)}))
 
 
 func set_slot(c: CharacterData, index: int, slot: Dictionary) -> void:
@@ -525,6 +537,7 @@ func _apply_results(battle_log: BattleLog, rng: RandomNumberGenerator) -> Array:
 	for c in roster:
 		var lvl_before := c.level()
 		var cl_before := c.class_level()
+		var classes_before := ClassRules.unlocked(c)
 		c.xp += xp
 		c.class_xp[c.active_class_id] = int(c.class_xp.get(c.active_class_id, 0)) + class_xp
 		if c.level() > lvl_before:
@@ -532,6 +545,7 @@ func _apply_results(battle_log: BattleLog, rng: RandomNumberGenerator) -> Array:
 		if c.class_level() > cl_before:
 			messages.append(Loc.msg("msg.class_level_up", {"name": c.display_name, "class": Loc.name_of("classes", c.active_class_id), "level": c.class_level()}))
 		messages.append_array(LearningSystem.apply_usage(c, battle_log.usage.get(c.id, {})))
+		messages.append_array(_unlock_messages(c, classes_before))
 	return messages
 
 

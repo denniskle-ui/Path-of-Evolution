@@ -48,6 +48,8 @@ must declare the capabilities assets, db (images: admin) and downloads.
 Characters: overview of all classes of one race or all races of one class, each tile shows how many sheets
 are there; a tile opens the prompts of that figure with a male / female switch.
 """
+import base64
+import gzip
 import json
 import os
 import re
@@ -451,8 +453,9 @@ def expand_layout(layout: dict, de: dict) -> list:
 
 def write_page(out: str, config) -> None:
     page = open(os.path.join(ROOT, "tools", "prompt_tool_template.html"), encoding="utf-8").read()
-    if config is not None:
-        page = page.replace("/*CONFIG*/null", json.dumps(config, ensure_ascii=False).replace("<", "\\u003c"))
+    if config is not None:  # packed (gzip, base64): the texts repeat for every race and class, 16 MB become 1 MB
+        packed = base64.b64encode(gzip.compress(json.dumps(config, ensure_ascii=False).encode(), 9, mtime=0)).decode()
+        page = page.replace("/*CONFIG*/null", json.dumps(packed))
     open(out, "w", encoding="utf-8").write(page)
     print("wrote", out, "(%d KB)" % (len(page) // 1024))
 

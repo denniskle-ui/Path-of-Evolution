@@ -23,6 +23,14 @@ extends RefCounted
 ## "status" (see _add_status), "reach" (spears: melee over several tiles), "area": "line" (needs a
 ## target in a straight line), "crit_bonus" (added crit chance), "steal" (chance to rob a monster once).
 ## "hit_bonus" (added hit chance), "trap" (lays a trap on the enemy's way, see _set_trap).
+## "pierce" (ignores defence), "strip" (removes protection), "avenge" (stronger against who just attacked
+## an ally), "chain" (jumps on at that share), "targets_max" (one shot each at several targets),
+## "cost_hp" (share of the own HP), "element": "last" (element of the last spell), area "sweep".
+## Class traits (data/classes "trait") and passive effects ("passives" of a unit) are looked up by name.
+## Second group: "opens" / "spends" (gaps in the guard, see _openings), "lone", "vs_flying", "in_shadow" (more
+## damage in that case), "payback" (damage taken for others comes back), "knockback", "heal_weakest" / "drain_missing",
+## "cleanse", "spread" (poisons jump over), "duel" (both only attack each other), "shade" (casts a shadow),
+## "unblockable", status "no_block" / "shield_up" (see _block), "others" (allies without the user), areas "behind", "diamond_2" and "shadows".
 ## A "taunted" unit may only target the taunter; "cover" sends part of the damage to the protector.
 ## Support skills have "targets": "allies" or "self"; "heal": true restores HP instead of damage.
 ## No friendly fire. Units are Dictionaries from CombatantFactory.
@@ -39,6 +47,8 @@ var _next_beat := 0.0
 var _map := BattleMap.new()
 ## Vector2i -> { "owner": unit, "skill", "level" }
 var _traps: Dictionary = {}
+## Vector2i -> { "team", "until" }: shadows left by shadow runners ("shadow_trail").
+var _shadows: Dictionary = {}
 
 
 ## team_a = player units, team_b = enemies. Returns the full log incl. usage counters.
@@ -54,6 +64,7 @@ func simulate(team_a: Array, team_b: Array, seed_value: int, area_id: String = "
 	_h = _map.height
 	_units = []
 	_traps = {}
+	_shadows = {}
 	_place(team_a, "a", formation_a)
 	_place(team_b, "b", formation_b)
 	_log.add(0, "battle_start", {"units": _units.map(describe), "width": _w, "height": _h, "map": _map.to_dict()})
@@ -72,6 +83,7 @@ func simulate_at(map: BattleMap, team_a: Array, cells_a: Array, team_b: Array, c
 	_h = _map.height
 	_units = []
 	_traps = {}
+	_shadows = {}
 	for i in team_a.size():
 		_add_unit(team_a[i], "a", cells_a[i], formation_a, i)
 	for i in team_b.size():
@@ -114,6 +126,7 @@ func _run() -> BattleLog:
 	_log.winner = _winner()
 	if _log.winner == "":
 		_log.winner = "draw"
+	_count_ending()
 	_log.add(_round, "battle_end", {"winner": _log.winner})
 	return _log
 
@@ -142,6 +155,8 @@ func _add_unit(data: Dictionary, side: String, cell: Vector2i, formation_id := "
 	if formation_id != "":
 		Formation.apply(u, Formation.effects(formation_id, slot))
 	_units.append(u)
+	u["struck_at"] = -INF  # when and whom (uid) it last attacked
+	u["struck_uid"] = -1
 
 
 func _alive(team: String = "") -> Array:
@@ -161,7 +176,7 @@ func _winner() -> String:
 
 
 func _enemies_of(u: Dictionary) -> Array:
-	return _alive("b" if u.team == "a" else "a")
+	return _alive("b" if u.team == "a" else "a").filter(func(e): return not _has_status(e, "untargetable"))
 
 
 const EPS := 0.001
@@ -234,7 +249,17 @@ func _on_beat() -> void:
 	for u in _units:
 		if u.alive and _winner() == "":
 			_tick_damage(u)
+		match u.get("trait", ""):
+			"herb_pouch":
+				u["herbs"] = mini(3, int(u.get("herbs", 0)) + 1)
+			"steady_hand":
+				_steady(u, mini(3, int(u.get("steady", 0)) + 1))
 	_expire_statuses()
+	var gone := _shadows.keys().filter(func(c): return _shadows[c].until <= _time + EPS)
+	if not gone.is_empty():
+		for c in gone:
+			_shadows.erase(c)
+		_log.add(_round, "shadow_end", {"tiles": gone})
 
 
 ## Returns the weight of what the unit did (walking or waiting counts as light).
@@ -280,33 +305,63 @@ func _stats(u: Dictionary) -> Dictionary:
 	for s in statuses.values():
 		if s.has("stat"):
 			out[s.stat] = maxf(0.0, float(out[s.stat]) * (1.0 + float(s.get("pct", 0)) / 100.0) + float(s.get("add", 0)))
+		for m in s.get("mods", []):
+			out[m.stat] = maxf(0.0, float(out[m.stat]) * (1.0 + float(m.pct) / 100.0))
 	return out
 
 
 ## Skill "status": { "id", "rounds" (duration in beats), and either "stat" + "pct" / "add"
 ## (changes that stat), "damage" (share of the skill's scaling stat lost per beat) or "counter"
 ## (strikes back at that % of the basic skill's stat when attacked physically within its range) }.
-## "per_level" is added to "counter" or "pct" for every skill level above 1.
+## Further keys: "mods" ([{ stat, pct }]), "taken" / "dealt" (share more or less damage), "ward" (less from the
+## element that hit last), "mark" (attackers heal by that share), "silence" (basic skill only),
+## "parry_spell" (weakens the next spell), "untargetable", "bite" (share of the stat lost with every own attack),
+## "grow" (added to "pct" every beat), "jealous" (doubled while the bearer attacks someone else), "once" (cover for one hit).
+## "per_level" is added to the first of LEVELLED the status has for every skill level above 1.
 ## The same status does not stack: a new one replaces the old one.
+const LEVELLED := ["counter", "cover", "taken", "dealt", "ward", "mark", "parry_spell"]
+
+
 func _add_status(u: Dictionary, skill: Dictionary, target: Dictionary, level: int = 1) -> void:
 	if target.get("immune", []).has(skill.status.id):
 		return
 	var s: Dictionary = skill.status.duplicate()
+	if _passive(target, "calm") > 0.0 and (s.has("taunt") or s.has("silence")):
+		return
 	s["source"] = u.uid
-	s["until"] = _time + int(s.rounds) * _beat()
+	s["hostile"] = u.get("team", "") != target.get("team", "")
+	var poison := POISONS.has(s.id)
+	s["until"] = _time + (int(s.rounds) + (int(_passive(u, "long_poison")) if poison else 0)) * _beat()
+	if poison and s.hostile and not target.statuses.has(s.id):
+		_deed(u, "poison")
+	if s.has("bite"):
+		s["per_attack"] = maxi(1, roundi(float(s.bite) * float(_stats(u)[skill.scaling.stat])))
 	if s.has("per_level"):
-		var key := "counter" if s.has("counter") else ("cover" if s.has("cover") else "pct")
+		var keys := LEVELLED.filter(func(k): return s.has(k))
+		var key: String = keys[0] if not keys.is_empty() else "pct"
 		s[key] = float(s[key]) + float(s.per_level) * (level - 1)
 	if s.has("damage"):
 		s["per_turn"] = maxi(1, roundi(float(s.damage) * float(_stats(u)[skill.scaling.stat])))
+	if s.has("ward"):
+		s["element"] = target.get("hit_element", "")
 	target.statuses[s.id] = s
 	_log.add(_round, "status", {"uid": target.uid, "status": s.id})
 
 
 func _tick_damage(u: Dictionary) -> void:
+	var poisons: int = u.statuses.keys().filter(func(id): return POISONS.has(id)).size()
 	for s in u.statuses.values():
 		if s.has("per_turn") and u.alive:
-			_lose_hp(u, s.per_turn, {"crit": false, "element_mult": 1.0, "status": s.id})
+			var amount := float(s.per_turn)
+			if POISONS.has(s.id) and _units[s.source].get("trait", "") == "poison_mix":
+				amount *= 1.0 + 0.25 * (poisons - 1)
+			if s.get("jealous", false) and u.struck_at > _time - _beat() and u.struck_uid != s.source:
+				amount *= 2.0
+			_lose_hp(u, roundi(amount), {"crit": false, "element_mult": 1.0, "status": s.id})
+		if s.has("grow"):
+			s.pct = float(s.pct) + float(s.grow)
+		if s.has("regen") and u.alive and u.hp < u.max_hp:
+			_heal(u, roundi(u.max_hp * float(s.regen)))
 
 
 func _expire_statuses() -> void:
@@ -319,6 +374,14 @@ func _expire_statuses() -> void:
 
 
 func _lose_hp(t: Dictionary, amount: int, info: Dictionary) -> void:
+	if t.statuses.has("shielded") and not info.has("paid"):
+		var s: Dictionary = t.statuses.shielded
+		var kept := mini(amount, int(s.shield))
+		s.shield = int(s.shield) - kept
+		amount -= kept
+		if int(s.shield) <= 0:
+			t.statuses.erase("shielded")
+			_log.add(_round, "status_end", {"uid": t.uid, "status": "shielded"})
 	t.hp = maxi(0, t.hp - amount)
 	var event := {"uid": t.uid, "amount": amount, "hp": t.hp}
 	event.merge(info)
@@ -328,7 +391,11 @@ func _lose_hp(t: Dictionary, amount: int, info: Dictionary) -> void:
 		_log.add(_round, "defeat", {"uid": t.uid})
 		if t.has("monster_id"):
 			_log.defeated.append({"monster_id": t.monster_id, "level": t.level})
-	elif t.has("casting") and amount >= t.max_hp * float(DB.bal("combat/timeline/interrupt_hp", 0.2)):
+		return
+	if t.hp < t.max_hp * 0.3 and _passive(t, "second_wind") > 0.0 and not t.get("winded", false):
+		t["winded"] = true
+		_own_status(t, "second_wind", _time + 3.0 * _beat(), {"regen": _passive(t, "second_wind")})
+	if t.has("casting") and amount >= t.max_hp * float(DB.bal("combat/timeline/interrupt_hp", 0.2)):
 		_break_windup(t)
 
 
@@ -339,7 +406,12 @@ func _act(u: Dictionary) -> String:
 	# 1. plan (ignoring range)
 	var plan_skill: Dictionary = u.basic
 	var plan_target: Dictionary = _pick(u, enemies, "nearest", u.basic)
-	var options: Array = u.slots + [_basic_slot(u)]  # basic skill last: only when no slot fits
+	var options: Array = []
+	if not _has_status(u, "silence"):
+		options = u.slots.duplicate()
+		if u.get("trait", "") == "blood_price":  # skills on cooldown for some of the own HP
+			options.append_array(u.slots.map(func(s): return s.merged({"paid": true})))
+	options.append(_basic_slot(u))  # basic skill last: only when no slot fits
 	for slot in options:
 		var cands := _valid_targets(u, slot, false)
 		if not cands.is_empty():
@@ -362,7 +434,10 @@ func _act(u: Dictionary) -> String:
 			if weight == "master":
 				_start_windup(u, slot)
 				return weight
-			_execute(u, slot.skill, int(slot.level), _pick(u, cands, slot.target, slot.skill))
+			var chosen := _pick(u, cands, slot.target, slot.skill)
+			if slot.get("paid", false):
+				_pay_hp(u, PAID_SHARE)
+			_execute(u, slot.skill, int(slot.level), chosen)
 			return weight
 	_log.add(_round, "wait", {"uid": u.uid})
 	return "light"
@@ -379,7 +454,7 @@ func _basic_slot(u: Dictionary) -> Dictionary:
 func _pool(u: Dictionary, skill: Dictionary) -> Array:
 	match skill.get("targets", "enemies"):
 		"allies":
-			return _alive(u.team)
+			return _alive(u.team).filter(func(o): return o.uid != u.uid or not skill.get("others", false))
 		"self":
 			return [u]
 	return _enemies_of(u)
@@ -388,8 +463,8 @@ func _pool(u: Dictionary, skill: Dictionary) -> Array:
 ## A living taunter is the only enemy a taunted unit may pick (areas still hit everyone in them).
 func _allowed(u: Dictionary, pool: Array) -> Array:
 	for s in u.get("statuses", {}).values():
-		if s.get("taunt", false):
-			var only := pool.filter(func(e): return e.uid == s.source)
+		if s.get("taunt", false) or s.has("only"):
+			var only := pool.filter(func(e): return e.uid == s.get("only", s.source))
 			if not only.is_empty():
 				return only
 	return pool
@@ -401,12 +476,19 @@ static func _has_use(skill: Dictionary, target: Dictionary) -> bool:
 		return true
 	if skill.get("heal", false) and target.hp < target.max_hp:
 		return true
+	if skill.get("cleanse", false):
+		return target.statuses.values().any(func(s): return s.get("hostile", false))
+	if skill.has("status") and skill.status.has("ward") and target.get("hit_element", "") == "":
+		return false
 	return skill.has("status") and not target.statuses.has(skill.status.id)
 
 
 func _valid_targets(u: Dictionary, slot: Dictionary, need_range: bool) -> Array:
 	var skill: Dictionary = slot.skill
-	if float(u.cooldowns.get(skill.id, 0.0)) > _time + EPS:
+	var waiting := float(u.cooldowns.get(skill.id, 0.0)) > _time + EPS
+	if waiting != slot.get("paid", false) or (waiting and u.hp <= u.max_hp * PAID_ABOVE):
+		return []
+	if skill.has("cost_hp") and u.hp <= ceili(u.max_hp * float(skill.cost_hp)):
 		return []
 	if not BattleRules.self_condition_ok(slot.condition, slot.value, u):
 		return []
@@ -421,6 +503,10 @@ func _can_hit(u: Dictionary, skill: Dictionary, e: Dictionary, need_range := tru
 	if not _has_use(skill, e):
 		return false
 	if need_range and not _in_range(u.pos, e.pos, skill):
+		return false
+	if skill.get("area", "") == "shadows" and not _in_shadow(e.pos, u.team):
+		return false
+	if skill.get("spread", false) and _spread_to(e).is_empty():
 		return false
 	if skill.get("leap", false) and _landing(u, e.pos) == NO_CELL:
 		return false
@@ -467,6 +553,14 @@ func _landing(u: Dictionary, target: Vector2i) -> Vector2i:
 
 ## Tiles a skill hits when used on a target at `at`.
 func _tiles(u: Dictionary, skill: Dictionary, at: Vector2i) -> Array[Vector2i]:
+	if skill.get("area", "") == "shadows":
+		var cells: Array[Vector2i] = []
+		cells.assign(_shadows.keys().filter(func(c): return _shadows[c].team == u.team))
+		return cells
+	if skill.get("area", "") == "behind":
+		return [at, at + (Vector2i(signi(at.x - u.pos.x), 0) if absi(at.x - u.pos.x) >= absi(at.y - u.pos.y) else Vector2i(0, signi(at.y - u.pos.y)))]
+	if skill.get("area", "") == "sweep":
+		return BattleRules.sweep_tiles(u.pos, at)
 	if skill.get("area", "") == "line":
 		return BattleRules.line_tiles(u.pos, at, int(skill.range[1]))
 	return BattleRules.area_tiles(skill.get("area", "single"), u.pos if skill.get("center", "") == "self" else at)
@@ -492,6 +586,8 @@ func _pick(u: Dictionary, cands: Array, pattern: String, skill: Dictionary) -> D
 				score = _hits(u, skill, e.pos).size() * 100.0 - BattleRules.distance(u.pos, e.pos)
 			_:
 				score = -float(BattleRules.distance(u.pos, e.pos))
+				if e.team != u.team and _passive(e, "silent") > 0.0 and _in_shadow(e.pos, e.team):
+					score -= _passive(e, "silent")
 		if score > best_score:
 			best_score = score
 			best = e
@@ -576,7 +672,16 @@ func _move_into_range(u: Dictionary, target: Vector2i, lo: int, hi: int, skill: 
 			step = prev[step]
 		u.pos = best
 		_log.add(_round, "move", {"uid": u.uid, "from": start, "to": best})
+		if u.get("trait", "") == "shadow_trail":
+			var left := []
+			step = best
+			while step != start:
+				step = prev[step]
+				left.append(step)
+			_cast_shadow(u, left)
+		_steady(u, 0)
 		_trigger_trap(u)
+		_approach(u)
 
 
 func _trap_hits(u: Dictionary, cell: Vector2i) -> bool:
@@ -589,7 +694,10 @@ func _trigger_trap(u: Dictionary) -> void:
 	var trap: Dictionary = _traps[u.pos]
 	_traps.erase(u.pos)
 	_log.add(_round, "trap", {"uid": u.uid, "pos": u.pos, "skill_name": trap.skill.name, "impact": trap.skill.get("impact", "")})
-	_strike(trap.owner, trap.skill, int(trap.level), u.pos)
+	var strength := 1.0
+	if trap.owner.get("trait", "") == "patience":
+		strength += 0.2 * mini(3, floori((_time - float(trap.laid)) / _beat()))
+	_strike(trap.owner, _stronger(trap.skill, strength), int(trap.level), u.pos)
 
 
 ## Traps go on the enemy's walking route towards the trapper: the free tile nearest to the enemy
@@ -612,19 +720,33 @@ func _trap_spot(u: Dictionary, enemy: Dictionary, skill: Dictionary) -> Vector2i
 func _set_trap(u: Dictionary, skill: Dictionary, level: int, enemy: Dictionary) -> void:
 	var spot := _trap_spot(u, enemy, skill)
 	_log_action(u, skill, spot, spot, false)
-	_traps[spot] = {"owner": u, "skill": skill, "level": level}
+	_traps[spot] = {"owner": u, "skill": skill, "level": level, "laid": _time}
 	_log.add(_round, "trap_set", {"uid": u.uid, "pos": spot})
 
 
 func _execute(u: Dictionary, skill: Dictionary, level: int, target: Dictionary) -> void:
+	if skill.get("targets", "enemies") == "enemies":
+		for s in u.statuses.values():
+			if s.has("per_attack") and u.alive:
+				_lose_hp(u, s.per_attack, {"crit": false, "element_mult": 1.0, "status": s.id})
+		if not u.alive:
+			return
+	var jumped := false
 	if skill.get("leap", false):
 		var land := _landing(u, target.pos)
 		if land != u.pos:
 			_log.add(_round, "leap", {"uid": u.uid, "from": u.pos, "to": land})
+			if u.get("trait", "") == "shadow_trail":
+				_cast_shadow(u, [u.pos])
 			u.pos = land
+			jumped = true
+			_steady(u, 0)
 			_trigger_trap(u)
+			_approach(u)
 			if not u.alive:
 				return
+	if skill.get("shade", false):
+		_cast_shadow(u, [u.pos, target.pos])
 	if int(skill.get("cooldown", 0)) > 0:
 		u.cooldowns[skill.id] = _time + int(skill.cooldown) * _beat()
 	if u.has("char_id") and skill.id != CombatantFactory.BASIC_ID:
@@ -632,7 +754,23 @@ func _execute(u: Dictionary, skill: Dictionary, level: int, target: Dictionary) 
 	if skill.get("trap", false):
 		_set_trap(u, skill, level, target)
 		return
+	if skill.has("cost_hp"):
+		_pay_hp(u, float(skill.cost_hp))
+	if u.get("trait", "") == "herb_pouch" and skill.id != CombatantFactory.BASIC_ID:
+		skill = _with_herbs(u, skill)
+	skill = _with_trait(u, skill)
+	if skill.has("targets_max"):
+		var others := _enemies_of(u).filter(func(e): return e.uid != target.uid and _in_range(u.pos, e.pos, skill))
+		others.sort_custom(func(a, b): return BattleRules.distance(u.pos, a.pos) < BattleRules.distance(u.pos, b.pos))
+		var spots: Array = ([target] + others.slice(0, int(skill.targets_max) - 1)).map(func(e): return e.pos)
+		for i in spots.size():
+			if u.alive and not _hits(u, skill, spots[i]).is_empty():
+				_log_action(u, skill, spots[i], spots[i], i > 0)
+				_strike(u, skill, level, spots[i])
+		return
 	var center: Vector2i = u.pos if skill.get("center", "") == "self" else target.pos
+	if jumped:
+		_after_leap(u)
 	for i in int(skill.get("hits", 1)):
 		if not u.alive or _hits(u, skill, target.pos).is_empty():
 			return  # everyone fell to an earlier strike, or the user to a counter
@@ -654,9 +792,19 @@ func _support(u: Dictionary, skill: Dictionary, level: int, at: Vector2i) -> voi
 	for t in _hits(u, skill, at):
 		if skill.get("heal", false) and t.hp < t.max_hp:
 			var v := float(DB.bal("combat/damage_variance", 0.1))
-			_heal(t, roundi(StatCalculator.raw_damage(skill.scaling, level, _stats(u)) * _rng.randf_range(1.0 - v, 1.0 + v)))
+			var amount := roundi(StatCalculator.raw_damage(skill.scaling, level, _stats(u)) * _rng.randf_range(1.0 - v, 1.0 + v))
+			var over: int = amount - (t.max_hp - t.hp)
+			_heal(t, amount)
+			if over > 0 and u.get("trait", "") == "overflow":
+				_own_status(t, "shielded", _time + 4.0 * _beat(), {"shield": mini(over, ceili(t.max_hp * SHIELD_MAX))})
 		if skill.has("status"):
 			_add_status(u, skill, t, level)
+		if skill.get("cleanse", false):
+			for id in t.statuses.keys():
+				if t.statuses[id].get("hostile", false):
+					t.statuses.erase(id)
+					_log.add(_round, "status_end", {"uid": t.uid, "status": id})
+					break
 
 
 func _heal(t: Dictionary, amount: int) -> void:
@@ -668,13 +816,25 @@ func _heal(t: Dictionary, amount: int) -> void:
 ## "cover" status: its caster takes that share of the damage while next to the protected unit
 ## (diagonals count). Returns what is left for the unit itself.
 func _cover(t: Dictionary, amount: int) -> int:
+	for o in _alive(t.team):
+		if o.get("trait", "") == "bodyguard" and _beside(o, t):
+			var share := floori(amount * BODYGUARD)
+			if share > 0:
+				o["absorbed"] = int(o.get("absorbed", 0)) + share
+				_lose_hp(o, maxi(1, share / 2), {"crit": false, "element_mult": 1.0})
+				amount -= share
+			break
 	for s in t.statuses.values():
 		if s.has("cover") and s.source != t.uid:
 			var guard: Dictionary = _units[s.source]
 			var d: Vector2i = (guard.pos - t.pos).abs()
 			var part := floori(amount * float(s.cover))
-			if guard.alive and maxi(d.x, d.y) <= 1 and part > 0 and amount > part:
+			if guard.alive and maxi(d.x, d.y) <= 1 and part > 0 and (amount > part or float(s.cover) >= 1.0):
+				guard["absorbed"] = int(guard.get("absorbed", 0)) + part
 				_lose_hp(guard, part, {"crit": false, "element_mult": 1.0})
+				if s.get("once", false):
+					t.statuses.erase(s.id)
+					_log.add(_round, "status_end", {"uid": t.uid, "status": s.id})
 				return amount - part
 	return amount
 
@@ -693,44 +853,516 @@ func _counter(t: Dictionary, attacker: Dictionary) -> void:
 			return
 
 
+## "blood_price": a skill on cooldown costs this share of the HP and is only used above PAID_ABOVE.
+const PAID_SHARE := 0.1
+const PAID_ABOVE := 0.6
+const NO_ELEMENT := ["physical", "neutral", "last", ""]
+
+
+func _pay_hp(u: Dictionary, share: float) -> void:
+	_lose_hp(u, clampi(roundi(u.max_hp * share), 0, u.hp - 1), {"crit": false, "element_mult": 1.0, "paid": true})
+
+
+## The skill as this unit uses it right now: element of the last spell, class traits.
+func _with_trait(u: Dictionary, skill: Dictionary) -> Dictionary:
+	if skill.get("targets", "enemies") != "enemies" or not skill.has("scaling"):
+		return skill
+	var out := skill.duplicate()
+	out["scaling"] = skill.scaling.duplicate()
+	if skill.get("element", "") == "last":
+		out["element"] = u.get("last_element", "arcane")
+	var magic: bool = skill.get("damage_type", "physical") == "magic"
+	var strength := 1.0
+	match u.get("trait", ""):
+		"changing_arrow":
+			if skill.get("anim", "") == "shoot":
+				u["shots"] = int(u.get("shots", 0)) + 1
+				if u.shots % 2 == 0:
+					out["damage_type"] = "magic"
+					out["projectile"] = "magic_arrow"
+		"charged_blade":
+			if not magic and u.get("blade", "") != "":
+				out["element"] = u.blade
+				strength = 1.25
+				u.blade = ""
+			elif magic and not NO_ELEMENT.has(out.element):
+				u["blade"] = out.element
+		"oath":
+			if not magic and u.get("oath", false):
+				strength = 1.2
+				u.oath = false
+	out.scaling["base"] = float(out.scaling.base) * strength
+	out.scaling["per_level"] = float(out.scaling.get("per_level", 0.0)) * strength
+	out.scaling["secondary_ratio"] = float(out.scaling.get("secondary_ratio", 0.0)) * strength
+	if magic and not NO_ELEMENT.has(out.element):
+		u["last_element"] = out.element
+	if magic and _passive(u, "flow") > 0.0:
+		for slot in u.slots:
+			if slot.skill.get("damage_type", "") == "physical" and u.cooldowns.has(slot.skill.id):
+				u.cooldowns[slot.skill.id] -= _passive(u, "flow") * _beat()
+	if not magic and u.get("cast_before", false):
+		_deed(u, "spell_then_strike")
+	u["cast_before"] = magic
+	return out
+
+
+static func _passive(u: Dictionary, effect: String) -> float:
+	return float(u.get("passives", {}).get(effect, 0.0))
+
+
+static func _has_status(u: Dictionary, key: String) -> bool:
+	return u.statuses.values().any(func(s): return s.has(key))
+
+
+static func _is_weakened(u: Dictionary) -> bool:
+	return u.statuses.values().any(func(s): return s.has("mods") or (s.get("stat", "") in ["def", "res"] and float(s.get("pct", 0)) < 0))
+
+
+static func _beside(a: Dictionary, b: Dictionary) -> bool:
+	var d: Vector2i = (a.pos - b.pos).abs()
+	return a.uid != b.uid and maxi(d.x, d.y) == 1
+
+
+func _deed(u: Dictionary, deed: String) -> void:
+	if u.has("char_id"):
+		_log.count_deed(u.char_id, deed)
+
+
+func _count_ending() -> void:
+	if _log.winner != "a":
+		return
+	var team := _units.filter(func(u): return u.team == "a")
+	for u in team:
+		if team.all(func(o): return o.alive):
+			_deed(u, "clean_win")
+		if u.alive and u.hp < u.max_hp * 0.3:
+			_deed(u, "close_win")
+
+
+## Everything besides stats, element and crit that changes the damage of a strike.
+func _damage_factor(u: Dictionary, skill: Dictionary, t: Dictionary, elem: float) -> float:
+	var f := 1.0
+	var element: String = skill.get("element", "physical")
+	for s in u.statuses.values():
+		f *= 1.0 + float(s.get("dealt", 0.0))
+	for s in t.statuses.values():
+		f *= 1.0 + float(s.get("taken", 0.0))
+		if s.has("ward") and s.element == element:
+			f *= 1.0 - float(s.ward)
+	if skill.has("avenge") and t.struck_uid != u.uid and t.struck_at >= _time - 2.0 * _beat():
+		f *= 1.0 + float(skill.avenge)
+	if skill.has("spends"):
+		f *= 1.0 + float(skill.spends) * _openings(t)
+	if skill.has("lone") and not _alive(t.team).any(func(o): return _beside(o, t)):
+		f *= 1.0 + float(skill.lone)
+	if skill.has("vs_flying") and t.get("flying", false):
+		f *= 1.0 + float(skill.vs_flying)
+	if skill.has("in_shadow") and (_in_shadow(u.pos, u.team) or _in_shadow(t.pos, u.team)):
+		f *= 1.0 + float(skill.in_shadow)
+	if u.get("trait", "") == "duel" and _enemies_of(u).filter(func(e): return _beside(e, u)).size() == 1:
+		f *= 1.2
+	var magic: bool = skill.get("damage_type", "physical") == "magic"
+	if magic and u.get("trait", "") == "focus" and not _alive(t.team).any(func(e): return _beside(e, u)):
+		f *= 1.1
+	if not magic:
+		f *= 1.0 + _passive(u, "strikes")
+	if _is_weakened(t):
+		f *= 1.0 + _passive(u, "vs_weakened")
+	if elem > 1.0:
+		f *= 1.0 + _passive(u, "vs_weakness")
+	if u.get("trait", "") == "echo" and not NO_ELEMENT.has(element):
+		if t.get("echo", element) != element:
+			f *= 1.2
+		t["echo"] = element
+	return f
+
+
+## Bookkeeping after a strike has landed: deeds, vows, marks, pushes.
+func _after_hit(u: Dictionary, skill: Dictionary, t: Dictionary, dealt: int, hp_before: int, elem: float, weakened: bool) -> void:
+	var element: String = skill.get("element", "physical")
+	u.struck_at = _time
+	u.struck_uid = t.uid
+	t.get_or_add("attackers", {})[u.uid] = true
+	if u.get("trait", "") in ["openings", "duel"] and skill.get("anim", "") == "thrust" and t.alive:
+		if skill.has("spends"):
+			_set_openings(u, t, 1 if u.trait == "duel" else 0)
+		else:
+			_set_openings(u, t, mini(3, _openings(t) + int(skill.get("opens", 1))))
+	if not t.alive and t.attackers.size() == 1:
+		_deed(u, "solo_kill")
+	if not t.alive and u.alive and u.hp < u.max_hp and _passive(u, "kill_heal") > 0.0:
+		_heal(u, roundi(u.max_hp * _passive(u, "kill_heal")))
+	if _in_shadow(u.pos, u.team) or _in_shadow(t.pos, u.team):
+		_deed(u, "hit_in_shadow")
+	if u.alive:
+		if skill.has("drain_missing") and u.hp < u.max_hp:
+			_heal(u, ceili(dealt * float(skill.drain_missing) * (1.0 - float(u.hp) / u.max_hp)))
+			_deed(u, "self_heal")
+		var wounded := _alive(u.team).filter(func(o): return o.hp < o.max_hp)
+		if skill.has("heal_weakest") and not wounded.is_empty():
+			wounded.sort_custom(func(a, b): return float(a.hp) / a.max_hp < float(b.hp) / b.max_hp)
+			_heal(wounded[0], ceili(dealt * float(skill.heal_weakest)))
+			_deed(u, "heal_by_hit")
+		if u.get("trait", "") == "giving_hands":
+			for o in wounded:
+				if (o.uid == u.uid or _beside(o, u)) and o.hp < o.max_hp:
+					_heal(o, ceili(dealt * GIVING))
+					if o.uid != u.uid:
+						_deed(u, "heal_by_hit")
+	if skill.get("knockback", false) and t.alive:
+		_push(u, t)
+	if not t.alive and hp_before == t.max_hp:
+		_deed(u, "one_hit")
+	if weakened:
+		_deed(u, "hit_weakened")
+	if elem > 1.0:
+		_deed(u, "hit_weakness")
+	if not NO_ELEMENT.has(element):
+		t["hit_element"] = element
+		if element in ["fire", "water", "lightning"]:
+			var seen: Dictionary = t.get_or_add("elements", {}).get_or_add(u.uid, {})
+			seen[element] = true
+			if seen.size() == 3 and not seen.has("counted"):
+				seen["counted"] = true
+				_deed(u, "three_elements")
+	for o in _alive(t.team):
+		if _beside(o, t):
+			_deed(o, "ally_hit_beside")
+		if o.get("trait", "") == "oath" and o.uid != t.uid and _ward_of(o) == t.uid:
+			o["oath"] = true
+	for s in t.statuses.values():
+		if s.has("mark") and u.alive and u.hp < u.max_hp:
+			_heal(u, ceili(dealt * float(s.mark) * (1.0 + (_passive(u, "self_heal") if s.source == u.uid else 0.0))))
+			if s.source == u.uid:
+				_deed(u, "self_heal")
+	if t.alive and skill.get("damage_type", "physical") == "physical" and _passive(u, "push") > 0.0 and _rng.randf() < _passive(u, "push"):
+		_push(u, t)
+
+
+## The ally a knight has sworn to protect: the one with the fewest HP at full health.
+func _ward_of(knight: Dictionary) -> int:
+	var best := -1
+	var hp := INF
+	for o in _units:
+		if o.team == knight.team and o.uid != knight.uid and o.max_hp < hp:
+			hp = o.max_hp
+			best = o.uid
+	return best
+
+
+func _push(u: Dictionary, t: Dictionary) -> void:
+	var d: Vector2i = t.pos - u.pos
+	var to: Vector2i = t.pos + (Vector2i(signi(d.x), 0) if absi(d.x) >= absi(d.y) else Vector2i(0, signi(d.y)))
+	if t.get("trait", "") == "steadfast" and t.get("shield", false):
+		return
+	if _occupied(to) or not _map.inside(to) or _map.blocked(to) or not _map.can_step(t.pos, to):
+		return
+	_log.add(_round, "push", {"uid": t.uid, "from": t.pos, "to": to})
+	t.pos = to
+	_steady(t, 0)
+	_trigger_trap(t)
+
+
+## Tiles a wide blade passes: next to the user as well as to the target.
+static func _arc(from: Vector2i, at: Vector2i) -> Array:
+	var out := []
+	for x in range(-1, 2):
+		for y in range(-1, 2):
+			var p := from + Vector2i(x, y)
+			if p != from and p != at and maxi(absi(p.x - at.x), absi(p.y - at.y)) == 1:
+				out.append(p)
+	return out
+
+
+## The strike carries on to other enemies at a share of its strength (wide blade, lightning).
+func _follow_up(u: Dictionary, skill: Dictionary, level: int, share: float, spots: Array, most: int) -> int:
+	var next := skill.duplicate()
+	for key in ["status", "knockback", "chain", "drain", "steal", "pierce", "strip", "avenge"]:
+		next.erase(key)
+	next["area"] = "single"
+	next["follow_up"] = true
+	next["scaling"] = skill.scaling.duplicate()
+	for key in ["base", "per_level", "secondary_ratio"]:
+		next.scaling[key] = float(next.scaling.get(key, 0.0)) * share
+	var hit := 0
+	for e in _enemies_of(u):
+		if hit < most and spots.has(e.pos):
+			_strike(u, next, level, e.pos)
+			hit += 1
+	return hit
+
+
 ## One strike against everyone in the skill's area.
 func _strike(u: Dictionary, skill: Dictionary, level: int, at: Vector2i) -> void:
 	var magic: bool = skill.get("damage_type", "physical") == "magic"
 	var stats := _stats(u)
 	var targets := _hits(u, skill, at)
+	var steady := 0.05 * int(u.get("steady", 0))
+	var landed := 0
 	for t in targets:
 		if not skill.has("scaling"):  # pure effects (taunt) always work
-			_add_status(u, skill, t, level)
+			if skill.has("status"):
+				_add_status(u, skill, t, level)
+			if skill.get("duel", false):
+				_own_status(u, "dueling", _time + int(skill.status.rounds) * _beat(), {"only": t.uid})
+			if skill.get("spread", false):
+				_spread(t)
 			continue
 		if not t.alive:
 			continue  # fell while covering a neighbour hit by the same strike
 		var t_stats := _stats(t)
-		if not magic and _rng.randf() > StatCalculator.hit_chance(stats.dex, t_stats.agi, _map.level(u.pos) - _map.level(t.pos)) + float(skill.get("hit_bonus", 0.0)):
+		if not magic and _rng.randf() > StatCalculator.hit_chance(stats.dex, t_stats.agi, _map.level(u.pos) - _map.level(t.pos)) + float(skill.get("hit_bonus", 0.0)) + _hit_aura(u) + (0.15 if _opportunity(u, t) else 0.0) - (SHADOW_MISS if _in_shadow(u.pos, t.team) else 0.0):
 			_log.add(_round, "miss", {"uid": t.uid})
 			continue
 		var dmg := StatCalculator.raw_damage(skill.scaling, level, stats)
 		var elem := StatCalculator.element_multiplier(skill.get("element", "physical"), t.element)
 		dmg *= elem
-		var crit := _rng.randf() < StatCalculator.crit_chance(stats.dex, u.crit_bonus + float(skill.get("crit_bonus", 0.0)))
+		var crit := _rng.randf() < StatCalculator.crit_chance(stats.dex, u.crit_bonus + steady + float(skill.get("crit_bonus", 0.0)))
 		if crit:
 			dmg *= float(DB.bal("combat/crit_multiplier", 1.5))
 			if u.has("char_id") and u.weapon_type != "":
 				_log.count_crit(u.char_id, u.weapon_type)
-		dmg *= StatCalculator.defense_factor(t_stats.res if magic else t_stats.def)
+		if not skill.get("pierce", false):
+			dmg *= StatCalculator.defense_factor(t_stats.res if magic else t_stats.def * (0.7 if u.get("trait", "") == "axe_lore" else 1.0))
+		if skill.has("payback"):
+			dmg += int(u.get("absorbed", 0)) * float(skill.payback)
+			u["absorbed"] = 0
+		var weakened := _is_weakened(t)
+		dmg *= _damage_factor(u, skill, t, elem)
+		if magic:
+			dmg *= _parry_spell(t, skill)
 		var v := float(DB.bal("combat/damage_variance", 0.1))
 		dmg *= _rng.randf_range(1.0 - v, 1.0 + v)
 		var amount := maxi(1, roundi(dmg))
+		if not magic:
+			amount = _block(u, skill, t, amount)
 		amount = _cover(t, amount)
+		var hp_before: int = t.hp
 		var dealt := mini(amount, t.hp)
+		var wet: bool = t.statuses.has("wet")
+		landed += 1
 		_lose_hp(t, amount, {"crit": crit, "element_mult": elem})
 		if skill.has("drain") and u.hp < u.max_hp:
-			_heal(u, roundi(dealt * float(skill.drain)))
-		if skill.has("steal") and t.has("monster_id") and not t.get("robbed", false) and _rng.randf() < float(skill.steal):
+			_heal(u, roundi(dealt * float(skill.drain) * (1.0 + _passive(u, "self_heal"))))
+			_deed(u, "self_heal")
+		if skill.has("steal") and t.has("monster_id") and not t.get("robbed", false) and _rng.randf() < float(skill.steal) * (1.5 if _opportunity(u, t) else 1.0):
 			t["robbed"] = true  # once per monster
 			_log.stolen.append({"monster_id": t.monster_id, "level": t.level})
 			_log.add(_round, "steal", {"uid": u.uid, "from": t.uid})
+		if skill.get("strip", false):
+			for id in t.statuses.keys():
+				var s: Dictionary = t.statuses[id]
+				if s.has("cover") or float(s.get("taken", 0.0)) < 0.0 or (s.get("stat", "") == "def" and float(s.get("pct", 0)) > 0.0):
+					t.statuses.erase(id)
+					_log.add(_round, "status_end", {"uid": t.uid, "status": id})
 		if skill.has("status") and t.alive:
 			_add_status(u, skill, t, level)
+		_after_hit(u, skill, t, dealt, hp_before, elem, weakened)
+		if skill.has("chain"):
+			var near := [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN].map(func(d): return t.pos + d)
+			_follow_up(u, skill, level, float(skill.chain), near, 2 if wet else 1)
+	if skill.get("follow_up", false):
+		return
+	if not magic and landed > 0 and u.get("trait", "") == "wide_blade" and skill.id != "counter" and skill.get("area", "single") == "single" and int(skill.range[1]) <= 1:
+		landed += _follow_up(u, skill, level, 0.5, _arc(u.pos, at), 1)
+	if not magic and landed >= 2:
+		_deed(u, "strike_two")
 	if not magic and skill.id != "counter":
 		for t in targets:
 			_counter(t, u)
+
+
+## Role models make the allies beside them hit better.
+func _hit_aura(u: Dictionary) -> float:
+	var best := 0.0
+	for o in _alive(u.team):
+		if _beside(o, u):
+			best = maxf(best, _passive(o, "hit_aura"))
+	return best
+
+
+## A parried spell loses strength and charges the blade with its element.
+func _parry_spell(t: Dictionary, skill: Dictionary) -> float:
+	for id in t.statuses.keys():
+		if t.statuses[id].has("parry_spell"):
+			var left := 1.0 - minf(0.9, float(t.statuses[id].parry_spell))
+			t.statuses.erase(id)
+			_log.add(_round, "status_end", {"uid": t.uid, "status": id})
+			if not NO_ELEMENT.has(skill.get("element", "")):
+				t["blade"] = skill.element
+			return left
+	return 1.0
+
+
+# --- Second group of follow-up classes ------------------------------------------------------
+
+const POISONS := ["poison", "blood_poison", "numbed", "brew"]
+## "bodyguard": share of the damage to allies beside him that goes to the guardian, who takes half of it.
+const BODYGUARD := 0.25
+## "giving_hands": share of every hit that heals the monk and the allies beside him.
+const GIVING := 0.2
+## Who stands in an enemy shadow misses more often.
+const SHADOW_MISS := 0.2
+
+
+## A status a unit gives itself, outside of skills.
+func _own_status(u: Dictionary, id: String, until: float, data: Dictionary) -> void:
+	u.statuses[id] = {"id": id, "source": u.uid, "until": until}.merged(data)
+	_log.add(_round, "status", {"uid": u.uid, "status": id})
+
+
+## "Openings" (trait of the fencer and the duelist): every thrust opens one in the target's guard, up to three.
+## A finishing move ("spends") uses them all up and is stronger for each.
+static func _openings(t: Dictionary) -> int:
+	return int(t.statuses.get("opening", {}).get("stacks", 0))
+
+
+func _set_openings(u: Dictionary, t: Dictionary, n: int) -> void:
+	if n <= 0:
+		if t.statuses.erase("opening"):
+			_log.add(_round, "status_end", {"uid": t.uid, "status": "opening"})
+		return
+	t.statuses["opening"] = {"id": "opening", "source": u.uid, "hostile": true, "until": _time + 4.0 * _beat(), "stacks": n}
+	_log.add(_round, "status", {"uid": t.uid, "status": "opening"})
+
+
+## "high_jump": out of reach until the next beat. Passive "landing": dodges better for a while.
+func _after_leap(u: Dictionary) -> void:
+	_deed(u, "landing")
+	if u.get("trait", "") == "high_jump":
+		_own_status(u, "airborne", _next_beat, {"untargetable": true})
+	if _passive(u, "landing") > 0.0:
+		_own_status(u, "light_feet", _next_beat + _beat(), {"stat": "agi", "pct": _passive(u, "landing") * 100.0})
+
+
+func _in_shadow(cell: Vector2i, team: String) -> bool:
+	return _shadows.has(cell) and _shadows[cell].team == team
+
+
+func _cast_shadow(u: Dictionary, cells: Array) -> void:
+	for c in cells:
+		_shadows[c] = {"team": u.team, "until": _time + 2.0 * _beat()}
+	_log.add(_round, "shadow", {"tiles": cells})
+
+
+## Everyone beside a poisoned unit who lacks one of its poisons.
+func _spread_to(t: Dictionary) -> Array:
+	var poisons: Array = t.statuses.keys().filter(func(id): return POISONS.has(id))
+	return _alive(t.team).filter(func(o): return _beside(o, t) and poisons.any(func(id): return not o.statuses.has(id)))
+
+
+func _spread(t: Dictionary) -> void:
+	for o in _spread_to(t):
+		for id in t.statuses:
+			if POISONS.has(id) and not o.statuses.has(id) and not o.get("immune", []).has(id):
+				o.statuses[id] = t.statuses[id].duplicate()
+				_log.add(_round, "status", {"uid": o.uid, "status": id})
+
+
+# --- Traits of the base classes --------------------------------------------------------------
+
+## "overflow": the shield is never bigger than this share of the target's HP.
+const SHIELD_MAX := 0.25
+
+
+static func _stronger(skill: Dictionary, factor: float) -> Dictionary:
+	if factor == 1.0 or not skill.has("scaling"):
+		return skill
+	var out := skill.duplicate()
+	out["scaling"] = skill.scaling.duplicate()
+	for key in ["base", "per_level", "secondary_ratio"]:
+		out.scaling[key] = float(out.scaling.get(key, 0.0)) * factor
+	return out
+
+
+## "steady_hand": n beats without moving; shots reach n tiles further (critical hits: _strike).
+func _steady(u: Dictionary, n: int) -> void:
+	if n == 0:
+		u["moved_at"] = _time
+	if u.get("trait", "") != "steady_hand" or n == int(u.get("steady", 0)):
+		return
+	var more: int = n - int(u.get("steady", 0))
+	u["steady"] = n
+	for skill in [u.basic] + u.slots.map(func(s): return s.skill):
+		if skill.get("anim", "") == "shoot":
+			skill["range"] = [skill.range[0], int(skill.range[1]) + more]
+
+
+## "keep_away": the first enemy of a beat who steps up to a spearman is stabbed at once.
+func _approach(u: Dictionary) -> void:
+	for o in _units:
+		if o.alive and o.get("team", "") != u.get("team", "") and u.alive and o.get("trait", "") == "keep_away" and int(o.get("stabbed", 0)) != _round and BattleRules.distance(o.pos, u.pos) == 1 and _in_range(o.pos, u.pos, o.basic):
+			o["stabbed"] = _round
+			var skill: Dictionary = o.basic.duplicate()
+			skill.id = "counter"
+			skill.name = Loc.name_of("class_traits", "keep_away")
+			_log_action(o, skill, u.pos, u.pos, false)
+			_strike(o, skill, 1, u.pos)
+
+
+func _opportunity(u: Dictionary, t: Dictionary) -> bool:
+	return u.get("trait", "") == "opportunity" and _alive(u.team).any(func(o): return o.uid != u.uid and _beside(o, t))
+
+
+## "herb_pouch": 1 herb = statuses last longer, 2 = also stronger, 3 = also a wider area.
+func _with_herbs(u: Dictionary, skill: Dictionary) -> Dictionary:
+	var n := int(u.get("herbs", 0))
+	u["herbs"] = 0
+	if n == 0:
+		return skill
+	var out := _stronger(skill, 1.25 if n >= 2 else 1.0).duplicate()
+	if out.has("status"):
+		out["status"] = out.status.merged({"rounds": int(out.status.rounds) + 1}, true)
+	if n >= 3 and out.get("area", "single") == "single":
+		out["area"] = "plus"
+	return out
+
+
+# --- Blocking with a shield ------------------------------------------------------------------
+
+## A block takes this share off a physical hit; no unit blocks more often than BLOCK_MOST.
+const BLOCKED := 0.6
+const BLOCK_MOST := 0.6
+
+
+## Chance to block: the shield itself ("block" of the item), "block" and, standing still for a beat, "firm_stance".
+func _block_chance(t: Dictionary) -> float:
+	if not t.get("shield", false) or _has_status(t, "no_block"):
+		return 0.0
+	var chance := float(t.get("block", 0.0)) + _passive(t, "block")
+	if _time - float(t.get("moved_at", -INF)) >= _beat() - EPS:
+		chance += _passive(t, "firm_stance")
+	return minf(BLOCK_MOST, chance)
+
+
+## Who blocks for t: t himself or a shield bearer beside him ("shield_wall"). A raised shield
+## ("shield_up") stops every shot at its bearer and at the ally right behind him.
+func _block(u: Dictionary, skill: Dictionary, t: Dictionary, amount: int) -> int:
+	if skill.get("trap", false) or skill.get("unblockable", false):
+		return amount
+	var by: Dictionary = {}
+	var best := 0.0
+	var shot: bool = BattleRules.distance(u.pos, t.pos) > 1 and (skill.get("anim", "") == "shoot" or skill.get("projectile", "") != "")
+	for o in _alive(t.team):
+		var chance := 0.0
+		if o.uid == t.uid or (o.get("trait", "") == "shield_wall" and _beside(o, t)):
+			chance = _block_chance(o)
+		if shot and _has_status(o, "shield_up") and not _has_status(o, "no_block") and (o.uid == t.uid or _is_behind(t.pos, o.pos, u.pos)):
+			chance = 1.0
+		if chance > best:
+			best = chance
+			by = o
+	if best <= 0.0 or _rng.randf() >= best:
+		return amount
+	_log.add(_round, "block", {"uid": by.uid, "for": t.uid})
+	_deed(by, "block")
+	if _passive(by, "spikes") > 0.0 and _beside(u, by) and u.alive:
+		_lose_hp(u, maxi(1, roundi(amount * _passive(by, "spikes"))), {"crit": false, "element_mult": 1.0})
+	return maxi(1, roundi(amount * (1.0 - BLOCKED)))
+
+
+## True if "at" is the tile right behind the guard, seen from where the shot comes from.
+static func _is_behind(at: Vector2i, guard: Vector2i, from: Vector2i) -> bool:
+	var d := guard - from
+	var step := Vector2i(signi(d.x), 0) if absi(d.x) >= absi(d.y) else Vector2i(0, signi(d.y))
+	return at == guard + step

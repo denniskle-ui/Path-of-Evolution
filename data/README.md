@@ -77,7 +77,36 @@ Unterstützung und Sonderfälle (`skills/stage1_class2.json`):
 | `status.cover: 0.4` | Deckung: der Anwender übernimmt 40 % des Schadens, solange er direkt neben dem Geschützten steht |
 | `trap: true`, `trap_range: 3` | legt eine Falle auf den Laufweg des Ziels, höchstens 3 Felder entfernt. Wer hineinläuft, bleibt stehen und wird getroffen. Flieger und Verbündete nicht |
 | `requires_offhand: ["shield"]` | nur mit passender Zweithand nutzbar. Klassen mit `auto_offhand` legen sie beim Wechsel selbst an |
-| `status.per_level` | Zuwachs von `counter`, `cover` bzw. `pct` pro Skillstufe |
+| `status.per_level` | Zuwachs von `counter`, `cover`, `taken`, `dealt`, `ward`, `mark`, `parry_spell` bzw. `pct` pro Skillstufe |
+
+Folgeklassen (`classes/stage2_spec*.json`, `skills/stage2_spec*.json`, Logik `src/core/learning/class_rules.gd`):
+
+| Feld | Wirkung |
+|---|---|
+| Klasse `parents` | Vorgänger. Die Klasse darf deren gebundene Skills und Fusionen mitbenutzen |
+| Klasse `requires` | `classes` (Klassenstufe je Vorgänger), `skills` (einmal gelernt oder fusioniert), `deed` (`id`, `count`): Taten aus Kämpfen, Texte `deed.<id>`. Ohne `requires` ist die Klasse von Anfang an offen |
+| Klasse `trait` | Eigenheit, Wirkung in `combat_simulator.gd`: `wide_blade`, `oath`, `changing_arrow`, `echo`, `blood_price`, `charged_blade`; Texte `class_traits.<id>` |
+| `learn: {type: "deed", deed, count}` | passiver Skill, der durch Taten in der aktiven Klasse gelernt wird |
+| Passiv `effect` | `push` (Chance wegzustoßen), `hit_aura` (Trefferchance für Nachbarn), `vs_weakened`, `vs_weakness`, `self_heal`, `flow` (Zauber kürzt die Abklingzeit der Klingenskills) |
+| `area: "sweep"` | Ziel und die beiden Felder daneben |
+| `chain: 0.5` | springt mit 50 % auf einen Gegner neben dem Ziel über, bei Nässe auf zwei |
+| `targets_max: 3` | je ein Schuss auf bis zu drei Gegner in Reichweite |
+| `pierce`, `strip` | ignoriert Verteidigung, entfernt Schutz (Deckung, weniger Schaden, Verteidigungs-Boni) |
+| `avenge: 0.5` | stärker, wenn das Ziel gerade einen Verbündeten angegriffen hat |
+| `cost_hp: 0.06` | kostet Lebenspunkte |
+| `element: "last"` | Element des eigenen letzten Zaubers |
+| `status.mods` / `dealt` / `taken` | mehrere Stats auf einmal / mehr oder weniger Schaden verursacht / erlitten |
+| `status.ward` / `mark` / `silence` / `parry_spell` | Schutz gegen das zuletzt erlittene Element / Angreifer heilen sich / nur Grundskill / schwächt den nächsten Zauber und lädt die Klinge |
+| `opens`, `spends: 0.35` | Blößen (Merkmal `openings`, `duel`): Stiche öffnen bis zu 3, ein Abschluss verbraucht sie und wird je Blöße 35 % stärker |
+| `lone`, `vs_flying`, `in_shadow` | stärker gegen allein stehende Ziele, gegen Flieger, wenn Anwender oder Ziel im Schatten steht |
+| `payback`, `knockback`, `heal_weakest`, `drain_missing` | Schaden zurückgeben, den man für andere genommen hat; wegstoßen; schwächsten Verbündeten heilen; sich heilen je nach fehlenden LP |
+| `cleanse`, `spread`, `duel`, `shade`, `others` | negativen Zustand lösen; Gifte überspringen lassen; Zweikampf; Schatten legen; nur Verbündete ohne den Anwender |
+| `area: "behind"` / `"diamond_2"` / `"shadows"` | Ziel und das Feld dahinter / alles bis 2 Felder / alle eigenen Schattenfelder |
+| `status.untargetable` / `bite` / `grow` / `jealous` / `once` | nicht angreifbar / Schaden bei jedem eigenen Angriff / `pct` wächst jeden Takt / doppelt, wenn jemand anderes angegriffen wird / Deckung nur für einen Treffer |
+
+Merkmale der Basisklassen: `steadfast`, `focus`, `steady_hand`, `overflow`, `keep_away`, `bare_hands`, `opportunity`, `herb_pouch`, `shield_wall`, `axe_lore`, `patience`.
+Blocken: Schilde haben `block` (Chance, 0.05 bis 0.15), dazu kommen die passiven Wirkungen `block`, `firm_stance` und `spikes`. Ein Block senkt körperlichen Schaden um 60 %, höchstens 60 % Chance. `unblockable` (Skill), `status.no_block` und `status.shield_up` steuern Ausnahmen, die Tat `block` zählt mit.
+Weitere Merkmale: `openings`, `duel`, `high_jump`, `giving_hands`, `poison_mix`, `bodyguard`, `shadow_trail`. Weitere passive Wirkungen: `kill_heal`, `landing`, `calm`, `long_poison`, `second_wind`, `silent`.
 
 Klassen-Felder: `figure` = Figur (`sprite_layers`) für alle ohne eigenes `alt_sprites`-Bild dieser Klasse;
 `unarmed: true` = kämpft auch ohne Waffe voll (Faustkämpfer). Platzhalter-Figuren und -Waffen erzeugt `tools/standin_art.py`.

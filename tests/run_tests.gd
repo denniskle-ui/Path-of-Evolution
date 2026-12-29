@@ -283,6 +283,7 @@ func _check_combat() -> void:
 	_check_monster_skills()
 	_check_class_skills()
 	_check_new_classes()
+	_check_follow_up_classes(root.get_node("GameState"))
 	_check_flying()
 	_check_battle_map()
 	_check_formations()
@@ -445,15 +446,194 @@ func _check_class_skills() -> void:
 			var bow: bool = item.get("item_type", "") == "quiver"
 			var weapon: String = "normal_bow" if bow else item.id
 			var weapon_type: String = DB.get_entry("items", weapon).get("weapon_type", "")
-			var class_id: String = DB.get_all("classes").filter(func(k): return k.weapon_types.has(weapon_type))[0].id
+			if weapon_type == "":
+				# taught by a shield
+				var bearers: Array = DB.get_all("classes").filter(func(k): return k.get("offhand_types", []).has("shield") and LearningSystem.fits_class(s, k.id))
+				weapon_type = bearers[0].weapon_types[0] if not bearers.is_empty() else ""
+				weapon = "guardian_mace" if weapon_type == "mace" else "old_sword"
+			var fits: Array = DB.get_all("classes").filter(func(k): return k.weapon_types.has(weapon_type) and LearningSystem.fits_class(s, k.id))
+			_check(not fits.is_empty(), "'%s' teaches '%s' to someone" % [item.id, s.id])
+			if fits.is_empty():
+				continue
+			if s.get("others", false) or s.get("spread", false) or s.get("area", "") == "shadows":
+				continue  # needs company or preparation, see _check_follow_up_classes
+			var class_id: String = fits[0].id
 			var c := _make_char(class_id, weapon)
-			c.offhand_id = item.id if bow else ("buckler" if s.has("requires_offhand") else "")
+			c.offhand_id = item.id if item.has("item_type") else ("buckler" if s.has("requires_offhand") else "")
 			c.slots_by_class[class_id] = [{"skill": s.id, "condition": "always", "value": 0, "target": "nearest"}]
-			var foe := CombatantFactory.from_monster("goblin", 1)
+			var foe := CombatantFactory.from_monster("slime_blue" if s.id == "elemental_ward" else "goblin", 1)
 			foe.max_hp = 9999
 			foe.hp = 9999
 			var log := CombatSimulator.new().simulate([CombatantFactory.from_character(c)], [foe], 5)
 			_check(int(log.usage.get(c.id, {"uses": {}}).uses.get(s.id, 0)) > 0, "'%s' with %s is used in battle" % [s.id, item.id])
+
+
+## Follow-up classes: conditions, one skill book per family, traits and the new skill effects.
+func _check_follow_up_classes(gs: Node) -> void:
+	for cls in DB.get_all("classes"):
+		for p in cls.get("parents", []):
+			_check(DB.has_entry("classes", p) and int(cls.requires.classes.get(p, 0)) > 0, "class '%s': parent '%s' with a level" % [cls.id, p])
+		for s in cls.get("requires", {}).get("skills", []):
+			_check(DB.has_entry("skills", s), "class '%s': unknown required skill '%s'" % [cls.id, s])
+		if cls.has("trait"):
+			_check(Loc.desc_of("class_traits", cls.trait) != "", "class '%s': trait without text" % cls.id)
+		if cls.get("requires", {}).has("deed"):
+			_check(Loc.t("deed." + cls.requires.deed.id) != "deed." + cls.requires.deed.id, "class '%s': deed without text" % cls.id)
+	gs.new_game(7)
+	var c: CharacterData = gs.roster[0]
+	gs.switch_class(c, "greatswordsman")
+	_check(c.active_class_id == "warrior", "a locked class cannot be chosen")
+	c.class_xp["warrior"] = 130
+	_check(c.class_level("warrior") == 5, "130 class XP are level 5")
+	LearningSystem.apply_usage(c, {"uses": {"slash": 10}, "deeds": {"one_hit": 9}})
+	_check(not ClassRules.is_unlocked(c, "greatswordsman"), "one deed is still missing")
+	LearningSystem.apply_usage(c, {"deeds": {"one_hit": 1}})
+	c.skill_state("slash").learned = false
+	_check(ClassRules.is_unlocked(c, "greatswordsman"), "level, skill (used up since) and deed open the class")
+	var saved := CharacterData.from_dict(JSON.parse_string(JSON.stringify(c.to_dict())))
+	_check(ClassRules.is_unlocked(saved, "greatswordsman"), "deeds are saved")
+	gs.add_item("claymore", 1, false)
+	gs.switch_class(c, "greatswordsman")
+	_check(c.active_class_id == "greatswordsman" and c.weapon_id == "claymore" and LearningSystem.can_use(c, "great_swing"), "the new class takes the claymore")
+	var plain := _make_char("warrior", "claymore")
+	_check(not LearningSystem.can_use(plain, "great_swing"), "a warrior does not learn the great swing")
+	var knight := _make_char("knight", "old_sword")
+	for s in ["slash", "fireball"]:
+		knight.skill_state(s).learned = true
+	_check(LearningSystem.available_fusions(knight).any(func(r): return r.result == "fire_slash"), "a knight knows the warrior's fusions")
+	LearningSystem.apply_usage(knight, {"deeds": {"ally_hit_beside": 15}})
+	_check(knight.is_learned("role_model") and knight.passives.has("role_model"), "a passive learned by deeds")
+	gs.new_game(7)
+
+	var foe := func(hp: int, id := "goblin") -> Dictionary:
+		var m := CombatantFactory.from_monster(id, 1)
+		m.hp = hp
+		m.max_hp = hp
+		return m
+	var use := func(class_id: String, weapon: String, skills: Array, foes: Array, level := 1) -> Array:
+		var who := _make_char(class_id, weapon)
+		who.xp = 0 if level == 1 else 4000
+		var slots := []
+		for s in skills:
+			who.skill_state(s).learned = true
+			slots.append({"skill": s, "condition": "always", "value": 0, "target": "nearest"})
+		who.slots_by_class[class_id] = slots
+		var u := CombatantFactory.from_character(who)
+		u.max_hp = 5000
+		u.hp = 5000
+		return [CombatSimulator.new().simulate([u], foes, 5), who.id]
+	var deeds := func(r: Array) -> Dictionary: return r[0].usage.get(r[1], {"deeds": {}}).deeds
+	var has := func(r: Array, status: String) -> bool: return r[0].events.any(func(e): return e.type == "status" and e.status == status)
+	var r: Array = use.call("mage", "burnt_wand", ["fireball", "water_orb", "lightning_bolt"], [foe.call(5000)])
+	_check(int(deeds.call(r).get("three_elements", 0)) == 1 and has.call(r, "wet"), "three elements on one enemy count once per fight")
+	r = use.call("warrior", "old_sword", ["slash"], [foe.call(1)])
+	_check(int(deeds.call(r).get("one_hit", 0)) == 1 and int(deeds.call(r).get("clean_win", 0)) == 1, "defeated with one hit, nobody fell")
+	r = use.call("greatswordsman", "claymore", ["shield_breaker"], [foe.call(800), foe.call(800), foe.call(800)])
+	_check(int(deeds.call(r).get("strike_two", 0)) > 0, "the wide blade hits a second enemy")
+	r = use.call("arcane_archer", "rune_bow", ["arcane_volley"], [foe.call(900), foe.call(900), foe.call(900)])
+	var volley: Array = r[0].events.filter(func(e): return e.type == "action" and e.skill == "arcane_volley")
+	_check(volley.any(func(e): return e.repeat) and volley.all(func(e): return e.tiles.size() == 1), "the volley picks several targets")
+	r = use.call("arcane_archer", "rune_bow", ["banishing_arrow"], [foe.call(900)])
+	_check(has.call(r, "banished"), "the banishing arrow silences")
+	r = use.call("blood_mage", "blood_staff", ["blood_lance"], [foe.call(5000)])
+	_check(r[0].events.any(func(e): return e.type == "damage" and e.uid == 0 and e.amount == 300) and r[0].events.any(func(e): return e.type == "damage" and e.uid == 0 and e.amount == 500),
+		"the blood lance costs HP, and more on cooldown")
+	r = use.call("spellblade", "rune_rapier", ["fireball", "elemental_blade"], [foe.call(5000)])
+	_check(r[0].events.any(func(e): return e.type == "action" and e.skill == "elemental_blade" and e.element == "fire"), "the blade takes on the fire of the last spell")
+	r = use.call("elementalist", "prism_staff", ["water_orb", "elemental_ray"], [foe.call(5000)])
+	_check(r[0].events.any(func(e): return e.type == "action" and e.skill == "elemental_ray" and e.element == "water"), "the ray repeats the last element")
+	# second group
+	r = use.call("duelist", "bramble_rapier", ["mercy_thrust", "wound_of_honor"], [foe.call(5000)])
+	_check(has.call(r, "opening") and has.call(r, "bleeding"), "thrusts open gaps and bleed")
+	_check(r[0].events.any(func(e): return e.type == "damage" and e.get("status", "") == "bleeding"), "bleeding costs HP")
+	r = use.call("duelist", "duelist_rapier", ["challenge"], [foe.call(5000), foe.call(5000)])
+	_check(has.call(r, "taunted") and has.call(r, "dueling"), "a duel binds both")
+	r = use.call("dragoon", "winged_spear", ["sky_dive"], [foe.call(5000)])
+	_check(has.call(r, "airborne") and int(deeds.call(r).get("landing", 0)) > 0, "the dragoon stays in the air after a jump")
+	r = use.call("dragoon", "long_pike", ["spear_whirl"], [foe.call(5000), foe.call(5000)])
+	_check(r[0].events.any(func(e): return e.type == "push"), "the whirl pushes back")
+	r = use.call("monk", "prayer_wraps", ["prayer_blow"], [foe.call(5000)])
+	_check(r[0].events.any(func(e): return e.type == "heal" and e.uid == 0), "hits heal the monk")
+	r = use.call("poisoner", "mercury_flask", ["contagion", "poison_brew", "blood_poison", "numbing_poison"], [foe.call(5000), foe.call(5000), foe.call(5000)])
+	_check(["brew", "blood_poison", "numbed"].all(func(p): return has.call(r, p)), "three poisons")
+	_check(r[0].events.any(func(e): return e.type == "damage" and e.get("status", "") == "blood_poison"), "blood poison bites with every attack")
+	_check(r[0].events.any(func(e): return e.type == "action" and e.skill == "contagion"), "poisons spread")
+	r = use.call("shadow_runner", "shadow_dagger", ["shadow_step", "night_stab", "shadow_net"], [foe.call(5000), foe.call(5000)])
+	_check(int(deeds.call(r).get("hit_in_shadow", 0)) > 0 and has.call(r, "snared"), "stabs and nets use shadows")
+	_check(r[0].events.any(func(e): return e.type == "shadow_end"), "shadows fade")
+	var guard := _make_char("guardian", "guardian_mace")
+	guard.offhand_id = "crest_shield"
+	guard.slots_by_class["guardian"] = [{"skill": "intercept", "condition": "always", "value": 0, "target": "lowest_hp"}, {"skill": "honor_guard", "condition": "always", "value": 0, "target": "lowest_hp"}, {"skill": "payback", "condition": "always", "value": 0, "target": "nearest"}]
+	for s in ["intercept", "honor_guard", "payback"]:
+		guard.skill_state(s).learned = true
+	var pair := [CombatantFactory.from_character(guard), CombatantFactory.from_character(_make_char("mage", "burnt_wand"))]
+	for u in pair:
+		u.max_hp = 3000
+		u.hp = 2500
+	var watched := CombatSimulator.new().simulate(pair, [foe.call(3000), foe.call(3000), foe.call(3000)], 5)
+	for s in ["intercepted", "honor_guard"]:
+		_check(watched.events.any(func(e): return e.type == "status" and e.uid == 1 and e.status == s), "the guardian gives '%s'" % s)
+	_check(watched.events.any(func(e): return e.type == "action" and e.skill == "payback"), "the guardian strikes back")
+	var healer := _make_char("monk", "crane_wraps")
+	healer.skill_state("pressure_point").learned = true
+	healer.slots_by_class["monk"] = [{"skill": "pressure_point", "condition": "always", "value": 0, "target": "lowest_hp"}]
+	pair = [CombatantFactory.from_character(_make_char("warrior", "old_sword")), CombatantFactory.from_character(healer)]
+	for u in pair:
+		u.max_hp = 3000
+		u.hp = 3000
+	var poisoned := CombatSimulator.new().simulate(pair, [foe.call(3000, "spider"), foe.call(3000, "spider")], 5)
+	_check(poisoned.events.any(func(e): return e.type == "action" and e.skill == "pressure_point"), "the pressure point frees an ally")
+	var calm := _make_char("monk", "prayer_wraps")
+	calm.skill_state("equanimity").learned = true
+	calm.passives = ["equanimity"]
+	_check(CombatantFactory.from_character(calm).passives.get("calm", 0.0) > 0.0, "passives reach the unit")
+	# blocking
+	var wall := _make_char("shieldbearer", "old_mace")
+	wall.offhand_id = "tower_shield"
+	for p in ["block", "firm_stance", "shield_spikes"]:
+		wall.skill_state(p).learned = true
+		wall.passives.append(p)
+	var blocker := CombatantFactory.from_character(wall)
+	_check(is_equal_approx(blocker.block, 0.15) and blocker.passives.has("block"), "shield and passive give a block chance")
+	blocker.hp = 9000
+	blocker.max_hp = 9000
+	var bout := CombatSimulator.new().simulate([blocker], [foe.call(5000)], 3)
+	var blocks: Array = bout.events.filter(func(e): return e.type == "block")
+	_check(not blocks.is_empty() and int(bout.usage.values()[0].deeds.block) == blocks.size(), "blocks happen and count as deeds")
+	var judge := CombatSimulator.new()
+	judge._log = BattleLog.new()
+	var bearer: Dictionary = blocker.duplicate(true)
+	bearer.merge({"uid": 0, "team": "a", "alive": true, "pos": Vector2i(2, 2), "statuses": {"shields_up": {"shield_up": true}}}, true)
+	var mate := {"uid": 1, "team": "a", "alive": true, "pos": Vector2i(1, 2), "statuses": {}, "hp": 50, "max_hp": 50}
+	var sniper := {"uid": 2, "team": "b", "alive": true, "pos": Vector2i(6, 2), "statuses": {}, "hp": 50, "max_hp": 50}
+	judge._units = [bearer, mate, sniper]
+	_check(judge._block(sniper, {"anim": "shoot"}, mate, 100) == 40, "a raised shield stops the shot at the ally behind")
+	_check(judge._block(sniper, {"anim": "shoot", "unblockable": true}, mate, 100) == 100, "some skills cannot be blocked")
+	bearer.statuses = {"guard_broken": {"no_block": true}}
+	_check(range(50).all(func(_i): return judge._block(sniper, {}, bearer, 100) == 100), "a broken guard cannot block")
+	bearer.statuses = {}
+	_check(range(50).any(func(_i): return judge._block(sniper, {}, mate, 100) == 40), "shield wall blocks for the ally beside")
+	# traits of the base classes
+	for cls in DB.get_all("classes"):
+		_check(cls.get("trait", "") != "", "class '%s' has a trait" % cls.id)
+	r = use.call("spearman", "old_spear", ["spear_thrust"], [foe.call(5000)])
+	_check(r[0].events.any(func(e): return e.type == "action" and e.uid == 0 and e.skill == "counter"), "the spearman stabs who steps up")
+	r = use.call("herbalist", "acid_bottle", ["acid_vial"], [foe.call(5000)])
+	_check(r[0].events.any(func(e): return e.type == "action" and e.skill == "acid_vial" and e.tiles.size() == 5), "three herbs widen the area")
+	var crit_shots: Array = use.call("archer", "normal_bow", ["power_shot"], [foe.call(5000)])
+	_check(not crit_shots[0].events.filter(func(e): return e.type == "damage" and e.uid == 1).is_empty(), "the archer shoots with a steady hand")
+	var fists := _make_char("brawler", "")
+	fists.class_xp["brawler"] = 130
+	_check(is_equal_approx(CombatantFactory.from_character(fists).passives.strikes, 0.15), "bare hands grow with the class level")
+	var medic := _make_char("healer", "old_staff")
+	medic.xp = 4000
+	medic.skill_state("heal").learned = true
+	medic.slots_by_class["healer"] = [{"skill": "heal", "condition": "always", "value": 0, "target": "lowest_hp"}]
+	pair = [CombatantFactory.from_character(medic), CombatantFactory.from_character(_make_char("warrior", "old_sword"))]
+	pair[1].stats.def = 500
+	pair[1].hp = pair[1].max_hp - 1
+	_check(CombatSimulator.new().simulate(pair, [foe.call(3000)], 5).events.any(func(e): return e.type == "status" and e.status == "shielded"), "too much healing becomes a shield")
+	_check(BattleRules.sweep_tiles(Vector2i(2, 2), Vector2i(3, 2)) == [Vector2i(3, 2), Vector2i(3, 3), Vector2i(3, 1)], "three tiles side by side")
 
 
 ## Second wave of base classes: spear reach, healing, stealing, riposte, fists without a weapon.
@@ -466,7 +646,7 @@ func _check_new_classes() -> void:
 			wearer.offhand_id = "buckler" if cls.get("auto_offhand", false) else ""
 			LearningSystem.fill_free_slots(wearer)
 			var unit := CombatantFactory.from_character(wearer)
-			_check(unit.slots.size() > 0 or item.weapon_type == "one_hand_sword", "class '%s' can use a start skill with %s" % [cls.id, item.id])
+			_check(unit.slots.size() > 0 or item.weapon_type == "one_hand_sword" or not item.teaches.any(func(t): return LearningSystem.fits_class(LearningSystem.skill_data(t), cls.id)), "class '%s' can use a start skill with %s" % [cls.id, item.id])
 		if cls.has("figure"):
 			var sheet := Appearance.resolved_sheet(cls.figure)
 			_check(ResourceLoader.exists(sheet.get("file", "")) and sheet.rows.size() == 12, "class '%s': figure '%s' exists" % [cls.id, cls.figure])

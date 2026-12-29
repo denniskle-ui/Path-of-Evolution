@@ -1,0 +1,6 @@
+[
+	{"id": "magic_missiles+power_shot", "inputs": ["magic_missiles", "power_shot"], "class": "archer", "result": "magic_shot", "hint": "hints.magic_shot"},
+	{"id": "power_shot+magic_missiles", "inputs": ["power_shot", "magic_missiles"], "class": "archer", "result": "magic_shot", "hint": "hints.magic_shot"},
+	{"id": "precise_stab+fireball", "inputs": ["precise_stab", "fireball"], "class": "fencer", "result": "flame_thrust", "hint": "hints.flame_thrust"},
+	{"id": "fireball+precise_stab", "inputs": ["fireball", "precise_stab"], "class": "fencer", "result": "flame_thrust", "hint": "hints.flame_thrust"}
+]

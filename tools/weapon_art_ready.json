@@ -13,18 +13,6 @@
    ],
    "icon": "res://assets/sprites/weapons/icons/studded_wraps.png"
   },
-  "prayer_wraps": {
-   "sprite": "res://assets/sprites/weapons/prayer_wraps.png",
-   "size": [
-    7,
-    7
-   ],
-   "grip": [
-    3,
-    3
-   ],
-   "icon": "res://assets/sprites/weapons/icons/prayer_wraps.png"
-  },
   "ancestor_wraps": {
    "sprite": "res://assets/sprites/weapons/ancestor_wraps.png",
    "size": [
@@ -456,42 +444,6 @@
     7,
     13
    ]
-  },
-  "claymore": {
-   "sprite": "res://assets/sprites/weapons/claymore.png",
-   "size": [
-    25,
-    33
-   ],
-   "grip": [
-    4,
-    26
-   ],
-   "icon": "res://assets/sprites/weapons/icons/claymore.png"
-  },
-  "mountain_splitter": {
-   "sprite": "res://assets/sprites/weapons/mountain_splitter.png",
-   "size": [
-    25,
-    33
-   ],
-   "grip": [
-    4,
-    26
-   ],
-   "icon": "res://assets/sprites/weapons/icons/mountain_splitter.png"
-  },
-  "executioner_sword": {
-   "sprite": "res://assets/sprites/weapons/executioner_sword.png",
-   "size": [
-    26,
-    33
-   ],
-   "grip": [
-    4,
-    27
-   ],
-   "icon": "res://assets/sprites/weapons/icons/executioner_sword.png"
   },
   "king_greatsword": {
    "sprite": "res://assets/sprites/weapons/king_greatsword.png",

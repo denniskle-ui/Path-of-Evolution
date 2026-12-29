@@ -172,6 +172,8 @@ func _show_details(index: int) -> void:
 		_add_line(Loc.t("ui.inv.attack", {"power": roundi(float(attack.get("power", 1.0)) * 100), "min": int(rng[0]), "max": int(rng[1])}))
 	if item.has("crit_chance"):
 		_add_line(Loc.t("ui.inv.crit", {"crit": roundi(float(item.crit_chance) * 100)}))
+	if item.has("block"):
+		_add_line(Loc.t("ui.inv.block", {"block": roundi(float(item.block) * 100)}))
 	var teaches: Array = item.get("teaches", [])
 	if not teaches.is_empty():
 		_add_line(Loc.t("ui.team.teaches", {"skills": ", ".join(teaches.map(func(id): return Loc.name_of("skills", id)))}))

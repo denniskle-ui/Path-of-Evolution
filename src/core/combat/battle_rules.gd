@@ -62,15 +62,23 @@ static func area_tiles(area: String, center: Vector2i) -> Array[Vector2i]:
 			for dy in range(-1, 2):
 				for dx in range(-1, 2):
 					tiles.append(center + Vector2i(dx, dy))
-		"diamond_3":
+		"diamond_2", "diamond_3":
+			var r := 2 if area == "diamond_2" else 3
 			tiles.clear()
-			for dy in range(-3, 4):
-				for dx in range(-3, 4):
-					if absi(dx) + absi(dy) <= 3:
+			for dy in range(-r, r + 1):
+				for dx in range(-r, r + 1):
+					if absi(dx) + absi(dy) <= r:
 						tiles.append(center + Vector2i(dx, dy))
 		"plus":
 			tiles.append_array([center + Vector2i.LEFT, center + Vector2i.RIGHT, center + Vector2i.UP, center + Vector2i.DOWN])
 	return tiles
+
+
+## Three tiles side by side: the target and the tiles left and right of it, seen from the user.
+static func sweep_tiles(from: Vector2i, target: Vector2i) -> Array[Vector2i]:
+	var d := target - from
+	var side := Vector2i.DOWN if absi(d.x) >= absi(d.y) else Vector2i.RIGHT
+	return [target, target + side, target - side]
 
 
 ## Straight line of `length` tiles from the user through `target` (spear thrusts). Only the target's

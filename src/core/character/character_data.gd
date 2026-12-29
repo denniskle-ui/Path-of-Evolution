@@ -23,6 +23,8 @@ var affinity: Dictionary = {}
 ## progress = uses toward learning, xp = total skill XP (kept when a skill is fused away,
 ## so a relearned skill "remembers" its level).
 var skills: Dictionary = {}
+## What the character has done in battle (BattleLog.deeds): deed id -> count. Opens classes and teaches passives.
+var deeds: Dictionary = {}
 var weapon_id: String = ""
 ## Body armour (item id, "" = none). Its art.recolor tints the AI battle sheet (data/sprite_layers color_groups).
 var armor_id: String = ""
@@ -72,6 +74,12 @@ func is_learned(skill_id: String) -> bool:
 	return skills.has(skill_id) and bool(skills[skill_id].get("learned", false))
 
 
+## Learned at some time, even if a fusion has used it up since.
+func knew(skill_id: String) -> bool:
+	var s: Dictionary = skills.get(skill_id, {})
+	return bool(s.get("learned", false)) or bool(s.get("once", false)) or int(s.get("xp", 0)) > 0
+
+
 func active_slots() -> Array:
 	if not slots_by_class.has(active_class_id):
 		var defaults: Array = DB.get_entry("classes", active_class_id).get("default_slots", [])
@@ -86,7 +94,7 @@ func basic_slot() -> Dictionary:
 func to_dict() -> Dictionary:
 	return {
 		"id": id, "name": display_name, "race": race_id, "body": body, "hair": hair, "xp": xp, "class": active_class_id, "class_xp": class_xp,
-		"affinity": affinity, "skills": skills, "weapon": weapon_id, "armor": armor_id, "offhand": offhand_id, "head": head_id, "gear": gear, "slots_by_class": slots_by_class, "basic_slots": basic_slots,
+		"affinity": affinity, "skills": skills, "deeds": deeds, "weapon": weapon_id, "armor": armor_id, "offhand": offhand_id, "head": head_id, "gear": gear, "slots_by_class": slots_by_class, "basic_slots": basic_slots,
 		"passives": passives, "trait": personality_trait_id, "inherent": inherent_ids,
 	}
 
@@ -119,4 +127,8 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	for skill_id in d.get("skills", {}):
 		var s: Dictionary = d.skills[skill_id]
 		c.skills[skill_id] = {"learned": bool(s.get("learned", false)), "progress": int(s.get("progress", 0)), "xp": int(s.get("xp", 0))}
+		if s.get("once", false):
+			c.skills[skill_id]["once"] = true
+	for deed in d.get("deeds", {}):
+		c.deeds[deed] = int(d.deeds[deed])
 	return c

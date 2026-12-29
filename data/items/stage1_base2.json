@@ -44,7 +44,7 @@
 		"weapon_type": "spear",
 		"stat_bonus": {"str": 6, "agi": 2},
 		"attack": {"stat": "str", "power": 1.1, "range": [1, 2], "damage_type": "physical", "element": "wind"},
-		"teaches": ["spear_thrust", "sky_lance"],
+		"teaches": ["spear_thrust", "sky_lance", "sky_dive"],
 		"art": {"sprite": "res://assets/sprites/weapons/winged_spear.png", "icon": "res://assets/sprites/weapons/icons/winged_spear.png", "size": [33, 33], "grip": [11, 20]}
 	},
 	{
@@ -52,13 +52,13 @@
 		"weapon_type": "spear",
 		"stat_bonus": {"str": 8, "agi": -2},
 		"attack": {"stat": "str", "power": 1.1, "range": [1, 3], "damage_type": "physical", "element": "physical"},
-		"teaches": ["spear_thrust", "pierce"],
+		"teaches": ["spear_thrust", "pierce", "spear_whirl"],
 		"art": {"sprite": "res://assets/sprites/weapons/long_pike.png", "icon": "res://assets/sprites/weapons/icons/long_pike.png", "size": [42, 42], "grip": [14, 26]}
 	},
 	{
 		"id": "worn_knuckles",
 		"weapon_type": "fist",
-		"stat_bonus": {"str": 2},
+		"stat_bonus": {"str": 1},
 		"attack": {"stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical"},
 		"teaches": ["combo"],
 		"art": {"sprite": "res://assets/sprites/weapons/worn_knuckles.png", "icon": "res://assets/sprites/weapons/icons/worn_knuckles.png", "size": [7, 8], "grip": [3, 4]}
@@ -66,7 +66,7 @@
 	{
 		"id": "iron_knuckles",
 		"weapon_type": "fist",
-		"stat_bonus": {"str": 4, "vit": 1},
+		"stat_bonus": {"str": 2, "vit": 1},
 		"attack": {"stat": "str", "power": 1.05, "range": [1, 1], "damage_type": "physical", "element": "physical"},
 		"teaches": ["combo", "spin_kick"],
 		"art": {"sprite": "res://assets/sprites/weapons/iron_knuckles.png", "icon": "res://assets/sprites/weapons/icons/iron_knuckles.png", "size": [8, 8], "grip": [4, 4]}
@@ -74,7 +74,7 @@
 	{
 		"id": "tiger_claws",
 		"weapon_type": "fist",
-		"stat_bonus": {"str": 7, "agi": 3},
+		"stat_bonus": {"str": 4, "agi": 1},
 		"crit_chance": 0.05,
 		"attack": {"stat": "str", "power": 1.15, "range": [1, 1], "damage_type": "physical", "element": "physical"},
 		"teaches": ["combo", "inner_calm"],
@@ -103,7 +103,7 @@
 		"stat_bonus": {"dex": 7, "agi": 3},
 		"crit_chance": 0.05,
 		"attack": {"stat": "dex", "power": 1.15, "range": [1, 1], "damage_type": "physical", "element": "dark"},
-		"teaches": ["steal", "poison_blade"],
+		"teaches": ["steal", "poison_blade", "night_stab"],
 		"art": {"sprite": "res://assets/sprites/weapons/shadow_dagger.png", "icon": "res://assets/sprites/weapons/icons/shadow_dagger.png", "size": [13, 15], "grip": [2, 11]}
 	},
 	{
@@ -152,7 +152,7 @@
 		"stat_bonus": {"dex": 7, "agi": 2},
 		"crit_chance": 0.05,
 		"attack": {"stat": "dex", "power": 1.15, "range": [1, 1], "damage_type": "physical", "element": "physical"},
-		"teaches": ["precise_stab", "riposte"],
+		"teaches": ["precise_stab", "riposte", "challenge"],
 		"art": {"sprite": "res://assets/sprites/weapons/duelist_rapier.png", "icon": "res://assets/sprites/weapons/icons/duelist_rapier.png", "size": [23, 24], "grip": [4, 19]}
 	},
 	{

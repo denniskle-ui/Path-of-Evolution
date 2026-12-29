@@ -1,0 +1,14 @@
+[
+	{"id": "lunge+mercy_thrust", "inputs": ["lunge", "mercy_thrust"], "class": "fencer", "result": "duel_thrust", "hint": "hints.duel_thrust"},
+	{"id": "mercy_thrust+lunge", "inputs": ["mercy_thrust", "lunge"], "class": "fencer", "result": "duel_thrust", "hint": "hints.duel_thrust"},
+	{"id": "pierce+sky_lance", "inputs": ["pierce", "sky_lance"], "class": "spearman", "result": "sky_piercer", "hint": "hints.sky_piercer"},
+	{"id": "sky_lance+pierce", "inputs": ["sky_lance", "pierce"], "class": "spearman", "result": "sky_piercer", "hint": "hints.sky_piercer"},
+	{"id": "heal+combo", "inputs": ["heal", "combo"], "class": "brawler", "result": "healing_fists", "hint": "hints.healing_fists"},
+	{"id": "combo+heal", "inputs": ["combo", "heal"], "class": "brawler", "result": "healing_fists", "hint": "hints.healing_fists"},
+	{"id": "poison_cloud+acid_vial", "inputs": ["poison_cloud", "acid_vial"], "class": "herbalist", "result": "poison_brew", "hint": "hints.poison_brew"},
+	{"id": "acid_vial+poison_cloud", "inputs": ["acid_vial", "poison_cloud"], "class": "herbalist", "result": "poison_brew", "hint": "hints.poison_brew"},
+	{"id": "cover+taunt", "inputs": ["cover", "taunt"], "class": "shieldbearer", "result": "honor_guard", "hint": "hints.honor_guard"},
+	{"id": "taunt+cover", "inputs": ["taunt", "cover"], "class": "shieldbearer", "result": "honor_guard", "hint": "hints.honor_guard"},
+	{"id": "ambush+poison_blade", "inputs": ["ambush", "poison_blade"], "class": "thief", "result": "shadow_stab", "hint": "hints.shadow_stab"},
+	{"id": "poison_blade+ambush", "inputs": ["poison_blade", "ambush"], "class": "thief", "result": "shadow_stab", "hint": "hints.shadow_stab"}
+]
