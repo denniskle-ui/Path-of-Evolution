@@ -9,6 +9,16 @@
 		"xp_first_level": 30,
 		"xp_growth": 1.5
 	},
+	"economy": {
+		"_info": "Startwerte. price = Grundpreis x Statsumme ^ Exponent, Skill-Items kosten teach_bonus mehr. sell = Anteil beim Verkaufen. gold_per_level = Gold je besiegtem Gegner und Stufe. shop_limit = teuerstes Item je Ausbaustufe des Ladens.",
+		"start_gold": 300,
+		"price_base": 20,
+		"price_exponent": 1.5,
+		"teach_bonus": 60,
+		"sell": 0.4,
+		"gold_per_level": 4,
+		"shop_limit": [0, 150, 400, 99999]
+	},
 	"class_level": {
 		"_info": "Klassenstufe erhöht die Skalierung der Klasse um bonus_factor x ln(Stufe): Stufe 5 = +8 %, Stufe 10 = +11,5 %, ohne Obergrenze.",
 		"bonus_factor": 0.05,

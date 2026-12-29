@@ -19,6 +19,7 @@ const MAX_ZOOM := 2.0
 ## A touch that moves less than this is a tap.
 const TAP_SLOP := 8.0
 const FADE_TIME := 1.5
+const ENTER_TIME := 0.7
 
 ## Kept while the game runs, also when the interface is rebuilt.
 static var light := Light.AUTO
@@ -52,6 +53,9 @@ var _card_name: Label
 var _card_text: Label
 var _card_open: Button
 var _selected: Dictionary = {}
+var _curtain := ColorRect.new()
+var _outside_zoom := 1.0  # as it was before entering a house
+var _interior: InteriorView
 
 
 ## Tile position (x down-right, y down-left) to a pixel of the town picture.
@@ -82,6 +86,10 @@ func _ready() -> void:
 		_world.add_child(m)
 		_markers[b.id] = m
 	_build_ui()
+	_curtain.color = Color(0.03, 0.03, 0.06, 0.0)
+	_curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_curtain.hide()
+	add_child(_curtain)
 	_evening = 1.0 if _is_evening() else 0.0
 	_focus = _place_focus(_building(town.start_focus))
 	resized.connect(_on_resized)
@@ -144,6 +152,13 @@ func show_patients() -> void:
 	_select(_building(town.way_home[1]))
 	if _glide:
 		_glide.kill()
+	if _curtain.visible or _interior:  # the player was inside a house
+		if _interior:
+			_interior.queue_free()
+			_interior = null
+		_world.show()
+		_curtain.hide()
+		_zoom = _outside_zoom
 	_follow = true
 
 
@@ -225,7 +240,7 @@ func _build_ui() -> void:
 	_card_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_card_text.add_theme_font_size_override("font_size", 10)
 	texts.add_child(_card_text)
-	_card_open = _button(row, Loc.t("ui.town.open"), func(): open_requested.emit(_selected.opens))
+	_card_open = _button(row, Loc.t("ui.town.open"), _open_selected)
 	_card_open.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var close_btn := _button(row, "×", _select.bind({}))
 	close_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -268,7 +283,9 @@ func _select(b: Dictionary) -> void:
 		return
 	_card_icon.texture = _icon(b)
 	_card_name.text = Loc.name_of("town", b.id)
-	var opens: bool = b.has("opens")
+	var inside := DB.has_entry("interiors", b.id)
+	var opens: bool = inside or b.has("opens")
+	_card_open.text = Loc.t("ui.town.enter" if inside else "ui.town.open")
 	_card_text.text = Loc.desc_of("town", b.id) + ("" if opens else "\n" + Loc.t("ui.town.later"))
 	_card_open.visible = opens
 	_layout_card()
@@ -283,6 +300,57 @@ func _jump_to(b: Dictionary) -> void:
 		_glide.kill()
 	_glide = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_glide.tween_property(self, "_focus", _place_focus(b), 0.6)
+
+
+func _open_selected() -> void:
+	if DB.has_entry("interiors", _selected.id):
+		_enter(_selected)
+	else:
+		open_requested.emit(_selected.opens)
+
+
+## Zooms to the door of a house and fades over to the room behind it.
+func _enter(b: Dictionary) -> void:
+	if _interior or _curtain.visible:
+		return
+	_places.hide()
+	_select({})
+	var from := _zoom
+	_outside_zoom = from
+	if _glide:
+		_glide.kill()
+	_curtain.show()
+	_curtain.color.a = 0.0
+	_glide = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_glide.tween_property(self, "_focus", to_map(town, Vector2(b.door[0], b.door[1])) - Vector2(0, 20), ENTER_TIME)
+	_glide.parallel().tween_property(self, "_zoom", from * 3.0, ENTER_TIME)
+	_glide.parallel().tween_property(_curtain, "color:a", 1.0, ENTER_TIME * 0.4).set_delay(ENTER_TIME * 0.6)
+	_glide.tween_callback(func():
+		_interior = InteriorView.new()
+		_interior.setup(DB.get_entry("interiors", b.id))
+		_interior.left.connect(_leave.bind(from))
+		_interior.open_requested.connect(func(tab: String): open_requested.emit(tab))
+		_interior.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(_interior)
+		move_child(_curtain, -1)
+		_world.hide())
+	_glide.tween_property(_curtain, "color:a", 0.0, ENTER_TIME * 0.5)
+	_glide.tween_callback(_curtain.hide)
+
+
+func _leave(zoom: float) -> void:
+	if _curtain.visible:
+		return
+	_curtain.show()
+	_glide = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_glide.tween_property(_curtain, "color:a", 1.0, ENTER_TIME * 0.4)
+	_glide.tween_callback(func():
+		_interior.queue_free()
+		_interior = null
+		_world.show())
+	_glide.tween_property(self, "_zoom", zoom, ENTER_TIME)
+	_glide.parallel().tween_property(_curtain, "color:a", 0.0, ENTER_TIME * 0.5)
+	_glide.tween_callback(_curtain.hide)
 
 
 ## The marker of a house sits near its roof; the middle of the picture should be the house itself.

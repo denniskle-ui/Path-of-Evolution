@@ -19,6 +19,7 @@ Neue Inhalte = neue Einträge oder neue Dateien, **kein Code nötig**. `DataRegi
 | `characters/` | Start-Team: Name, Klasse, Waffe, Affinität |
 | `sprite_layers/` | Grafik-Ebenen (vom Import-Skript erzeugt): id + Zeichenreihenfolge `z` |
 | `town/` | Stadt: Gebäude (`opens` = Reiter, der sich öffnet, `marker`, `door`), Bewohner, Tiere, Lichter, Uhrzeiten für den Abend, begehbare Felder (`grid`, halbe Kacheln). Bilder in `assets/town/` |
+| `interiors/` | Gebäude von innen: je Ausbaustufe ein Bild des ganzen Hauses (`assets/town/interior/<id>_<Stufe>.png` mit Tiefenbild), begehbare Felder, Feuer, Räume (`views`), Platz der Person (`keeper`) und ihre Möglichkeiten (`actions`: buy, sell, team, talk) |
 | `credits/` | Autoren und Lizenzen der Grafiken (vom Import-Skript erzeugt) |
 | `i18n/` | **Alle Texte** auf Englisch (`en`) und Deutsch (`de`), siehe unten |
 | `balance.json` | **eine** Datei (kein Array) mit allen Formeln und Kurven, Kommentare in `_info` |

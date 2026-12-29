@@ -1489,10 +1489,25 @@
    "interiors": {
     "name": "Stadt, Gebäude von innen",
     "plan": "zum Betreten in der Stadt",
-    "ref": "assets/terrain/source/town_houses.jpg",
+    "ref": "assets/terrain/source/town_tavern_inside.jpg",
     "code": "IN",
     "entries": [
-     "tavern_inside"
+     "tavern_inside",
+     "tavern_kitchen",
+     "tavern_backroom",
+     "guild_hall",
+     "guild_map",
+     "shop_inside",
+     "herbalist_inside",
+     "smithy_inside",
+     "library_hall",
+     "library_archive",
+     "healer_inside",
+     "tailor_inside",
+     "workshop_bench",
+     "workshop_grinding",
+     "tannery_inside",
+     "stable_inside", "house_parts", "stable_parts"
     ],
     "desc": "a cozy medieval festival town: light plaster, dark timber, warm grey stone, red and golden cloth, warm torch light"
    },
@@ -2700,7 +2715,7 @@
    {
     "id": "tavern_inside",
     "kind": "objects",
-    "title": "Taverne von innen (4 Ausbaustufen)",
+    "title": "Taverne, Gastraum (4 Ausbaustufen)",
     "only": [
      "interiors"
     ],
@@ -2710,6 +2725,362 @@
      "grid": "2 columns x 2 rows",
      "items": "\n- 1) CLOSED: dusty and dark, boarded window, cold fireplace with cobwebs, one broken table, two tipped chairs, an empty shelf, a cracked barrel.\n- 2) JUST OPENED: swept floor, small fire with a soup pot, a plain wooden counter at the back right wall, one table with two benches, two barrels, one shelf with cups.\n- 3) COZY: bigger fireplace with a roasting spit and copper pans, a long counter with bottles, two tables with candles and bread, a red rug, herbs and sausages hanging from the beam.\n- 4) FAMOUS: large kitchen hearth with an oven and golden pans, carved counter, three tables set for a feast, banners in red and gold, a chandelier, a small stage with cushions, a trophy on the wall.\nIt is the SAME room in every cell: same walls, same door, same window, same place for fireplace and counter, only state and furniture change.",
      "shape": "A cutaway room like a doll house: a diamond-shaped wooden floor of 6 x 6 ground tiles, only the two back walls are drawn (upper left and upper right), about as high as the ground floor of the buildings in Image 1, no ceiling and no front walls, so that everything inside is visible. Fireplace at the upper left wall, counter at the upper right wall, door in the upper left wall near the left corner. The middle of the floor stays free enough for people to walk. The four rooms have exactly the same size and position in their cells."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_tavern_inside.jpg"
+     ]
+    },
+    "check": {
+     "files": {
+      "interiors": [
+       "assets/town/interior/tavern_3.png"
+      ]
+     }
+    }
+   },
+   {
+    "id": "tavern_kitchen",
+    "kind": "objects",
+    "title": "Taverne, Küche (4 Ausbaustufen)",
+    "only": [
+     "interiors"
+    ],
+    "code": "KU",
+    "prompt": {
+     "what": "ONE ROOM, the KITCHEN of a tavern, in 4 building stages",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) CLOSED: dark and dusty, a cold stove with cobwebs, a cracked work table, broken crockery, an empty shelf.\n- 2) FIRST KITCHEN: a small brick stove with one soup pot at the upper left wall, a plain work table with a knife and mushrooms at the upper right wall, a water barrel, one shelf with bowls.\n- 3) GOOD KITCHEN: a wide brick stove with two pots and a roasting spit, copper pans, a long work table with vegetables, bread and meat, a spice shelf with small jars, herbs hanging from the beam.\n- 4) MASTER KITCHEN: a large stone hearth with a bread oven and golden pans, a carved work table with a feast in the making, a big spice shelf, hanging hams and sausages, barrels and a crate of exotic ingredients such as glowing mushrooms and horns, lanterns.\nIt is the SAME room in every cell, only state and furniture change.",
+     "shape": "Exactly the same kind of room as in Image 1, same size, same angle, same position in every cell: a cutaway room like a doll house with a diamond-shaped wooden floor, only the two back walls (upper left and upper right) with the same dark timber beams and light plaster, no ceiling and no front walls, the same low stone edge in front. The door sits in the upper left wall near the left corner, exactly as in Image 1, and nothing stands in front of it. A window in the upper right wall. The front half of the floor stays completely empty so that people can walk there."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_tavern_kitchen.jpg"
+     ]
+    },
+    "check": {
+     "files": {
+      "interiors": [
+       "assets/town/interior/tavern_3.png"
+      ]
+     }
+    }
+   },
+   {
+    "id": "tavern_backroom",
+    "kind": "objects",
+    "title": "Taverne, Hinterzimmer (4 Ausbaustufen)",
+    "only": [
+     "interiors"
+    ],
+    "code": "HZ",
+    "prompt": {
+     "what": "ONE ROOM, the quiet BACK ROOM of a tavern where secret talks are held, in 4 building stages",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) CLOSED: a dark dusty storeroom with cobwebs, a broken chair, two old crates, a boarded window.\n- 2) QUIET ROOM: a small round table with two chairs and one candle, a plain curtain at the window, a lantern on the wall.\n- 3) MEETING ROOM: a larger round table with a spread-out map and four chairs, a bookshelf with scrolls, a dark blue rug, two lanterns.\n- 4) COUNCIL ROOM: a carved round table with a big old map, letters and an ink pot, seven different chairs, a tall bookshelf, a small fireplace, dark blue banners WITHOUT any signs, a locked iron chest, warm dim lantern light.\nNo readable letters on the map and the papers.\nIt is the SAME room in every cell, only state and furniture change.",
+     "shape": "Exactly the same kind of room as in Image 1, same size, same angle, same position in every cell: a cutaway room like a doll house with a diamond-shaped wooden floor, only the two back walls (upper left and upper right) with the same dark timber beams and light plaster, no ceiling and no front walls, the same low stone edge in front. The door sits in the upper left wall near the left corner, exactly as in Image 1, and nothing stands in front of it. A window in the upper right wall. The front half of the floor stays completely empty so that people can walk there."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_tavern_backroom.jpg"
+     ]
+    },
+    "check": {
+     "files": {
+      "interiors": [
+       "assets/town/interior/tavern_3.png"
+      ]
+     }
+    }
+   },
+   {
+    "id": "guild_hall",
+    "kind": "objects",
+    "title": "Gildenhaus, Halle (4 Ausbaustufen)",
+    "only": [
+     "interiors"
+    ],
+    "code": "GH",
+    "prompt": {
+     "what": "ONE ROOM, the great HALL of an adventurers guild, in 4 building stages",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) CLOSED: dark and dusty, a fallen notice board, a cracked reception desk, two tipped benches, cobwebs, a boarded window.\n- 2) SMALL GUILD: a plain reception desk at the upper right wall, a notice board with a few blank papers at the upper left wall, one bench, one lantern.\n- 3) BUSY GUILD: a long reception desk with ledgers and a brass bell, a big notice board full of blank papers and small sketches, a weapon rack, a table with two benches, a red rug.\n- 4) FAMOUS GUILD: a carved reception desk with golden trim, a huge notice board, a trophy wall with horns and shields, banners in red and gold WITHOUT any signs, a glass case with treasures, a chandelier, a small fireplace.\nLeave one free floor tile directly in front of the reception desk so that a person can stand and work there. No readable letters on the papers. No people and no animals. It is the SAME room in every cell, only state and furniture change.",
+     "shape": "Exactly the same kind of room as in Image 1, same size, same angle, same position in every cell: a cutaway room like a doll house with a diamond-shaped wooden floor, only the two back walls (upper left and upper right) with the same dark timber beams and light plaster, no ceiling and no front walls, the same low stone edge in front. The door sits in the upper left wall near the left corner, exactly as in Image 1, and nothing stands in front of it. A window in the upper right wall. The front half of the floor stays completely empty so that people can walk there."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_guild_hall.jpg"
+     ]
+    }
+   },
+   {
+    "id": "guild_map",
+    "kind": "objects",
+    "title": "Gildenhaus, Kartenraum (4 Ausbaustufen)",
+    "only": [
+     "interiors"
+    ],
+    "code": "GK",
+    "prompt": {
+     "what": "ONE ROOM, the MAP ROOM of an adventurers guild where expeditions are planned, in 4 building stages",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) CLOSED: an empty dusty room, a broken table, torn paper scraps on the floor, cobwebs.\n- 2) FIRST MAPS: a plain table with one hand-drawn map, two stools, a lantern, rolled maps in a basket.\n- 3) PLANNING ROOM: a large table with a map and small wooden team figures, a wall map of mountains, forest and coast, a shelf with rolled maps, a compass, two lanterns.\n- 4) COMMAND ROOM: a huge carved round table with a raised relief map of mountains, forest, coast and a deep hole in the middle, a big painted wall map, a brass globe, a telescope at the window, ropes, picks and packed travel bags in a rack, blue and gold banners WITHOUT any signs.\nLeave one free floor tile directly in front of the map table so that a person can stand and work there. No readable letters on the maps. No people and no animals. It is the SAME room in every cell, only state and furniture change.",
+     "shape": "Exactly the same kind of room as in Image 1, same size, same angle, same position in every cell: a cutaway room like a doll house with a diamond-shaped wooden floor, only the two back walls (upper left and upper right) with the same dark timber beams and light plaster, no ceiling and no front walls, the same low stone edge in front. The door sits in the upper left wall near the left corner, exactly as in Image 1, and nothing stands in front of it. A window in the upper right wall. The front half of the floor stays completely empty so that people can walk there."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_guild_map.jpg"
+     ]
+    }
+   },
+   {
+    "id": "shop_inside",
+    "kind": "objects",
+    "title": "Laden, Verkaufsraum (4 Ausbaustufen)",
+    "only": [
+     "interiors"
+    ],
+    "code": "LD",
+    "prompt": {
+     "what": "ONE ROOM, the inside of a GENERAL STORE that sells equipment to adventurers, in 4 building stages",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) CLOSED: dark and dusty, an empty counter with a broken scale, empty shelves, one torn sack, a boarded window.\n- 2) SMALL SHOP: a plain counter at the upper right wall, one shelf with a few swords and a shield, two barrels, a crate of apples.\n- 3) GOOD SHOP: a long counter with a brass scale and a coin box, a weapon wall with swords, bows and staffs, an armor stand, shelves with potions and boots, a green rug.\n- 4) GRAND SHOP: a carved counter with golden scale, a glass case with shining jewelry, two armor stands with fine armor, a full weapon wall, a shelf of glowing potions, stacked treasure chests, hanging lanterns, a red carpet.\nLeave one free floor tile directly in front of the counter so that a person can stand and work there. Leave also one free tile BEHIND the counter for the shopkeeper. No people and no animals. It is the SAME room in every cell, only state and furniture change.",
+     "shape": "Exactly the same kind of room as in Image 1, same size, same angle, same position in every cell: a cutaway room like a doll house with a diamond-shaped wooden floor, only the two back walls (upper left and upper right) with the same dark timber beams and light plaster, no ceiling and no front walls, the same low stone edge in front. The door sits in the upper left wall near the left corner, exactly as in Image 1, and nothing stands in front of it. A window in the upper right wall. The front half of the floor stays completely empty so that people can walk there."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_shop_inside.jpg"
+     ]
+    }
+   },
+   {
+    "id": "herbalist_inside",
+    "kind": "objects",
+    "title": "Kräuterhaus, Innenraum (4 Ausbaustufen)",
+    "only": [
+     "interiors"
+    ],
+    "code": "KH",
+    "prompt": {
+     "what": "ONE ROOM, the inside of a HERBALIST HOUSE, in 4 building stages",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) CLOSED: dark, withered plants in cracked pots, a dusty table, ivy growing through the wall, cobwebs.\n- 2) FIRST HERBS: a plain mixing table with a mortar at the upper right wall, a few herb bundles on a string, three plant pots at the window, a small shelf with jars.\n- 3) HERB HOUSE: a long mixing table with mortar, bowls and small bottles, many hanging herb bundles, a wall of small wooden drawers, big green potted plants, a small kettle over a fire.\n- 4) MASTER HERBALIST: a carved mixing table with a glass still, a wall full of drawers and jars, flowering climbing plants on the beams, a small stone basin with water lilies, glowing mushrooms and rare flowers under glass covers, warm lanterns.\nLeave one free floor tile directly in front of the mixing table so that a person can stand and work there. No people and no animals. It is the SAME room in every cell, only state and furniture change.",
+     "shape": "Exactly the same kind of room as in Image 1, same size, same angle, same position in every cell: a cutaway room like a doll house with a diamond-shaped wooden floor, only the two back walls (upper left and upper right) with the same dark timber beams and light plaster, no ceiling and no front walls, the same low stone edge in front. The door sits in the upper left wall near the left corner, exactly as in Image 1, and nothing stands in front of it. A window in the upper right wall. The front half of the floor stays completely empty so that people can walk there."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_herbalist_inside.jpg"
+     ]
+    }
+   },
+   {
+    "id": "smithy_inside",
+    "kind": "objects",
+    "title": "Schmiede, Werkstatt (4 Ausbaustufen)",
+    "only": [
+     "interiors"
+    ],
+    "code": "SI",
+    "prompt": {
+     "what": "ONE ROOM, the inside of a SMITHY, in 4 building stages",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) CLOSED: a cold forge with cobwebs, a rusty anvil lying on its side, a broken bellows, scrap iron, a boarded window.\n- 2) FIRST FIRE: a small brick forge with glowing coals at the upper left wall, an iron anvil on a wooden block standing free on the floor in front of it, a hammer and tongs on a wall hook, a water bucket.\n- 3) GOOD SMITHY: a bigger forge with chimney and bellows, the anvil on its block, a quenching trough, a tool wall, a rack with finished swords, iron bars, a workbench with a helmet.\n- 4) MASTER SMITHY: a huge stone forge with bright fire and golden trim, a large polished anvil on a carved block, a big bellows, a quenching trough, a tool wall with fine hammers, an armor stand with a masterpiece armor, shining ingots in several colors, chains and hooks hanging from the beam.\nThe anvil stands on the SAME spot in every cell. Leave one free floor tile directly in front of the anvil so that a person can stand and work there. No hammer lies on the anvil. No people and no animals. It is the SAME room in every cell, only state and furniture change.",
+     "shape": "Exactly the same kind of room as in Image 1, same size, same angle, same position in every cell: a cutaway room like a doll house with a diamond-shaped floor of grey stone slabs, only the two back walls (upper left and upper right) with the same dark timber beams and light plaster, no ceiling and no front walls, the same low stone edge in front. The door sits in the upper left wall near the left corner, exactly as in Image 1, and nothing stands in front of it. A window in the upper right wall. The front half of the floor stays completely empty so that people can walk there."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_smithy_inside.jpg"
+     ]
+    }
+   },
+   {
+    "id": "library_hall",
+    "kind": "objects",
+    "title": "Bibliothek, Lesesaal (4 Ausbaustufen)",
+    "only": [
+     "interiors"
+    ],
+    "code": "LS",
+    "prompt": {
+     "what": "ONE ROOM, the READING HALL of a library, in 4 building stages",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) CLOSED: dark, half-empty tipped bookshelves, books on the floor under dust, a broken lamp, cobwebs.\n- 2) SMALL LIBRARY: two plain bookshelves at the back walls, a reading table with one candle and two chairs, a small stack of books.\n- 3) READING HALL: tall bookshelves along both back walls with a ladder, two reading tables with green lamps, a librarian desk, a blue rug.\n- 4) GREAT LIBRARY: very tall carved bookshelves up to the top of the walls, two ladders, a carved librarian desk, a brass globe, a glass case with one glowing old book, reading tables with lamps, a star chart, a blue and gold carpet.\nLeave one free floor tile directly in front of the librarian desk or reading table so that a person can stand and work there. No readable letters. No people and no animals. It is the SAME room in every cell, only state and furniture change.",
+     "shape": "Exactly the same kind of room as in Image 1, same size, same angle, same position in every cell: a cutaway room like a doll house with a diamond-shaped wooden floor, only the two back walls (upper left and upper right) with the same dark timber beams and light plaster, no ceiling and no front walls, the same low stone edge in front. The door sits in the upper left wall near the left corner, exactly as in Image 1, and nothing stands in front of it. A window in the upper right wall. The front half of the floor stays completely empty so that people can walk there."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_library_hall.jpg"
+     ]
+    }
+   },
+   {
+    "id": "library_archive",
+    "kind": "objects",
+    "title": "Bibliothek, Archiv (4 Ausbaustufen)",
+    "only": [
+     "interiors"
+    ],
+    "code": "AR",
+    "prompt": {
+     "what": "ONE ROOM, the locked ARCHIVE of a library with old secrets, in 4 building stages",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) CLOSED: a dark cellar-like room, rubble in a corner, one empty stone shelf, torn scrolls, cobwebs.\n- 2) FIRST FINDS: a stone shelf with a few scrolls, a small table with a magnifying glass and a clay tablet, one lantern.\n- 3) ARCHIVE: shelves full of scrolls and boxes, a work table with a half-assembled broken stone tablet, a cabinet with small drawers, two lanterns.\n- 4) SECRET ARCHIVE: high stone shelves behind an open iron grille, a round stone pedestal with a complete old stone tablet showing seven simple circles, floating faint blue light above it, sealed chests, a carved work desk with lenses.\nLeave one free floor tile directly in front of the work table so that a person can stand and work there. No readable letters. No people and no animals. It is the SAME room in every cell, only state and furniture change.",
+     "shape": "Exactly the same kind of room as in Image 1, same size, same angle, same position in every cell: a cutaway room like a doll house with a diamond-shaped floor of grey stone slabs, only the two back walls (upper left and upper right) with the same dark timber beams and light plaster, no ceiling and no front walls, the same low stone edge in front. The door sits in the upper left wall near the left corner, exactly as in Image 1, and nothing stands in front of it. A window in the upper right wall. The front half of the floor stays completely empty so that people can walk there."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_library_archive.jpg"
+     ]
+    }
+   },
+   {
+    "id": "healer_inside",
+    "kind": "objects",
+    "title": "Haus des Heilers, Innenraum (4 Ausbaustufen)",
+    "only": [
+     "interiors"
+    ],
+    "code": "HR",
+    "prompt": {
+     "what": "ONE ROOM, the inside of a HEALER HOUSE, in 4 building stages",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) CLOSED: dusty, a broken bed frame, an empty medicine shelf, a cracked wash bowl, cobwebs.\n- 2) FIRST BEDS: one simple bed with a clean white sheet at the upper left wall, a small shelf with bandages, a wash bowl on a stool, a lantern.\n- 3) HEALING HOUSE: two beds with white sheets and green blankets, a medicine cabinet with colored bottles, a treatment table, a curtain, a small shrine with candles.\n- 4) HOUSE OF LIGHT: two fine carved beds with white and golden blankets, a tall medicine cabinet, a small stone fountain with softly glowing water, a shrine with a golden sun WITHOUT any letters, white flowers, warm light from the window.\nLeave one free floor tile directly in front of the medicine shelf so that a person can stand and work there. No people and no animals. It is the SAME room in every cell, only state and furniture change.",
+     "shape": "Exactly the same kind of room as in Image 1, same size, same angle, same position in every cell: a cutaway room like a doll house with a diamond-shaped wooden floor, only the two back walls (upper left and upper right) with the same dark timber beams and light plaster, no ceiling and no front walls, the same low stone edge in front. The door sits in the upper left wall near the left corner, exactly as in Image 1, and nothing stands in front of it. A window in the upper right wall. The front half of the floor stays completely empty so that people can walk there."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_healer_inside.jpg"
+     ]
+    }
+   },
+   {
+    "id": "tailor_inside",
+    "kind": "objects",
+    "title": "Schneiderei, Nähstube (4 Ausbaustufen)",
+    "only": [
+     "interiors"
+    ],
+    "code": "NS",
+    "prompt": {
+     "what": "ONE ROOM, the inside of a TAILOR SHOP, in 4 building stages",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) CLOSED: dusty, moth-eaten cloth on the floor, a broken dress form, an empty shelf, cobwebs.\n- 2) FIRST SEAMS: a plain cutting table with scissors and one roll of cloth at the upper right wall, a stool, a dress form, a basket of yarn.\n- 3) SEWING ROOM: a long cutting table with patterns and scissors, a spinning wheel, a shelf full of cloth rolls in many colors, two dress forms with a robe and a cape, a round mirror.\n- 4) MASTER TAILOR: a carved cutting table, a big wooden loom with a half-finished golden cloth, high shelves with silk rolls, three dress forms with splendid robes, a tall mirror with golden frame, a purple rug.\nLeave one free floor tile directly in front of the cutting table so that a person can stand and work there. No people and no animals. It is the SAME room in every cell, only state and furniture change.",
+     "shape": "Exactly the same kind of room as in Image 1, same size, same angle, same position in every cell: a cutaway room like a doll house with a diamond-shaped wooden floor, only the two back walls (upper left and upper right) with the same dark timber beams and light plaster, no ceiling and no front walls, the same low stone edge in front. The door sits in the upper left wall near the left corner, exactly as in Image 1, and nothing stands in front of it. A window in the upper right wall. The front half of the floor stays completely empty so that people can walk there."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_tailor_inside.jpg"
+     ]
+    }
+   },
+   {
+    "id": "workshop_bench",
+    "kind": "objects",
+    "title": "Werkstatt, Werkbank (4 Ausbaustufen)",
+    "only": [
+     "interiors"
+    ],
+    "code": "WB",
+    "prompt": {
+     "what": "ONE ROOM, the WORKBENCH ROOM of a tinkerer and carpenter, in 4 building stages",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) CLOSED: dusty, a broken workbench, rusty tools on the floor, wood scraps, a boarded window.\n- 2) FIRST BENCH: a plain workbench with a vice and a saw at the upper right wall, a few planks, a tool board with three tools, wood shavings.\n- 3) WORKSHOP: a long workbench with vice, a wood lathe, a tool wall, a half-finished bow and a crossbow, shelves with boxes of gears and screws, planks in a rack.\n- 4) MASTER WORKSHOP: a large carved workbench with fine tools, a pedal lathe, a half-built small ballista, a wooden puppet on a stand, shelves with brass gears and springs, drawings WITHOUT letters on the wall, a crane hook on the beam.\nLeave one free floor tile directly in front of the workbench so that a person can stand and work there. No people and no animals. It is the SAME room in every cell, only state and furniture change.",
+     "shape": "Exactly the same kind of room as in Image 1, same size, same angle, same position in every cell: a cutaway room like a doll house with a diamond-shaped wooden floor, only the two back walls (upper left and upper right) with the same dark timber beams and light plaster, no ceiling and no front walls, the same low stone edge in front. The door sits in the upper left wall near the left corner, exactly as in Image 1, and nothing stands in front of it. A window in the upper right wall. The front half of the floor stays completely empty so that people can walk there."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_workshop_bench.jpg"
+     ]
+    }
+   },
+   {
+    "id": "workshop_grinding",
+    "kind": "objects",
+    "title": "Werkstatt, Schleifstube (4 Ausbaustufen)",
+    "only": [
+     "interiors"
+    ],
+    "code": "SF",
+    "prompt": {
+     "what": "ONE ROOM, the GRINDING ROOM of a gem cutter, in 4 building stages",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) CLOSED: dusty, a cracked grindstone, an empty table, some dull stones, cobwebs.\n- 2) FIRST CUT: a grindstone with a foot pedal, a small table with a few raw crystals and a brush, a water bucket, a lantern.\n- 3) GEM CUTTER: a fine grinding wheel, a work table with lenses and small tools, a shelf with sorted raw crystals in several colors, a small scale.\n- 4) MASTER CUTTER: a precision grinding wheel with brass arms, a carved work table with a large magnifying lens, a glass case with cut glowing gems in many colors, a big raw crystal on a stand, blue velvet cloth.\nLeave one free floor tile directly in front of the grinding wheel so that a person can stand and work there. No people and no animals. It is the SAME room in every cell, only state and furniture change.",
+     "shape": "Exactly the same kind of room as in Image 1, same size, same angle, same position in every cell: a cutaway room like a doll house with a diamond-shaped floor of grey stone slabs, only the two back walls (upper left and upper right) with the same dark timber beams and light plaster, no ceiling and no front walls, the same low stone edge in front. The door sits in the upper left wall near the left corner, exactly as in Image 1, and nothing stands in front of it. A window in the upper right wall. The front half of the floor stays completely empty so that people can walk there."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_workshop_grinding.jpg"
+     ]
+    }
+   },
+   {
+    "id": "tannery_inside",
+    "kind": "objects",
+    "title": "Gerberei, Innenraum (4 Ausbaustufen)",
+    "only": [
+     "interiors"
+    ],
+    "code": "GB",
+    "prompt": {
+     "what": "ONE ROOM, the inside of a TANNERY, in 4 building stages",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) CLOSED: dusty, a dry cracked wooden vat, a broken stretching frame, torn hides, cobwebs.\n- 2) FIRST HIDES: one wooden vat with brown water, one stretching frame with a hide at the upper left wall, a plain work table with a scraper.\n- 3) TANNERY: two vats, three stretching frames with hides, a work table with leather pieces and awls, a rack with belts and boots, hanging bark bundles.\n- 4) MASTER TANNERY: large round vats with copper hoops, frames with rare scaly and spotted hides, a carved work table, an armor stand with fine leather armor, shelves with boots, gloves and bags, dye pots in several colors.\nLeave one free floor tile directly in front of the work table so that a person can stand and work there. No people and no animals. It is the SAME room in every cell, only state and furniture change.",
+     "shape": "Exactly the same kind of room as in Image 1, same size, same angle, same position in every cell: a cutaway room like a doll house with a diamond-shaped floor of worn brown stone slabs, only the two back walls (upper left and upper right) with the same dark timber beams and light plaster, no ceiling and no front walls, the same low stone edge in front. The door sits in the upper left wall near the left corner, exactly as in Image 1, and nothing stands in front of it. A window in the upper right wall. The front half of the floor stays completely empty so that people can walk there."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_tannery_inside.jpg"
+     ]
+    }
+   },
+   {
+    "id": "stable_inside",
+    "kind": "objects",
+    "title": "Stall, Innenraum (4 Ausbaustufen)",
+    "only": [
+     "interiors"
+    ],
+    "code": "SB",
+    "prompt": {
+     "what": "ONE ROOM, the inside of a STABLE for tamed creatures of different sizes, in 4 building stages",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) CLOSED: dusty, broken wooden fences, old rotten straw, a cracked trough, cobwebs.\n- 2) FIRST STALL: one fenced empty stall with fresh straw at the upper left wall, a water trough, a hay bale, a pitchfork.\n- 3) CREATURE STABLE: two fenced empty stalls, one large nest of straw, a perch for birds on the wall, a feed shelf with sacks, saddles and leashes on hooks, hay bales.\n- 4) GRAND STABLE: three different empty resting places: a wide carved stall with soft straw, a high perch with a nest, a round stone pool with moss for slimes; a feed counter, fine saddles, lanterns, green banners WITHOUT any signs.\nLeave one free floor tile directly in front of the feed trough so that a person can stand and work there. No people and no animals. It is the SAME room in every cell, only state and furniture change.",
+     "shape": "Exactly the same kind of room as in Image 1, same size, same angle, same position in every cell: a cutaway room like a doll house with a diamond-shaped floor of packed earth with straw, only the two back walls (upper left and upper right) with the same dark timber beams and light plaster, no ceiling and no front walls, the same low stone edge in front. The door sits in the upper left wall near the left corner, exactly as in Image 1, and nothing stands in front of it. A window in the upper right wall. The front half of the floor stays completely empty so that people can walk there."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_stable_inside.jpg"
+     ]
+    }
+   },
+   {
+    "id": "house_parts",
+    "kind": "objects",
+    "title": "Bausteine zum Erweitern: Wände und Durchgänge",
+    "only": [
+     "interiors"
+    ],
+    "code": "BT",
+    "prompt": {
+     "what": "12 separate BUILDING PARTS to make rooms like the one in Image 1 larger and to connect them",
+     "grid": "4 columns x 3 rows",
+     "items": "\n- Row 1 (straight wall pieces, each exactly 2 floor tiles long and as high as the walls in Image 1, seen as an upper LEFT wall): 1) plain plaster wall with timber beams, 2) the same wall with a wide OPEN archway without a door, 3) the same wall with an open double door, wings swung aside, 4) the same wall with a large window with flower box.\n- Row 2 (separate pieces, seen as an upper LEFT wall): 5) low half wall with a wooden rail on top, knee-high, 2 tiles long, 6) carved wooden folding screen, 7) free-standing timber post from floor to ceiling height, 8) a wide timber beam carried by two posts, 3 tiles long, with a free passage below.\n- Row 3 (steps and levels): 9) three wide wooden steps going up to the upper left, 10) a wooden platform of 2 x 2 tiles, one step high, with a carved edge, 11) a staircase to an upper floor along an upper left wall, 12) an open trapdoor with a ladder going down into a cellar.",
+     "shape": "Every part stands alone on the plain background with a clear gap around it: NO floor under it, NO room around it, no shadow. Same timber, same plaster, same line thickness, same angle and the same scale as in Image 1. Through archways, doors and under beams only the plain background is visible."
+    }
+   },
+   {
+    "id": "stable_parts",
+    "kind": "objects",
+    "title": "Bausteine für Stall und Ranch",
+    "only": [
+     "interiors"
+    ],
+    "code": "SR",
+    "prompt": {
+     "what": "12 separate BUILDING PARTS for a stable that opens onto a ranch with free pasture",
+     "grid": "4 columns x 3 rows",
+     "items": "\n- Row 1 (stalls, each standing alone, fresh straw inside, empty): 1) small stall of 2 x 2 tiles with an open half door at the front, 2) wide stall of 3 x 2 tiles with an open double half door, 3) tall roosting stall with perches and a nest for flying creatures, 4) low round stall with a shallow stone basin for slimes.\n- Row 2 (ways to the outside, each 2 to 3 tiles long, seen as an upper LEFT wall in the style of Image 1): 5) barn wall with a big OPEN double gate, 6) barn wall with a low animal hatch, 7) barn wall with an open half door, 8) a wide wooden gate in a paddock fence, standing open.\n- Row 3 (for the open ground): 9) straight paddock fence, 2 tiles long, 10) corner of the same fence, 11) a feeding rack with hay and a long water trough, 12) a wooden sun roof on four posts with straw below.",
+     "shape": "Every part stands alone on the plain background with a clear gap around it: NO floor or grass under it, no shadow. Same timber, same plaster, same line thickness, same angle and the same scale as in Image 1. Through gates and doors only the plain background is visible. No people, no animals, no signs or writing."
     }
    }
   ]

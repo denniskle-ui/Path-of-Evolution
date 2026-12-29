@@ -24,6 +24,8 @@ func _run() -> void:
 	_check_game_state()
 	_check_expedition()
 	_check_town(registry)
+	_check_interiors(registry)
+	_check_shop(root.get_node("GameState"))
 
 	if _failures.is_empty():
 		print("All checks passed.")
@@ -112,6 +114,62 @@ func _check_i18n(registry: Node) -> void:
 	_check(Loc.t("msg.level_up", {"name": "Aron", "level": 3}) == "Aron erreicht Stufe 3", "placeholders are filled")
 	Loc.set_language("en")
 	_check(Loc.name_of("classes", "warrior") == "Warrior", "English class name")
+
+
+## Rooms behind the doors: a picture and a depth picture per stage, guests reach both doors.
+func _check_interiors(registry: Node) -> void:
+	for house in registry.get_all("interiors"):
+		var houses: Array = registry.get_entry("town", "home").buildings.map(func(b): return b.id)
+		_check(house.id in houses, "interior '%s': no such building" % house.id)
+		_check(Loc.t("keeper." + house.keeper) != "keeper." + house.keeper, "interior '%s': the keeper has no name" % house.id)
+		for i in 2:
+			_check(Loc.t("keeper.%s.%d" % [house.keeper, i]) != "keeper.%s.%d" % [house.keeper, i], "interior '%s': the keeper has nothing to say" % house.id)
+		for file in ["%s.png", "%s_portrait.png"]:
+			_check(ResourceLoader.exists("res://assets/town/keepers/" + file % house.keeper), "interior '%s': no picture of the keeper" % house.id)
+		for a in house.actions:
+			_check(TalkWindow.ICONS.has(a) and Loc.t("ui.talk." + a) != "ui.talk." + a, "interior '%s': unknown action '%s'" % [house.id, a])
+		for o in house.get("options", []):
+			_check(Loc.t("dish." + o.id) != "dish." + o.id, "interior '%s': no name for '%s'" % [house.id, o.id])
+			_check(int(o.stage) < house.stages.size(), "interior '%s': unknown stage of '%s'" % [house.id, o.id])
+		for i in house.stages.size():
+			var name := "interior '%s', stage %d" % [house.id, i]
+			var s: Dictionary = house.stages[i]
+			for file in ["%s_%d", "%s_%d_depth"]:
+				_check(ResourceLoader.exists("res://assets/town/interior/%s.png" % (file % [house.id, i])), name + ": no picture")
+			for v in s.views:
+				_check(s.views.size() == 1 or Loc.t("room." + v) != "room." + v, name + ": no name for room '%s'" % v)
+			_check(s.keeper.is_empty() == (i == 0), name + ": a keeper from stage 1 on")
+			var walk := TownWalk.new(s)
+			for d in s.doors:
+				_check(walk.nearest(Vector2(d[0], d[1])).distance_to(Vector2(d[0], d[1])) < 1.5, name + ": door is blocked")
+			# Guests get from the door to every room.
+			for v in s.views:
+				var p := (Vector2(s.views[v][0], s.views[v][1]) + Vector2(0, 28) - Vector2(s.origin[0], s.origin[1])) / Vector2(16, 8)
+				var at := Vector2(p.x + p.y, p.y - p.x) / 2.0
+				_check(walk.nearest(at).distance_to(at) < 3.0, name + ": nobody can walk in room '%s'" % v)
+				_check(not walk.path(Vector2(s.doors[0][0], s.doors[0][1]), at).is_empty(), name + ": no way to room '%s'" % v)
+
+
+func _check_shop(gs: Node) -> void:
+	_check(ShopModel.price("steel_sword") > ShopModel.price("old_sword"), "better swords cost more")
+	_check(ShopModel.sell_price("steel_sword") < ShopModel.price("steel_sword"), "selling brings less than buying costs")
+	_check(ShopModel.stock(0).is_empty() and ShopModel.stock(1).size() < ShopModel.stock(3).size(), "the shop offers more when it grows")
+	var listed := 0
+	for g in ShopModel.groups(ShopModel.stock(3)):
+		listed += g.items.size()
+	_check(listed == ShopModel.stock(3).size(), "every item of the shop is in a group")
+	var before: int = gs.gold
+	gs.gold = ShopModel.price("steel_sword")
+	var had: int = gs.free_count("steel_sword")
+	_check(gs.buy_item("steel_sword") and gs.gold == 0 and gs.free_count("steel_sword") == had + 1, "buying takes the gold and brings the item")
+	_check(not gs.buy_item("steel_sword"), "no gold, no item")
+	_check(gs.sell_item("steel_sword") and gs.gold == ShopModel.sell_price("steel_sword") and gs.free_count("steel_sword") == had, "selling brings gold")
+	gs.gold = 77
+	gs.save_game()
+	gs.gold = 0
+	gs.load_game()
+	_check(gs.gold == 77, "gold survives save and load")
+	gs.gold = before
 
 
 ## Every place of the town has a name, a known tab and a door somebody can walk to.
