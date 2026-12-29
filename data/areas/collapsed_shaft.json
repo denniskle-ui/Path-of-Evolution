@@ -1,0 +1,359 @@
+[
+	{
+		"id": "collapsed_shaft",
+		"level_range": [3, 5],
+		"element": "earth",
+		"explore": {
+			"_info": "Siehe stage1.json, green_forest. Startwerte.",
+			"groups": [1, 3],
+			"group_size": [[2, 3], [3, 4], [4, 2], [5, 1]],
+			"monsters": [["bat", 4], ["goblin", 5], ["goblin_archer", 3], ["goblin_brute", 1]],
+			"chest_chance": 0.005,
+			"chest_items": [2, 4],
+			"engage": 5
+		},
+		"terrain": {
+			"tiles": {
+				"file": "res://assets/terrain/collapsed_shaft_tiles.png",
+				"cell": [32, 32],
+				"anchor": [16, 12],
+				"columns": 8,
+				"items": {
+					"earth": 0,
+					"earth_light": 1,
+					"earth_bricks": 2,
+					"rubble": 3,
+					"gravel": 4,
+					"rock": 5,
+					"roots": 6,
+					"cobble_edge": 7,
+					"cobble_dust": 8,
+					"slabs": 9,
+					"roots_planks": 10,
+					"earth_confetti": 11,
+					"earth_dark": 12,
+					"rock_crack": 13,
+					"light_spot": 14,
+					"sand": 15,
+					"cobble": 16,
+					"cobble_sunk": 17,
+					"cobble_cracked": 18,
+					"cobble_gap": 19,
+					"slab": 20,
+					"slab_broken": 21,
+					"slab_paint": 22,
+					"slab_star": 23,
+					"t_rubble_ur": 24,
+					"t_rubble_ll": 25,
+					"t_rubble_lr": 26,
+					"t_rubble_front": 27,
+					"t_rubble_left": 28,
+					"t_rubble_back": 29,
+					"t_rubble_right": 30,
+					"t_gravel_ur": 31,
+					"t_gravel_ll": 32,
+					"t_gravel_lr": 33,
+					"t_rubble_ur_m": {"index": 24, "flip": true},
+					"t_gravel_ur_m": {"index": 31, "flip": true}
+				}
+			},
+			"cliffs": {
+				"file": "res://assets/terrain/collapsed_shaft_cliffs.png",
+				"cell": [32, 48],
+				"anchor": [16, 12],
+				"columns": 8,
+				"items": {"wall_earth": 0, "wall_roots": 1, "wall_festival": 2, "wall_cave": 3, "wall_dust": 4, "stairs_stone": 5, "ramp_earth": 6, "stairs_wood": 7},
+				"walls": [["wall_earth", 4], ["wall_dust", 1]],
+				"edges": [["wall_earth", 5], ["wall_roots", 3], ["wall_dust", 2], ["wall_festival", 1], ["wall_cave", 1]],
+				"stairs": [["stairs_stone", 2], ["ramp_earth", 3], ["stairs_wood", 2]]
+			},
+			"deco": {
+				"file": "res://assets/terrain/collapsed_shaft_deco.png",
+				"cell": [32, 32],
+				"anchor": [16, 28],
+				"columns": 8,
+				"items": {
+					"stones": 0,
+					"rubble_small": 1,
+					"planks": 2,
+					"plate_shards": 3,
+					"spoons": 4,
+					"apples": 5,
+					"lantern": 6,
+					"ribbons": 7,
+					"confetti": 8,
+					"mask": 9,
+					"nails": 10,
+					"rope": 11,
+					"candles": 12,
+					"root_small": 13,
+					"mushrooms": 14,
+					"cup": 15,
+					"slabs_small": 16,
+					"gravel_small": 17,
+					"planks_painted": 18,
+					"shards": 19,
+					"streamers": 20,
+					"pennant": 21,
+					"root_thin": 22,
+					"mushrooms_stones": 23
+				}
+			},
+			"deco_big": {
+				"file": "res://assets/terrain/collapsed_shaft_deco_big.png",
+				"cell": [96, 100],
+				"anchor": [48, 96],
+				"columns": 8,
+				"items": {
+					"block_corner": 0,
+					"block_ledge": 1,
+					"block_cellar": 2,
+					"block_cave": 3,
+					"stall": 4,
+					"table": 5,
+					"bench": 6,
+					"barrel_broken": 7,
+					"barrel": 8,
+					"crates": 9,
+					"bunting": 10,
+					"drum": 11,
+					"torch": 12,
+					"fire_bowl": 13,
+					"junk": 14,
+					"ladder": 15,
+					"pillar": 16,
+					"pillar_broken": 17,
+					"pillar_fallen": 18,
+					"wall_corner": 19,
+					"wall_x": 20,
+					"wall_y": 21,
+					"arch": 22,
+					"statue": 23,
+					"fountain": 24,
+					"pillar_foot": 25,
+					"rubble_heap": 26,
+					"root_arch": 27,
+					"flag_rock": 28,
+					"cart": 29,
+					"chandelier": 30,
+					"road_slab": 31,
+					"barricade": 32,
+					"root_dome": 33,
+					"festival_cart": 34,
+					"boulders": 35,
+					"chest": 36
+				}
+			},
+			"chest": "chest",
+			"heights": {"hills": [1, 3], "size": [8, 20], "peak_chance": 0.6, "max": 3},
+			"ground": [["earth", 14], ["earth_light", 3], ["earth_bricks", 1], ["earth_dark", 1]],
+			"patches": [
+				{"tiles": [["earth_dark", 1]], "count": [1, 3], "size": [4, 9]},
+				{"tiles": [["sand", 1], ["earth_light", 2]], "count": [1, 2], "size": [3, 6]},
+				{"tiles": [["rubble", 1]], "count": [1, 3], "size": [3, 8]},
+				{"tiles": [["gravel", 1]], "count": [1, 3], "size": [3, 8]},
+				{"tiles": [["earth_bricks", 2], ["roots_planks", 1]], "count": [1, 2], "size": [2, 4]},
+				{"tiles": [["roots", 1]], "count": [1, 2], "size": [2, 4]},
+				{"tiles": [["rock", 3], ["rock_crack", 1]], "count": [1, 2], "size": [3, 8]},
+				{"tiles": [["light_spot", 1]], "count": [0, 1], "size": [1, 1]}
+			],
+			"path": {
+				"pieces": {"UL+LR": [["cobble", 5], ["cobble_sunk", 1], ["cobble_cracked", 2], ["cobble_gap", 2], ["cobble_dust", 1], ["cobble_edge", 1]]},
+				"tiles": [["cobble", 5], ["cobble_sunk", 1], ["cobble_cracked", 2], ["cobble_gap", 2], ["cobble_dust", 1], ["cobble_edge", 1]],
+				"wiggle": 2.0
+			},
+			"fringe": [
+				{
+					"_info": "Schutt und Kies laufen weich in die Erde aus.",
+					"chance": 0.9,
+					"from": ["rubble", "rock", "rock_crack"],
+					"onto": ["earth", "earth_light"],
+					"pieces": {
+						"UR": [["t_rubble_ur", 1]],
+						"LL": [["t_rubble_ll", 1]],
+						"LR": [["t_rubble_lr", 1]],
+						"UL": [["t_rubble_ur_m", 1]],
+						"LR+LL": [["t_rubble_front", 1]],
+						"UL+LL": [["t_rubble_left", 1]],
+						"UL+UR": [["t_rubble_back", 1]],
+						"UR+LR": [["t_rubble_right", 1]]
+					}
+				},
+				{
+					"chance": 0.9,
+					"from": ["gravel"],
+					"onto": ["earth", "earth_light"],
+					"pieces": {"UR": [["t_gravel_ur", 1]], "LL": [["t_gravel_ll", 1]], "LR": [["t_gravel_lr", 1]], "UL": [["t_gravel_ur_m", 1]]}
+				}
+			],
+			"obstacles": {
+				"count": [7, 11],
+				"items": [
+					["rubble_heap", 3], ["boulders", 3], ["block_corner", 1], ["block_ledge", 1], ["root_arch", 2], ["root_dome", 1],
+					["road_slab", 2], ["flag_rock", 1], ["junk", 1], ["stall", 3], ["table", 2], ["bench", 2], ["barrel", 2],
+					["barrel_broken", 2], ["crates", 2]
+				],
+				"rim": 0.45
+			},
+			"spans": {"wall_x": "x", "wall_y": "y", "pillar_fallen": "y", "statue": "y", "arch": "y", "bunting": "y", "road_slab": "y"},
+			"ground_deco": {
+				"chance": 0.16,
+				"path_factor": 0.25,
+				"items": [
+					["stones", 3], ["rubble_small", 3], ["planks", 2], ["gravel_small", 3], ["root_small", 2], ["root_thin", 2],
+					["mushrooms", 2], ["mushrooms_stones", 2], ["slabs_small", 2], ["ribbons", 1], ["shards", 1], ["planks_painted", 1],
+					["confetti", 1]
+				]
+			},
+			"surroundings": {
+				"_info": "Schachtwände rund um die Karten: bank = Höhe der Wand hinter der Karte in Stufen, bank_rows = wie viele Reihen tief sie steht. light = Helligkeit an der Karte, light_far = weiter weg (dazwischen fließend).",
+				"tiles": [["earth_dark", 5], ["earth", 2], ["rock", 2], ["rubble", 1]],
+				"light": 0.72,
+				"light_far": 0.12,
+				"bank": 4,
+				"bank_rows": 7,
+				"trees": [["boulders", 4], ["rubble_heap", 3], ["root_dome", 1], ["root_arch", 2], ["pillar_broken", 1], ["block_ledge", 1]],
+				"tree_chance": 0.1,
+				"low": [["stones", 3], ["rubble_small", 3], ["root_small", 2], ["mushrooms", 2], ["mushrooms_stones", 2], ["gravel_small", 2]],
+				"low_chance": 0.25,
+				"low_rows": 8
+			},
+			"border": {
+				"tiles": [["earth_dark", 3], ["earth", 2], ["rock", 2]],
+				"raise": 4,
+				"deco_chance": 0.22,
+				"deco": [["boulders", 3], ["rubble_heap", 2], ["root_arch", 2], ["block_ledge", 1], ["torch", 1]]
+			},
+			"minimap": {"land": "#7a5238", "high": "#a07850", "way": "#b9b2a4", "trees": "#4a3226", "back": "#1a1210"},
+			"deploy": [6, 6],
+			"deploy_gap": 8,
+			"free_columns": 2,
+			"size": [[26, 30], [14, 17]],
+			"shape": "blob",
+			"layouts": [
+				{
+					"id": "street",
+					"weight": 3,
+					"shape": "blob",
+					"size": [[28, 32], [13, 16]],
+					"patches": [
+						{
+							"tiles": [["cobble", 5], ["cobble_sunk", 1], ["cobble_cracked", 2], ["cobble_gap", 2], ["cobble_dust", 1], ["cobble_edge", 1]],
+							"count": [3, 5],
+							"size": [6, 14]
+						},
+						{"tiles": [["slabs", 3], ["slab", 2], ["slab_broken", 2], ["slab_paint", 1]], "count": [1, 2], "size": [4, 8]},
+						{"tiles": [["rubble", 1]], "count": [1, 3], "size": [3, 8]},
+						{"tiles": [["gravel", 1]], "count": [1, 3], "size": [3, 8]},
+						{"tiles": [["earth_confetti", 1]], "count": [1, 2], "size": [3, 6]},
+						{"tiles": [["light_spot", 1]], "count": [0, 1], "size": [1, 1]}
+					],
+					"obstacles": {
+						"count": [9, 13],
+						"items": [
+							["stall", 3], ["table", 2], ["bench", 2], ["barrel", 2], ["barrel_broken", 2], ["crates", 2], ["bunting", 2], ["drum", 1],
+							["cart", 2], ["festival_cart", 1], ["chandelier", 1], ["fire_bowl", 1], ["torch", 1], ["junk", 1], ["ladder", 1],
+							["rubble_heap", 2], ["road_slab", 2]
+						],
+						"rim": 0.45
+					},
+					"heights": {"hills": [1, 2], "size": [8, 14], "peak_chance": 0.4, "max": 2},
+					"ground_deco": {
+						"chance": 0.22,
+						"path_factor": 0.3,
+						"items": [
+							["plate_shards", 2], ["spoons", 1], ["apples", 1], ["lantern", 1], ["ribbons", 2], ["confetti", 2], ["mask", 1],
+							["nails", 1], ["rope", 1], ["candles", 1], ["cup", 1], ["planks_painted", 2], ["shards", 2], ["streamers", 2],
+							["pennant", 1], ["stones", 3], ["rubble_small", 3], ["planks", 2], ["gravel_small", 3]
+						]
+					}
+				},
+				{
+					"id": "rockfall",
+					"weight": 3,
+					"shape": "pass",
+					"size": [[28, 32], [15, 18]],
+					"obstacles": {
+						"count": [9, 13],
+						"items": [
+							["rubble_heap", 3], ["boulders", 3], ["block_corner", 1], ["block_ledge", 1], ["root_arch", 2], ["root_dome", 1],
+							["road_slab", 2], ["flag_rock", 1], ["junk", 1]
+						],
+						"rim": 0.4
+					},
+					"heights": {"hills": [2, 3], "size": [12, 26], "peak_chance": 0.8, "max": 3}
+				},
+				{
+					"id": "hall",
+					"weight": 2,
+					"shape": "ellipse",
+					"size": [[26, 30], [16, 19]],
+					"patches": [
+						{"tiles": [["slab", 4], ["slabs", 3], ["slab_broken", 3], ["slab_star", 1]], "count": [3, 5], "size": [8, 16]},
+						{"tiles": [["rubble", 1]], "count": [1, 3], "size": [3, 8]},
+						{"tiles": [["earth_dark", 1]], "count": [1, 3], "size": [4, 9]},
+						{"tiles": [["roots", 1]], "count": [1, 2], "size": [2, 4]},
+						{"tiles": [["light_spot", 1]], "count": [0, 1], "size": [1, 1]}
+					],
+					"obstacles": {
+						"count": [10, 14],
+						"items": [
+							["pillar", 2], ["pillar_broken", 2], ["pillar_fallen", 2], ["wall_corner", 2], ["wall_x", 2], ["wall_y", 2], ["arch", 1],
+							["statue", 1], ["fountain", 1], ["pillar_foot", 1], ["block_cellar", 2]
+						],
+						"rim": 0.5
+					},
+					"heights": {"hills": [0, 1], "size": [8, 14], "peak_chance": 0.3, "max": 2},
+					"ground_deco": {
+						"chance": 0.14,
+						"path_factor": 0.25,
+						"items": [
+							["stones", 3], ["rubble_small", 3], ["planks", 2], ["gravel_small", 3], ["root_small", 2], ["root_thin", 2],
+							["mushrooms", 2], ["mushrooms_stones", 2], ["slabs_small", 2], ["candles", 3], ["shards", 1]
+						]
+					}
+				},
+				{
+					"id": "roots",
+					"weight": 2,
+					"shape": "blob",
+					"size": [[26, 30], [15, 18]],
+					"patches": [
+						{"tiles": [["roots", 1]], "count": [3, 5], "size": [3, 7]},
+						{"tiles": [["earth_dark", 1]], "count": [1, 3], "size": [4, 9]},
+						{"tiles": [["earth_dark", 1]], "count": [1, 3], "size": [4, 9]},
+						{"tiles": [["gravel", 1]], "count": [1, 3], "size": [3, 8]},
+						{"tiles": [["earth_bricks", 2], ["roots_planks", 1]], "count": [1, 2], "size": [2, 4]}
+					],
+					"obstacles": {
+						"count": [9, 12],
+						"items": [["root_arch", 3], ["root_dome", 3], ["boulders", 2], ["block_corner", 1], ["junk", 1], ["barrel_broken", 1]],
+						"rim": 0.45
+					},
+					"heights": {"hills": [1, 3], "size": [8, 16], "peak_chance": 0.6, "max": 3},
+					"ground_deco": {"chance": 0.24, "path_factor": 0.2, "items": [["mushrooms", 4], ["mushrooms_stones", 4], ["root_small", 4], ["root_thin", 4], ["stones", 1]]}
+				},
+				{
+					"id": "goblin_camp",
+					"weight": 2,
+					"shape": "ellipse",
+					"size": [[26, 30], [16, 19]],
+					"obstacles": {
+						"count": [9, 12],
+						"items": [
+							["barricade", 3], ["fire_bowl", 3], ["torch", 3], ["crates", 2], ["barrel", 2], ["junk", 3], ["boulders", 1],
+							["rubble_heap", 1], ["table", 1], ["ladder", 1]
+						],
+						"rim": 0.35
+					},
+					"heights": {"hills": [0, 2], "size": [8, 14], "peak_chance": 0.4, "max": 2}
+				}
+			]
+		},
+		"encounters": [
+			{"monsters": ["bat", "bat", "goblin"], "weight": 3},
+			{"monsters": ["goblin", "goblin_archer", "bat"], "weight": 2},
+			{"monsters": ["goblin_brute", "goblin_archer", "bat"], "weight": 1}
+		]
+	}
+]

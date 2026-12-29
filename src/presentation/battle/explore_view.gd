@@ -9,6 +9,8 @@ extends BattleView
 const LOOK_AHEAD := 5
 ## Pictures reach this far above / beside their cell (tallest tree on the highest ground).
 const REACH := Vector2(48, 140)
+## Scenery within this many columns of a map depends on it and is worked out again when it changes.
+const REDO := 12
 
 ## Active maps, oldest first: { "n", "x0", "x1", "path", "layers" }.
 var segments: Array = []
@@ -54,7 +56,7 @@ func _layers() -> Dictionary:
 
 func _add_map(map: Dictionary) -> void:
 	segments.append(map)
-	_forget_pictures(func(c): return c.x >= map.x0 - 12)
+	_forget_pictures(func(c): return c.x >= map.x0 - REDO)
 	var layers := _layers()
 	for layer in layers:
 		layers[layer].merge(map.layers[layer])
@@ -74,7 +76,7 @@ func _drop_before(x: int) -> void:
 	for uid in units.keys():
 		if units[uid].team == "b" and (units[uid].pos.x < x or not units[uid].alive):
 			units.erase(uid)
-	_forget_pictures(func(c): return c.x < x + 12)
+	_forget_pictures(func(c): return c.x < x + REDO)
 	revision += 1
 
 
@@ -283,18 +285,25 @@ func _make_cell(cell: Vector2i) -> Array:
 	else:
 		var s: Dictionary = _terrain.surroundings
 		_pick.seed = hash(cell)
-		light = float(s.get("light", 1.0))
 		tile = BattleMap.pick(_pick, s.tiles)
 		flip = _pick.randf() < 0.5
-		var behind := _rows_to_map(cell, 1, 3)
-		var low := _rows_to_map(cell, -1, int(s.low_rows)) > 0
+		var bank_rows := int(s.get("bank_rows", 3))
+		var behind := _rows_to_map(cell, 1, bank_rows)
+		var before := _rows_to_map(cell, -1, int(s.low_rows))
+		var low := before > 0
+		light = float(s.get("light", 1.0))
+		if s.has("light_far"):
+			# Darker the further away from the maps (caves).
+			var away := minf(float(behind) / bank_rows if behind > 0 else 1.0, float(before) / int(s.low_rows) if low else 1.0)
+			light = lerpf(light, float(s.light_far), away)
 		if behind > 0:
-			# A bank behind the map, one level above its edge.
+			# A bank behind the map, one level above its edge (or "bank" levels, but never where it
+			# would hide another part of the map).
 			var top := 0
 			for d in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
 				if _cells.has(cell + d):
 					top = maxi(top, _level(cell + d))
-			_heights[cell] = top + 1
+			_heights[cell] = top + (1 if low else int(s.get("bank", 1)))
 			_walls[cell] = [BattleMap.pick(_pick, _terrain.cliffs.walls), BattleMap.pick(_pick, _terrain.cliffs.edges)]
 		if _pick.randf() < float(s.low_chance if low else s.tree_chance):
 			thing = BattleMap.pick(_pick, s.low if low else s.trees)

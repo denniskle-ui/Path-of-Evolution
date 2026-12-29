@@ -362,8 +362,9 @@ func _generate(t: Dictionary, rng: RandomNumberGenerator) -> void:
 		_make_water(t.water, rng)
 	if t.has("heights"):
 		_make_heights(t.heights, rng)
-	if t.has("fringe"):
-		_make_fringe(t.fringe, rng)
+	var fringe: Variant = t.get("fringe", [])
+	for f in (fringe if fringe is Array else [fringe]):
+		_make_fringe(f, rng)
 	if t.has("obstacles"):
 		_place_obstacles(t.obstacles, rng, t.get("spans", {}))
 	var gd: Dictionary = t.get("ground_deco", {})
@@ -701,7 +702,7 @@ func _make_shore(shore: Dictionary, rng: RandomNumberGenerator) -> void:
 
 
 ## Soft edges: a grass cell ("onto") next to soil ("from") at the same level gets a piece
-## with soil on those diamond sides. Path, water and bridges stay as they are.
+## with soil on those diamond sides. "fringe" may be a list of such rules. Path, water and bridges stay as they are.
 func _make_fringe(cfg: Dictionary, rng: RandomNumberGenerator) -> void:
 	var before := ground.duplicate()
 	var keys := cells.keys()

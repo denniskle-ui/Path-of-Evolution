@@ -94,6 +94,7 @@
 	{"id": "monsters.goblin_archer", "en": "Goblin Archer", "de": "Goblin-Schütze"},
 	{"id": "monsters.goblin_archer.attack", "en": "Arrow", "de": "Pfeil"},
 	{"id": "areas.green_forest", "en": "Greenwood", "de": "Grünwald"},
+	{"id": "areas.collapsed_shaft", "en": "Collapsed Shaft", "de": "Einsturzschacht"},
 	{"id": "areas.stone_hills", "en": "Stone Hills", "de": "Steinhügel"},
 	{"id": "areas.beach", "en": "Beach", "de": "Strand"},
 	{"id": "areas.volcano", "en": "Volcano", "de": "Vulkan"},
