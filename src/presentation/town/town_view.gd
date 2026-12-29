@@ -116,13 +116,21 @@ func _add_walkers(depth: Texture2D) -> void:
 		w.speed = randf_range(0.8, 1.3)
 		w.tile = w.stroll_target()
 		_walkers.append(w)
+	var meadow := TownWalk.new(town.paddock)
 	for id in town.animals:
 		var a := TownWalker.new()
-		a.setup(town, walk, DB.get_entry("monsters", id).sprite, depth, shadow)
+		a.setup(town, meadow, DB.get_entry("monsters", id).sprite, depth, shadow)
 		a.speed = 0.6
-		a.paddock = Rect2(town.paddock[0], town.paddock[1], town.paddock[2], town.paddock[3])
-		a.tile = a.paddock.position + Vector2(randf(), randf()) * a.paddock.size
+		a.paddock = town.paddock
+		a.tile = meadow.random_point()
 		_walkers.append(a)
+	for v in town.vendors:
+		var s := TownVendor.new()
+		s.setup(town, walk, Appearance.resolved_sheet(v.sheet), depth, shadow)
+		s.tile = Vector2(v.at[0], v.at[1])
+		if v.get("goods", "") == "balloons":
+			s.hold_balloons()
+		_walkers.append(s)
 	for w in _walkers:
 		_world.add_child(w)
 
