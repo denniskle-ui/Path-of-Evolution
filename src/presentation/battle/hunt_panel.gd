@@ -20,11 +20,13 @@ func _ready() -> void:
 	var bar := HBoxContainer.new()
 	add_child(bar)
 	_area = OptionButton.new()
-	for a in DataRegistry.get_all("areas"):
+	var areas: Array = DataRegistry.get_all("areas")
+	areas.sort_custom(func(a, b): return a.level_range[0] < b.level_range[0])
+	for a in areas:
 		_area.add_item(Loc.t("ui.hunt.area", {"name": Loc.name_of("areas", a.id), "min": int(a.level_range[0]), "max": int(a.level_range[1])}))
 		_area.set_item_metadata(_area.item_count - 1, a.id)
-		if a.id == GameState.area_id:
-			_area.select(_area.item_count - 1)
+	_select_area()
+	visibility_changed.connect(_select_area)  # the town may have chosen another one
 	_area.item_selected.connect(_on_area_selected)
 	bar.add_child(_area)
 	_start_btn = _button(bar, "", _start)
@@ -66,6 +68,14 @@ func _on_defeated(now: bool) -> void:
 		home_requested.emit()
 	else:
 		GameState.send_home()
+
+
+func _select_area() -> void:
+	for i in _area.item_count:
+		if _area.get_item_metadata(i) == GameState.area_id:
+			_area.select(i)
+	if _start_btn:
+		_name_start_button()
 
 
 func _on_area_selected(index: int) -> void:

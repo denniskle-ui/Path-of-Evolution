@@ -1,6 +1,6 @@
 {
  "about": "Which picture (sheet code.cell of the prompt tool, row by row) every weapon W1-W283 and off-hand item O1-O15 uses. tint = color the game puts over the shared shape.",
- "planned_sheets": {"I-KW": "8 more maces and hammers (step 3)", "I-SV": "8 more spears (step 3)", "I-RW": "8 more rapiers (step 3)", "I-DW": "8 more daggers (step 3)", "I-HW": "8 more staves (step 3)", "I-MW": "8 master weapons of kinds without a new sheet (step 3)", "I-L1": "legendary weapons (step 5, with their bosses)", "I-L2": "legendary weapons (step 5, with their bosses)", "I-L3": "legendary weapons (step 5, with their bosses)", "I-L4": "legendary weapons (step 5, with their bosses)", "I-L5": "legendary weapons (step 5, with their bosses)"},
+ "planned_sheets": {},
  "items": [
   {"nr": "W1", "name": "Altes Schwert", "pic": "I-SW.1"},
   {"nr": "W2", "name": "Eisenschwert", "pic": "I-SW.2"},

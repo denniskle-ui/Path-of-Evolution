@@ -112,7 +112,7 @@ def build_config() -> dict:
     for e in lib["items"]:
         e["used_by"] = used.get(e["code"], [])
         e["steps"] = [{"title": "Sheet", "text": fmt.item(e.pop("prompt"), e["refs"]), "attach": e.pop("attach"), "refs": e.pop("refs")}]
-        built = all(with_art.get(t, 0) > 0 for t in e["types"])
+        built = has_sources(e) and all(with_art.get(t, 0) > 0 for t in e["types"])  # a second sheet of a kind starts open
         e["state"] = "built" if built else ("received" if has_sources(e) else "open")
     lib["design"]["text"] = fmt.class_ideas(lib["design"].pop("prompt"))
     lib["layout_items"] = expand_layout(lib.get("layout", {}), de)

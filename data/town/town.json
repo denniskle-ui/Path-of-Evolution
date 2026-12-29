@@ -19,7 +19,7 @@
 			{"id": "workshop", "icon": 8, "marker": [2055, 1046], "door": [35.47, 22.11]},
 			{"id": "tannery", "icon": 9, "marker": [1188, 1015], "door": [17.0, 34.89]},
 			{"id": "stable", "icon": 10, "marker": [2784, 818], "door": [35.86, 4.09]},
-			{"id": "hole", "icon": 11, "opens": "hunt", "marker": [1690, 966], "door": [23, 27.2]}
+			{"id": "hole", "icon": 11, "opens": "hunt", "area": "collapsed_shaft", "marker": [1690, 966], "door": [23, 27.2]}
 		],
 		"walkers": ["ai_warrior_aron_bare", "ai_mage_edrin_bare", "ai_archer_fenn_bare", "ai_warrior_aron_f", "ai_mage_edrin_f", "ai_archer_fenn_f", "ai_fluffling_herbalist_m", "ai_lanternling_spirit_seer_m", "standin_healer", "standin_herbalist", "standin_brawler", "standin_thief", "standin_fencer", "standin_trapper", "standin_spearman", "standin_shieldbearer", "standin_axeman"],
 		"square": [23, 23, 9],

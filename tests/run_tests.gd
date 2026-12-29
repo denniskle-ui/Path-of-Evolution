@@ -840,6 +840,7 @@ func _check_expedition() -> void:
 	for i in range(path.path_start() + 1, path.path_end() + 1):
 		_check(BattleRules.distance(path.path_at(i - 1), path.path_at(i)) == 1 and absi(path.world.level(path.path_at(i)) - path.world.level(path.path_at(i - 1))) <= 1, "the path has no gap at %d" % i)
 	view.free()
+	_check_explore_areas()
 	# Damage stays, comes back slowly on the way and never by a jump.
 	trip._encounters = [{"at": trip._progress(trip._leader()) + 20, "chest": Vector2i.ZERO}]
 	for uid in trip._team:
@@ -861,6 +862,38 @@ func _check_expedition() -> void:
 	_check(not gs.is_recovering(), "afterwards the team can set out again")
 	explore.chest_chance = chance
 	gs.new_game(7)
+
+
+## Every area to explore: the pictures its maps ask for exist, and its maps join without a gap.
+func _check_explore_areas() -> void:
+	for area in DB.registry.get_all("areas"):
+		if not area.has("explore"):
+			continue
+		var t: Dictionary = area.terrain
+		var ground := {}
+		var things := {}
+		for sheet in ["tiles", "cliffs"]:
+			ground.merge(t.get(sheet, {}).get("items", {}))
+		for sheet in ["deco", "deco_big"]:
+			things.merge(t.get(sheet, {}).get("items", {}))
+		_check(things.has(t.get("chest", "chest")), "area '%s': no picture of a chest" % area.id)
+		for key in ["trees", "low"]:
+			for n in t.surroundings[key]:
+				_check(things.has(n[0]), "area '%s': no picture '%s'" % [area.id, n[0]])
+		for i in 4:
+			var trail := Trail.new(area.id, 40 + i)
+			for n in 3:
+				trail.grow()
+			var w := trail.world
+			var missing := {}
+			for c in w.cells:
+				if not ground.has(w.ground.get(c, "")) and not w.stairs.has(c):
+					missing[w.ground.get(c, "")] = true
+				if w.obstacles.has(c) and w.obstacles[c][0] != "" and not things.has(w.obstacles[c][0]):
+					missing[w.obstacles[c][0]] = true
+			_check(missing.is_empty(), "area '%s': no pictures for %s" % [area.id, missing.keys()])
+			for k in range(1, trail.path_end() + 1):
+				_check(w.can_step(trail.path_at(k - 1), trail.path_at(k)), "area '%s': the path has a gap at %d" % [area.id, k])
 
 
 ## A race sets the figure (its own per class, else its general one) and is saved; it has no rules yet.

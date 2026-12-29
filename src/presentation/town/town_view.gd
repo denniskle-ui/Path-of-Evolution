@@ -306,6 +306,8 @@ func _open_selected() -> void:
 	if DB.has_entry("interiors", _selected.id):
 		_enter(_selected)
 	else:
+		if _selected.has("area"):
+			GameState.area_id = _selected.area  # the hunt tab shows this area then
 		open_requested.emit(_selected.opens)
 
 
