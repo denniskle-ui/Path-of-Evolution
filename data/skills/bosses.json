@@ -1,0 +1,8 @@
+[
+	{"id": "root_lash", "kind": "monster", "damage_type": "physical", "element": "earth", "scaling": {"stat": "str", "base": 0.95, "per_level": 0.0}, "range": [1, 3], "area": "line", "cooldown": 2, "impact": "dust_ring", "status": {"id": "snared", "rounds": 1, "stat": "move", "add": -9}},
+	{"id": "resin_skin", "kind": "monster", "damage_type": "physical", "element": "physical", "scaling": {"stat": "str", "base": 0.0, "per_level": 0.0}, "range": [0, 0], "area": "single", "targets": "self", "cooldown": 6, "weight": "light", "impact": "dust_puff", "status": {"id": "resin", "rounds": 3, "taken": -0.25}},
+	{"id": "forest_wrath", "kind": "monster", "damage_type": "physical", "element": "earth", "scaling": {"stat": "str", "base": 1.5, "per_level": 0.0}, "range": [1, 6], "area": "wilds", "center": "self", "cooldown": 5, "weight": "master", "windup": 1.2, "impact": "dust_ring"},
+	{"id": "royal_club", "kind": "monster", "damage_type": "physical", "element": "physical", "scaling": {"stat": "str", "base": 1.15, "per_level": 0.0}, "range": [1, 1], "area": "sweep", "cooldown": 2, "impact": "dust_ring", "knockback": 1},
+	{"id": "royal_guard", "kind": "monster", "damage_type": "physical", "element": "physical", "scaling": {"stat": "str", "base": 0.0, "per_level": 0.0}, "range": [0, 0], "area": "single", "targets": "self", "cooldown": 6, "summon": {"minion": "royal_guard", "n": 2, "max": 2}},
+	{"id": "kings_feast", "kind": "monster", "damage_type": "physical", "element": "physical", "scaling": {"stat": "str", "base": 0.0, "per_level": 0.0}, "range": [0, 0], "area": "single", "targets": "self", "cooldown": 6, "weight": "master", "windup": 1.5, "impact": "heal_burst", "also": [{"do": "heal", "to": "self", "share": 0.3}]}
+]

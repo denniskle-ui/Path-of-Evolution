@@ -13,6 +13,7 @@ extends RefCounted
 ## Damage stays from fight to fight. Outside of fights everyone regains a little per beat
 ## (balance.json "exploration").
 ## - "chest": { "uid", "pos" }
+## On map `boss.map` (data/areas "boss") the last group is the boss of the area.
 ## Numbers: data/areas "explore".
 
 var trail: Trail
@@ -149,17 +150,21 @@ func _roll_map() -> Dictionary:
 	map["chests"] = []
 	var length: int = map.last - map.first + 1
 	var count := _rng.randi_range(int(_cfg.groups[0]), int(_cfg.groups[1]))
+	var boss: bool = _area.has("boss") and map.n == int(_area.boss.map)
+	map["boss"] = _area.boss.monster if boss else ""
 	for i in count:
 		var at: int = map.first + int((i + 0.5) * length / count) + _rng.randi_range(-1, 1)
 		if map.n == 1:
 			at = maxi(at, map.first + 11 + 10 * i)  # room to set out
 			if at > map.last - 2:
 				break
-		if _rng.randf() < float(_cfg.chest_chance):
+		if _rng.randf() < float(_cfg.chest_chance) and not (boss and i == count - 1):
 			map.chests.append(trail.path_at(at))
 			_encounters.append({"at": at, "chest": trail.path_at(at)})
 			continue
 		var group := roll_group(_area, _rng)
+		if boss and i == count - 1:
+			group = [CombatantFactory.from_monster(_area.boss.monster, int(_area.boss.level))]
 		var formations := Formation.ids_for("monsters")
 		var formation: String = formations[_rng.randi() % formations.size()] if not formations.is_empty() else ""
 		var cells := _stand(at, group.size(), "b", formation)

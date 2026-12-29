@@ -352,7 +352,7 @@ static func _act(s: CombatSimulator, u: Dictionary, a: Dictionary, ctx: Dictiona
 					s._lose_hp(mate[0], maxi(1, roundi(_stat(s, o, {}) * float(o.basic.scaling.base))), {"crit": false, "element_mult": 1.0})
 		"tame":
 			for o in goal:
-				if o.has("monster_id") and s._rng.randf() < (1.0 - float(o.hp) / o.max_hp) * 0.6:
+				if o.has("monster_id") and not o.has("boss") and s._rng.randf() < (1.0 - float(o.hp) / o.max_hp) * 0.6:
 					o.alive = false
 					s._log.add(s._round, "defeat", {"uid": o.uid})
 					s._log.defeated.append({"monster_id": o.monster_id, "level": o.level})

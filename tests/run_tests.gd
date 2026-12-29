@@ -23,6 +23,9 @@ func _run() -> void:
 	_check_learning()
 	_check_game_state()
 	_check_expedition()
+	_check_bosses()
+	_check_archive()
+	_check_comparison()
 	_check_town(registry)
 	_check_interiors(registry)
 	_check_houses(root.get_node("GameState"))
@@ -443,7 +446,7 @@ func _check_basic_skill() -> void:
 func _check_monster_skills() -> void:
 	for m in DB.get_all("monsters"):
 		var unit := CombatantFactory.from_monster(m.id, 1)
-		_check(unit.slots.size() == 1, "monster '%s' has one own skill" % m.id)
+		_check(unit.slots.size() == (3 if m.has("boss") else 1), "monster '%s' has one own skill, a boss three" % m.id)
 		for slot in unit.slots:
 			var s: Dictionary = slot.skill
 			_check(s.has("scaling") and int(s.get("cooldown", 0)) > 0, "monster '%s': skill needs scaling and a cooldown" % m.id)
@@ -1305,6 +1308,9 @@ func _check_expedition() -> void:
 	var explore: Dictionary = DB.get_entry("areas", "green_forest").explore
 	var chance: float = explore.chest_chance
 	_check(is_equal_approx(chance, 0.005), "a chest in 1 of 200 encounters")
+	var area := DB.get_entry("areas", "green_forest")
+	var boss: Dictionary = area.boss
+	area.erase("boss")  # the long walk is about the trail, see _check_bosses
 	explore.chest_chance = 0.15  # so that this short walk meets some
 	gs.new_game(11)
 	var again := Expedition.new("green_forest", 5, "triangle")
@@ -1379,6 +1385,7 @@ func _check_expedition() -> void:
 	gs.recovery.well -= wait
 	_check(not gs.is_recovering(), "afterwards the team can set out again")
 	explore.chest_chance = chance
+	area["boss"] = boss
 	gs.new_game(7)
 
 
@@ -1480,3 +1487,114 @@ func _check_armor(gs: Node) -> void:
 		var rc: Dictionary = item.get("art", {}).get("recolor", {})
 		if not rc.is_empty():
 			_check(rc.keys().all(func(k): return k == "armor"), "%s recolours known groups only" % item.id)
+
+
+## Bosses: announced ground with cover, wind-up broken by summed damage, control only delays,
+## boss group on its map, one-time reward.
+func _check_bosses() -> void:
+	var sim := CombatSimulator.new()
+	sim._log = BattleLog.new()
+	sim._map = BattleMap.new()
+	sim._map.width = 9
+	sim._map.height = 9
+	for x in 9:
+		for y in 9:
+			sim._map.cells[Vector2i(x, y)] = true
+	sim._map.obstacles = {Vector2i(2, 4): "tree"}
+	var unit := func(uid: int, team: String, pos: Vector2i) -> Dictionary:
+		return {"uid": uid, "team": team, "alive": true, "pos": pos, "hp": 100, "max_hp": 100, "next_at": 100.0,
+			"stats": {"move": 3, "agi": 10, "def": 0, "res": 0, "jump": 1}, "statuses": {}, "slots": [], "cooldowns": {}}
+	var boss: Dictionary = unit.call(0, "b", Vector2i(4, 4))
+	boss["boss"] = {"break": 0.2}
+	var hero: Dictionary = unit.call(1, "a", Vector2i(4, 5))
+	sim._units = [boss, hero]
+	var wrath := DB.get_entry("skills", "forest_wrath").duplicate()
+	wrath["name"] = "Wrath"
+	var ground := sim._tiles(boss, wrath, boss.pos)
+	_check(ground.has(hero.pos) and not ground.has(Vector2i(3, 4)) and not ground.has(Vector2i(1, 5)), "the wrath spares only the ground beside trees")
+	boss["casting"] = {"slot": {"skill": wrath, "level": 1}, "at": 150.0, "taken": 0, "tiles": ground}
+	sim._take_cover(hero)
+	_check(not ground.has(hero.pos) and BattleRules.distance(Vector2i(4, 5), hero.pos) <= 3, "who has not walked takes cover")
+	var before: Vector2i = hero.pos
+	hero["walked"] = 1
+	hero.pos = Vector2i(4, 5)
+	sim._take_cover(hero)
+	_check(hero.pos == Vector2i(4, 5) and before != hero.pos, "who has walked stays")
+	sim._add_status(hero, {"status": {"id": "stunned", "rounds": 2, "stun": true}}, boss)
+	_check(boss.statuses.is_empty() and boss.next_at == 125.0 and boss.casting.at == 175.0, "a stun only delays a boss")
+	sim._lose_hp(boss, 12, {})
+	_check(boss.has("casting"), "one hit does not break the wind-up")
+	sim._lose_hp(boss, 12, {})
+	_check(not boss.has("casting"), "hits together break the wind-up")
+	for area in DB.get_all("areas"):
+		if not area.has("boss"):
+			continue
+		var b: Dictionary = area.boss
+		var mon := DB.get_entry("monsters", b.monster)
+		_check(mon.has("boss") and mon.skills.any(func(s): return DB.get_entry("skills", s.skill).get("weight", "") == "master"), "boss of '%s' has a big skill" % area.id)
+		for id in b.first["items"]:
+			_check(not DB.get_entry("items", id).is_empty(), "boss reward '%s' exists" % id)
+		var trip := Expedition.new(area.id, 3, "triangle")
+		var met := {}
+		for i in int(b.map) + 1:
+			var map := trip._roll_map()
+			met[map.n] = map.units.filter(func(u): return u.boss).size()
+		_check(met.keys().all(func(n): return met[n] == (1 if n == int(b.map) else 0)), "boss of '%s' only on its map (%s)" % [area.id, met])
+	var state: Node = load("res://src/meta/game_state.gd").new()
+	state.new_game(4)
+	state.area_id = "green_forest"
+	var won := BattleLog.new()
+	won.winner = "a"
+	won.defeated = [{"monster_id": "tree_spirit", "level": 3}]
+	var gold: int = state.gold
+	var first := [state._boss_reward(won).size(), state.gold - gold]
+	state._note_monsters(won)
+	_check(first[0] > 1 and first[1] == 200 and state._boss_reward(won).is_empty(), "boss reward only once (%s)" % [first])
+	state.free()
+
+
+## The archive reveals in steps: shadow, hint, exact conditions, known.
+func _check_archive() -> void:
+	var c := _make_char("warrior", "old_sword")
+	var roster := [c]
+	_check(Archive.class_stage(roster, "warrior") == Archive.KNOWN and Archive.class_stage(roster, ClassRules.followers("greatswordsman")[0]) == Archive.SHADOW, "open classes are known, far ones only shadows")
+	_check(Archive.class_stage(roster, "greatswordsman") == Archive.HINT and Archive.class_hint(roster, "greatswordsman").contains(Loc.name_of("classes", "warrior")), "a played class hints at what follows")
+	_check(Archive.class_stage(roster, "greatswordsman", true) == Archive.EXACT and Archive.class_stage(roster, ClassRules.followers("greatswordsman")[0], true) == Archive.SHADOW, "the library's top floor tells more about the next step only")
+	var skills := Archive.skills(roster, [])
+	_check(skills.slash.stage == Archive.HINT and skills.fire_slash.stage == Archive.SHADOW, "a skill starts as a hint, its fusion in the dark")
+	_check(not Archive.skill_source("slash", skills.slash, roster).contains(Loc.name_of("items", "old_sword")), "a hint names no item")
+	_check(Archive.skills(roster, ["old_sword"]).slash.stage == Archive.EXACT, "owning the teacher shows the exact way")
+	c.skill_state("slash").learned = true
+	skills = Archive.skills(roster, [])
+	_check(Archive.class_stage(roster, "greatswordsman") == Archive.EXACT, "a first condition met shows all of them")
+	_check(skills.slash.stage == Archive.KNOWN and skills.fire_slash.stage == Archive.HINT and Archive.skill_source("fire_slash", skills.fire_slash, roster).contains("???"), "one part known: the fusion shows half")
+	c.skill_state("fireball").learned = true
+	_check(Archive.skills(roster, []).fire_slash.stage == Archive.EXACT, "both parts known: the whole recipe")
+	for k in DB.get_all("classes"):
+		if not k.get("requires", {}).is_empty():
+			_check(Archive.class_hint(roster, k.id).length() > 10, "class '%s' has a hint" % k.id)
+
+
+## Comparing items and classes works on copies and tells what is gained and lost.
+func _check_comparison() -> void:
+	var state: Node = load("res://src/meta/game_state.gd").new()
+	state.new_game(4)
+	var c: CharacterData = state.roster[0]
+	c.skill_state("slash").learned = true
+	c.slots_by_class["warrior"] = [{"skill": "slash", "condition": "always", "value": 0, "target": "nearest"}, {"skill": "heavy_chop", "condition": "always", "value": 0, "target": "nearest"}]
+	var before := str(c.to_dict())
+	var axe := GearDiff.between(c, state.with_item(c, "wood_axe", "weapon"))
+	_check(axe.stops == ["slash"] and axe.wakes == ["heavy_chop"], "an axe rests the sword skill and wakes the chop (%s)" % [axe])
+	_check(axe.stats.any(func(s): return s[0] == "str" and s[2] > s[1]) and axe.learns == ["heavy_chop"], "values and new skills show")
+	_check(GearDiff.between(c, c).stats.is_empty(), "the same gear changes nothing")
+	var thief: CharacterData = state.with_class(c, "thief")
+	_check(thief.active_class_id == "thief" and str(c.to_dict()) == before, "looking at a class changes nothing")
+	state.set_slots(c, [c.active_slots()[1], c.active_slots()[0]])
+	_check(c.active_slots()[0].skill == "heavy_chop" and c.active_slots().size() == 2, "slots change places")
+	var said: String = load("res://src/presentation/team/team_skills.gd").sentence({"condition": "self_hp_below", "value": 50, "target": "lowest_hp"})
+	_check(said.contains("50") and not said.contains("say."), "a rule reads as a sentence (%s)" % said)
+	for d in BattleRules.CONDITIONS:
+		_check(Loc.t("say." + d.id) != "say." + d.id, "condition '%s' has a sentence" % d.id)
+	for d in BattleRules.TARGETS:
+		_check(Loc.t("say.to." + d.id) != "say.to." + d.id, "target '%s' has a sentence" % d.id)
+	state.free()

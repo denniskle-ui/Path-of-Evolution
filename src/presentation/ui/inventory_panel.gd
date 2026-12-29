@@ -18,7 +18,7 @@ func _build() -> void:
 	var category := _category()
 	_shown = InventoryModel.filter_slots(_all_slots, category)
 	var head := row_in(_box, 8)
-	var title := PaperBox.label(Loc.t("ui.tab.inventory"), z(26), PaperBox.ACCENT)
+	var title := PaperBox.label(Loc.t("ui.nav.inventory"), z(26), PaperBox.ACCENT)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	head.add_child(PaperBox.label(Loc.t("ui.inv.places", {"used": _all_slots.size(), "total": InventoryModel.capacity()}), z(19), PaperBox.SOFT))
@@ -139,3 +139,32 @@ func _show_details(index: int) -> void:
 		var desc := Loc.desc_of("skills", id)
 		if desc != "":
 			label(list, "%s: %s" % [Loc.name_of("skills", id), desc], 18)
+	_who_gains(list, s.item)
+
+
+## For the active team: what the item would change for whoever may wear it, with a button to put it on.
+func _who_gains(list: Control, item: String) -> void:
+	if not ItemForge.is_equipment(item):
+		return
+	for c in GameState.members():
+		for slot in GameState.SLOT_KEYS:
+			if slot == "ear2" or not GameState.fits_slot(c, item, slot):
+				continue
+			var card := PanelContainer.new()
+			card.add_theme_stylebox_override("panel", _flat(PaperBox.CARD, 7))
+			card.mouse_filter = Control.MOUSE_FILTER_PASS
+			list.add_child(card)
+			var row := row_in(card, 8)
+			var texts := VBoxContainer.new()
+			texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			texts.add_theme_constant_override("separation", 0)
+			row.add_child(texts)
+			label(texts, c.display_name, 20)
+			if GameState.worn_in(c, slot) == item:
+				label(texts, Loc.t("ui.team.worn_here"), 17, TeamView.OK)
+				continue
+			show_diff(texts, GearDiff.between(c, GameState.with_item(c, item, slot)))
+			if GameState.equippable_items(c, slot).has(item):
+				button(row, Loc.t("ui.team.put_on"), func():
+					close_sheet()
+					GameState.equip(c, item, slot), 19, true).custom_minimum_size = Vector2(z(110), z(44))

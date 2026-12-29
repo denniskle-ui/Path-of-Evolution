@@ -26,6 +26,9 @@ extends RefCounted
 ## "pierce" (ignores defence), "strip" (removes protection), "avenge" (stronger against who just attacked
 ## an ally), "chain" (jumps on at that share), "targets_max" (one shot each at several targets),
 ## "cost_hp" (share of the own HP), "element": "last" (element of the last spell), area "sweep".
+## Bosses ("boss" of a unit, see data/README.md): their big skill has its own "windup" and only breaks off
+## after "break" of their HP in damage; being stunned, held or silenced costs them a little time instead.
+## Area "wilds" = everything around the user except beside trees, rocks and walls; enemies take cover there.
 ## Class traits (data/classes "trait") and passive effects ("passives" of a unit) are looked up by name.
 ## Second group: "opens" / "spends" (gaps in the guard, see _openings), "lone", "vs_flying", "in_shadow" (more
 ## damage in that case), "payback" (damage taken for others comes back), "knockback", "heal_weakest" / "drain_missing",
@@ -108,7 +111,7 @@ static func describe(u: Dictionary) -> Dictionary:
 	return {"uid": u.uid, "name": u.name, "label": u.label, "color": u.color, "team": u.team,
 		"pos": u.pos, "hp": u.hp, "max_hp": u.max_hp, "sprite": u.get("sprite", []),
 		"element": u.get("element", "neutral"), "attack_anim": u.basic.get("anim", ""), "msprite": u.get("msprite", {}),
-		"minion": u.get("minion", false), "tint": u.get("tint", "")}
+		"minion": u.get("minion", false), "tint": u.get("tint", ""), "boss": u.has("boss")}
 
 
 func _run() -> BattleLog:
@@ -295,13 +298,54 @@ func _take_turn(u: Dictionary) -> String:
 		return "light"
 	if u.has("casting"):
 		return _finish_windup(u)
-	return _act(u)
+	var weight := _act(u)
+	_take_cover(u)
+	return weight
 
 
 ## Master skills are announced and land after the wind-up, sooner for fast units.
 func _start_windup(u: Dictionary, slot: Dictionary) -> void:
-	u["casting"] = {"slot": slot, "at": _time + _beat() * float(DB.bal("combat/timeline/windup", 0.5)) / _tempo(u)}
+	u["casting"] = {"slot": slot, "at": _time + _beat() * float(slot.skill.get("windup", DB.bal("combat/timeline/windup", 0.5))) / _tempo(u), "taken": 0}
 	_log.add(_round, "windup", {"uid": u.uid, "skill_name": slot.skill.name})
+	if slot.skill.get("area", "") == "wilds":
+		u.casting["tiles"] = _tiles(u, slot.skill, u.pos)
+		_log.add(_round, "zone", {"tiles": u.casting.tiles.duplicate(), "kind": "warning"})
+
+
+## The marked ground of an announced skill is free again.
+func _end_warning(u: Dictionary) -> void:
+	if u.get("casting", {}).has("tiles"):
+		_log.add(_round, "zone_end", {"tiles": u.casting.tiles, "kind": "warning"})
+
+
+## Whoever has not walked yet leaves the ground an enemy is about to strike, if cover is near.
+func _take_cover(u: Dictionary) -> void:
+	if not u.alive or int(u.get("walked", 0)) > 0:
+		return
+	var danger := {}
+	for e in _enemies_of(u):
+		for c in e.get("casting", {}).get("tiles", []):
+			danger[c] = true
+	if not danger.has(u.pos):
+		return
+	var steps := int(_stats(u).move)
+	var dist := {u.pos: 0}
+	var queue: Array[Vector2i] = [u.pos]
+	while not queue.is_empty():
+		var p: Vector2i = queue.pop_front()
+		if not danger.has(p):
+			var from: Vector2i = u.pos
+			u.pos = p
+			u["walked"] = int(dist[p])
+			_log.add(_round, "move", {"uid": u.uid, "from": from, "to": p})
+			_steady(u, 0)
+			_trigger_trap(u)
+			return
+		for dir in BattleEffects.DIRS:
+			var n: Vector2i = p + dir
+			if int(dist[p]) < steps and not dist.has(n) and _map.inside(n) and _map.can_step(p, n) and not _occupied(n):
+				dist[n] = int(dist[p]) + 1
+				queue.append(n)
 
 
 ## The target is picked when the skill lands; without one in range it fizzles.
@@ -311,14 +355,17 @@ func _finish_windup(u: Dictionary) -> String:
 	if cands.is_empty():
 		_break_windup(u)
 		return "light"
+	var chosen := _pick(u, cands, slot.target, slot.skill)
+	_end_warning(u)
 	u.erase("casting")
-	_execute(u, slot.skill, int(slot.level), _pick(u, cands, slot.target, slot.skill))
+	_execute(u, slot.skill, int(slot.level), chosen)
 	return skill_weight(slot.skill)
 
 
 ## An interrupted skill is ready again after half its cooldown; the unit loses the turn.
 func _break_windup(u: Dictionary) -> void:
 	var skill: Dictionary = u.casting.slot.skill
+	_end_warning(u)
 	u.erase("casting")
 	u.cooldowns[skill.id] = _time + _beat() * float(skill.get("cooldown", 0)) / 2.0
 	u.next_at = _time + _wait_after(u, "light")
@@ -354,6 +401,12 @@ const LEVELLED := ["counter", "cover", "taken", "dealt", "ward", "mark", "parry_
 func _add_status(u: Dictionary, skill: Dictionary, target: Dictionary, level: int = 1) -> void:
 	if target.get("immune", []).has(skill.status.id):
 		return
+	if target.has("boss") and target.get("team", "") != u.get("team", "") and _holds_back(skill.status):
+		var lost := _beat() * float(DB.bal("combat/boss/held", 0.25))
+		target.next_at += lost
+		if target.has("casting"):
+			target.casting.at += lost
+		return
 	var s: Dictionary = skill.status.duplicate(true)
 	var scale_stat: String = skill.get("scaling", {}).get("stat", skill.get("scaling_stat", u.get("basic", {}).get("scaling", {}).get("stat", "str")))
 	if u.get("team", "") == target.get("team", "") and _has_status(target, "sealed"):
@@ -388,6 +441,11 @@ func _add_status(u: Dictionary, skill: Dictionary, target: Dictionary, level: in
 			return
 	target.statuses[s.id] = s
 	_log.add(_round, "status", {"uid": target.uid, "status": s.id})
+
+
+## Does this status keep someone from acting or walking?
+static func _holds_back(s: Dictionary) -> bool:
+	return s.has("stun") or s.has("silence") or (s.get("stat", "") == "move" and float(s.get("add", 0)) <= -5.0)
 
 
 func _tick_damage(u: Dictionary) -> void:
@@ -443,8 +501,10 @@ func _lose_hp(t: Dictionary, amount: int, info: Dictionary) -> void:
 	if t.hp < t.max_hp * 0.3 and _passive(t, "second_wind") > 0.0 and not t.get("winded", false):
 		t["winded"] = true
 		_own_status(t, "second_wind", _time + 3.0 * _beat(), {"regen": _passive(t, "second_wind")})
-	if t.has("casting") and amount >= t.max_hp * float(DB.bal("combat/timeline/interrupt_hp", 0.2)):
-		_break_windup(t)
+	if t.has("casting"):
+		t.casting["taken"] = int(t.casting.get("taken", 0)) + amount
+		if t.casting.taken >= t.max_hp * float(t.boss.get("break", 0.15)) if t.has("boss") else amount >= t.max_hp * float(DB.bal("combat/timeline/interrupt_hp", 0.2)):
+			_break_windup(t)
 
 
 func _act(u: Dictionary) -> String:
@@ -613,6 +673,10 @@ func _landing(u: Dictionary, target: Vector2i) -> Vector2i:
 
 ## Tiles a skill hits when used on a target at `at`.
 func _tiles(u: Dictionary, skill: Dictionary, at: Vector2i) -> Array[Vector2i]:
+	if skill.get("area", "") == "wilds":
+		if u.get("casting", {}).has("tiles"):
+			return u.casting.tiles
+		return _wilds(u.pos, int(skill.range[1]))
 	if skill.get("area", "") == "shadows":
 		var cells: Array[Vector2i] = []
 		cells.assign(_shadows.keys().filter(func(c): return _shadows[c].team == u.team))
@@ -624,6 +688,18 @@ func _tiles(u: Dictionary, skill: Dictionary, at: Vector2i) -> Array[Vector2i]:
 	if skill.get("area", "") == "line":
 		return BattleRules.line_tiles(u.pos, at, int(skill.range[1]))
 	return BattleRules.area_tiles(skill.get("area", "single"), u.pos if skill.get("center", "") == "self" else at)
+
+
+func _wilds(from: Vector2i, reach: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for dy in range(-reach, reach + 1):
+		for dx in range(-reach + absi(dy), reach - absi(dy) + 1):
+			var c := from + Vector2i(dx, dy)
+			if not _map.inside(c) or _map.blocked(c):
+				continue
+			if not BattleRules.area_tiles("square_3x3", c).any(func(n): return _map.obstacles.has(n)):
+				out.append(c)
+	return out
 
 
 func _hits(u: Dictionary, skill: Dictionary, center: Vector2i) -> Array:

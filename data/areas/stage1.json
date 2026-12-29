@@ -12,6 +12,7 @@
 			"chest_items": [2, 4],
 			"engage": 5
 		},
+		"boss": {"_info": "Boss des Gebiets: wartet als letzte Gruppe auf Karte map. first = einmalige Belohnung für den ersten Sieg. Startwerte.", "monster": "tree_spirit", "level": 3, "map": 5, "first": {"gold": 200, "items": {"emerald": 1, "wild_herb": 5}}},
 		"terrain": {
 			"_info": "Kampfkarte, jeder Kampf neu gewürfelt (BattleMap). grid = Größe [Breite, Tiefe]. path = garantierter Weg von Start zu Start (nie blockiert). obstacles = sperrige Objekte, die den Weg versperren (Fliegende fliegen drüber): count = Anzahl, free_columns = freie Startspalten je Seite; nie direkt nebeneinander, alle freien Felder bleiben erreichbar. ground_deco = kleine Objekte ohne Wirkung (path_factor = seltener auf dem Weg). Deko-Items: Zahl = Index im Sheet, {index, scale} = verkleinerte Variante. Alle Objekte werden zufällig gespiegelt.",
 			"tiles": {

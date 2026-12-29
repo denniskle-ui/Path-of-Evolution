@@ -12,6 +12,7 @@
 			"chest_items": [2, 4],
 			"engage": 5
 		},
+		"boss": {"monster": "goblin_king", "level": 5, "map": 5, "first": {"gold": 350, "items": {"ruby": 1, "scrap_iron": 6}}},
 		"terrain": {
 			"tiles": {
 				"file": "res://assets/terrain/collapsed_shaft_tiles.png",

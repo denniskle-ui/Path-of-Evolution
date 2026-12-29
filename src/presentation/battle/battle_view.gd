@@ -133,7 +133,7 @@ func setup(start_event: Dictionary) -> void:
 
 ## State of a unit from its description (CombatSimulator.describe).
 func _new_unit(u: Dictionary) -> Dictionary:
-	return {"name": u.name, "label": u.label, "color": Color(u.color), "team": u.team, "minion": u.get("minion", false), "tint": u.get("tint", ""),
+	return {"name": u.name, "label": u.label, "color": Color(u.color), "team": u.team, "minion": u.get("minion", false), "tint": u.get("tint", ""), "boss": u.get("boss", false),
 		"pos": u.pos, "hp": u.hp, "max_hp": u.max_hp, "alive": true, "sprite": u.get("sprite", []),
 		"attack_anim": u.get("attack_anim", ""), "msprite": u.get("msprite", {}),
 		"dir": LayeredSprite.DIR_RIGHT if u.team == "a" else LayeredSprite.DIR_LEFT,
@@ -904,7 +904,7 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 		if u.casting != "":
 			shadow = Color(CAST_COLOR, 0.7 + 0.3 * sin(_clock * 10.0))
 		_xf(offset + Vector2(center.x, tile.end.y - 4), Vector2(1, 0.45))
-		draw_circle(Vector2.ZERO, 8, shadow)
+		draw_circle(Vector2.ZERO, 14 if u.boss else 8, shadow)
 		_xf(offset)
 
 	if not u.msprite.is_empty():
@@ -1038,8 +1038,8 @@ func _draw_weapon(art: Dictionary, grip: Array, dest: Rect2, scale: float, mirro
 	var hand := dest.position + Vector2(float(grip[0]), float(grip[1])) * scale
 	var wg: Array = art.get("grip", [0, 0])
 	# Optional turn around the item's own axes: width / height in percent (negative = mirrored).
-	var sx := _squash(grip, 5)
-	var sy := _squash(grip, 6)
+	var sx := squash(grip, 5)
+	var sy := squash(grip, 6)
 	var local := Transform2D(deg_to_rad(float(grip[2])), Vector2(scale, scale), 0.0, hand) \
 		* Transform2D(0.0, Vector2(sx, sy), 0.0, Vector2.ZERO) \
 		* Transform2D(0.0, -Vector2(float(wg[0]) + 0.5, float(wg[1]) + 0.5))
@@ -1061,7 +1061,7 @@ func _alt_art(art: Dictionary) -> Dictionary:
 	return out
 
 
-func _squash(grip: Array, i: int) -> float:
+static func squash(grip: Array, i: int) -> float:
 	if grip.size() <= i:
 		return 1.0
 	var v := float(grip[i]) / 100.0

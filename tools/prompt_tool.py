@@ -347,7 +347,7 @@ def female_steps(f: dict, male: dict, cls: dict, race: dict | None, look: str, d
 def expand_monsters(kinds: list, de: dict) -> list:
     """Steps of every kind of monster. "game" = its monsters in the game: on the page one of them can take the place of
     a new design, then its finished sheet is attached wherever "base" says so ("sheet" only: not for its skill sheet)."""
-    in_game = load_all("monsters")
+    in_game = [g for g in load_all("monsters") if "boss" not in g]  # zone bosses have their own entry
     style = "assets/sprites/monsters/source/ai_%s.jpg"
     out = []
     for m in kinds:
