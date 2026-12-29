@@ -25,10 +25,11 @@ that covers several types (one sheet for gloves, boots, earrings ...) shows unde
 model what the image is.
 Layout (map building): tools/prompt_library.json "layout" has one prompt per kind (tiles / objects /
 obstacles) that is filled in for every area; state per area from check.files / sources there.
-Monsters: "monsters" in tools/prompt_library.json, one entry per kind with three forms (expand_monsters): base with the
-four designs, rare, sub-boss. {pick} (which of the four designs) is filled in on the page.
+Monsters: "monsters" in tools/prompt_library.json, one entry per kind, inside it the monsters (expand_monsters).
+Every monster has its own prompts, codes and uploads for basic form, rare form and sub-boss; only the sheet with four
+ideas belongs to the kind. Den adds and renames monsters on the page (collection "monsters" of its database).
 Skill animations (figures and monsters): tools/skill_anims.json says which animation types the skills of a class or
-monster need, "covers" of a class which ones its combat sheets already show. The page writes the rows of the other
+monster need ("stars" of a monster = the most important ones), "covers" of a class which ones its combat sheets already show. The page writes the rows of the other
 ones into {skill_rows}; they can be switched there. The file changes only when Den asks for a sync with the class tree.
 "planned" lists classes and item types that have prompts but are not in data/ yet, so they can be picked.
 "races": every race gets the figure prompts of all classes, built here from the human ones plus the race
@@ -95,7 +96,7 @@ def build_config() -> dict:
     skills = load("tools/skill_anims.json")
     lib["skills"] = {"date": skills["date"], "types": [{"id": k, "name": n, **fmt.SKILL_MOVES[k]} for k, n in skills["types"].items()], "anims": skills["anims"],
                      "suggested": skills["suggested"], "coded": skills["coded"], "names": skills["monster_names"], "covers": {k: p.get("covers", []) for k, p in prompts.items()}}
-    lib["monsters"] = expand_monsters(lib["monsters"]["list"], de)
+    lib["monsters"] = expand_monsters(lib["monsters"]["list"], de, skills)
     expand_figures(lib)
     lib["traits"] = load("tools/prompt_traits.json")["groups"]
     for c in lib["characters"]:
@@ -344,45 +345,80 @@ def female_steps(f: dict, male: dict, cls: dict, race: dict | None, look: str, d
     return steps
 
 
-def expand_monsters(kinds: list, de: dict) -> list:
-    """Steps of every kind of monster. "game" = its monsters in the game: on the page one of them can take the place of
-    a new design, then its finished sheet is attached wherever "base" says so ("sheet" only: not for its skill sheet)."""
-    in_game = [g for g in load_all("monsters") if "boss" not in g]  # zone bosses have their own entry
-    style = "assets/sprites/monsters/source/ai_%s.jpg"
-    out = []
-    for m in kinds:
-        game = [{"id": g["id"], "name": de.get("monsters." + g["id"], g["id"]), "file": style % g["id"]} for g in in_game if g["id"].split("_")[0] == m["id"]]
-        m = {**m, "in_game": bool(game)}
-        base, code = m["id"] + "_base", m["code"]
-        if m.get("zone_boss"):
-            own = {"name": "Referenz (" + code + ".1)", "en": "the boss", "from": base + "/0"}
-            like = {"name": "Stil-Vorlage aus dem Spiel", "en": "a finished monster (style only)", "file": style % m["like"]}
-            out.append({"id": m["id"], "name": m["name"], "kinds": m["kinds"], "zone_boss": True, "game": [], "forms": [{"id": base, "form": "base", "code": code, "name": "Zonenboss", "steps": [
-                {"title": "Referenz", "text": fmt.monster_boss(m), "refs": [like], "traits": "wish"},
-                {"title": "Grundbewegungen", "text": fmt.monster_sheet(m), "refs": [own]},
-                {"title": "Skills", "skills": True, "text": fmt.monster_skills(m), "refs": [own]}]}]})
-            continue
-        reference = {"name": "Referenz (" + code + ".2)", "en": "the monster", "from": base + "/1", "base": True}
-        sheets = [{"name": "Grund-Sheet (" + code + ".3)", "en": "the sheet of the basic form", "from": base + "/2", "base": True},
-                  {"name": "Skill-Sheet (" + code + ".4)", "en": "the skill sheet of the basic form", "from": base + "/3"}]
-        example = {"name": "Stil-Vorlage aus dem Spiel", "en": "a finished monster (style only)", "file": (game or [{"file": style % "slime"}])[0]["file"]}
-        forms = [{"id": base, "form": "base", "code": code, "name": "Grundform", "steps": [
-            {"title": "4 Designs", "text": fmt.monster_designs(m), "refs": [example] + ([{k: v for k, v in m["twin"].items() if k != "text"}] if "twin" in m else []), "traits": "wish", "new": True, "after": "Wähle danach unten bei „Referenz“ die Nummer deines Favoriten."},
-            {"title": "Referenz", "pick": True, "text": fmt.monster_reference(m), "refs": [{"name": "Deine 4 Designs (" + code + ".1)", "en": "the four designs", "from": base + "/0"}], "new": True},
-            {"title": "Grundbewegungen", "text": fmt.monster_sheet(m), "refs": [{k: v for k, v in reference.items() if k != "base"}], "new": True},
-            {"title": "Skills", "skills": True, "text": fmt.monster_skills(m), "refs": [reference]}]}]
-        for form, name, letter in (("rare", "Selten", "S"), ("boss", "Sub-Boss", "B")):
-            own = {"name": name + " (" + code + "-" + letter + ".1)", "en": "the " + form + " form", "from": m["id"] + "_" + form + "/0"}
-            forms.append({"id": m["id"] + "_" + form, "form": form, "code": code + "-" + letter, "name": name, "steps": [
-                {"title": "Referenz", "text": fmt.monster_form(m, form), "refs": [reference], "traits": "wish"},
-                {"title": "Grundbewegungen", "text": fmt.monster_redraw(m, form), "refs": [sheets[0], own]},
-                {"title": "Skills", "skills": True, "text": fmt.monster_redraw(m, form), "refs": [sheets[1], own]}]})
-        out.append({"id": m["id"], "name": m["name"], "kinds": m.get("kinds", []), "game": game, "forms": forms})
+def expand_monsters(kinds: list, de: dict, skills: dict) -> list:
+    """Kinds with their monsters. Every monster has its own three forms, so nothing is shared but the sheet with four
+    ideas of the kind ("sheet"). "game" = finished sheet of a monster in the game: it is attached wherever "base" says
+    so, until Den draws the monster anew ("new" steps). "blank" = pattern for monsters that Den adds on the page."""
+    in_game = {g["id"] for g in load_all("monsters") if "boss" not in g}  # zone bosses have their own entry
+    return [zone_boss(m, skills) if m.get("zone_boss") else monster_kind(m, in_game, de, skills) for m in kinds]
+
+
+SHEETS = "assets/sprites/monsters/source/ai_%s.jpg"
+
+
+def stars(m: dict, one: dict, skills: dict) -> list:
+    """The up to three animation types a monster needs most: [type, "own" (one of its skills) or "fits" (its nature)]."""
+    covered = one.get("covers", m.get("covers", ["strike"]))
+    own = sorted(skills["anims"].get(one["id"], []), key=lambda t: t in skills["coded"])
+    out = [[t, "own"] for t in own if t not in covered]
+    out += [[t, "fits"] for t in one.get("fits", m["fits"]) if t not in covered and t not in own]
+    return out[:3]
+
+
+def zone_boss(m: dict, skills: dict) -> dict:
+    base, code = m["id"] + "_base", m["code"]
+    own = {"name": "Referenz (" + code + ".1)", "en": "the boss", "from": base + "/0"}
+    like = {"name": "Stil-Vorlage aus dem Spiel", "en": "a finished monster (style only)", "file": SHEETS % m["like"]}
+    return {"id": m["id"], "name": m["name"], "zone_boss": True, "monsters": [{"id": m["id"], "name": m["name"], "covers": m.get("covers", ["strike"]), "stars": stars(m, m, skills), "forms": [
+        {"id": base, "form": "base", "code": code, "name": "Zonenboss", "steps": [
+            {"title": "Referenz", "text": fmt.monster_boss(m), "refs": [like], "traits": "wish"},
+            {"title": "Grundbewegungen", "text": fmt.monster_sheet(m), "refs": [own]},
+            {"title": "Skills", "skills": True, "text": fmt.monster_skills(m), "refs": [own]}]}]}]}
+
+
+def monster_kind(m: dict, in_game: set, de: dict, skills: dict) -> dict:
+    game = [x["id"] for x in m["monsters"] if x["id"] in in_game]
+    m = {**m, "in_game": bool(game)}
+    example = {"name": "Stil-Vorlage aus dem Spiel", "en": "a finished monster (style only)", "file": SHEETS % (game or ["slime"])[0]}
+    out = {"id": m["id"], "name": m["name"], "monsters": []}
+    if any(x["id"] not in in_game for x in m["monsters"] if "design" in x):
+        out["sheet"] = {"id": m["id"] + "_designs", "code": m["code"], "name": "4 Ideen", "steps": [
+            {"title": "Bogen mit 4 Ideen", "text": fmt.monster_designs(m), "refs": [example] + ([{k: v for k, v in m["twin"].items() if k != "text"}] if "twin" in m else [])}]}
+    for n, one in enumerate(m["monsters"], 1):
+        name = one.get("name") or skills["monster_names"].get(one["id"]) or de["monsters." + one["id"]]
+        out["monsters"].append(monster(m, one, name, m["code"] + str(n), one["id"] in in_game, example, skills))
+    # {name} and the 0 in id and code are filled in on the page
+    out["blank"] = monster(m, {"id": m["id"] + "_own0"}, "{name}", m["code"] + "0", False, example, skills)
     return out
 
 
+def monster(m: dict, one: dict, name: str, code: str, finished: bool, example: dict, skills: dict) -> dict:
+    base = one["id"] + "_base"
+    reference = {"name": "Referenz (" + code + ".1)", "en": "the monster", "from": base + "/0", "base": True}
+    sheets = [{"name": "Grund-Sheet (" + code + ".2)", "en": "the sheet of the basic form", "from": base + "/1", "base": True},
+              {"name": "Skill-Sheet (" + code + ".3)", "en": "the skill sheet of the basic form", "from": base + "/2"}]
+    if finished:
+        look = {"text": fmt.monster_refresh(m, m["vary"][one["design"] - 1] if "design" in one else ""), "refs": [{"name": name + " (im Spiel)", "en": "the monster as it is now", "file": SHEETS % one["id"]}]}
+    elif "design" in one:
+        look = {"text": fmt.monster_reference(m, one["design"]), "refs": [{"name": "Bogen mit 4 Ideen (" + m["code"] + ")", "en": "the four designs", "from": m["id"] + "_designs/0"}]}
+    else:
+        look = {"text": fmt.monster_single(m), "refs": [example]}
+    forms = [{"id": base, "form": "base", "code": code, "name": "Normal", "steps": [
+        {"title": "Referenz", **look, "traits": "wish", "new": True},
+        {"title": "Grundbewegungen", "text": fmt.monster_sheet(m), "refs": [{k: v for k, v in reference.items() if k != "base"}], "new": True},
+        {"title": "Skills", "skills": True, "text": fmt.monster_skills(m), "refs": [reference]}]}]
+    for form, title, letter in (("rare", "Selten", "S"), ("boss", "Sub-Boss", "B")):
+        own = {"name": title + " (" + code + "-" + letter + ".1)", "en": "the " + form + " form", "from": one["id"] + "_" + form + "/0"}
+        forms.append({"id": one["id"] + "_" + form, "form": form, "code": code + "-" + letter, "name": title, "steps": [
+            {"title": "Referenz", "text": fmt.monster_form(m, form), "refs": [reference], "traits": "wish"},
+            {"title": "Grundbewegungen", "text": fmt.monster_redraw(m, form), "refs": [sheets[0], own]},
+            {"title": "Skills", "skills": True, "text": fmt.monster_redraw(m, form), "refs": [sheets[1], own]}]})
+    return {"id": one["id"], "name": name, "covers": one.get("covers", m.get("covers", ["strike"])), "stars": stars(m, one, skills), "forms": forms,
+            **({"game": SHEETS % one["id"]} if finished else {})}
+
+
 def monster_forms(lib: dict) -> list:
-    return [f for m in lib["monsters"] for f in m["forms"]]
+    return [f for k in lib["monsters"] for f in ([k["sheet"]] if "sheet" in k else []) + [f for x in k["monsters"] + ([k["blank"]] if "blank" in k else []) for f in x["forms"]]]
 
 
 def weapon_pictures() -> dict:
@@ -451,10 +487,32 @@ def expand_layout(layout: dict, de: dict) -> list:
     return out
 
 
+def share_lines(config: dict) -> dict:
+    """Prompt texts as numbers of their lines, every line once in "lines": gzip alone does not find repetitions that
+    lie far apart. The page puts a text together when it is needed."""
+    lines, numbers = [], {}
+
+    def pack(x):
+        if isinstance(x, list):
+            return [pack(v) for v in x]
+        if not isinstance(x, dict):
+            return x
+        out = {k: pack(v) for k, v in x.items()}
+        if isinstance(x.get("text"), str) and "refs" in x:
+            for line in x["text"].split("\n"):
+                if line not in numbers:
+                    numbers[line] = len(lines)
+                    lines.append(line)
+            out["text"] = " ".join(str(numbers[line]) for line in x["text"].split("\n"))
+        return out
+
+    return {**pack(config), "lines": lines}
+
+
 def write_page(out: str, config) -> None:
     page = open(os.path.join(ROOT, "tools", "prompt_tool_template.html"), encoding="utf-8").read()
     if config is not None:  # packed (gzip, base64): the texts repeat for every race and class, 16 MB become 1 MB
-        packed = base64.b64encode(gzip.compress(json.dumps(config, ensure_ascii=False).encode(), 9, mtime=0)).decode()
+        packed = base64.b64encode(gzip.compress(json.dumps(share_lines(config), ensure_ascii=False).encode(), 9, mtime=0)).decode()
         page = page.replace("/*CONFIG*/null", json.dumps(packed))
     open(out, "w", encoding="utf-8").write(page)
     print("wrote", out, "(%d KB)" % (len(page) // 1024))
@@ -477,7 +535,7 @@ def copy_refs(config: dict, folder: str) -> dict:
                 del ref["file"]  # not in the repository yet, only the result of the earlier step exists
             else:
                 sys.exit("missing reference image: " + path)
-    for path in [p["file"] for r in lib["races"] for p in r["pics"]] + [g["file"] for m in lib["monsters"] for g in m["game"]]:
+    for path in [p["file"] for r in lib["races"] for p in r["pics"]] + [x["game"] for m in lib["monsters"] for x in m["monsters"] if "game" in x]:
         refs[path] = os.path.basename(path)
     if len(set(refs.values())) != len(refs):
         sys.exit("two reference images share a file name")
