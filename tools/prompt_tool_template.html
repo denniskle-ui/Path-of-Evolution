@@ -32,8 +32,8 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-o
 .step h3{font-size:15px;margin:0;display:flex;justify-content:space-between;gap:8px;align-items:center}
 .attach{font-size:13px;color:var(--mute);margin:2px 0 6px}
 .refs{margin:0 0 8px}
-pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.45 ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:0;max-height:9.5em;overflow:auto}
-pre.open{max-height:none}
+pre{white-space:nowrap;text-overflow:ellipsis;cursor:pointer;font:12.5px/1.45 ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:0 56px 0 0;overflow:hidden}
+pre.open{white-space:pre-wrap;word-break:break-word}
 .count{font-size:14px;color:var(--mute);margin:4px 0 6px}
 .group{font:700 20px/1.2 "Pixelify Sans",Inter,sans-serif;margin:18px 0 8px}.group span{color:var(--mute)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
