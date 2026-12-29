@@ -90,6 +90,8 @@ func _show_toasts() -> void:
 
 
 func _process(delta: float) -> void:
+	if _team != null:
+		return
 	if visible and not is_replaying() and not _ended:
 		stretch_requested.emit()
 	super._process(delta)

@@ -1015,7 +1015,105 @@ func _check_inventory(gs: Node) -> void:
 	_check(gs.add_sample_items() > 0, "test items can be added")
 
 
+func _check_teams(gs: Node) -> void:
+	gs.new_game(7)
+	var aron: CharacterData = gs.roster[0]
+	var edrin: CharacterData = gs.roster[1]
+	_check(gs.members().size() == 3 and gs.team_slots() == 3, "the first team holds the three starters")
+	gs.add_team()
+	_check(gs.add_to_team(1, aron) and gs.team_of(aron) == 1 and gs.members(0).size() == 2, "a character belongs to one team only")
+	gs.remove_from_team(1, aron)
+	_check(gs.team_of(aron) == -1, "minus takes a character out of the team")
+	gs.set_team_formation(1, gs.teams[0].formation)
+	gs.remove_team(1)
+	_check(gs.teams.size() == 1 and gs.add_to_team(0, aron), "a team can be given up")
+	# Sets
+	_check(gs.set_count() == 1, "one equipment set at the start")
+	gs.use_set(aron, 1)
+	_check(aron.set_index == 0, "the second set is locked at first")
+	var crafts: Array = root.get_node("DataRegistry").get_all("classes").filter(func(k): return k.get("craft", false)).map(func(k): return k.id)
+	for id in crafts.slice(0, 2):
+		edrin.class_xp[id] = 100000
+	_check(gs.set_count() == 3, "two crafting classes open sets two and three for everybody")
+	var sword: String = aron.weapon_id
+	gs.use_set(aron, 1)
+	_check(aron.weapon_id == "" and gs.equipped_count(sword) == 1, "set two starts empty, the sword stays in set one")
+	gs.equip(aron, sword)
+	_check(gs.equipped_count(sword) == 1 and aron.weapon_id == sword, "one copy serves in two sets of the same character")
+	gs.equip(aron, "wood_axe")
+	var marks: Dictionary = gs.equipped_map()
+	_check(marks["wood_axe"][0].active and not marks[sword][0].active and marks[sword][0].sets == [1], "worn and resting equipment are told apart")
+	_check(CharacterData.from_dict(JSON.parse_string(JSON.stringify(aron.to_dict()))).set_at(0).weapon == sword, "sets survive the save")
+	# Choice of a slot
+	var rows: Array = gs.slot_choices(aron, "weapon")
+	_check(rows.any(func(r): return r.item == sword) and not rows.any(func(r): return r.item == edrin.weapon_id), "a slot offers only what fits the class")
+	gs.switch_class(edrin, "warrior")
+	gs.take(edrin, sword, "weapon", aron.id)
+	_check(edrin.weapon_id == sword and aron.set_at(0).weapon == "", "an item worn by someone else can be taken over")
+	# On the way
+	gs.new_game(7)
+	aron = gs.roster[0]
+	sword = aron.weapon_id
+	gs.set_out()
+	gs.equip(aron, "wood_axe")
+	gs.set_slot(aron, 0, {"skill": "", "condition": "always", "value": 0, "target": "nearest"})
+	_check(gs.has_open_changes(aron) and aron.weapon_id == "wood_axe", "changes can be made on the way")
+	var unit: Dictionary = gs._team_units()[0]
+	_check(unit.weapon_type == "one_hand_sword" and aron.weapon_id == "wood_axe", "the team still fights as it set out")
+	gs.run_battle()
+	_check(aron.xp > 0 and aron.weapon_id == "wood_axe", "experience counts at once, the plan stays")
+	gs.come_home()
+	_check(not gs.is_away() and gs._team_units()[0].weapon_type == "axe", "back in town the changes count")
+	# Weapon master
+	gs.new_game(7)
+	aron = gs.roster[0]
+	aron.active_class_id = "weapon_master"
+	aron.set_index = 0
+	aron.weapon_id = "wood_axe"
+	aron.offhand_id = ""
+	aron.other_sets = {1: {"weapon": "old_sword", "armor": "", "offhand": "", "head": "", "gear": {}}}
+	aron.skill_state("slash").learned = true
+	_check(LearningSystem.can_use(aron, "slash"), "the weapon master uses the weapons of all his sets")
+	aron.slots_by_class["weapon_master"] = [{"skill": "slash", "condition": "always", "value": 0, "target": "nearest"}]
+	var fight := CombatSimulator.new().simulate([CombatantFactory.from_character(aron)], [CombatantFactory.from_monster("goblin_brute", 9)], 3, "green_forest")
+	_check(fight.events.any(func(e): return e.type == "arm"), "he changes the weapon in battle")
+	aron.active_class_id = "warrior"
+	_check(not LearningSystem.can_use(aron, "slash"), "other classes use only the worn set")
+
+
+## Builds every page of the team view for classes with different off-hand places.
+func _check_team_view(gs: Node) -> void:
+	gs.new_game(7)
+	gs.add_team()
+	var view: Control = load("res://src/presentation/team/team_view.gd").new()
+	root.add_child(view)
+	var figure: GDScript = load("res://src/presentation/team/equipment_figure.gd")
+	for shape in [Vector2(540, 1100), Vector2(480, 250)]:
+		view.size = shape
+		for id in ["warrior", "archer", "mage", "weapon_master"]:
+			gs.roster[0].active_class_id = id
+			for sub in ["gear", "skills", "values"]:
+				view._sub = sub
+				view._rebuild()
+			for p in figure.PLACES:
+				if not figure.place(gs.roster[0], p[0], p[1]).is_empty():
+					view._pick_item(p[0], p[1])
+			view._pick_class()
+		view._page = "teams"
+		view._rebuild()
+		view._pick_member(1)
+		_check(view.find_children("*", "Button", true, false).size() > 8, "the team view shows its buttons")
+		view._page = "chars"
+	view.free()
+	var fenn: CharacterData = gs.roster[2]
+	_check(figure.place(fenn, "offhand", "back").item == "leather_quiver" and figure.place(fenn, "offhand", "hand").state == "both", "quiver on the back, the bow takes both hands")
+	gs.new_game(7)
+	_check(figure.place(gs.roster[0], "offhand", "hand").item == "buckler" and figure.place(gs.roster[0], "offhand", "back").is_empty(), "the shield is in the free hand")
+
+
 func _check_game_state() -> void:
+	_check_teams(root.get_node("GameState"))
+	_check_team_view(root.get_node("GameState"))
 	var gs: Node = root.get_node("GameState")
 	gs.new_game(7)
 	_check_inventory(gs)

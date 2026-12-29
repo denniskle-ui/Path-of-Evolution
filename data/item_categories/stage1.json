@@ -49,17 +49,17 @@
 	{ "id": "light_armor", "parent": "body", "icon": "armor" },
 	{ "id": "robe", "parent": "body", "icon": "robe" },
 
-	{ "id": "cloth_gloves", "parent": "hands", "icon": "boots" },
-	{ "id": "leather_gloves", "parent": "hands", "icon": "boots" },
-	{ "id": "plate_gloves", "parent": "hands", "icon": "boots" },
+	{ "id": "cloth_gloves", "parent": "hands", "icon": "glove" },
+	{ "id": "leather_gloves", "parent": "hands", "icon": "glove" },
+	{ "id": "plate_gloves", "parent": "hands", "icon": "glove" },
 	{ "id": "cloth_shoes", "parent": "feet", "icon": "boots" },
 	{ "id": "boots", "parent": "feet", "icon": "boots" },
 	{ "id": "plate_boots", "parent": "feet", "icon": "boots" },
 
 	{ "id": "ring", "parent": "accessory", "icon": "ring" },
 	{ "id": "amulet", "parent": "accessory", "icon": "amulet" },
-	{ "id": "earring", "parent": "accessory", "icon": "ring" },
-	{ "id": "belt", "parent": "accessory", "icon": "ring" },
+	{ "id": "earring", "parent": "accessory", "icon": "earring" },
+	{ "id": "belt", "parent": "accessory", "icon": "belt" },
 
 	{ "id": "potion", "parent": "consumable", "icon": "potion" },
 	{ "id": "monster_part", "parent": "material", "icon": "pelt" },

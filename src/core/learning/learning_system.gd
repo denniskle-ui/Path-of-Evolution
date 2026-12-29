@@ -30,7 +30,35 @@ static func weapon_type(c: CharacterData) -> String:
 
 
 static func granted_skill_ids(c: CharacterData) -> Array:
-	return DB.get_entry("items", c.weapon_id).get("teaches", []) + DB.get_entry("items", c.offhand_id).get("teaches", [])
+	var out := []
+	for i in arms(c):
+		var s := c.set_at(i)
+		out += DB.get_entry("items", s.get("weapon", "")).get("teaches", []) + DB.get_entry("items", s.get("offhand", "")).get("teaches", [])
+	return out
+
+
+## Numbers of the equipment sets whose weapons count in battle: the worn one, for classes with
+## "swaps_sets" (weapon master) also the others that hold a weapon he may use.
+static func arms(c: CharacterData) -> Array:
+	var cls := DB.get_entry("classes", c.active_class_id)
+	var out := [c.set_index]
+	if cls.get("swaps_sets", false):
+		for i in c.other_sets:
+			if cls.get("weapon_types", []).has(DB.get_entry("items", c.other_sets[i].get("weapon", "")).get("weapon_type", "")):
+				out.append(i)
+	return out
+
+
+## The set a skill can be used with, -1 if none.
+static func arm_for(c: CharacterData, s: Dictionary) -> int:
+	var off: Array = s.get("requires_offhand", [])
+	var req: Array = s.get("requires_weapon", [])
+	for i in arms(c):
+		var worn := c.set_at(i)
+		var type: String = weapon_type(c) if i == c.set_index else DB.get_entry("items", worn.weapon).get("weapon_type", "")
+		if (req.is_empty() or req.has(type)) and (off.is_empty() or off.has(DB.get_entry("items", worn.get("offhand", "")).get("item_type", ""))):
+			return i
+	return -1
 
 
 ## Puts active skills granted by the equipment into free slots of the active class, so they are
@@ -68,11 +96,7 @@ static func can_use(c: CharacterData, skill_id: String) -> bool:
 		return false
 	if not fits_class(s, c.active_class_id):
 		return false
-	var off: Array = s.get("requires_offhand", [])
-	if not off.is_empty() and not off.has(DB.get_entry("items", c.offhand_id).get("item_type", "")):
-		return false
-	var req: Array = s.get("requires_weapon", [])
-	return req.is_empty() or req.has(weapon_type(c))
+	return arm_for(c, s) >= 0
 
 
 ## Class skills ("class_bound") belong to the class and all that grow out of it.

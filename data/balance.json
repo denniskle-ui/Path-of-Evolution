@@ -96,6 +96,13 @@
 			"dark": { "light": 1.25 }
 		}
 	},
+	"team": {
+		"_info": "slots = Plätze je Team (später erweiterbar bis slots_max). teams_max = so viele Teams. set_craft_level = Klassenstufe, ab der jede Handwerksklasse allen ein weiteres Ausrüstungsset gibt (1 am Anfang, höchstens 3).",
+		"slots": 3,
+		"slots_max": 5,
+		"teams_max": 5,
+		"set_craft_level": 5
+	},
 	"inventory": {
 		"_info": "Inventar-Raster: slots = Anzahl Plätze. Ausrüstung belegt je Stück einen Platz, Verbrauchsgüter/Material stapeln bis stack_max pro Platz. sample_fill = wie viele Test-Items der Knopf in Einstellungen hinzufügt.",
 		"slots": 9999,

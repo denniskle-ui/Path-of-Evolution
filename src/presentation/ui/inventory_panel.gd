@@ -4,7 +4,6 @@ extends HBoxContainer
 ## Head, ...) -> type (one-handed sword, bow, ...). The tree comes from data/item_categories.
 ## Tapping a slot shows its details on the right.
 
-const InventoryGrid := preload("res://src/presentation/ui/inventory_grid.gd")
 
 ## Chosen category per filter level ("" = all).
 var _filter: Array = ["", "", ""]
@@ -178,7 +177,7 @@ func _show_details(index: int) -> void:
 	if not teaches.is_empty():
 		_add_line(Loc.t("ui.team.teaches", {"skills": ", ".join(teaches.map(func(id): return Loc.name_of("skills", id)))}))
 	if String(s.equipped_by) != "":
-		_add_line(Loc.t("ui.inv.equipped_by", {"name": s.equipped_by}), Color("#ffd75e"))
+		_add_line(Loc.t("ui.inv.equipped_by" if s.active else "ui.inv.resting", {"name": s.equipped_by, "sets": ", ".join(s.sets.map(str))}), InventoryGrid.WORN if s.active else InventoryGrid.RESTING)
 	if path.has("equipment") and not item.has("weapon_type") and not path.has("body") and not path.has("offhand") and not path.has("head") and not path.has("hands") and not path.has("feet") \
 			and not ["earring", "amulet", "belt"].has(InventoryModel.type_of(s.item)):
 		_add_line(Loc.t("ui.inv.not_equippable_yet"), Color(0.7, 0.7, 0.8))

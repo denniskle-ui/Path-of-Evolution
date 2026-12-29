@@ -503,6 +503,14 @@ func apply_event(e: Dictionary) -> float:
 			for c in e.tiles:
 				_zones.get(c, {}).erase(e.kind)
 			return 0.0
+		"arm":  # another weapon in the hands
+			var ms: Dictionary = units[e.uid].msprite.duplicate()
+			for key in ["weapon", "offhand"]:
+				ms.erase(key)
+				if not e.art[key].is_empty() and ms.has({"weapon": "grips", "offhand": "offgrips"}[key]):
+					ms[key] = e.art[key]
+			units[e.uid].msprite = ms
+			return 0.0
 		"spawn":
 			units[e.unit.uid] = _new_unit(e.unit)
 			return 0.15

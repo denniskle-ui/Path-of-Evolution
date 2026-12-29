@@ -36,6 +36,7 @@ var next_key := "ui.battle.next"
 ## The shown fight is lost; the result card then leads to the house of healing.
 var lost := false
 var _next_btn: Button
+var _team: TeamView  # open on top of the fight
 var _speed_idx := 0
 ## Details of the tapped unit.
 var _info: Label
@@ -121,7 +122,25 @@ func _build_controls() -> void:
 	right.add_child(_auto)
 	_speed_btn = _button(right, Loc.t("ui.hunt.speed", {"n": 1}), _cycle_speed)
 	_controls = right
+	_button(right, Loc.t("ui.tab.team"), _open_team)
 	right.resized.connect(_layout)
+
+
+## The team can be looked at and changed at any time; the fight waits meanwhile.
+func _open_team() -> void:
+	_team = TeamView.new()
+	_team.overlay = true
+	_team.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_team.closed.connect(_close_team)
+	_root.add_child(_team)
+	view.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+func _close_team() -> void:
+	if _team != null:
+		_team.queue_free()
+		_team = null
+		view.process_mode = Node.PROCESS_MODE_INHERIT
 
 
 func _panel_style() -> StyleBoxFlat:
@@ -277,7 +296,7 @@ func _cycle_speed() -> void:
 
 
 func _process(delta: float) -> void:
-	if not visible:
+	if not visible or _team != null:
 		return
 	if _info.visible:
 		_update_info()

@@ -91,8 +91,8 @@ static func _key_less(a: Array, b: Array) -> bool:
 
 ## Owned items as grid slots, sorted by category: one slot per equipment piece,
 ## stacks of up to stack_max for stackable items.
-## equipped: item_id -> Array of character names wearing a copy.
-## Each slot: { "item": id, "count": n, "equipped_by": name or "" }.
+## equipped: item_id -> Array of { "name", "active", "sets" }, one per copy in use (GameState.equipped_map).
+## Each slot: { "item": id, "count": n, "equipped_by": name or "", "active": worn right now, "sets": numbers }.
 static func build_slots(inventory: Dictionary, equipped: Dictionary = {}) -> Array:
 	var item_order := {}
 	var i := 0
@@ -120,7 +120,8 @@ static func build_slots(inventory: Dictionary, equipped: Dictionary = {}) -> Arr
 		else:
 			var wearers: Array = equipped.get(item_id, [])
 			for k in count:
-				slots.append({"item": item_id, "count": 1, "equipped_by": String(wearers[k]) if k < wearers.size() else ""})
+				var by: Dictionary = wearers[k] if k < wearers.size() else {}
+				slots.append({"item": item_id, "count": 1, "equipped_by": by.get("name", ""), "active": by.get("active", false), "sets": by.get("sets", [])})
 	return slots
 
 

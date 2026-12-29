@@ -1608,7 +1608,7 @@
 	{"id": "class_traits.turret_master", "en": "Target Orders", "de": "Zielvorgabe"},
 	{"id": "class_traits.turret_master.desc", "en": "His turret stands from the start and is stronger.", "de": "Ein Geschütz steht von Anfang an. Seine Geschütze sind 20 % stärker."},
 	{"id": "class_traits.weapon_master", "en": "Two Weapons", "de": "Zwei Waffen"},
-	{"id": "class_traits.weapon_master.desc", "en": "Changes weapons with every new skill: the next hit is 20 % stronger.", "de": "Wechselt mit jedem neuen Skill die Waffe: Benutzt er nicht zweimal denselben, ist der Treffer 20 % stärker."},
+	{"id": "class_traits.weapon_master.desc", "en": "Changes weapons with every new skill: the next hit is 20 % stronger. With several equipment sets he fights with the weapons of all of them.", "de": "Wechselt mit jedem neuen Skill die Waffe: Benutzt er nicht zweimal denselben, ist der Treffer 20 % stärker. Mit mehreren Ausrüstungssets kämpft er mit den Waffen aller Sets."},
 	{"id": "class_traits.whirl_kicker", "en": "Impact", "de": "Aufprall"},
 	{"id": "class_traits.whirl_kicker.desc", "en": "Enemies pushed into something take extra damage.", "de": "Stößt jeden Takt einen Gegner zurück. Prallt er gegen etwas, nimmt er zusätzlichen Schaden."},
 	{"id": "class_traits.wind_blade", "en": "Off Balance", "de": "Aus dem Gleichgewicht"},

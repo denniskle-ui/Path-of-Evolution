@@ -93,15 +93,21 @@ static func from_character(c: CharacterData) -> Dictionary:
 		var skill_id: String = slot.get("skill", "")
 		if skill_id == "" or not LearningSystem.can_use(c, skill_id):
 			continue
+		var held := LearningSystem.arm_for(c, LearningSystem.skill_data(skill_id))
+		if held != c.set_index:
+			item = DB.get_entry("items", c.set_at(held).get("weapon", ""))
 		slots.append({
+			"arm": held if not LearningSystem.skill_data(skill_id).get("requires_weapon", []).is_empty() else -1,
 			"skill": _with_weapon_reach(_named_skill(skill_id), item),
 			"level": LearningSystem.skill_level(c, skill_id) if c.is_learned(skill_id) else 1,
 			"condition": slot.get("condition", "always"),
 			"value": float(slot.get("value", 0)),
 			"target": slot.get("target", "nearest"),
 		})
+		item = DB.get_entry("items", c.weapon_id)
 	var basic_slot := c.basic_slot()
 	return {
+		"arms": _arms(c), "arm": c.set_index,
 		"name": c.display_name, "char_id": c.id, "label": c.display_name.substr(0, 1),
 		"sprite": Appearance.layers_for(c), "msprite": _with_gear(Appearance.battle_sheet(c), item, armor, offhand, head),
 		"color": cls.get("color", "#4a7bd0"), "element": "neutral",
@@ -112,6 +118,23 @@ static func from_character(c: CharacterData) -> Dictionary:
 		"basic_rule": {"condition": basic_slot.get("condition", "always"), "value": float(basic_slot.get("value", 0)),
 			"target": basic_slot.get("target", "nearest")},
 	}
+
+
+## What changes when a weapon master takes the weapon of another set: set number -> values; {} with one weapon.
+static func _arms(c: CharacterData) -> Dictionary:
+	var out := {}
+	var sets := LearningSystem.arms(c)
+	if sets.size() < 2:
+		return out
+	for i in sets:
+		var worn := CharacterData.new()
+		worn.active_class_id = c.active_class_id
+		worn.wear(c.set_at(i))
+		var item: Dictionary = DB.get_entry("items", worn.weapon_id)
+		var off: Dictionary = DB.get_entry("items", worn.offhand_id)
+		out[i] = {"weapon_type": item.get("weapon_type", ""), "basic": basic_skill_for(worn), "shield": off.get("item_type", "") == "shield",
+			"block": float(off.get("block", 0.0)), "art": {"weapon": item.get("art", {}), "offhand": off.get("art", {})}}
+	return out
 
 
 ## AI monster sheets ("sprite") are the default; when off, monsters use their optional

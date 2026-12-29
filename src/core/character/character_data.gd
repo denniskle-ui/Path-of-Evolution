@@ -37,11 +37,87 @@ var head_id: String = ""
 var gear: Dictionary = {}
 
 
-## Every equipped item id (empty slots left out).
+## The fields above are the worn equipment set; the others rest here: number of the set -> loadout().
+var other_sets: Dictionary = {}
+## Number of the worn set, from 0.
+var set_index: int = 0
+
+
+## Every worn item id (empty slots left out).
 func gear_ids() -> Array:
-	var ids := [weapon_id, armor_id, offhand_id, head_id]
-	ids.append_array(gear.values())
+	return ids_of(loadout())
+
+
+static func ids_of(set_of_gear: Dictionary) -> Array:
+	var ids := ["weapon", "armor", "offhand", "head"].map(func(k): return set_of_gear.get(k, ""))
+	ids.append_array(set_of_gear.get("gear", {}).values())
 	return ids.filter(func(i): return String(i) != "")
+
+
+## The worn set as plain data.
+func loadout() -> Dictionary:
+	return {"weapon": weapon_id, "armor": armor_id, "offhand": offhand_id, "head": head_id, "gear": gear.duplicate()}
+
+
+func wear(set_of_gear: Dictionary) -> void:
+	weapon_id = set_of_gear.get("weapon", "")
+	armor_id = set_of_gear.get("armor", "")
+	offhand_id = set_of_gear.get("offhand", "")
+	head_id = set_of_gear.get("head", "")
+	gear = set_of_gear.get("gear", {}).duplicate()
+
+
+func set_at(index: int) -> Dictionary:
+	return loadout() if index == set_index else other_sets.get(index, {})
+
+
+func use_set(index: int) -> void:
+	if index == set_index:
+		return
+	other_sets[set_index] = loadout()
+	wear(other_sets.get(index, {}))
+	other_sets.erase(index)
+	set_index = index
+
+
+## Copies of an item this character needs: one copy may be part of several sets.
+func copies(item_id: String) -> int:
+	var n := gear_ids().count(item_id)
+	for s in other_sets.values():
+		n = maxi(n, ids_of(s).count(item_id))
+	return n
+
+
+## Takes an item out of every set.
+func give_up(item_id: String) -> void:
+	for i in [set_index] + other_sets.keys():
+		var s: Dictionary = set_at(i).duplicate(true)
+		for key in ["weapon", "armor", "offhand", "head"]:
+			if s.get(key, "") == item_id:
+				s[key] = ""
+		for key in s.get("gear", {}).keys():
+			if s.gear[key] == item_id:
+				s.gear.erase(key)
+		if i == set_index:
+			wear(s)
+		else:
+			other_sets[i] = s
+
+
+## All that is decided at home (class, equipment, skills): what a team takes along on a hunt.
+func plan() -> Dictionary:
+	return {"class": active_class_id, "set": set_index, "worn": loadout(), "others": other_sets.duplicate(true), "slots": slots_by_class.duplicate(true),
+		"basic": basic_slots.duplicate(true), "passives": passives.duplicate()}
+
+
+func follow_plan(p: Dictionary) -> void:
+	active_class_id = p["class"]
+	set_index = p["set"]
+	other_sets = p.others.duplicate(true)
+	wear(p.worn)
+	slots_by_class = p.slots.duplicate(true)
+	basic_slots = p.basic.duplicate(true)
+	passives = p.passives.duplicate()
 ## Active slots per class (templates): class_id -> Array of
 ## { "skill": id, "condition": id, "value": number, "target": id }
 var slots_by_class: Dictionary = {}
@@ -49,6 +125,8 @@ var slots_by_class: Dictionary = {}
 var basic_slots: Dictionary = {}
 ## Equipped passive skill ids.
 var passives: Array = []
+## Fusions chosen while the team was away (recipe ids); done as soon as it is home.
+var planned_fusions: Array = []
 var personality_trait_id: String = ""
 ## Up to 3 inherent effect ids (unlocked via inheritance, mutation, rare events). Later stage.
 var inherent_ids: Array = []
@@ -94,7 +172,7 @@ func basic_slot() -> Dictionary:
 func to_dict() -> Dictionary:
 	return {
 		"id": id, "name": display_name, "race": race_id, "body": body, "hair": hair, "xp": xp, "class": active_class_id, "class_xp": class_xp,
-		"affinity": affinity, "skills": skills, "deeds": deeds, "weapon": weapon_id, "armor": armor_id, "offhand": offhand_id, "head": head_id, "gear": gear, "slots_by_class": slots_by_class, "basic_slots": basic_slots,
+		"affinity": affinity, "skills": skills, "deeds": deeds, "weapon": weapon_id, "armor": armor_id, "offhand": offhand_id, "head": head_id, "gear": gear, "set": set_index, "sets": other_sets, "fusions": planned_fusions, "slots_by_class": slots_by_class, "basic_slots": basic_slots,
 		"passives": passives, "trait": personality_trait_id, "inherent": inherent_ids,
 	}
 
@@ -117,6 +195,10 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	c.offhand_id = d.get("offhand", template.get("offhand", ""))
 	c.head_id = d.get("head", template.get("head", ""))
 	c.gear = d.get("gear", template.get("gear", {})).duplicate()
+	c.set_index = int(d.get("set", 0))
+	for i in d.get("sets", {}):
+		c.other_sets[int(i)] = d.sets[i].duplicate(true)
+	c.planned_fusions = d.get("fusions", []).duplicate()
 	c.slots_by_class = d.get("slots_by_class", {}).duplicate(true)
 	c.basic_slots = d.get("basic_slots", {}).duplicate(true)
 	c.passives = d.get("passives", []).duplicate()

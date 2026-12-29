@@ -480,11 +480,13 @@ func _act(u: Dictionary) -> String:
 		if not cands.is_empty():
 			var weight := skill_weight(slot.skill)
 			if weight == "master":
+				_take_arm(u, int(slot.get("arm", -1)))
 				_start_windup(u, slot)
 				return weight
 			var chosen := _pick(u, cands, slot.target, slot.skill)
 			if slot.get("paid", false):
 				_pay_hp(u, PAID_SHARE)
+			_take_arm(u, int(slot.get("arm", -1)))
 			_execute(u, slot.skill, int(slot.level), chosen)
 			return weight
 	_log.add(_round, "wait", {"uid": u.uid})
@@ -784,6 +786,17 @@ func _set_trap(u: Dictionary, skill: Dictionary, level: int, enemy: Dictionary) 
 	_log_action(u, skill, spot, spot, false)
 	_traps[spot] = {"owner": u, "skill": skill, "level": level, "laid": _time}
 	_log.add(_round, "trap_set", {"uid": u.uid, "pos": spot})
+
+
+## A weapon master takes the weapon of another equipment set into his hands.
+func _take_arm(u: Dictionary, index: int) -> void:
+	if not u.get("arms", {}).has(index) or u.arm == index:
+		return
+	var arm: Dictionary = u.arms[index]
+	u.arm = index
+	for key in ["weapon_type", "basic", "shield", "block"]:
+		u[key] = arm[key]
+	_log.add(_round, "arm", {"uid": u.uid, "art": arm.art})
 
 
 func _execute(u: Dictionary, skill: Dictionary, level: int, target: Dictionary) -> void:
