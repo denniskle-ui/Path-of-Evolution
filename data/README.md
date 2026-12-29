@@ -15,7 +15,7 @@ Neue Inhalte = neue Einträge oder neue Dateien, **kein Code nötig**. `DataRegi
 | `traits/` | Persönlichkeits-Traits (1 pro Charakter) |
 | `inherent/` | Inherent-Effekte (3 Slots, via Vererbung/Mutation/Events), noch ohne Wirkung |
 | `monsters/` | Gegner: Stat-Skalierung, Element, Angriff, eigener Skill, EP, Beute-Tabelle |
-| `areas/` | Jagdgebiete: Stufenbereich, Gegnergruppen mit Gewichtung; mit `explore` fortlaufende Erkundung (Gruppen je Karte, Gruppengröße, Truhen, `secret_*`: versteckte Schalter mit Geheimkammer, öfter mit Klassen mit `finds_secrets`); `place: hole` = im Loch |
+| `areas/` | Jagdgebiete: Stufenbereich, Gegnergruppen mit Gewichtung; mit `explore` fortlaufende Erkundung (Gruppen je Karte, Gruppengröße, Truhen, `secret_*`: versteckte Schalter mit Geheimkammer, öfter mit Klassen mit `finds_secrets`); `place: hole` = im Loch; `terrain.surroundings.front` = Boden zum Betrachter hin (Meer, Lava). Alle fünf Gebiete lassen sich fortlaufend erkunden |
 | Boss (`monsters/bosses.json`, `skills/bosses.json`) | Monster mit `boss`: `break` = Anteil der LP, der als Schaden beim Ausholen den großen Skill abbricht. Betäuben, Festhalten und Bannen kosten Bosse nur Zeit (`balance.json` → `combat/boss/held`). Gebiet `boss`: `monster`, `level`, `map` (letzte Gruppe dieser Karte), `first` (einmalige Belohnung) |
 | `characters/` | Start-Team: Name, Klasse, Waffe, Affinität |
 | `sprite_layers/` | Grafik-Ebenen (vom Import-Skript erzeugt): id + Zeichenreihenfolge `z` |

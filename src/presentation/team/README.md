@@ -3,7 +3,7 @@
 `TeamView` ist der Tab Team und öffnet sich mit `overlay` auch über Kampf und Erkundung (Knopf „Team“, das Bild pausiert).
 
 - **Charaktere**: Liste mit einer Zeile je Figur, Filter nach Team und Klasse, Sortierung, ausgelegt für mehr als 20 Figuren. Ein Tippen öffnet die Figur mit Ausrüstung (`EquipmentGrid`), Skills (`TeamSkills`) und Werten.
-- **Teams**: Plus und Minus, Formation, welches Team loszieht. Plätze: `data/balance.json` `team/slots` (3, Ende bei `slots_max` 5).
+- **Teams**: `TeamStage` zeigt jedes Team vor der Stadt am Abend (`assets/town/team_scenes.png`, aus `tools/team_scenes.py`), Figuren mit heller Kontur (`FigureSprite.rim`). Plus und rotes Minus, Formation, welches Team loszieht. Plätze: `data/balance.json` `team/slots` (3, Ende bei `slots_max` 5).
 - **Ausrüstung**: feste Kacheln nach Körperlage. Die zweite Hand nimmt Schild, Foliant und Ähnliches auf, bei einer Zweihandwaffe nur, was auf dem Rücken sitzt (Köcher, Umhang, `anchor: back` in `data/item_categories`).
 - **Auswahl**: nur was zu Klasse und Platz passt, auch Getragenes anderer mit Name und Set (`GameState.slot_choices`, `take`).
 - **Sets**: eins am Anfang, je Handwerksklasse auf Stufe `team/set_craft_level` eins mehr für alle, höchstens 3 (`GameState.set_count`). Klassen mit `swaps_sets` (Waffenmeister) kämpfen mit den Waffen aller Sets.

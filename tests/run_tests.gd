@@ -1410,6 +1410,9 @@ func _check_explore_areas() -> void:
 		for key in ["trees", "low"]:
 			for n in t.surroundings[key]:
 				_check(things.has(n[0]), "area '%s': no picture '%s'" % [area.id, n[0]])
+		for f in t.surroundings.get("front", []):
+			for n in f[1]:
+				_check(ground.has(n[0]), "area '%s': no tile '%s'" % [area.id, n[0]])
 		for i in 4:
 			var trail := Trail.new(area.id, 40 + i)
 			for n in 3:
@@ -1678,16 +1681,18 @@ func _check_trips() -> void:
 func _check_secrets() -> void:
 	_check(Expedition.finds_secrets(["trapper"]) and Expedition.finds_secrets(["tracker"]) and not Expedition.finds_secrets(["warrior"]), "trappers and what grows out of them have an eye for switches")
 	var gs: Node = root.get_node("GameState")
-	for area_id in ["green_forest", "collapsed_shaft"]:
+	for area_id in ["green_forest", "collapsed_shaft", "stone_hills", "beach", "volcano"]:
 		var area := DB.get_entry("areas", area_id)
 		var chance: float = area.explore.secret_chance
 		_check(is_equal_approx(chance, 0.005) and is_equal_approx(area.explore.secret_chance_keen, 0.00667), "1 of 200, with the right class 1 of 150")
 		var known: Dictionary = area.terrain.deco.items.merged(area.terrain.get("deco_big", {}).get("items", {}))
 		_check(area.explore.secret_doors.all(func(d): return known.has(d[0])), "pictures of the hidden walls")
-		var boss: Dictionary = area.boss
+		var boss: Dictionary = area.get("boss", {})
 		area.erase("boss")
 		area.explore.secret_chance = 1.0
 		gs.new_game(5)
+		for c in gs.roster:
+			c.xp = 60000  # strong enough to get around
 		gs.area_id = area_id
 		var found := 0
 		var view: Control = load("res://src/presentation/battle/explore_view.gd").new()
@@ -1711,7 +1716,8 @@ func _check_secrets() -> void:
 		_check(found >= 2 * mini(gs.expedition.map_number, 4), "hidden places in %s (%d on %d maps)" % [area_id, found, gs.expedition.map_number])
 		view.free()
 		area.explore.secret_chance = chance
-		area["boss"] = boss
+		if not boss.is_empty():
+			area["boss"] = boss
 	gs.new_game(7)
 
 
