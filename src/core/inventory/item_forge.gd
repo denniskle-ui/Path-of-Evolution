@@ -86,6 +86,10 @@ static func derive(id: String) -> Dictionary:
 		item["stat_bonus"] = bonus
 	if item.has("block"):
 		item["block"] = float(item.block) + q * float(DB.bal("forge/block", 0.01))
+	# Armor and tools have an own picture for every quality.
+	var icons: Array = item.get("art", {}).get("icons", [])
+	if icons.size() > q:
+		item["art"] = item.art.merged({"icon": icons[q]}, true)
 	item["id"] = id
 	return item
 

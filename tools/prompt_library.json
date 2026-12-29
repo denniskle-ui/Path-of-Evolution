@@ -6084,6 +6084,9 @@
      "en": "the finished staves",
      "file": "assets/sprites/weapons/source/ai_staves.jpg"
     }
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_staves_new.jpg"
    ]
   },
   {
@@ -6113,6 +6116,9 @@
      "en": "the finished rapiers",
      "file": "assets/sprites/weapons/source/ai_rapiers.jpg"
     }
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_rapiers_new.jpg"
    ]
   },
   {
@@ -6142,6 +6148,9 @@
      "en": "the finished daggers",
      "file": "assets/sprites/weapons/source/ai_daggers.jpg"
     }
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_daggers_new.jpg"
    ]
   },
   {
@@ -6171,6 +6180,9 @@
      "en": "the finished spears",
      "file": "assets/sprites/weapons/source/ai_spears.jpg"
     }
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_spears_new.jpg"
    ]
   },
   {
@@ -6200,6 +6212,9 @@
      "en": "the finished maces",
      "file": "assets/sprites/weapons/source/ai_maces.jpg"
     }
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_hammers.jpg"
    ]
   },
   {
@@ -6230,6 +6245,9 @@
      "en": "Aron, the warrior",
      "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
     }
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_master_weapons.jpg"
    ]
   },
   {
@@ -6256,6 +6274,9 @@
      "en": "the finished armor icons",
      "file": "assets/sprites/items/source/ai_armor_icons.jpg"
     }
+   ],
+   "sources": [
+    "assets/sprites/items/source/ai_armor_heavy.jpg"
    ]
   },
   {
@@ -6282,6 +6303,9 @@
      "en": "the finished armor icons",
      "file": "assets/sprites/items/source/ai_armor_icons.jpg"
     }
+   ],
+   "sources": [
+    "assets/sprites/items/source/ai_armor_leather.jpg"
    ]
   },
   {
@@ -6308,6 +6332,9 @@
      "en": "the finished armor icons",
      "file": "assets/sprites/items/source/ai_armor_icons.jpg"
     }
+   ],
+   "sources": [
+    "assets/sprites/items/source/ai_armor_cloth.jpg"
    ]
   },
   {
@@ -6336,6 +6363,9 @@
      "en": "Aron, the warrior",
      "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
     }
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_legendary_blades.jpg"
    ]
   },
   {
@@ -6363,6 +6393,9 @@
      "en": "Aron, the warrior",
      "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
     }
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_legendary_spears_fists.jpg"
    ]
   },
   {
@@ -6390,6 +6423,9 @@
      "en": "Aron, the warrior",
      "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
     }
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_legendary_daggers_shooters.jpg"
    ]
   },
   {
@@ -6417,6 +6453,9 @@
      "en": "Aron, the warrior",
      "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
     }
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_legendary_thrown_whips.jpg"
    ]
   },
   {
@@ -6443,6 +6482,9 @@
      "en": "Aron, the warrior",
      "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
     }
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_legendary_staves_flasks.jpg"
    ]
   },
   {
@@ -6468,6 +6510,9 @@
      "en": "Aron, the warrior",
      "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
     }
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_cook_tools.jpg"
    ]
   }
  ],

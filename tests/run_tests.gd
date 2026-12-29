@@ -257,6 +257,10 @@ func _check_crafts(gs: Node) -> void:
 			for r in o.get("rules", []):
 				for act in r["do"]:
 					_check(act["do"] != "summon" or DB.has_entry("minions", act.get("minion", "")), "interior '%s': unknown companion in '%s'" % [h.id, o.id])
+	for item in DB.get_all("items"):
+		for icon in [item.get("art", {}).get("icon", "")] + item.get("art", {}).get("icons", []):
+			_check(icon == "" or ResourceLoader.exists(icon), "item '%s': missing picture %s" % [item.id, icon])
+	_check(DB.get_entry("items", "iron_plate+3").art.icon != DB.get_entry("items", "iron_plate").art.icon and DB.get_entry("items", "iron_plate").art.icon == DB.get_entry("items", "iron_plate").art.icons[0], "armor looks different with every quality")
 	var full := "old_sword+3x1:ruby,amber"
 	_check(ItemForge.make_id(ItemForge.parse(full)) == full and ItemForge.places(full) == 3, "an improved item keeps what was done to it")
 	_check(int(DB.get_entry("items", full).stat_bonus.str) == 2 + 3 + 5 and DB.has_entry("items", full) and not DB.has_entry("items", "no_sword+1"), "quality and gems add to the values")
