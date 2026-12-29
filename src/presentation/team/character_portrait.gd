@@ -1,5 +1,5 @@
 class_name CharacterPortrait
-extends Control
+extends RimmedPicture
 ## Picture of a character in the clothes of the active class: the head, or the whole figure.
 
 var _sheet := {}
@@ -22,18 +22,28 @@ func setup(c: CharacterData, whole := false) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
-func _draw() -> void:
+func _rim_width() -> float:
+	return _fit(_part().size).size.y / maxf(1.0, _part().size.y)
+
+
+func _paint_shape(tint: Color) -> void:
+	var dest := _fit(_part().size)
+	dest.position += _shift
 	if _tex == null:
-		var part := Rect2(12, 8, 40, 56) if _whole else UnitIcon.LPC_HEAD
-		var dest := _fit(part.size)
-		LayeredSprite.draw_layers(self, _layers, dest, LayeredSprite.DIR_DOWN, 0, part)
-		return
+		LayeredSprite.draw_layers(_on, _layers, dest, LayeredSprite.DIR_DOWN, 0, _part(), tint)
+	else:
+		_on.draw_texture_rect_region(_tex, dest, _part(), tint)
+
+
+## What is shown of the sheet.
+func _part() -> Rect2:
+	if _tex == null:
+		return Rect2(12, 8, 40, 56) if _whole else UnitIcon.LPC_HEAD
 	var head := UnitIcon.crop(_sheet, _tex)
-	var src := head
-	if _whole:
-		var cell := Vector2(_sheet.cell[0], _sheet.cell[1])
-		src = Rect2(head.get_center().x - cell.x * 0.22, head.position.y - 2, cell.x * 0.44, cell.y - fposmod(head.position.y, cell.y) + 2)
-	draw_texture_rect_region(_tex, _fit(src.size), src)
+	if not _whole:
+		return head
+	var cell := Vector2(_sheet.cell[0], _sheet.cell[1])
+	return Rect2(head.get_center().x - cell.x * 0.22, head.position.y - 2, cell.x * 0.44, cell.y - fposmod(head.position.y, cell.y) + 2)
 
 
 func _fit(part: Vector2) -> Rect2:

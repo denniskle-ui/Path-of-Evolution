@@ -14,6 +14,8 @@ const SOFT := Color("#75532f")
 const ACCENT := Color("#8c3b2a")
 const GOLD := Color("#e8b53a")
 const CARD := Color("#fdf3da")
+## Line around figures on dark ground.
+const LIGHT := Color("#ffe9b8")
 
 var fill := PAPER
 

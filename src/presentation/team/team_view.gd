@@ -121,7 +121,7 @@ func _build_filters() -> void:
 	var set_to := func(field: String, value: Variant) -> void:
 		set(field, value)
 		_scroll_to_top()
-	option(row, [[-1, Loc.t("ui.team.all_teams")]] + range(GameState.teams.size()).map(func(i): return [i, Loc.t("ui.team.team", {"n": i + 1})]) + [[-2, Loc.t("ui.team.without")]],
+	option(row, [[-1, Loc.t("ui.team.all_teams")]] + range(GameState.teams.size()).map(func(i): return [i, GameState.team_name(i)]) + [[-2, Loc.t("ui.team.without")]],
 			_team_filter, func(v): set_to.call("_team_filter", v))
 	option(row, [["", Loc.t("ui.team.all_classes")]] + classes.map(func(id): return [id, Loc.name_of("classes", id)]), _class_filter, func(v): set_to.call("_class_filter", v))
 	option(row, ["team", "level", "name", "class"].map(func(id): return [id, Loc.t("ui.team.sort_" + id)]), _sort, func(v): set_to.call("_sort", v))
@@ -155,9 +155,8 @@ func _char_row(parent: Control, c: CharacterData, tapped: Callable) -> Button:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pic := CharacterPortrait.new()
 	pic.setup(c)
-	pic.custom_minimum_size = Vector2(z(48), z(48))
-	pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(pic)
+	pic.rim = PaperBox.LIGHT
+	row.add_child(framed(pic, 50, "#4a3322"))
 	var texts := VBoxContainer.new()
 	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	texts.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -181,11 +180,13 @@ func _char_row(parent: Control, c: CharacterData, tapped: Callable) -> Button:
 			InventoryGrid.draw_item(icon, c.weapon_id, Rect2(Vector2.ZERO, icon.size).grow(-z(3))))
 		row.add_child(icon)
 	var team := GameState.team_of(c)
-	var badge := PaperBox.label(Loc.t("ui.team.badge", {"n": team + 1}) if team >= 0 else "–", z(16), PaperBox.PAPER)
-	badge.custom_minimum_size.x = z(62)
+	var badge := PaperBox.label(GameState.team_name(team) if team >= 0 else "–", z(16), PaperBox.PAPER)
+	badge.custom_minimum_size.x = clampf(PaperBox.font().get_string_size(badge.text, HORIZONTAL_ALIGNMENT_LEFT, -1, z(16)).x + z(10), z(62), z(100))
+	badge.clip_text = true
+	badge.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	badge.add_theme_stylebox_override("normal", _flat(PaperBox.ACCENT if team >= 0 and team == GameState.team_index else PaperBox.SOFT, 3))
+	badge.add_theme_stylebox_override("normal", _flat(TeamStage.color_of(team).darkened(0.15) if team >= 0 else PaperBox.SOFT, 3))
 	row.add_child(badge)
 	return b
 
@@ -240,7 +241,8 @@ func _build_character(c: CharacterData) -> void:
 	pic.custom_minimum_size = Vector2(z(100), z(112))
 	pic.mouse_filter = Control.MOUSE_FILTER_PASS
 	pic.gui_input.connect(func(e): if e is InputEventMouseButton and not e.pressed: pic.act("attack"))
-	head.add_child(pic)
+	pic.rim = PaperBox.LIGHT
+	head.add_child(TeamStage.niche(pic, GameState.team_of(c), z(3)))
 	var texts := VBoxContainer.new()
 	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	texts.add_theme_constant_override("separation", z(2))
@@ -532,7 +534,9 @@ func _team_card(i: int) -> void:
 	var pennant := Control.new()
 	pennant.custom_minimum_size = Vector2(z(142), z(42))
 	pennant.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pennant.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pennant.mouse_filter = Control.MOUSE_FILTER_PASS
+	pennant.tooltip_text = Loc.t("ui.team.rename")
+	pennant.gui_input.connect(func(e): if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not e.pressed and Rect2(Vector2.ZERO, pennant.size).has_point(e.position): _rename(i))
 	pennant.draw.connect(func(): _draw_pennant(pennant, i))
 	head.add_child(pennant)
 	var trip := GameState.team_trip(i)
@@ -578,7 +582,13 @@ func _band(list: Control, color: Color) -> HBoxContainer:
 
 func _draw_pennant(at: Control, team: int) -> void:
 	var color := TeamStage.color_of(team)
-	var w := minf(at.size.x, float(z(176)))
+	var text := GameState.team_name(team)
+	var font := PaperBox.font()
+	var px := z(24)
+	while px > z(15) and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > at.size.x - z(90):
+		px -= 1
+	var wide_text := minf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, at.size.x - z(90))
+	var w := minf(at.size.x, wide_text + z(90))
 	var h := at.size.y
 	var shape := PackedVector2Array([Vector2.ZERO, Vector2(w, 0), Vector2(w - z(14), h / 2.0), Vector2(w, h), Vector2(0, h)])
 	at.draw_colored_polygon(shape, color)
@@ -590,7 +600,12 @@ func _draw_pennant(at: Control, team: int) -> void:
 	at.draw_circle(mid, z(14), Color("#1f120b"))
 	at.draw_circle(mid, z(12.5), PaperBox.GOLD)
 	at.draw_string(PaperBox.font(), mid + Vector2(-z(14), z(8)), str(team + 1), HORIZONTAL_ALIGNMENT_CENTER, z(28), z(22), Color("#3a2012"))
-	at.draw_string(PaperBox.font(), Vector2(z(44), h / 2.0 + z(8)), Loc.t("ui.team.team", {"n": team + 1}), HORIZONTAL_ALIGNMENT_LEFT, w - z(58), z(24), Color("#fff3d6"))
+	at.draw_string(PaperBox.font(), Vector2(z(42), h / 2.0 + px / 3.0), text, HORIZONTAL_ALIGNMENT_LEFT, w - z(86), px, Color("#fff3d6"))
+	# A small pencil: the name can be changed.
+	var tip := Vector2(z(50) + wide_text, h / 2.0 + z(7))
+	var along := Vector2(1, -1).normalized()
+	at.draw_line(tip + along * z(5), tip + along * z(18), Color("#fff3d6"), z(5))
+	at.draw_colored_polygon(PackedVector2Array([tip, tip + along * z(5) + along.orthogonal() * z(2.5), tip + along * z(5) - along.orthogonal() * z(2.5)]), PaperBox.GOLD)
 
 
 ## Small picture of the formation seen from above, front to the right.
@@ -609,8 +624,35 @@ func _draw_formation(at: Control, team: int, count: int) -> void:
 		at.draw_circle(p, step * 0.32, TeamStage.color_of(team).lightened(0.25) if i < count else Color("#8d7460"))
 
 
+func _rename(team: int) -> void:
+	var list := open_sheet(Loc.t("ui.team.rename"))
+	var field := LineEdit.new()
+	field.name = "Field"
+	field.text = String(GameState.teams[team].get("name", ""))
+	field.placeholder_text = Loc.t("ui.team.team", {"n": team + 1})
+	field.max_length = GameState.TEAM_NAME_MAX
+	field.custom_minimum_size.y = z(52)
+	field.add_theme_font_override("font", PaperBox.font())
+	field.add_theme_font_size_override("font_size", z(26))
+	for c in ["font_color", "caret_color"]:
+		field.add_theme_color_override(c, PaperBox.TEXT)
+	field.add_theme_color_override("font_placeholder_color", Color(PaperBox.SOFT, 0.6))
+	for s in ["normal", "focus"]:
+		field.add_theme_stylebox_override(s, card_box(PaperBox.CARD, 8))
+	list.add_child(field)
+	label(list, Loc.t("ui.team.rename_note", {"n": GameState.TEAM_NAME_MAX}), 17, PaperBox.SOFT)
+	var save := func(_text := ""):
+		var text := field.text
+		close_sheet()
+		GameState.set_team_name(team, text)
+	field.text_submitted.connect(save)
+	button(list, Loc.t("ui.team.save_name"), save, 22, true).custom_minimum_size.y = z(46)
+	if not DisplayServer.is_touchscreen_available():
+		field.grab_focus()  # on a phone the tap into the field brings the keyboard
+
+
 func _pick_member(team: int) -> void:
-	var list := open_sheet(Loc.t("ui.team.add_title", {"n": team + 1}))
+	var list := open_sheet(Loc.t("ui.team.add_title", {"team": GameState.team_name(team)}))
 	var others := GameState.roster.filter(func(c): return GameState.team_of(c) != team and not GameState.is_away(c))
 	if others.is_empty():
 		label(list, Loc.t("ui.team.nobody"), 20)

@@ -34,7 +34,8 @@ var known_monsters: Dictionary = {}
 var area_id: String = ""
 var battle_counter: int = 0
 var base_seed: int = 0
-## Teams: [{ "members": [character ids], "formation": id }]. A character belongs to one team at most.
+const TEAM_NAME_MAX := 14
+## Teams: [{ "members": [character ids], "formation": id, "name": own name if it has one }]. A character belongs to one team at most.
 var teams: Array = []
 ## The team that sets out.
 var team_index := 0
@@ -198,6 +199,18 @@ func remove_team(index: int) -> void:
 
 func choose_team(index: int) -> void:
 	team_index = index
+	_after_change()
+
+
+## The name the player gave the team, else "Team 1".
+func team_name(index: int) -> String:
+	var own := String(teams[index].get("name", ""))
+	return own if own != "" else Loc.t("ui.team.team", {"n": index + 1})
+
+
+## An empty name gives the team its number back.
+func set_team_name(index: int, text: String) -> void:
+	teams[index]["name"] = " ".join(text.split(" ", false)).left(TEAM_NAME_MAX).strip_edges()
 	_after_change()
 
 
@@ -905,7 +918,7 @@ func way_home_done(team := team_index) -> float:
 ## "Team 1 is on its way ..." / "Team 1 recovers ..." with the time left.
 func recovery_text(team := team_index) -> String:
 	var left := recovery_left(team)
-	return Loc.t("ui.recovery.way" if way_home_done(team) < 1.0 else "ui.recovery.healing", {"n": team + 1, "time": "%d:%02d" % [left / 60, left % 60]})
+	return Loc.t("ui.recovery.way" if way_home_done(team) < 1.0 else "ui.recovery.healing", {"team": team_name(team), "time": "%d:%02d" % [left / 60, left % 60]})
 
 
 # --- Hunts -----------------------------------------------------------------------
@@ -1024,7 +1037,7 @@ func _end_trip(area: String) -> void:
 	var beaten := team >= 0 and is_recovering(team)
 	var place := Loc.name_of("areas", area)
 	come_home(area)
-	trip_ended.emit(area, Loc.t("ui.trip.beaten" if beaten else "ui.trip.ended", {"n": team + 1, "area": place}))
+	trip_ended.emit(area, Loc.t("ui.trip.beaten" if beaten else "ui.trip.ended", {"team": team_name(team), "area": place}))
 
 
 ## The screen of a hunt opens or closes; closing leaves `rest` = the events not shown yet to the clock.

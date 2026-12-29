@@ -169,6 +169,23 @@ func _flat(color: Color, margin: float) -> StyleBoxFlat:
 	return sb
 
 
+## A picture on a field of its own with an edge.
+func framed(pic: Control, side: float, field: String, edge := "#b98d4a") -> Control:
+	var frame := Control.new()
+	frame.custom_minimum_size = Vector2(z(side), z(side))
+	frame.size = frame.custom_minimum_size
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.draw.connect(func():
+		frame.draw_rect(Rect2(Vector2.ZERO, frame.size), Color(edge))
+		frame.draw_rect(Rect2(Vector2.ZERO, frame.size).grow(-z(3)), Color(field)))
+	pic.position = Vector2(z(4), z(4))
+	pic.size = frame.size - Vector2(z(8), z(8))
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(pic)
+	return frame
+
+
 ## What a change brings (GearDiff.between): values with arrows, skills learned, resting or back.
 func show_diff(parent: Control, diff: Dictionary) -> void:
 	if not diff.stats.is_empty():
