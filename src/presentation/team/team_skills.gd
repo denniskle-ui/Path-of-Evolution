@@ -37,6 +37,14 @@ func _card(parent: Control, color: Color) -> VBoxContainer:
 
 
 func _slots(parent: Control) -> void:
+	# The basic skill, grey, stands above the slots; it is used when none of them fits.
+	var basic := CombatantFactory.basic_skill_for(_c)
+	var grey := _card(parent, Color("#d9d3c6"))
+	_v.label(grey, Loc.t("ui.team.basic", {"skill": basic.name, "power": roundi(100.0 * float(basic.scaling.base)), "stat": Loc.t("stat." + basic.scaling.stat)}), 19)
+	_rule(grey, _c.basic_slot(), func(change: Dictionary):
+		var s := _c.basic_slot().duplicate()
+		s.merge(change, true)
+		GameState.set_basic_slot(_c, s))
 	var usable := LearningSystem.usable_skills(_c, "active")
 	var slots := _c.active_slots()
 	for i in int(DB.get_entry("classes", _c.active_class_id).get("active_slots", 5)):
@@ -56,14 +64,6 @@ func _slots(parent: Control) -> void:
 		_v.option(row, entries, slot.skill, func(id): save.call({"skill": id}))
 		if slot.skill != "":
 			_rule(card, slot, save)
-	# The basic skill comes last: it is used when none of the slots fits.
-	var basic := CombatantFactory.basic_skill_for(_c)
-	var grey := _card(parent, Color("#d9d3c6"))
-	_v.label(grey, Loc.t("ui.team.basic", {"skill": basic.name, "power": roundi(100.0 * float(basic.scaling.base)), "stat": Loc.t("stat." + basic.scaling.stat)}), 19)
-	_rule(grey, _c.basic_slot(), func(change: Dictionary):
-		var s := _c.basic_slot().duplicate()
-		s.merge(change, true)
-		GameState.set_basic_slot(_c, s))
 	_v.label(parent, Loc.t("ui.team.slots_note"), 16, PaperBox.SOFT)
 
 
