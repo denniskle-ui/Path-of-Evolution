@@ -56,13 +56,38 @@ func simulate(team_a: Array, team_b: Array, seed_value: int, area_id: String = "
 	_traps = {}
 	_place(team_a, "a", formation_a)
 	_place(team_b, "b", formation_b)
-	var start_units := []
-	for u in _units:
-		start_units.append({"uid": u.uid, "name": u.name, "label": u.label, "color": u.color, "team": u.team,
-			"pos": u.pos, "hp": u.hp, "max_hp": u.max_hp, "sprite": u.get("sprite", []),
-			"element": u.get("element", "neutral"), "attack_anim": u.basic.get("anim", ""), "msprite": u.get("msprite", {})})
-	_log.add(0, "battle_start", {"units": start_units, "width": _w, "height": _h, "map": _map.to_dict()})
+	_log.add(0, "battle_start", {"units": _units.map(describe), "width": _w, "height": _h, "map": _map.to_dict()})
+	return _run()
 
+
+## Fight on a given piece of ground with everyone where they already stand (Expedition):
+## `cells_a` / `cells_b` = one cell per unit. The log starts with "fight_start" (units
+## only) instead of "battle_start"; uids are 0.. in the order team a, team b.
+func simulate_at(map: BattleMap, team_a: Array, cells_a: Array, team_b: Array, cells_b: Array, seed_value: int, formation_a: String = "") -> BattleLog:
+	_log = BattleLog.new()
+	_log.seed_value = seed_value
+	_rng.seed = seed_value
+	_map = map
+	_w = _map.width
+	_h = _map.height
+	_units = []
+	_traps = {}
+	for i in team_a.size():
+		_add_unit(team_a[i], "a", cells_a[i], formation_a, i)
+	for i in team_b.size():
+		_add_unit(team_b[i], "b", cells_b[i])
+	_log.add(0, "fight_start", {"units": _units.map(describe)})
+	return _run()
+
+
+## What the view needs to know about a unit.
+static func describe(u: Dictionary) -> Dictionary:
+	return {"uid": u.uid, "name": u.name, "label": u.label, "color": u.color, "team": u.team,
+		"pos": u.pos, "hp": u.hp, "max_hp": u.max_hp, "sprite": u.get("sprite", []),
+		"element": u.get("element", "neutral"), "attack_anim": u.basic.get("anim", ""), "msprite": u.get("msprite", {})}
+
+
+func _run() -> BattleLog:
 	var beat := _beat()
 	var max_beats := int(DB.bal("combat/max_beats", 40))
 	_round = 1
@@ -103,16 +128,20 @@ func _place(team: Array, side: String, formation_id: String = "") -> void:
 			if chosen.size() < team.size() and not chosen.has(c) and chosen.all(func(o): return absi(o.y - c.y) >= gap and o != c):
 				chosen.append(c)
 	for i in team.size():
-		var u: Dictionary = team[i].duplicate(true)
-		u.uid = _units.size()
-		u.team = side
-		u.alive = true
-		u.cooldowns = {}  # skill id -> time at which it is ready again
-		u.statuses = {}
-		u.pos = chosen[i] if i < chosen.size() else Vector2i(0 if side == "a" else _w - 1, i)
-		if side == "a" and formation_id != "":
-			Formation.apply(u, Formation.effects(formation_id, i))
-		_units.append(u)
+		_add_unit(team[i], side, chosen[i] if i < chosen.size() else Vector2i(0 if side == "a" else _w - 1, i), formation_id if side == "a" else "", i)
+
+
+func _add_unit(data: Dictionary, side: String, cell: Vector2i, formation_id := "", slot := 0) -> void:
+	var u: Dictionary = data.duplicate(true)
+	u.uid = _units.size()
+	u.team = side
+	u.alive = true
+	u.cooldowns = {}  # skill id -> time at which it is ready again
+	u.statuses = {}
+	u.pos = cell
+	if formation_id != "":
+		Formation.apply(u, Formation.effects(formation_id, slot))
+	_units.append(u)
 
 
 func _alive(team: String = "") -> Array:

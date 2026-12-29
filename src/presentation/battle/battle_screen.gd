@@ -28,6 +28,9 @@ var _order_bar: TurnBar
 var _auto: CheckButton
 var _speed_btn: Button
 var _controls: HBoxContainer
+var _close_btn: Button
+## Text of the button that goes on from the result card.
+var next_key := "ui.battle.next"
 var _speed_idx := 0
 ## Details of the tapped unit.
 var _info: Label
@@ -56,7 +59,7 @@ func _ready() -> void:
 	bg.color = Color("#12182c")
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(bg)
-	view = BattleView.new()
+	view = _make_view()
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(view)
 	log_label = RichTextLabel.new()
@@ -90,6 +93,10 @@ func _ready() -> void:
 		node = node.get_parent()
 
 
+func _make_view() -> BattleView:
+	return BattleView.new()
+
+
 func _exit_tree() -> void:
 	if visible:
 		hide()
@@ -97,10 +104,10 @@ func _exit_tree() -> void:
 
 
 func _build_controls() -> void:
-	var close_btn := _button(_root, "×", close)
-	close_btn.add_theme_font_size_override("font_size", 12)
-	close_btn.custom_minimum_size = Vector2(28, 26)
-	close_btn.position = Vector2(3, 2)
+	_close_btn = _button(_root, "×", close)
+	_close_btn.add_theme_font_size_override("font_size", 12)
+	_close_btn.custom_minimum_size = Vector2(28, 26)
+	_close_btn.position = Vector2(3, 2)
 	var right := HBoxContainer.new()
 	_root.add_child(right)
 	_auto = CheckButton.new()
@@ -142,7 +149,7 @@ func _build_result() -> void:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(row)
-	_button(row, Loc.t("ui.battle.next"), func(): next_requested.emit())
+	_button(row, Loc.t(next_key), func(): next_requested.emit())
 	_button(row, Loc.t("ui.battle.close"), close)
 
 

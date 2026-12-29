@@ -17,6 +17,8 @@ var base_seed: int = 0
 ## Formation of the player team (data/formations); kept per team, changeable any time.
 var formation_id := "triangle"
 var _last_encounter_formation := ""
+## Running exploration of an area with "explore" (data/areas); null = the team is at home. Not saved.
+var expedition: Expedition
 
 
 func _ready() -> void:
@@ -268,9 +270,9 @@ func run_battle() -> Dictionary:
 	var team_b := []
 	for monster_id in encounter:
 		team_b.append(CombatantFactory.from_monster(monster_id, rng.randi_range(int(lr[0]), int(lr[1]))))
-	var team_a := []
-	for c in roster:
-		team_a.append(CombatantFactory.from_character(c))
+	if area.has("explore"):
+		team_b = Expedition.roll_group(area, rng)
+	var team_a := _team_units()
 	# Monsters stand in a formation too (no bonuses): the encounter's own or a random one.
 	var monster_formations := Formation.ids_for("monsters")
 	var formation_b: String = encounter_formation if encounter_formation != "" else (monster_formations[rng.randi() % monster_formations.size()] if not monster_formations.is_empty() else "")
@@ -279,6 +281,45 @@ func run_battle() -> Dictionary:
 	save_game()
 	changed.emit()
 	return {"log": battle_log, "messages": messages}
+
+
+func _team_units() -> Array:
+	return roster.map(CombatantFactory.from_character)
+
+
+## Sets out into the current area (needs "explore" in data/areas). Returns the first events.
+func start_expedition() -> Array:
+	expedition = Expedition.new(area_id, hash([base_seed, battle_counter]), formation_id)
+	return expedition.start(_team_units())
+
+
+## The next piece of the way with one encounter; its rewards are applied at once and announced in a
+## "messages" event (Loc.msg dictionaries). `expedition.over` tells whether the team has to go home.
+func next_stretch() -> Array:
+	battle_counter += 1
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([base_seed, battle_counter])
+	var stretch := expedition.next(_team_units(), rng.seed)
+	var messages := _apply_results(stretch.log, rng) if stretch.log != null else _open_chest(rng)
+	stretch.events.append({"turn": 0, "type": "messages", "list": messages})
+	save_game()
+	changed.emit()
+	return stretch.events
+
+
+## A chest holds several things the area's monsters carry.
+func _open_chest(rng: RandomNumberGenerator) -> Array:
+	var messages := [Loc.msg("msg.chest")]
+	var explore: Dictionary = DataRegistry.get_entry("areas", area_id).explore
+	var loot := []
+	for m in explore.monsters:
+		loot.append_array(DataRegistry.get_entry("monsters", m[0]).get("loot", []))
+	for i in rng.randi_range(int(explore.chest_items[0]), int(explore.chest_items[1])):
+		var item_id := _pick_loot(loot, rng)
+		if item_id != "":
+			var fits := add_item(item_id, 1, false) > 0
+			messages.append(Loc.msg("msg.loot" if fits else "msg.inventory_full", {"item": Loc.name_of("items", item_id)}))
+	return messages
 
 
 func _pick_encounter(area: Dictionary, rng: RandomNumberGenerator) -> Array:

@@ -1,0 +1,325 @@
+class_name ExploreView
+extends BattleView
+## BattleView for an endless trail (Expedition): the maps come and go while the picture keeps running.
+## Up to three maps are joined in one world; everything around them is filled with scenery (terrain
+## "surroundings"), so the picture always reaches the edges of the screen. Cells are worked out once,
+## when they first come into view, and only visible ones are drawn.
+
+## Path cells ahead of the team that stay in the picture while walking.
+const LOOK_AHEAD := 5
+## Pictures reach this far above / beside their cell (tallest tree on the highest ground).
+const REACH := Vector2(48, 140)
+
+## Active maps, oldest first: { "n", "x0", "x1", "path", "layers" }.
+var segments: Array = []
+var map_number := 1
+var chests := {}  # Vector2i -> true
+## Changes whenever maps come or go (the minimap redraws its pictures then).
+var revision := 0
+var fighting := false
+var _cells := {}
+var _water := {}
+var _bridges := {}
+var _pictures := {}  # Vector2i -> pictures of the ground (see _item_picture)
+var _objects := {}  # Vector2i -> picture of a tree, rock or bush standing there, [] = nothing
+var _pick := RandomNumberGenerator.new()
+
+
+## Takes the "trail_start" event.
+func setup(start_event: Dictionary) -> void:
+	segments = []
+	chests = {}
+	map_number = 1
+	fighting = false
+	for layer in _layers().values():
+		layer.clear()
+	_pictures = {}
+	_objects = {}
+	super.setup(start_event)
+
+
+## The world has no size of its own: _iso starts counting at cell (0, 0).
+func _load_map(start_event: Dictionary) -> void:
+	grid_w = 0
+	grid_h = 0
+	_terrain = DB.get_entry("areas", area_id).get("terrain", {})
+	for map in start_event.maps:
+		_add_map(map)
+
+
+func _layers() -> Dictionary:
+	return {"cells": _cells, "ground": _ground, "deco": _deco_at, "obstacles": _obstacles, "heights": _heights,
+		"walls": _walls, "stairs": _stairs, "water": _water, "bridges": _bridges}
+
+
+func _add_map(map: Dictionary) -> void:
+	segments.append(map)
+	_forget_pictures(func(c): return c.x >= map.x0 - 12)
+	var layers := _layers()
+	for layer in layers:
+		layers[layer].merge(map.layers[layer])
+	for u in map.units:
+		units[u.uid] = _new_unit(u)
+		units[u.uid]["waiting"] = true  # not fighting yet
+	for c in map.chests:
+		chests[c] = true
+	revision += 1
+
+
+func _drop_before(x: int) -> void:
+	segments = segments.filter(func(s): return s.x0 >= x)
+	for layer in _layers().values():
+		Trail.drop_columns(layer, x)
+	Trail.drop_columns(chests, x)
+	for uid in units.keys():
+		if units[uid].team == "b" and (units[uid].pos.x < x or not units[uid].alive):
+			units.erase(uid)
+	_forget_pictures(func(c): return c.x < x + 12)
+	revision += 1
+
+
+func _forget_pictures(where: Callable) -> void:
+	for c in _pictures.keys():
+		if where.call(c):
+			_pictures.erase(c)
+			_objects.erase(c)
+			if not _cells.has(c):
+				_heights.erase(c)  # bank behind a map, see _make_cell
+				_walls.erase(c)
+
+
+# --- Events ---------------------------------------------------------------------------
+
+func apply_event(e: Dictionary) -> float:
+	match e.type:
+		"march":
+			fighting = false
+			for uid in e.moves:
+				_walk(units[uid], e.moves[uid][0], e.moves[uid][1])
+			return MOVE_TIME
+		"map_enter":
+			map_number = e.n
+			_drop_before(e.drop_x)
+			_add_map(e.map)
+			return 0.0
+		"fight_start":
+			fighting = true
+			for uid in units.keys():
+				if not units[uid].alive:
+					units.erase(uid)  # left behind from the last fight
+			for d in e.units:
+				var u: Dictionary = units[d.uid]
+				u.hp = d.hp
+				u.max_hp = d.max_hp
+				u.erase("waiting")
+			return 0.1
+		"battle_end":
+			timeline = []
+			actor_uid = -1
+			_traps.clear()
+			return 0.35
+		"recover":
+			for uid in e.uids:
+				var u: Dictionary = units[uid]
+				if u.hp < u.max_hp and not skip_fx:
+					_float(u.pos, "+%d" % (u.max_hp - u.hp), Color(0.5, 1, 0.5))
+				u.hp = u.max_hp
+				u.alive = true
+				u.anim = ""
+				u.anim_hold = false
+				u.casting = ""
+				u.statuses = []
+			fighting = false
+			return 0.15
+		"chest":
+			chests.erase(e.pos)
+			_fx.append({"kind": "burst", "def": {"color": "#ffd75e", "color2": "#fff6c8", "radius": 18, "particles": 14}, "t0": _clock, "dur": 0.7,
+				"pos": _tile_center(e.pos) + Vector2(0, -8), "radius_mult": 1.0, "seed": e.uid})
+			_float(e.pos, Loc.t("msg.chest"), Color("#ffd75e"), 1.15)
+			return 0.8
+		"messages":
+			return 0.0
+	return super.apply_event(e)
+
+
+## A step of the march. Follows on the last one without a gap, so the walk runs evenly at any
+## frame rate.
+func _walk(u: Dictionary, from: Vector2i, to: Vector2i) -> void:
+	var due: float = u.move_t0 + MOVE_TIME
+	u.leap = false
+	u.from = Vector2(from)
+	u.pos = to
+	u.move_t0 = due if absf(_clock - due) < MOVE_TIME * 0.5 else _clock
+	_face(u, to - from)
+
+
+## The right column shows only the monsters of the current fight.
+func column_uids(team: String) -> Array:
+	return super.column_uids(team).filter(func(uid): return team == "a" or (fighting and not units[uid].has("waiting")))
+
+
+# --- Camera ---------------------------------------------------------------------------
+
+## In a fight everyone taking part, on the way the team and the path ahead of it.
+func _units_box() -> Rect2:
+	var box := Rect2()
+	var first := true
+	for uid in units:
+		var u: Dictionary = units[uid]
+		if not u.alive or (u.team == "b" and (u.has("waiting") or not fighting)):
+			continue
+		var p := _unit_tile_pos(u)
+		for c in ([p] if fighting else [p, p + Vector2(LOOK_AHEAD, 0)]):
+			var r := Rect2(_iso(c) - Vector2(20, 48 + LEVEL_PX * _level(Vector2i(p.round()))), Vector2(40, 60))
+			box = r if first else box.merge(r)
+			first = false
+	return box
+
+
+## There is no map edge to stop at.
+func _cam_pos() -> Vector2:
+	return _focus - _free_rect().get_center() / _z
+
+
+# --- Drawing --------------------------------------------------------------------------
+
+## Diagonal by diagonal from back to front (same x + y): ground, then everything standing on it, then
+## the units.
+func _draw_world(offset: Vector2) -> void:
+	var seen := Rect2(-offset, size / _z)
+	var zero := _iso(Vector2.ZERO)
+	var first := floori((seen.position.y - zero.y - 16) / (TILE_H / 2.0))
+	var last := ceili((seen.end.y - zero.y + REACH.y) / (TILE_H / 2.0))
+	var left := floori((seen.position.x - zero.x - REACH.x) / (TILE_W / 2.0))
+	var right := ceili((seen.end.x - zero.x + REACH.x) / (TILE_W / 2.0))
+	var by_row := {}
+	for uid in units:
+		var p := _unit_tile_pos(units[uid])
+		_into(by_row, int(ceil(p.x + p.y - 0.001)), uid)
+	var marks := {}
+	if _clock < _highlight_until:
+		for c in _highlight:
+			_into(marks, c.x + c.y, c)
+	var traps := {}
+	for c in _traps:
+		_into(traps, c.x + c.y, c)
+	var boxes := _unit_boxes()
+	for row in range(first, last + 1):
+		var start := left + posmod(left + row, 2)
+		var standing: Array = []
+		for d in range(start, right + 1, 2):
+			var cell := Vector2i((row + d) / 2, (row - d) / 2)
+			var pics: Variant = _pictures.get(cell)
+			if pics == null:
+				pics = _make_cell(cell)
+			for p in pics:
+				draw_texture_rect_region(p[0], p[1], p[2], p[3])
+			var o: Array = _objects[cell]
+			if not o.is_empty():
+				standing.append(o)
+			if chests.has(cell):
+				standing.append(_item_picture(_terrain.deco, _terrain.get("chest", "chest"), _top(cell) + Vector2(0, 3)))
+		for c in traps.get(row, []):
+			_draw_trap(c)
+		for c in marks.get(row, []):
+			if _cells.has(c):
+				_draw_highlight(c)
+		for o in standing:
+			draw_texture_rect_region(o[0], o[1], o[2], Color(1, 1, 1, 0.5) if _covers_unit(o[1], row, boxes) else o[3])
+		for uid in by_row.get(row, []):
+			_draw_unit(uid, units[uid], offset)
+	for uid in units:
+		var u: Dictionary = units[uid]
+		if u.alive and _hidden_by_ground(u.pos):
+			_ghost = 0.4
+			_draw_unit(uid, u, offset)
+			_ghost = 0.0
+
+
+static func _into(rows: Dictionary, row: int, value: Variant) -> void:
+	if not rows.has(row):
+		rows[row] = []
+	rows[row].append(value)
+
+
+## [row, screen area] of every living unit, for _covers_unit.
+func _unit_boxes() -> Array:
+	var out := []
+	for u in units.values():
+		if u.alive:
+			var p := _unit_tile_pos(u)
+			var foot := _tile_center(p)
+			out.append([p.x + p.y, Rect2(foot - Vector2(9, 40), Vector2(18, 40))])
+	return out
+
+
+## True if a picture standing on `row` hides a unit behind it (it is drawn see-through then).
+func _covers_unit(rect: Rect2, row: int, boxes: Array) -> bool:
+	var pic := rect.abs() if rect.size.x >= 0 else Rect2(rect.position, Vector2(-rect.size.x, rect.size.y))
+	pic = pic.grow_individual(-pic.size.x * 0.15, -4, -pic.size.x * 0.15, -4)
+	for b in boxes:
+		if b[0] < row and pic.intersects(b[1]):
+			return true
+	return false
+
+
+## Works out the pictures of a cell: part of a map, or scenery around the maps.
+func _make_cell(cell: Vector2i) -> Array:
+	var tile := ""
+	var thing := ""
+	var flip := false
+	var light := 1.0
+	if _cells.has(cell):
+		tile = _ground[cell]
+	else:
+		var s: Dictionary = _terrain.surroundings
+		_pick.seed = hash(cell)
+		light = float(s.get("light", 1.0))
+		tile = BattleMap.pick(_pick, s.tiles)
+		flip = _pick.randf() < 0.5
+		var behind := _rows_to_map(cell, 1, 3)
+		var low := _rows_to_map(cell, -1, int(s.low_rows)) > 0
+		if behind > 0:
+			# A bank behind the map, one level above its edge.
+			var top := 0
+			for d in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+				if _cells.has(cell + d):
+					top = maxi(top, _level(cell + d))
+			_heights[cell] = top + 1
+			_walls[cell] = [BattleMap.pick(_pick, _terrain.cliffs.walls), BattleMap.pick(_pick, _terrain.cliffs.edges)]
+		if _pick.randf() < float(s.low_chance if low else s.tree_chance):
+			thing = BattleMap.pick(_pick, s.low if low else s.trees)
+	var pics := _cell_pictures(cell, tile)
+	var object := []
+	if thing != "":
+		object = _item_picture(_terrain.deco, thing, _top(cell) + Vector2(0, 3), 0, flip)
+	elif _obstacles.has(cell) and _obstacles[cell][0] != "":
+		var o: Array = _obstacles[cell]
+		var at := _top(cell) + Vector2(0, 3)
+		if o.size() > 2:
+			at = (at + _top(o[2]) + Vector2(0, 3)) / 2.0  # two cells: centred between them
+		object = _item_picture(_terrain.deco, o[0], at, 0, o[1])
+	if _deco_at.has(cell) and _cells.has(cell):
+		# Low decoration sits on the back corner so it does not cover the unit's feet.
+		var small := _item_picture(_terrain.deco, _deco_at[cell][0], _top(cell) + Vector2(0, -3), 0, _deco_at[cell][1])
+		if not small.is_empty():
+			pics.append(small)
+	if light != 1.0:
+		var dim := Color(light, light, light)
+		for p in pics:
+			p[3] *= dim
+		if not object.is_empty():
+			object[3] *= dim
+	_pictures[cell] = pics
+	_objects[cell] = object
+	return pics
+
+
+## How many rows in front of (dir 1: towards the viewer) or behind the cell (dir -1) the next map
+## cell lies, 0 if there is none within `rows`.
+func _rows_to_map(cell: Vector2i, dir: int, rows: int) -> int:
+	for k in range(1, rows + 1):
+		var c := cell + Vector2i(k, k) * dir
+		if _cells.has(c) or _cells.has(c - Vector2i(dir, 0)) or _cells.has(c - Vector2i(0, dir)):
+			return k
+	return 0

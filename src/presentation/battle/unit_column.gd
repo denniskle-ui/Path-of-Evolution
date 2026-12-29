@@ -25,7 +25,7 @@ func _process(_delta: float) -> void:
 
 
 func _uids() -> Array:
-	return view.units.keys().filter(func(uid): return view.units[uid].team == team)
+	return view.column_uids(team)
 
 
 ## Card rectangle; cards shrink when a big team needs more height than there is.

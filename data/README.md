@@ -15,7 +15,7 @@ Neue Inhalte = neue Einträge oder neue Dateien, **kein Code nötig**. `DataRegi
 | `traits/` | Persönlichkeits-Traits (1 pro Charakter) |
 | `inherent/` | Inherent-Effekte (3 Slots, via Vererbung/Mutation/Events), noch ohne Wirkung |
 | `monsters/` | Gegner: Stat-Skalierung, Element, Angriff, eigener Skill, EP, Beute-Tabelle |
-| `areas/` | Jagdgebiete: Stufenbereich, Gegnergruppen mit Gewichtung |
+| `areas/` | Jagdgebiete: Stufenbereich, Gegnergruppen mit Gewichtung; mit `explore` fortlaufende Erkundung (Gruppen je Karte, Gruppengröße, Truhen) |
 | `characters/` | Start-Team: Name, Klasse, Waffe, Affinität |
 | `sprite_layers/` | Grafik-Ebenen (vom Import-Skript erzeugt): id + Zeichenreihenfolge `z` |
 | `town/` | Stadt: Gebäude (`opens` = Reiter, der sich öffnet, `marker`, `door`), Bewohner, Tiere, Lichter, Uhrzeiten für den Abend, begehbare Felder (`grid`, halbe Kacheln). Bilder in `assets/town/` |

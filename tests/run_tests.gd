@@ -22,6 +22,7 @@ func _run() -> void:
 	_check_stats()
 	_check_learning()
 	_check_game_state()
+	_check_expedition()
 	_check_town(registry)
 
 	if _failures.is_empty():
@@ -63,6 +64,8 @@ func _check_references(registry: Node) -> void:
 		for drop in m.get("loot", []):
 			_check(registry.has_entry("items", drop.get("item", "")), "monster '%s': unknown loot item" % m.id)
 	for area in registry.get_all("areas"):
+		for m in area.get("explore", {}).get("monsters", []):
+			_check(registry.has_entry("monsters", m[0]), "area '%s': unknown monster '%s'" % [area.id, m[0]])
 		for e in area.get("encounters", []):
 			for monster_id in e.get("monsters", []):
 				_check(registry.has_entry("monsters", monster_id), "area '%s': unknown monster '%s'" % [area.id, monster_id])
@@ -714,6 +717,70 @@ func _check_game_state() -> void:
 	_check(archer.active_slots().size() == 5 and not archer.active_slots().any(func(s): return s.skill == "arrow_volley"), "full slots stay as they are")
 	gs.new_game(7)
 	_check_races(gs)
+	gs.new_game(7)
+
+
+## Endless exploration: maps joined without a gap, everyone walks cell by cell on free ground, fights
+## start where the team stands, and the view ends up with the same picture as the core.
+func _check_expedition() -> void:
+	var gs: Node = root.get_node("GameState")
+	var explore: Dictionary = DB.get_entry("areas", "green_forest").explore
+	var chance: float = explore.chest_chance
+	_check(is_equal_approx(chance, 0.005), "a chest in 1 of 200 encounters")
+	explore.chest_chance = 0.15  # so that this short walk meets some
+	gs.new_game(11)
+	var again := Expedition.new("green_forest", 5, "triangle")
+	var twin := Expedition.new("green_forest", 5, "triangle")
+	var units: Array = gs._team_units()
+	_check(str(again.start(units.duplicate(true))) == str(twin.start(units.duplicate(true)))
+		and str(again.next(units, 3).events) == str(twin.next(units, 3).events), "an expedition is deterministic per seed")
+
+	var view: Control = load("res://src/presentation/battle/explore_view.gd").new()  # needs the autoloads, so not by class name
+	view.area_id = "green_forest"
+	view.skip_fx = true
+	var events: Array = gs.start_expedition()
+	var trip: Expedition = gs.expedition
+	view.setup(events[0])
+	var steps_ok := true
+	var starts_ok := true
+	var sizes := {}
+	var chests := 0
+	var most_maps := 0
+	for i in 40:
+		events = gs.next_stretch()
+		for e in events:
+			match e.type:
+				"march":
+					for m in e.moves.values():
+						steps_ok = steps_ok and BattleRules.distance(m[0], m[1]) == 1 and (view._cells.has(m[1]) and not view._obstacles.has(m[1]) and not view._water.has(m[1])) \
+							and absi(view._level(m[0]) - view._level(m[1])) <= 2
+				"fight_start":
+					var cells := {}
+					for u in e.units:
+						cells[u.pos] = true
+						starts_ok = starts_ok and view.units[u.uid].pos == u.pos and view.units[u.uid].team == u.team
+					starts_ok = starts_ok and cells.size() == e.units.size()
+					sizes[e.units.size() - 3] = true
+				"chest":
+					chests += 1
+					starts_ok = starts_ok and view.chests.has(e.pos)
+			view.apply_event(e)
+			most_maps = maxi(most_maps, view.segments.size())
+		if trip.over:
+			break
+	_check(not trip.over and trip.fights_won + chests == 40, "the start team walks through 40 encounters (%d won, %d chests)" % [trip.fights_won, chests])
+	_check(steps_ok, "the team walks step by step over free ground")
+	_check(starts_ok, "fights start where everyone stands, one unit per cell; chests are opened where they are")
+	_check(sizes.size() == 4 and sizes.keys().min() == 2 and sizes.keys().max() == 5, "groups of 2 to 5 monsters (%s)" % [sizes.keys()])
+	_check(trip.map_number >= 10 and most_maps == 3 and trip.trail.segments.size() == 3, "at most three maps at a time (now on map %d)" % trip.map_number)
+	_check(view.segments[1].n == trip.map_number and view.map_number == trip.map_number, "previous, current and coming map")
+	var same: bool = view._cells.size() == trip.trail.world.cells.size() and view._heights == trip.trail.world.heights
+	_check(same, "view and core hold the same world")
+	var path := trip.trail
+	for i in range(path.path_start() + 1, path.path_end() + 1):
+		_check(BattleRules.distance(path.path_at(i - 1), path.path_at(i)) == 1 and absi(path.world.level(path.path_at(i)) - path.world.level(path.path_at(i - 1))) <= 1, "the path has no gap at %d" % i)
+	view.free()
+	explore.chest_chance = chance
 	gs.new_game(7)
 
 
