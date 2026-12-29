@@ -20,6 +20,8 @@ static func groups(item_ids: Array) -> Array:
 
 static func price(item_id: String) -> int:
 	var item := DB.get_entry("items", item_id)
+	if item.has("price"):
+		return int(item.price)
 	var sum := 0.0
 	for v in item.get("stat_bonus", {}).values():
 		sum += maxf(float(v), 0.0) + minf(float(v), 0.0) / 2.0
@@ -39,6 +41,6 @@ static func stock(stage: int) -> Array:
 	var limit := int(limits[clampi(stage, 0, limits.size() - 1)])
 	var result := []
 	for item in DB.get_all("items"):
-		if not item.get("sample", false) and price(item.id) <= limit:
+		if not item.get("sample", false) and not item.get("found_only", false) and price(item.id) <= limit:
 			result.append(item.id)
 	return result

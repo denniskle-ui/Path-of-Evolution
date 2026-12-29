@@ -12,6 +12,11 @@ var roster: Array[CharacterData] = []
 ## item_id -> count owned
 var inventory: Dictionary = {}
 var gold := 0
+## Built stage per house (data/interiors), see house_stage().
+var houses: Dictionary = {}
+## Dish the team has eaten: { "id" (tavern "options"), "left" (hunts it still lasts) }, {} = none.
+var meal: Dictionary = {}
+var _hunt_dish := ""  # the dish that counts on the current hunt
 var area_id: String = ""
 var battle_counter: int = 0
 var base_seed: int = 0
@@ -54,6 +59,8 @@ func new_game(seed_value: int = -1) -> void:
 		inventory[item_id] = int(start_inv[item_id])
 	gold = int(DataRegistry.bal("economy/start_gold", 0))
 	area_id = DataRegistry.bal("new_game/start_area", "")
+	houses = {}
+	meal = {}
 	battle_counter = 0
 	base_seed = seed_value if seed_value >= 0 else randi()
 	formation_id = "triangle"
@@ -101,6 +108,68 @@ func add_item(item_id: String, count: int = 1, notify: bool = true) -> int:
 		if notify:
 			_after_change()
 	return added
+
+
+# --- Houses and kitchen --------------------------------------------------------------
+
+func house_stage(id: String) -> int:
+	return int(houses.get(id, DataRegistry.get_entry("interiors", id).get("start_stage", 0)))
+
+
+## What the next stage costs: { "gold", "items": { id: count } }, {} = fully extended.
+func house_cost(id: String) -> Dictionary:
+	var costs: Array = DataRegistry.get_entry("interiors", id).get("costs", [])
+	var s := house_stage(id)
+	return costs[s] if s < costs.size() and costs[s] != null else {}
+
+
+func can_pay(cost: Dictionary) -> bool:
+	return gold >= int(cost.get("gold", 0)) and cost.items.keys().all(func(i): return free_count(i) >= int(cost.items[i]))
+
+
+func _pay(cost: Dictionary) -> void:
+	gold -= int(cost.get("gold", 0))
+	for i in cost.items:
+		inventory[i] = int(inventory[i]) - int(cost.items[i])
+		if inventory[i] <= 0:
+			inventory.erase(i)
+
+
+func extend_house(id: String) -> bool:
+	var cost := house_cost(id)
+	if cost.is_empty() or not can_pay(cost):
+		return false
+	_pay(cost)
+	houses[id] = house_stage(id) + 1
+	_after_change()
+	return true
+
+
+func dish(id: String) -> Dictionary:
+	for d in DataRegistry.get_entry("interiors", "tavern").get("options", []):
+		if d.id == id:
+			return d
+	return {}
+
+
+## Cooks and eats a dish; it replaces the one eaten before.
+func cook(id: String) -> bool:
+	var d := dish(id)
+	if d.is_empty() or house_stage("tavern") < int(d.stage) or not can_pay(d):
+		return false
+	_pay(d)
+	meal = {"id": id, "left": int(d.hunts)}
+	_after_change()
+	return true
+
+
+## A hunt begins: the dish counts for it.
+func _eat() -> void:
+	_hunt_dish = meal.get("id", "")
+	if _hunt_dish != "":
+		meal.left = int(meal.left) - 1
+		if meal.left <= 0:
+			meal = {}
 
 
 ## Copies nobody wears, the ones that can be sold.
@@ -293,8 +362,13 @@ func _after_change() -> void:
 func send_home() -> void:
 	var now := Time.get_unix_time_from_system()
 	var home := now + float(DataRegistry.bal("exploration/way_home", 25))
-	recovery = {"from": now, "home": home, "well": home + float(DataRegistry.bal("exploration/healing", 45))}
+	recovery = {"from": now, "home": home, "well": home + float(DataRegistry.bal("exploration/healing", 45)) * _healing_share()}
 	save_game()
+
+
+func _healing_share() -> float:
+	var shares: Array = DataRegistry.bal("exploration/healing_stage", [1])
+	return float(shares[mini(house_stage("healer"), shares.size() - 1)])
 
 
 func is_recovering() -> bool:
@@ -342,6 +416,7 @@ func run_battle() -> Dictionary:
 		team_b.append(CombatantFactory.from_monster(monster_id, rng.randi_range(int(lr[0]), int(lr[1]))))
 	if area.has("explore"):
 		team_b = Expedition.roll_group(area, rng)
+	_eat()
 	var team_a := _team_units()
 	# Monsters stand in a formation too (no bonuses): the encounter's own or a random one.
 	var monster_formations := Formation.ids_for("monsters")
@@ -354,11 +429,20 @@ func run_battle() -> Dictionary:
 
 
 func _team_units() -> Array:
-	return roster.map(CombatantFactory.from_character)
+	var units := roster.map(CombatantFactory.from_character)
+	var d := dish(_hunt_dish)
+	for u in units:
+		for stat in d.get("bonus", {}):
+			u.stats[stat] = roundi(float(u.stats[stat]) * (1.0 + float(d.bonus[stat])))
+		u.hp = u.stats.hp
+		u.max_hp = u.stats.hp
+		u["immune"] = d.get("immune", [])
+	return units
 
 
 ## Sets out into the current area (needs "explore" in data/areas). Returns the first events.
 func start_expedition() -> Array:
+	_eat()
 	expedition = Expedition.new(area_id, hash([base_seed, battle_counter]), formation_id)
 	return expedition.start(_team_units())
 
@@ -470,7 +554,7 @@ func save_game() -> void:
 	var chars := []
 	for c in roster:
 		chars.append(c.to_dict())
-	var data := {"version": SAVE_VERSION, "roster": chars, "inventory": inventory, "gold": gold, "granted": DataRegistry.bal("new_game/inventory", {}).keys(), "area": area_id,
+	var data := {"version": SAVE_VERSION, "roster": chars, "inventory": inventory, "gold": gold, "houses": houses, "meal": meal, "granted": DataRegistry.bal("new_game/inventory", {}).keys(), "area": area_id,
 		"battle_counter": battle_counter, "seed": base_seed, "formation": formation_id, "recovery": recovery, "language": Loc.language(),
 		"settings": {"ai_characters": Appearance.use_ai_sprites, "ai_monsters": CombatantFactory.use_ai_monsters}}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -512,6 +596,8 @@ func load_game() -> bool:
 		if not got:
 			inventory[item_id] = int(inventory.get(item_id, 0)) + int(start_inv[item_id])
 	gold = int(data.get("gold", DataRegistry.bal("economy/start_gold", 0)))  # saves from before the shop
+	houses = data.get("houses", {})
+	meal = data.get("meal", {})
 	area_id = data.get("area", "")
 	if not DataRegistry.has_entry("areas", area_id):
 		area_id = DataRegistry.bal("new_game/start_area", "")

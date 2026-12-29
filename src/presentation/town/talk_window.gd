@@ -5,7 +5,7 @@ extends Control
 
 signal chosen(action: String)
 
-const ICONS := {"buy": 0, "sell": 1, "talk": 2, "leave": 3, "team": 4, "back": 3}
+const ICONS := {"buy": 0, "sell": 1, "talk": 2, "leave": 3, "team": 4, "back": 3, "cook": 5}
 
 ## Where the tail points to (in this control), set by the view.
 var target := Vector2.ZERO:

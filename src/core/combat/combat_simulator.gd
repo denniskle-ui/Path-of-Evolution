@@ -289,6 +289,8 @@ func _stats(u: Dictionary) -> Dictionary:
 ## "per_level" is added to "counter" or "pct" for every skill level above 1.
 ## The same status does not stack: a new one replaces the old one.
 func _add_status(u: Dictionary, skill: Dictionary, target: Dictionary, level: int = 1) -> void:
+	if target.get("immune", []).has(skill.status.id):
+		return
 	var s: Dictionary = skill.status.duplicate()
 	s["source"] = u.uid
 	s["until"] = _time + int(s.rounds) * _beat()

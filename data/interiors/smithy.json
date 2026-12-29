@@ -1,7 +1,7 @@
 [
 {"id": "smithy",
 "tile": [32, 16], "lights": [], "evening": {"ambient": [1, 1, 1], "warm": [0, 0, 0]}, "keeper": "smithy",
-"actions": ["talk"], "stages": [
+"actions": ["talk"], "start_stage": 0, "costs": [{"gold": 200, "items": {"scrap_iron": 4}}, {"gold": 600, "items": {"scrap_iron": 12, "wolf_pelt": 4}}, {"gold": 1800, "items": {"scrap_iron": 25, "bat_wing": 10}}], "works": false, "stages": [
 {"size": [272, 240], "origin": [136.0, 4.0], "room": 256, "guests": 0, "doors": [[6.75, 10.75]], "square": [10.8, 10.8, 5], "keeper": [], "views": {"main": [136, 136]}, "fires": [], "grid": [
 "............................",
 "............................",
