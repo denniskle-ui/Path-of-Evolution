@@ -1038,8 +1038,8 @@ func _draw_weapon(art: Dictionary, grip: Array, dest: Rect2, scale: float, mirro
 	var hand := dest.position + Vector2(float(grip[0]), float(grip[1])) * scale
 	var wg: Array = art.get("grip", [0, 0])
 	# Optional turn around the item's own axes: width / height in percent (negative = mirrored).
-	var sx := _squash(grip, 5)
-	var sy := _squash(grip, 6)
+	var sx := squash(grip, 5)
+	var sy := squash(grip, 6)
 	var local := Transform2D(deg_to_rad(float(grip[2])), Vector2(scale, scale), 0.0, hand) \
 		* Transform2D(0.0, Vector2(sx, sy), 0.0, Vector2.ZERO) \
 		* Transform2D(0.0, -Vector2(float(wg[0]) + 0.5, float(wg[1]) + 0.5))
@@ -1061,7 +1061,7 @@ func _alt_art(art: Dictionary) -> Dictionary:
 	return out
 
 
-func _squash(grip: Array, i: int) -> float:
+static func squash(grip: Array, i: int) -> float:
 	if grip.size() <= i:
 		return 1.0
 	var v := float(grip[i]) / 100.0

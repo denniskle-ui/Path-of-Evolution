@@ -25,6 +25,7 @@ func _run() -> void:
 	_check_expedition()
 	_check_bosses()
 	_check_archive()
+	_check_comparison()
 	_check_town(registry)
 	_check_interiors(registry)
 	_check_houses(root.get_node("GameState"))
@@ -1556,9 +1557,9 @@ func _check_bosses() -> void:
 func _check_archive() -> void:
 	var c := _make_char("warrior", "old_sword")
 	var roster := [c]
-	_check(Archive.class_stage(roster, "warrior") == Archive.KNOWN and Archive.class_stage(roster, "titan_blade" if DB.has_entry("classes", "titan_blade") else ClassRules.followers("greatswordsman")[0]) == Archive.SHADOW, "open classes are known, far ones only shadows")
+	_check(Archive.class_stage(roster, "warrior") == Archive.KNOWN and Archive.class_stage(roster, ClassRules.followers("greatswordsman")[0]) == Archive.SHADOW, "open classes are known, far ones only shadows")
 	_check(Archive.class_stage(roster, "greatswordsman") == Archive.HINT and Archive.class_hint(roster, "greatswordsman").contains(Loc.name_of("classes", "warrior")), "a played class hints at what follows")
-	_check(Archive.class_stage(roster, ClassRules.followers("greatswordsman")[0], true) == Archive.HINT, "the library's top floor lifts the shadows")
+	_check(Archive.class_stage(roster, "greatswordsman", true) == Archive.EXACT and Archive.class_stage(roster, ClassRules.followers("greatswordsman")[0], true) == Archive.SHADOW, "the library's top floor tells more about the next step only")
 	var skills := Archive.skills(roster, [])
 	_check(skills.slash.stage == Archive.HINT and skills.fire_slash.stage == Archive.SHADOW, "a skill starts as a hint, its fusion in the dark")
 	_check(not Archive.skill_source("slash", skills.slash, roster).contains(Loc.name_of("items", "old_sword")), "a hint names no item")
@@ -1572,3 +1573,28 @@ func _check_archive() -> void:
 	for k in DB.get_all("classes"):
 		if not k.get("requires", {}).is_empty():
 			_check(Archive.class_hint(roster, k.id).length() > 10, "class '%s' has a hint" % k.id)
+
+
+## Comparing items and classes works on copies and tells what is gained and lost.
+func _check_comparison() -> void:
+	var state: Node = load("res://src/meta/game_state.gd").new()
+	state.new_game(4)
+	var c: CharacterData = state.roster[0]
+	c.skill_state("slash").learned = true
+	c.slots_by_class["warrior"] = [{"skill": "slash", "condition": "always", "value": 0, "target": "nearest"}, {"skill": "heavy_chop", "condition": "always", "value": 0, "target": "nearest"}]
+	var before := str(c.to_dict())
+	var axe := GearDiff.between(c, state.with_item(c, "wood_axe", "weapon"))
+	_check(axe.stops == ["slash"] and axe.wakes == ["heavy_chop"], "an axe rests the sword skill and wakes the chop (%s)" % [axe])
+	_check(axe.stats.any(func(s): return s[0] == "str" and s[2] > s[1]) and axe.learns == ["heavy_chop"], "values and new skills show")
+	_check(GearDiff.between(c, c).stats.is_empty(), "the same gear changes nothing")
+	var thief: CharacterData = state.with_class(c, "thief")
+	_check(thief.active_class_id == "thief" and str(c.to_dict()) == before, "looking at a class changes nothing")
+	state.set_slots(c, [c.active_slots()[1], c.active_slots()[0]])
+	_check(c.active_slots()[0].skill == "heavy_chop" and c.active_slots().size() == 2, "slots change places")
+	var said: String = load("res://src/presentation/team/team_skills.gd").sentence({"condition": "self_hp_below", "value": 50, "target": "lowest_hp"})
+	_check(said.contains("50") and not said.contains("say."), "a rule reads as a sentence (%s)" % said)
+	for d in BattleRules.CONDITIONS:
+		_check(Loc.t("say." + d.id) != "say." + d.id, "condition '%s' has a sentence" % d.id)
+	for d in BattleRules.TARGETS:
+		_check(Loc.t("say.to." + d.id) != "say.to." + d.id, "target '%s' has a sentence" % d.id)
+	state.free()

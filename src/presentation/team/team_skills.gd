@@ -16,12 +16,13 @@ func _init(view: TeamView, c: CharacterData) -> void:
 
 func build(parent: Control) -> void:
 	_v.heading(parent, Loc.t("ui.team.in_battle"))
+	_v.label(parent, Loc.t("ui.skills.order"), 16, PaperBox.SOFT)
 	_slots(parent)
 	_v.heading(parent, Loc.t("ui.team.passive_slots"))
 	_passives(parent)
-	_v.heading(parent, Loc.t("ui.team.skills"))
 	_fusions(parent)
-	_known(parent)
+	_v.heading(parent, Loc.t("ui.skills.learning"))
+	_learning(parent)
 
 
 func _card(parent: Control, color: Color) -> VBoxContainer:
@@ -39,54 +40,195 @@ func _card(parent: Control, color: Color) -> VBoxContainer:
 func _slots(parent: Control) -> void:
 	# The basic skill, grey, stands above the slots; it is used when none of them fits.
 	var basic := CombatantFactory.basic_skill_for(_c)
-	var grey := _card(parent, Color("#d9d3c6"))
-	_v.label(grey, Loc.t("ui.team.basic", {"skill": basic.name, "power": roundi(100.0 * float(basic.scaling.base)), "stat": Loc.t("stat." + basic.scaling.stat)}), 19)
-	_rule(grey, _c.basic_slot(), func(change: Dictionary):
+	var rule := _c.basic_slot()
+	var saying := Loc.t("say.basic") if rule.get("condition", "always") == "always" else ""
+	_slot_card(parent, "", _item_icon(_c.weapon_id), basic.name, saying + ", " + Loc.t("say.to." + rule.get("target", "nearest")) if saying != "" else sentence(rule), PaperBox.SOFT, _edit_basic, Color("#d9d3c6"))
+	var slots := _c.active_slots()
+	var cards := VBoxContainer.new()
+	cards.add_theme_constant_override("separation", _v.z(7))
+	cards.mouse_filter = Control.MOUSE_FILTER_PASS
+	parent.add_child(cards)
+	for i in _count():
+		var slot := _slot(i)
+		if slot.skill == "":
+			_slot_card(cards, str(i + 1), SkillIcon.make("", _v.z(50)), Loc.t("ui.skills.free"), Loc.t("ui.skills.fits", {"n": _choices(i).size()}), PaperBox.SOFT, _edit.bind(i))
+			continue
+		var works := LearningSystem.can_use(_c, slot.skill)
+		var row := _slot_card(cards, str(i + 1), SkillIcon.make(slot.skill, _v.z(50), not works), Loc.name_of("skills", slot.skill),
+			sentence(slot) if works else why_not(_c, slot.skill), PaperBox.SOFT if works else PaperPage.BAD, _edit.bind(i))
+		if slots.size() > 1:
+			_handle(row, cards, i)
+
+
+func _count() -> int:
+	return int(DB.get_entry("classes", _c.active_class_id).get("active_slots", 5))
+
+
+func _slot(i: int) -> Dictionary:
+	var slots := _c.active_slots()
+	return slots[i] if i < slots.size() else {"skill": "", "condition": "always", "value": 0, "target": "nearest"}
+
+
+## When a skill is used and on whom, as one sentence.
+static func sentence(slot: Dictionary) -> String:
+	return "%s, %s" % [Loc.t("say." + slot.get("condition", "always"), {"v": int(slot.get("value", 0))}), Loc.t("say.to." + slot.get("target", "nearest"))]
+
+
+## Number, picture, name and sentence; a tap opens the settings. Returns the row.
+func _slot_card(parent: Control, number: String, icon: Control, title: String, text: String, color: Color, tapped: Callable, field := PaperBox.CARD) -> HBoxContainer:
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", _v._flat(field, 6))
+	card.mouse_filter = Control.MOUSE_FILTER_PASS
+	parent.add_child(card)
+	var b := Button.new()
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_filter = Control.MOUSE_FILTER_PASS
+	b.pressed.connect(tapped)
+	card.add_child(b)
+	var row := _v.row_in(card, 9)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var n := PaperBox.label(number, _v.z(24), PaperBox.ACCENT)
+	n.custom_minimum_size.x = _v.z(14)
+	row.add_child(n)
+	row.add_child(icon)
+	var texts := VBoxContainer.new()
+	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texts.alignment = BoxContainer.ALIGNMENT_CENTER
+	texts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texts.add_theme_constant_override("separation", 0)
+	row.add_child(texts)
+	_v.label(texts, title, 21)
+	_v.label(texts, text, 17, color)
+	return row
+
+
+func _item_icon(item: String) -> Control:
+	var icon := Control.new()
+	icon.custom_minimum_size = Vector2(_v.z(50), _v.z(50))
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.draw.connect(func():
+		icon.draw_rect(Rect2(Vector2.ZERO, icon.size), Color("#8a8074"))
+		icon.draw_rect(Rect2(Vector2.ZERO, icon.size).grow(-_v.z(3)), Color("#4a443c"))
+		if item != "":
+			InventoryGrid.draw_item(icon, item, Rect2(Vector2.ZERO, icon.size).grow(-_v.z(6))))
+	return icon
+
+
+## Three lines to pull: the card lands where it is let go.
+func _handle(row: HBoxContainer, cards: Control, i: int) -> void:
+	var h := Control.new()
+	h.custom_minimum_size = Vector2(_v.z(40), _v.z(48))
+	h.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.mouse_filter = Control.MOUSE_FILTER_STOP
+	h.draw.connect(func():
+		for n in 3:
+			h.draw_rect(Rect2(_v.z(9), _v.z(14 + n * 8), _v.z(22), _v.z(3)), PaperBox.SOFT))
+	var card: Control = row.get_parent()
+	h.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			card.position.y += e.relative.y
+			card.z_index = 1
+			h.accept_event()
+		elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not e.pressed:
+			var middle := card.position.y + card.size.y / 2.0
+			var to := 0
+			for other in cards.get_children():
+				if other != card and other.position.y + other.size.y / 2.0 < middle:
+					to += 1
+			h.accept_event()
+			if to == i:
+				_v._queue()
+			else:
+				_move(i, to))
+	row.add_child(h)
+
+
+## Empty places stay behind the filled ones.
+func _move(from: int, to: int) -> void:
+	var slots := range(_count()).map(_slot)
+	var moved: Dictionary = slots.pop_at(from)
+	slots.insert(to, moved)
+	GameState.set_slots(_c, slots.filter(func(s): return s.skill != ""))
+
+
+## Skills that can go into a place: usable and not in another one.
+func _choices(i: int) -> Array:
+	var taken := range(_count()).filter(func(n): return n != i).map(func(n): return _slot(n).skill)
+	return LearningSystem.usable_skills(_c, "active").filter(func(id): return not taken.has(id))
+
+
+func _edit(i: int) -> void:
+	var slot := _slot(i)
+	var list := _v.open_sheet(Loc.t("ui.skills.place", {"n": i + 1}))
+	var save := func(change: Dictionary):
+		var s := slot.duplicate()
+		s.merge(change, true)
+		GameState.set_slot(_c, i, s)
+		_edit(i)
+	if slot.skill != "":
+		_rule(list, slot, save)
+	_v.heading(list, Loc.t("ui.skills.which"))
+	var choices := _choices(i)
+	if slot.skill != "" and not choices.has(slot.skill):
+		choices.push_front(slot.skill)
+	for id in choices:
+		var level := LearningSystem.skill_level(_c, id) if _c.is_learned(id) else 0
+		_slot_card(list, "", SkillIcon.make(id, _v.z(50)), Loc.name_of("skills", id) + (", " + Loc.t("archive.level", {"n": level}) if level > 0 else ""),
+			_about(id), PaperBox.SOFT, save.bind({"skill": id}), Color("#f3d77f") if id == slot.skill else PaperBox.CARD)
+	if slot.skill != "":
+		_v.button(list, Loc.t("ui.skills.clear"), func():
+			_v.close_sheet()
+			GameState.set_slot(_c, i, {"skill": "", "condition": "always", "value": 0, "target": "nearest"}), 20).custom_minimum_size.y = _v.z(44)
+
+
+func _edit_basic() -> void:
+	var list := _v.open_sheet(Loc.t("ui.skills.basic"))
+	_v.label(list, Loc.t("ui.team.slots_note"), 18, PaperBox.SOFT)
+	_rule(list, _c.basic_slot(), func(change: Dictionary):
 		var s := _c.basic_slot().duplicate()
 		s.merge(change, true)
-		GameState.set_basic_slot(_c, s))
-	var usable := LearningSystem.usable_skills(_c, "active")
-	var slots := _c.active_slots()
-	for i in int(DB.get_entry("classes", _c.active_class_id).get("active_slots", 5)):
-		var slot: Dictionary = slots[i] if i < slots.size() else {"skill": "", "condition": "always", "value": 0, "target": "nearest"}
-		var card := _card(parent, PaperBox.CARD)
-		var row := _v.row_in(card, 6)
-		var number := PaperBox.label(str(i + 1), _v.z(22), PaperBox.ACCENT)
-		number.custom_minimum_size.x = _v.z(18)
-		row.add_child(number)
-		var entries := [["", Loc.t("ui.slot.empty")]]
-		for id in usable + ([slot.skill] if slot.skill != "" and not usable.has(slot.skill) else []):
-			entries.append([id, Loc.name_of("skills", id) + ("" if usable.has(id) else Loc.t("ui.slot.locked"))])
-		var save := func(change: Dictionary):
-			var s := slot.duplicate()
-			s.merge(change, true)
-			GameState.set_slot(_c, i, s)
-		_v.option(row, entries, slot.skill, func(id): save.call({"skill": id}))
-		if slot.skill != "":
-			_rule(card, slot, save)
-	_v.label(parent, Loc.t("ui.team.slots_note"), 16, PaperBox.SOFT)
+		GameState.set_basic_slot(_c, s)
+		_edit_basic())
 
 
-## When a skill is used, and on whom.
+## Strength and what it does.
+func _about(id: String) -> String:
+	var s := DB.get_entry("skills", id)
+	var parts := []
+	if s.has("scaling") and float(s.scaling.get("base", 0)) > 0.0:
+		var sc: Dictionary = s.scaling
+		var line := "%d %% %s" % [roundi(100.0 * StatCalculator.skill_multiplier(sc, LearningSystem.skill_level(_c, id))), Loc.t("stat." + sc.stat)]
+		if sc.has("secondary_stat"):
+			line += " + %d %% %s" % [roundi(100.0 * float(sc.secondary_ratio)), Loc.t("stat." + sc.secondary_stat)]
+		parts.append(line)
+	if Loc.desc_of("skills", id) != "":
+		parts.append(Loc.desc_of("skills", id))
+	return ". ".join(parts)
+
+
+## Buttons for when a skill is used, and on whom.
 func _rule(parent: Control, slot: Dictionary, save: Callable) -> void:
-	var row := _v.row_in(parent, 6)
 	var cond: String = slot.get("condition", "always")
-	var pick := _v.option(row, BattleRules.CONDITIONS.map(func(d): return [d.id, Loc.t("cond." + d.id)]), cond,
-		func(id): save.call({"condition": id, "value": BattleRules.condition_def(id).default}))
-	pick.size_flags_stretch_ratio = 1.3
+	_v.heading(parent, Loc.t("ui.skills.when"))
+	_v.option(parent, BattleRules.CONDITIONS.map(func(d): return [d.id, Loc.t("say." + d.id, {"v": int(slot.get("value", 0)) if d.id == cond else int(d.default)})]), cond,
+		func(id): save.call({"condition": id, "value": BattleRules.condition_def(id).default})).custom_minimum_size.y = _v.z(42)
 	if BattleRules.condition_def(cond).has_value:
+		var row := _v.row_in(parent, 6)
 		var value := float(slot.get("value", 0))
 		var step := 1 if cond == "enemies_in_area" else 5
 		for d in [-step, step]:
 			if d > 0:
-				var l := PaperBox.label(str(int(value)), _v.z(20))
-				l.custom_minimum_size.x = _v.z(30)
+				var l := PaperBox.label(str(int(value)), _v.z(24))
+				l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 				row.add_child(l)
-			var b := _v.button(row, "–" if d < 0 else "+", func(): save.call({"value": clampf(value + d, 0, 100)}), 22)
-			PaperBox.style_button(b, PaperBox.PAPER, _v.z(22), PaperBox.ACCENT)
-			b.custom_minimum_size = Vector2(_v.z(34), _v.z(34))
-	_v.option(row, BattleRules.TARGETS.map(func(d): return [d.id, Loc.t("target." + d.id)]), slot.get("target", "nearest"), func(id): save.call({"target": id}))
+			var b := _v.button(row, "–" if d < 0 else "+", func(): save.call({"value": clampf(value + d, 0, 100)}), 26)
+			b.custom_minimum_size = Vector2(_v.z(110), _v.z(42))
+	_v.heading(parent, Loc.t("ui.skills.whom"))
+	_v.option(parent, BattleRules.TARGETS.map(func(d): return [d.id, Loc.t("target." + d.id)]), slot.get("target", "nearest"), func(id): save.call({"target": id})).custom_minimum_size.y = _v.z(42)
 
 
 func _passives(parent: Control) -> void:
@@ -134,57 +276,38 @@ func _ask_fusion(r: Dictionary, planned: bool) -> void:
 		_v.tell(GameState.fuse(_c, r.id)), 22, true).custom_minimum_size.y = _v.z(48)
 
 
-func _known(parent: Control) -> void:
-	var shown := 0
+## What the equipment and the class are teaching right now; everything else is in the archive.
+func _learning(parent: Control) -> void:
 	var granted := LearningSystem.granted_skill_ids(_c)
 	for s in DB.get_all("skills"):
-		var learned := _c.is_learned(s.id)
-		var xp := int(_c.skills.get(s.id, {}).get("xp", 0))
-		var deed: String = s.get("learn", {}).get("deed", "")
+		if _c.is_learned(s.id):
+			continue
+		var learn: Dictionary = s.get("learn", {})
+		var deed: String = learn.get("deed", "")
 		var by_deed: bool = deed != "" and LearningSystem.fits_class(s, _c.active_class_id) and (s.get("requires_offhand", []).is_empty() \
 				or s.requires_offhand.any(func(o): return DB.get_entry("classes", _c.active_class_id).get("offhand_types", []).has(o)))
-		if not (learned or granted.has(s.id) or xp > 0 or by_deed):
+		if not (granted.has(s.id) or by_deed):
 			continue
-		shown += 1
-		var info := StatCalculator.skill_level_info(xp, s.get("skill_tier", "base"))
-		var name := Loc.name_of("skills", s.id)
-		var card := _card(parent, PaperBox.CARD)
-		var text := ""
-		var color := PaperBox.TEXT
-		if learned:
-			text = Loc.t("ui.skill.learned", {"name": name, "level": info.level, "into": info.into, "needed": info.needed})
-		elif by_deed:
-			text = Loc.t("ui.skill.learning_deed", {"name": name, "deed": Loc.t("deed." + deed, {"have": int(_c.skills.get(s.id, {}).get("progress", 0)), "need": int(s.learn.count)})})
-			color = LEARNING
-		elif granted.has(s.id):
-			var p := LearningSystem.learn_progress(_c, s.id)
-			var learn: Dictionary = s.get("learn", {})
-			var crits: bool = learn.get("type", "") == "crit"
-			text = Loc.t("ui.skill.learning_crits" if crits else "ui.skill.learning_uses", {"name": name, "progress": p.x, "needed": p.y, "weapon": Loc.name_of("weapon_types", learn.get("weapon_type", "")) if crits else ""})
-			if xp > 0:
-				text += Loc.t("ui.skill.remembers", {"level": info.level})
-			color = LEARNING
-		else:
-			text = Loc.t("ui.skill.forgotten", {"name": name, "level": info.level})
-			color = PaperBox.SOFT
-		_v.label(card, text, 19, color)
-		if s.has("scaling"):
-			var sc: Dictionary = s.scaling
-			var line := "%d %% %s" % [roundi(100.0 * StatCalculator.skill_multiplier(sc, info.level)), Loc.t("stat." + sc.stat)]
-			if sc.has("secondary_stat"):
-				line += " + %d %% %s" % [roundi(100.0 * float(sc.secondary_ratio)), Loc.t("stat." + sc.secondary_stat)]
-			_v.label(card, line, 16, PaperBox.SOFT)
-		if (learned or granted.has(s.id)) and not LearningSystem.can_use(_c, s.id):
-			_v.label(card, Loc.t("ui.skill.unusable", {"reason": _why_unusable(s)}).strip_edges(), 16, PaperBox.ACCENT)
-		if (learned or granted.has(s.id) or by_deed) and Loc.desc_of("skills", s.id) != "":
-			_v.label(card, Loc.desc_of("skills", s.id), 16, PaperBox.SOFT)
-	if shown == 0:
-		_v.label(parent, Loc.t("ui.skill.none"), 18)
+		var p := LearningSystem.learn_progress(_c, s.id)
+		var text := Loc.t("deed." + deed, {"have": p.x, "need": p.y}) if by_deed else "%s (%d/%d)" % [Loc.t("ui.skills.by_crits" if learn.get("type", "") == "crit" else "ui.skills.by_use"), p.x, p.y]
+		var works := by_deed or LearningSystem.can_use(_c, s.id)
+		var card := _slot_card(parent, "", SkillIcon.make(s.id, _v.z(50)), Loc.name_of("skills", s.id), text if works else why_not(_c, s.id), LEARNING if works else PaperPage.BAD, _tell.bind(s.id))
+		_v._bar(card.get_child(2), float(p.x) / maxf(1.0, p.y), "")
+	_v.label(parent, Loc.t("ui.skills.archive"), 17, PaperBox.SOFT)
 
 
-func _why_unusable(s: Dictionary) -> String:
-	if not LearningSystem.fits_class(s, _c.active_class_id):
-		return Loc.t("ui.skill.only_class", {"class": ", ".join(LearningSystem.bound_to(s).map(func(id): return Loc.name_of("classes", id)))})
-	if s.has("requires_offhand") and not s.requires_offhand.has(DB.get_entry("items", _c.offhand_id).get("item_type", "")):
+func _tell(id: String) -> void:
+	var list := _v.open_sheet(Loc.name_of("skills", id))
+	_v.label(list, _about(id), 20)
+
+
+## Why a skill cannot be used right now.
+static func why_not(c: CharacterData, id: String) -> String:
+	var s := DB.get_entry("skills", id)
+	if not LearningSystem.fits_class(s, c.active_class_id):
+		return Loc.t("ui.skill.only_class", {"class": ", ".join(LearningSystem.bound_to(s).map(func(k): return Loc.name_of("classes", k)))})
+	if not (c.is_learned(id) or LearningSystem.granted_skill_ids(c).has(id)):
+		return Loc.t("ui.skills.not_learned")
+	if s.has("requires_offhand") and not s.requires_offhand.has(DB.get_entry("items", c.offhand_id).get("item_type", "")):
 		return Loc.t("ui.team.needs_offhand", {"types": ", ".join(s.requires_offhand.map(func(t): return Loc.name_of("item_categories", t)))})
-	return Loc.t("ui.skill.needs_weapon")
+	return Loc.t("ui.skills.needs_weapon", {"list": ", ".join(s.get("requires_weapon", []).map(func(w): return Loc.name_of("weapon_types", w)))})

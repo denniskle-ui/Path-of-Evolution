@@ -4,13 +4,10 @@
 	{"id": "archive.tab.skills", "en": "Skills", "de": "Skills"},
 	{"id": "archive.tab.monsters", "en": "Monsters", "de": "Monster"},
 	{"id": "archive.family", "en": "{class} family", "de": "Familie {class}"},
-	{"id": "archive.count", "en": "{n} of {all} discovered", "de": "{n} von {all} entdeckt"},
+	{"id": "archive.count", "en": "{n} discovered", "de": "{n} entdeckt"},
 	{"id": "archive.progress_of", "en": "Progress of", "de": "Fortschritt von"},
 	{"id": "archive.stage.exact", "en": "Within reach", "de": "In Reichweite"},
 	{"id": "archive.stage.hint", "en": "Hints", "de": "Hinweise"},
-	{"id": "archive.stage.shadow", "en": "Still in the dark", "de": "Noch im Dunkeln"},
-	{"id": "archive.dark_classes", "en": "Classes nobody has heard of yet: {n}", "de": "Noch unbekannte Klassen: {n}"},
-	{"id": "archive.dark_skills", "en": "Skills still in the dark: {n}", "de": "Noch unbekannte Skills: {n}"},
 	{"id": "archive.dark_monsters", "en": "Beat a monster once and it enters the book.", "de": "Wer einmal besiegt wurde, steht im Buch."},
 	{"id": "archive.unplayed", "en": "Open, nobody has tried it yet", "de": "Offen, noch von niemandem ausprobiert"},
 	{"id": "archive.not_for", "en": "Not yet open to {name}", "de": "Für {name} noch nicht offen"},
@@ -47,5 +44,7 @@
 	{"id": "archive.people", "en": "In your group", "de": "In deiner Gruppe"},
 	{"id": "archive.level", "en": "level {n}", "de": "Stufe {n}"},
 	{"id": "archive.spent", "en": "spent in a fusion", "de": "in einer Verschmelzung verbraucht"},
-	{"id": "archive.fuses_into", "en": "Merges into", "de": "Verschmilzt zu"}
+	{"id": "archive.fuses_into", "en": "Merges into", "de": "Verschmilzt zu"},
+	{"id": "archive.dark_class", "en": "Another class is possible.", "de": "Eine weitere Klasse ist möglich."},
+	{"id": "archive.dark_skill", "en": "Another skill is possible.", "de": "Ein weiterer Skill ist möglich."}
 ]

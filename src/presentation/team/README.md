@@ -8,3 +8,6 @@
 - **Auswahl**: nur was zu Klasse und Platz passt, auch Getragenes anderer mit Name und Set (`GameState.slot_choices`, `take`).
 - **Sets**: eins am Anfang, je Handwerksklasse auf Stufe `team/set_craft_level` eins mehr für alle, höchstens 3 (`GameState.set_count`). Klassen mit `swaps_sets` (Waffenmeister) kämpfen mit den Waffen aller Sets.
 - **Unterwegs**: `GameState.set_out()` merkt sich den Stand beim Aufbruch, das Team kämpft damit weiter. Erst `come_home()` macht Änderungen und geplante Fusionen wirksam.
+- `class_ring.gd`: Klassenwechsel als drehbarer Ring. Vorne steht die betrachtete Klasse, darunter die Unterschiede (`GearDiff`). Klassen der nächsten Stufe sind schwarze Figuren mit Fragezeichen (`Archive`), weiter entfernte fehlen.
+- `team_skills.gd`: Plätze als Karten mit einem Satz („Wenn das Ziel unter 50 % LP hat, auf den Schwächsten“), Antippen öffnet die Einstellungen, Ziehen an den Strichen sortiert.
+- Bewegte Figuren auf Seiten: `../sprites/figure_sprite.gd`.

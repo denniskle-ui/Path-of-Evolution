@@ -6,7 +6,7 @@ extends Control
 ## list in the corner jumps to a place. Places, markers and lights come from data/town.
 ## The picture is drawn at whole steps of screen pixels, so the pixel art stays even.
 
-## A place wants to show its tab ("team", "inventory", "hunt").
+## A page is wanted: that of a place ("team", "inventory", "hunt"), "quests" or "settings".
 signal open_requested(tab: String)
 
 enum Light { AUTO, DAY, EVENING }
@@ -47,6 +47,7 @@ var _glide: Tween
 var _follow := false
 var _icons: Texture2D
 var _light_btn: Button
+var _quests_btn: Button
 var _places: ScrollContainer
 var _card: PanelContainer
 var _card_icon: TextureRect
@@ -190,6 +191,9 @@ func _icon(b: Dictionary) -> AtlasTexture:
 func _update_quest_marks() -> void:
 	for id in _quest_marks:
 		_quest_marks[id].visible = GameState.has_quest_mark(id)
+	if _quests_btn:
+		var n := GameState.quests_at().size()
+		_quests_btn.text = Loc.t("ui.tab.quests") + (" (%d)" % n if n > 0 else "")
 
 
 func _building(id: String) -> Dictionary:
@@ -206,8 +210,13 @@ func _build_ui() -> void:
 	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 4)
 	top.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	add_child(top)
+	_quests_btn = _button(top, "", func(): open_requested.emit("quests"))
 	_light_btn = _button(top, "", _cycle_light)
 	_button(top, Loc.t("ui.town.places"), func(): _places.visible = not _places.visible)
+	var gear := _button(top, "", func(): open_requested.emit("settings"))
+	gear.tooltip_text = Loc.t("ui.tab.settings")
+	gear.draw.connect(_draw_gear.bind(gear))
+	_update_quest_marks()
 	_show_light_name()
 
 	_places = ScrollContainer.new()
@@ -511,3 +520,12 @@ func _place_at(p: Vector2) -> Dictionary:
 		if number > 0:
 			return town.buildings[number - 1]
 	return {}
+
+
+static func _draw_gear(b: Button) -> void:
+	var c := b.size / 2.0
+	var r := b.size.y * 0.23
+	for i in 8:
+		var d := Vector2.from_angle(TAU * i / 8.0)
+		b.draw_line(c + d * r, c + d * r * 1.55, Color.WHITE, r * 0.5)
+	b.draw_arc(c, r * 0.85, 0, TAU, 24, Color.WHITE, r * 0.6)

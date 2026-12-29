@@ -676,9 +676,30 @@ func equip(c: CharacterData, item_id: String, slot: String = "weapon") -> void:
 		_after_change()
 
 
+## A copy of the character with an item put on, to compare. Nothing is changed or saved.
+func with_item(c: CharacterData, item_id: String, slot: String) -> CharacterData:
+	var copy := CharacterData.from_dict(c.to_dict().duplicate(true))
+	_put(copy, slot, item_id)
+	if slot == "weapon" and not _offhand_fits(item_id, copy.offhand_id):
+		copy.offhand_id = ""
+	return copy
+
+
+## A copy of the character in another class, dressed the way switch_class would do it.
+func with_class(c: CharacterData, class_id: String) -> CharacterData:
+	var copy := CharacterData.from_dict(c.to_dict().duplicate(true))
+	_change_class(copy, class_id)
+	return copy
+
+
 func switch_class(c: CharacterData, class_id: String) -> void:
 	if not DataRegistry.has_entry("classes", class_id) or not ClassRules.is_unlocked(c, class_id):
 		return
+	_change_class(c, class_id)
+	_after_change()
+
+
+func _change_class(c: CharacterData, class_id: String) -> void:
 	c.active_class_id = class_id
 	var cls := DataRegistry.get_entry("classes", class_id)
 	if not cls.get("weapon_types", []).has(DataRegistry.get_entry("items", c.weapon_id).get("weapon_type", "")):
@@ -707,7 +728,6 @@ func switch_class(c: CharacterData, class_id: String) -> void:
 		if not cls.get(SLOT_KEYS[slot][0], []).has(DataRegistry.get_entry("items", c.gear.get(slot, "")).get("item_type", "")):
 			c.gear.erase(slot)
 	LearningSystem.fill_free_slots(c)
-	_after_change()
 
 
 func fuse(c: CharacterData, recipe_id: String) -> String:
@@ -741,6 +761,12 @@ func set_slot(c: CharacterData, index: int, slot: Dictionary) -> void:
 
 
 ## Condition and target of the active class's basic skill: { "condition", "value", "target" }.
+## All places at once, in a new order.
+func set_slots(c: CharacterData, slots: Array) -> void:
+	c.slots_by_class[c.active_class_id] = slots.duplicate(true)
+	_after_change()
+
+
 func set_basic_slot(c: CharacterData, slot: Dictionary) -> void:
 	c.basic_slots[c.active_class_id] = slot
 	_after_change()

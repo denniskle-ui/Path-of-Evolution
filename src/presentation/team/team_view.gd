@@ -21,6 +21,8 @@ var _sort := "team"
 var _scroll: ScrollContainer
 var _body: VBoxContainer
 var _message := ""
+var _ring: ClassRing
+var _seen_in_team := {}  # team number -> ids shown last, newcomers jump in
 
 
 func character() -> CharacterData:
@@ -211,25 +213,6 @@ func _team_order(c: CharacterData) -> int:
 	return (t if t >= 0 else 99) * 1000 + GameState.roster.find(c)
 
 
-func _portrait_button(c: CharacterData, side: float, tapped: Callable, chosen := false) -> Button:
-	var b := Button.new()
-	PaperBox.style_button(b, PaperBox.GOLD if chosen else PaperBox.CARD, z(18))
-	b.custom_minimum_size = Vector2(z(side), z(side + 20))
-	b.mouse_filter = Control.MOUSE_FILTER_PASS
-	b.pressed.connect(tapped)
-	var pic := CharacterPortrait.new()
-	pic.setup(c)
-	pic.position = Vector2(z(6), z(4))
-	pic.size = Vector2(z(side - 12), z(side - 8))
-	b.add_child(pic)
-	var name := PaperBox.label(c.display_name, z(17))
-	name.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	name.offset_top = -z(22)
-	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	b.add_child(name)
-	return b
-
-
 # --- One character ---------------------------------------------------------------
 
 func _build_character(c: CharacterData) -> void:
@@ -249,9 +232,13 @@ func _build_character(c: CharacterData) -> void:
 		into.add_theme_constant_override("separation", z(8))
 		halves.add_child(into)
 	var head := row_in(into, 10)
-	var pic := CharacterPortrait.new()
-	pic.setup(c, true)
-	pic.custom_minimum_size = Vector2(z(84), z(104))
+	var pic := FigureSprite.new()
+	pic.setup(c)
+	pic.zoom = 1.35
+	pic.feet = 0.04
+	pic.custom_minimum_size = Vector2(z(100), z(108))
+	pic.mouse_filter = Control.MOUSE_FILTER_PASS
+	pic.gui_input.connect(func(e): if e is InputEventMouseButton and not e.pressed: pic.act("attack"))
 	head.add_child(pic)
 	var texts := VBoxContainer.new()
 	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -356,7 +343,11 @@ func _build_values(parent: Control, c: CharacterData) -> void:
 	if not ids.is_empty():
 		heading(parent, Loc.t("ui.class.follow"))
 		for id in ids:
-			_class_needs(parent, c, id)
+			if Archive.class_stage(GameState.roster, id, GameState.house_stage("library") >= 3) >= Archive.EXACT:
+				_class_needs(parent, c, id)
+			else:
+				label(parent, Loc.name_of("classes", id), 19)
+				label(parent, "   " + Archive.class_hint(GameState.roster, id), 16, PaperBox.SOFT)
 
 
 func _class_needs(parent: Control, c: CharacterData, id: String) -> void:
@@ -395,7 +386,9 @@ func _pick_item(slot: String) -> void:
 		off.custom_minimum_size.y = z(42)
 	var rows := GameState.slot_choices(c, slot).filter(func(r): return what.types.is_empty() or what.types.has(InventoryModel.type_of(r.item)))
 	var rank := func(r: Dictionary) -> int: return 0 if r.item == worn else 1 if r.free > 0 else 2
-	rows.sort_custom(func(a, b): return rank.call(a) < rank.call(b) if rank.call(a) != rank.call(b) else Loc.name_of("items", a.item) < Loc.name_of("items", b.item))
+	for r in rows:
+		r["diff"] = GearDiff.between(c, GameState.with_item(c, r.item, slot))
+	rows.sort_custom(func(a, b): return rank.call(a) < rank.call(b) if rank.call(a) != rank.call(b) else a.diff.worth > b.diff.worth)
 	if rows.is_empty():
 		label(list, Loc.t("ui.team.slot_empty"), 20)
 	for r in rows:
@@ -424,9 +417,10 @@ func _item_row(list: Control, c: CharacterData, slot: String, r: Dictionary) -> 
 	texts.mouse_filter = Control.MOUSE_FILTER_PASS
 	line.add_child(texts)
 	label(texts, Loc.name_of("items", r.item), 20)
-	var about := about_item(r.item)
-	if about != "":
-		label(texts, about, 16, PaperBox.SOFT)
+	if on:
+		label(texts, about_item(r.item), 16, PaperBox.SOFT)
+	else:
+		show_diff(texts, r.diff)
 	var others := []
 	for w in r.wearers:
 		var own: bool = w.id == c.id
@@ -485,30 +479,17 @@ static func about_item(id: String) -> String:
 
 
 func _pick_class() -> void:
-	var c := character()
-	var list := open_sheet(Loc.t("ui.team.class_title", {"name": c.display_name}))
-	var open := ClassRules.unlocked(c)
-	for id in open:
-		var b := button(list, Loc.t("ui.team.class_row", {"class": Loc.name_of("classes", id), "level": c.class_level(id)}), func():
-			close_sheet()
-			GameState.switch_class(c, id), 21, id == c.active_class_id)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size.y = z(42)
-	# What can come next: grown out of classes already played, and the crafts.
-	var next := []
-	for id in open:
-		if c.class_xp.has(id) or id == c.active_class_id:
-			next.append_array(ClassRules.followers(id).filter(func(f): return not open.has(f) and not next.has(f)))
-	for group in [["ui.class.follow", next], ["ui.team.crafts", DB.get_all("classes").filter(func(x): return x.get("craft", false) and x.get("parents", []).is_empty() and not open.has(x.id)).map(func(x): return x.id)]]:
-		if group[1].is_empty():
-			continue
-		heading(list, Loc.t(group[0]))
-		for id in group[1]:
-			if Archive.class_stage(GameState.roster, id) >= Archive.EXACT:
-				_class_needs(list, c, id)
-			else:  # only a hint so far, as in the archive
-				label(list, Loc.name_of("classes", id), 19)
-				label(list, "   " + Archive.class_hint(GameState.roster, id), 16, PaperBox.SOFT)
+	close_ring()
+	_ring = ClassRing.new()
+	_ring.setup(self, character())
+	_ring.closed.connect(close_ring)
+	add_child(_ring)
+
+
+func close_ring() -> void:
+	if _ring != null:
+		_ring.queue_free()
+		_ring = null
 
 
 # --- Teams -----------------------------------------------------------------------
@@ -547,39 +528,75 @@ func _team_card(i: int) -> void:
 	go.custom_minimum_size = Vector2(z(150), z(38))
 	if GameState.teams.size() > 1:
 		button(head, Loc.t("ui.team.give_up"), func(): GameState.remove_team(i), 17).custom_minimum_size.y = z(38)
-	var row := row_in(list, 6)
-	var side := 88.0
 	var who := GameState.members(i)
-	for n in int(DB.bal("team/slots_max", 5)):
-		if n < who.size():
-			var c: CharacterData = who[n]
-			var cell := VBoxContainer.new()
-			cell.add_theme_constant_override("separation", z(3))
-			row.add_child(cell)
-			cell.add_child(_portrait_button(c, side, func(): show_character(c.id)))
-			var info := PaperBox.label(Loc.name_of("classes", c.active_class_id), z(14), PaperBox.SOFT)
-			info.custom_minimum_size.x = z(side)
-			info.clip_text = true
-			info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			cell.add_child(info)
-			var minus := button(cell, "–", func(): GameState.remove_from_team(i, c), 24)
-			PaperBox.style_button(minus, PaperBox.PAPER, z(24), PaperBox.ACCENT)
-			minus.custom_minimum_size = Vector2(z(side), z(32))
-			minus.tooltip_text = Loc.t("ui.team.minus")
-		else:
-			var open := n < GameState.team_slots()
-			var b := Button.new()
-			PaperBox.style_button(b, PaperBox.PAPER if open else Color("#e3d2ab"), z(40 if open else 14), PaperBox.ACCENT if open else PaperBox.SOFT)
-			b.text = "+" if open else Loc.t("ui.team.later")
-			b.disabled = not open
-			b.custom_minimum_size = Vector2(z(side), z(side + 20))
-			b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-			b.mouse_filter = Control.MOUSE_FILTER_PASS
-			b.pressed.connect(_pick_member.bind(i))
-			row.add_child(b)
+	var ids := who.map(func(c): return c.id)
+	list.add_child(_team_stage(i, who, ids.filter(func(id): return _seen_in_team.has(i) and not _seen_in_team[i].has(id))))
+	_seen_in_team[i] = ids
 	var form := row_in(list, 8)
 	form.add_child(PaperBox.label(Loc.t("ui.team.formation"), z(19)))
 	option(form, Formation.ids_for("team").map(func(id): return [id, Loc.name_of("formations", id)]), GameState.teams[i].formation, func(id): GameState.set_team_formation(i, id))
+
+
+## The team on its square: moving figures, a tap opens one, minus lets it go, plus takes one in.
+func _team_stage(i: int, who: Array, new: Array) -> Control:
+	var n := int(DB.bal("team/slots_max", 5))
+	var width := z(476.0 / n)
+	var stage := Control.new()
+	stage.custom_minimum_size = Vector2(width * n, z(204))
+	stage.mouse_filter = Control.MOUSE_FILTER_PASS
+	stage.draw.connect(func():
+		stage.draw_rect(Rect2(Vector2.ZERO, stage.size), Color("#6f8f5a"))
+		stage.draw_rect(Rect2(0, 0, stage.size.x, z(44)), Color("#8fb4c4"))
+		stage.draw_rect(Rect2(0, z(40), stage.size.x, z(8)), Color("#4f6f48"))
+		for s in n:
+			var at := Vector2(width * (s + 0.5), z(116))
+			var half := Vector2(width * 0.44, z(18))
+			var tile := PackedVector2Array([at - Vector2(half.x, 0), at - Vector2(0, half.y), at + Vector2(half.x, 0), at + Vector2(0, half.y)])
+			stage.draw_colored_polygon(tile, Color("#d9c08a") if s < who.size() else Color("#a9b57c") if s < GameState.team_slots() else Color("#5f7a50")))
+	for s in n:
+		var cell := Button.new()
+		cell.flat = true
+		cell.focus_mode = Control.FOCUS_NONE
+		cell.mouse_filter = Control.MOUSE_FILTER_PASS
+		cell.position = Vector2(width * s, 0)
+		cell.size = Vector2(width, z(156))
+		stage.add_child(cell)
+		if s >= who.size():
+			var open := s < GameState.team_slots()
+			var sign := PaperBox.label("+" if open else Loc.t("ui.team.later"), z(44 if open else 15), PaperBox.PAPER)
+			sign.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			sign.offset_top = z(76)
+			sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			sign.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			cell.add_child(sign)
+			cell.disabled = not open
+			cell.pressed.connect(_pick_member.bind(i))
+			continue
+		var c: CharacterData = who[s]
+		cell.pressed.connect(func(): show_character(c.id))
+		var figure := FigureSprite.new()
+		figure.setup(c)
+		figure.feet = 0.0
+		figure.zoom = 1.45
+		figure.size = Vector2(width * 1.5, z(98))
+		figure.position = Vector2(-width * 0.25, z(24))
+		cell.add_child(figure)
+		if new.has(c.id):
+			figure.position.y -= z(90)
+			create_tween().set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT).tween_property(figure, "position:y", float(z(24)), 0.55)
+			figure.act("attack")
+		var name := PaperBox.label(c.display_name, z(17), PaperBox.PAPER)
+		name.position = Vector2(0, z(136))
+		name.size = Vector2(width, z(20))
+		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name.clip_text = true
+		cell.add_child(name)
+		var minus := button(stage, "–", func(): GameState.remove_from_team(i, c), 24)
+		PaperBox.style_button(minus, PaperBox.PAPER, z(20), PaperBox.ACCENT)
+		minus.position = Vector2(width * s + z(8), z(160))
+		minus.size = Vector2(width - z(16), z(30))
+		minus.tooltip_text = Loc.t("ui.team.minus")
+	return stage
 
 
 func _pick_member(team: int) -> void:

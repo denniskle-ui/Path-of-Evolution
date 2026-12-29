@@ -1,0 +1,120 @@
+class_name FigureSprite
+extends Control
+## A moving figure for the pages: the character in his class, breathing, with weapon and off-hand item.
+## `feet` = where it stands, from the bottom. A `shadow` figure is only black, with a question mark.
+
+const FRAME_TIME := 0.12
+
+var shadow := false
+var feet := 0.12
+## Part of the sheet's cell that fills the height.
+var zoom := 1.0
+var _sheet := {}
+var _layers: Array = []
+var _tex: Texture2D
+var _art := {}  # path -> texture of a held item
+var _clock := randf() * 2.0
+var _act := ""
+var _act_at := 0.0
+var _frame_key := ""
+
+
+func setup(c: CharacterData, only_shadow := false) -> void:
+	shadow = only_shadow
+	_sheet = {} if Appearance.battle_sheet(c).is_empty() else CombatantFactory.from_character(c).msprite
+	_layers = Appearance.layers_for(c)
+	_tex = null
+	if not _sheet.is_empty():
+		_tex = load(_sheet.file)
+		if _sheet.has("recolor"):
+			_tex = SpriteRecolor.texture(_sheet.file, _tex, _sheet.get("color_groups", {}), _sheet.recolor)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	queue_redraw()
+
+
+## Plays a movement once ("attack", "cast"); sheets without it stay as they are.
+func act(anim: String) -> void:
+	_act = anim
+	_act_at = _clock
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if not is_visible_in_tree():
+		return
+	_clock += delta
+	var now := _now()
+	if str(now) != _frame_key:
+		_frame_key = str(now)
+		queue_redraw()
+
+
+## [row, frame] to show.
+func _now() -> Array:
+	if _sheet.is_empty():
+		return ["", 0]
+	var frames: Dictionary = _sheet.frames
+	if _act != "":
+		var row := _act + "_front" if frames.has(_act + "_front") else _act
+		var n := int(frames.get(row, 0))
+		var f := int((_clock - _act_at) / FRAME_TIME)
+		if f < n:
+			return [row, f]
+		_act = ""
+	var idle := "idle_front" if frames.has("idle_front") else "idle"
+	return [idle, int(_clock / maxf(0.3, float(_sheet.get("idle_time", 0.3)))) % maxi(1, int(frames.get(idle, 1)))]
+
+
+func _draw() -> void:
+	var tint := Color(0.04, 0.03, 0.06) if shadow else Color.WHITE
+	var ground := size.y * (1.0 - feet)
+	if _tex == null:
+		var side := size.y * 0.95 * zoom
+		LayeredSprite.draw_layers(self, _layers, Rect2((size.x - side) / 2.0, ground - side * 0.95, side, side), LayeredSprite.DIR_DOWN, 0, Rect2(0, 0, 64, 64), tint)
+	else:
+		_draw_sheet(ground, tint)
+	if shadow:
+		var px := int(size.y * 0.34)
+		draw_string(PaperBox.font(), Vector2(0, ground - size.y * 0.24), "?", HORIZONTAL_ALIGNMENT_CENTER, size.x, px, PaperBox.GOLD)
+
+
+func _draw_sheet(ground: float, tint: Color) -> void:
+	var now := _now()
+	var cell := Vector2(_sheet.cell[0], _sheet.cell[1])
+	var foot := float(_sheet.get("foot", cell.y - 4))
+	var s := size.y * (1.0 - feet) / foot * zoom
+	var rows: Array = _sheet.get("rows", ["idle", "walk", "attack", "death"])
+	var dest := Rect2(size.x / 2.0 - cell.x * s / 2.0, ground - foot * s, cell.x * s, cell.y * s)
+	var held := []
+	for slot in [["weapon", "grips"], ["offhand", "offgrips"]]:
+		var grips: Array = _sheet.get(slot[1], {}).get(now[0], [])
+		if _sheet.has(slot[0]) and now[1] < grips.size() and grips[now[1]] != null:
+			held.append([_sheet[slot[0]], grips[now[1]]])
+	for h in held:
+		if String(h[1][3]) == "back":
+			_draw_held(h[0], h[1], dest, s, tint)
+	draw_texture_rect_region(_tex, dest, Rect2(now[1] * cell.x, maxi(0, rows.find(now[0])) * cell.y, cell.x, cell.y), tint)
+	for h in held:
+		if String(h[1][3]) != "back":
+			_draw_held(h[0], h[1], dest, s, tint)
+
+
+## Grips as in BattleView: [x, y, angle, layer, face, width %, height %].
+func _draw_held(art: Dictionary, grip: Array, dest: Rect2, s: float, tint: Color) -> void:
+	var path: String = art.get("sprite", "")
+	var at: Array = art.get("grip", [0, 0])
+	if grip.size() > 4 and String(grip[4]) == "in":
+		path = art.get("back", art.get("drawn", {}).get("sprite", path))
+		at = art.get("back_grip", art.get("drawn", {}).get("grip", at))
+	if path == "":
+		return
+	if not _art.has(path):
+		_art[path] = load(path) if ResourceLoader.exists(path) else null
+	if _art[path] == null:
+		return
+	var turn := Vector2(BattleView.squash(grip, 5), BattleView.squash(grip, 6))
+	draw_set_transform_matrix(Transform2D(deg_to_rad(float(grip[2])), Vector2(s, s), 0.0, dest.position + Vector2(grip[0], grip[1]) * s)
+		* Transform2D(0.0, turn, 0.0, Vector2.ZERO) * Transform2D(0.0, -Vector2(float(at[0]) + 0.5, float(at[1]) + 0.5)))
+	draw_texture(_art[path], Vector2.ZERO, tint)
+	draw_set_transform_matrix(Transform2D.IDENTITY)

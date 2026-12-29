@@ -1,14 +1,17 @@
 class_name Archive
 extends RefCounted
-## What the group knows about classes and skills. The archive reveals in steps: a shadow, then a hint in
-## general words, then the exact conditions, then the class or skill itself. Rules only, no state:
+## What the group knows about classes and skills. Only the next step ever shows: what grows directly out
+## of something the group plays or knows, first as a hint in general words, then with the exact
+## conditions. Everything beyond is a SHADOW: the views only say that something more is possible.
+## Rules only, no state:
 ## everything follows from what the characters have learned, so nothing extra is saved.
 
 enum { SHADOW, HINT, EXACT, KNOWN }
 
 
 ## KNOWN = somebody can play it. EXACT = somebody has met a first condition, or its quest is under way.
-## HINT = somebody plays a class it grows out of (`library` = the library's top floor hints at the rest).
+## HINT = somebody plays a class it grows out of (`library` = the library's top floor knows the exact
+## conditions of these right away). SHADOW = further away.
 static func class_stage(roster: Array, id: String, library := false) -> int:
 	var k := DB.get_entry("classes", id)
 	if roster.any(func(c): return ClassRules.is_unlocked(c, id)):
@@ -20,7 +23,7 @@ static func class_stage(roster: Array, id: String, library := false) -> int:
 	var played := roster.filter(func(c): return parents.any(func(p): return c.class_xp.get(p, 0) > 0 or c.active_class_id == p))
 	if played.any(func(c): return ClassRules.requirements(c, id).any(func(q): return q.ok)):
 		return EXACT
-	return HINT if library or not played.is_empty() else SHADOW
+	return SHADOW if played.is_empty() else EXACT if library else HINT
 
 
 ## The hint of a class: what it grows out of (only classes known by name) and what kind of thing it asks for.

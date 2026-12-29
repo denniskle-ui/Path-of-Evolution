@@ -3,6 +3,9 @@ extends Control
 ## A full page of light paper, rebuilt from GameState whenever something changes (_build), with the
 ## pieces such pages share. All sizes are written for a phone screen 540 wide and go through z().
 
+## Colour of what gets worse.
+const BAD := Color("#a83224")
+
 ## Scale of all sizes.
 var k := 1.0
 var _box: VBoxContainer
@@ -159,3 +162,22 @@ func _flat(color: Color, margin: float) -> StyleBoxFlat:
 	sb.bg_color = color
 	sb.set_content_margin_all(z(margin))
 	return sb
+
+
+## What a change brings (GearDiff.between): values with arrows, skills learned, resting or back.
+func show_diff(parent: Control, diff: Dictionary) -> void:
+	if not diff.stats.is_empty():
+		var flow := HFlowContainer.new()
+		flow.add_theme_constant_override("h_separation", z(12))
+		flow.add_theme_constant_override("v_separation", 0)
+		flow.mouse_filter = Control.MOUSE_FILTER_PASS
+		parent.add_child(flow)
+		for s: Array in diff.stats:
+			var better: bool = s[2] > s[1]
+			var name := Loc.t("ui.team.crit" if s[0] == "crit" else "ui.team." + s[0] if ["hp", "def", "res"].has(s[0]) else "stat." + s[0])
+			flow.add_child(PaperBox.label("%s %d %s %d" % [name, s[1], "▲" if better else "▼", s[2]], z(19), TeamView.OK if better else BAD))
+	for line: Array in [["learns", "ui.diff.learns", Color("#2f6a8f")], ["wakes", "ui.diff.wakes", TeamView.OK], ["stops", "ui.diff.stops", BAD]]:
+		if not diff[line[0]].is_empty():
+			label(parent, Loc.t(line[1], {"list": ", ".join(diff[line[0]].map(func(id): return Loc.name_of("skills", id)))}), 17, line[2])
+	if diff.stats.is_empty() and diff.learns.is_empty() and diff.wakes.is_empty() and diff.stops.is_empty():
+		label(parent, Loc.t("ui.diff.same"), 17, PaperBox.SOFT)

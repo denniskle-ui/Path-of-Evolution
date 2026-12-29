@@ -174,7 +174,7 @@ func _build_classes() -> void:
 		stages[id] = _stage(id)
 	var head := row_in(_list, 8)
 	label(head, Loc.t("archive.family", {"class": Loc.name_of("classes", _family)}), 26, PaperBox.ACCENT).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(PaperBox.label(Loc.t("archive.count", {"n": all.filter(func(id): return stages[id] == Archive.KNOWN).size(), "all": all.size()}), z(18), PaperBox.SOFT))
+	head.add_child(PaperBox.label(Loc.t("archive.count", {"n": all.filter(func(id): return stages[id] == Archive.KNOWN).size()}), z(18), PaperBox.SOFT))
 	var who := row_in(_list, 8)
 	who.add_child(PaperBox.label(Loc.t("archive.progress_of"), z(18), PaperBox.SOFT))
 	option(who, GameState.roster.map(func(c): return [c.id, c.display_name]), _person().id, func(id):
@@ -188,18 +188,6 @@ func _build_classes() -> void:
 			heading(_list, Loc.t("archive.stage.exact" if stage == Archive.EXACT else "archive.stage.hint"))
 		for id in ids:
 			_class_card(id, stage)
-	var dark := all.filter(func(id): return stages[id] == Archive.SHADOW)
-	if dark.is_empty():
-		return
-	heading(_list, Loc.t("archive.stage.shadow"))
-	var flow := HFlowContainer.new()
-	flow.add_theme_constant_override("h_separation", z(6))
-	flow.add_theme_constant_override("v_separation", z(6))
-	flow.mouse_filter = Control.MOUSE_FILTER_PASS
-	_list.add_child(flow)
-	for id in dark:
-		flow.add_child(_class_picture(id, 52, true))
-	label(_list, Loc.t("archive.dark_classes", {"n": dark.size()}), 17, PaperBox.SOFT)
 
 
 func _class_card(id: String, stage: int) -> void:
@@ -217,7 +205,9 @@ func _class_card(id: String, stage: int) -> void:
 			lines.append([("✓ " if q.ok else "") + q.text, 17, OK if q.ok else PaperBox.SOFT])
 	else:
 		lines.append([Archive.class_hint(GameState.roster, id), 17, PaperBox.SOFT])
-	_card(_class_picture(id, 58, stage < Archive.KNOWN), lines, _show_class.bind(id), id == c.active_class_id)
+	var texts := _card(_class_picture(id, 58, stage < Archive.KNOWN), lines, _show_class.bind(id), id == c.active_class_id)
+	if ClassRules.followers(id).any(func(f): return _stage(f) == Archive.SHADOW):
+		texts.get_parent().add_child(UnknownTile.make(z(44)))
 
 
 func _show_class(id: String) -> void:
@@ -248,7 +238,7 @@ func _show_class(id: String) -> void:
 		for s in known:
 			button(list, Loc.name_of("skills", s.id) + ("  ✓" if _skills[s.id].stage == Archive.KNOWN else ""), _show_skill.bind(s.id), 20).alignment = HORIZONTAL_ALIGNMENT_LEFT
 		if known.size() < own.size():
-			label(list, Loc.t("archive.dark_skills", {"n": own.size() - known.size()}), 17, PaperBox.SOFT)
+			_unknown(list, "archive.dark_skill")
 	_leads_to(list, ClassRules.followers(id))
 
 
@@ -256,14 +246,21 @@ func _leads_to(list: Control, ids: Array) -> void:
 	if ids.is_empty():
 		return
 	heading(list, Loc.t("archive.leads_to"))
-	var dark := 0
+	var dark := false
 	for f in ids:
 		if _stage(f) == Archive.SHADOW:
-			dark += 1
+			dark = true
 			continue
 		button(list, Loc.name_of("classes", f), _show_class.bind(f), 20).alignment = HORIZONTAL_ALIGNMENT_LEFT
-	if dark > 0:
-		label(list, Loc.t("archive.dark_classes", {"n": dark}), 17, PaperBox.SOFT)
+	if dark:
+		_unknown(list, "archive.dark_class")
+
+
+## Something more is possible; not what and not how much.
+func _unknown(list: Control, text: String) -> void:
+	var row := row_in(list, 10)
+	row.add_child(UnknownTile.make(z(44)))
+	label(row, Loc.t(text), 18, PaperBox.SOFT).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
 # --- Skills ----------------------------------------------------------------------
@@ -316,7 +313,7 @@ func matching() -> Array:
 func _build_skills() -> void:
 	var found := matching()
 	var lit := found.filter(func(id): return _skills[id].stage > Archive.SHADOW)
-	label(_list, Loc.t("archive.count", {"n": found.filter(func(id): return _skills[id].stage == Archive.KNOWN).size(), "all": found.size()}), 18, PaperBox.SOFT)
+	label(_list, Loc.t("archive.count", {"n": found.filter(func(id): return _skills[id].stage == Archive.KNOWN).size()}), 18, PaperBox.SOFT)
 	var stage := -1
 	for id in lit.slice(0, _shown):
 		var info: Dictionary = _skills[id]
@@ -327,42 +324,13 @@ func _build_skills() -> void:
 		var about := _short(s)
 		if stage < Archive.KNOWN:
 			about = Archive.skill_source(id, info, GameState.roster)
-		_card(_skill_picture(id), [[Loc.name_of("skills", id), 22, PaperBox.TEXT], [about, 17, PaperBox.SOFT]], _show_skill.bind(id))
+		_card(SkillIcon.make(id, z(54), stage < Archive.EXACT), [[Loc.name_of("skills", id), 22, PaperBox.TEXT], [about, 17, PaperBox.SOFT]], _show_skill.bind(id))
 	if lit.size() > _shown:
 		button(_list, Loc.t("archive.more", {"n": lit.size() - _shown}), func():
 			_shown += PAGE
 			_queue(), 20).custom_minimum_size.y = z(44)
 	if found.size() > lit.size():
-		label(_list, Loc.t("archive.dark_skills", {"n": found.size() - lit.size()}), 17, PaperBox.SOFT)
-
-
-## The item that teaches a skill or the weapon it needs, framed in the colour of its element.
-func _skill_picture(id: String, side := 54.0) -> Control:
-	var s := DB.get_entry("skills", id)
-	var info: Dictionary = _skills[id]
-	var shadow: bool = info.stage < Archive.EXACT
-	var pic := Control.new()
-	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var item: String = info.items[0] if not info.items.is_empty() else ""
-	var weapons: Array = s.get("requires_weapon", [])
-	var off: Array = s.get("requires_offhand", [])
-	var letter := PaperBox.label(Loc.name_of("skills", id).substr(0, 1), z(28), Color("#f1e2bf"))
-	if item == "" and weapons.is_empty() and off.is_empty():
-		letter.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		pic.add_child(letter)
-	else:
-		letter.queue_free()
-	pic.draw.connect(func():
-		var r := Rect2(Vector2.ZERO, pic.size)
-		if item != "":
-			InventoryGrid.draw_item(pic, item, r)
-		elif not weapons.is_empty() or not off.is_empty():
-			InventoryGrid.draw_type(pic, (weapons + off)[0], r))
-	pic.modulate = DARK if shadow else Color.WHITE
-	var color: Color = UnitIcon.ELEMENT_COLORS.get(s.get("element", ""), Color("#b98d4a"))
-	return _framed(pic, side, "#d9c69c" if shadow else "#4a3322", color.to_html(false))
+		_unknown(_list, "archive.dark_skill")
 
 
 ## Kind, element and weapon in one line.
@@ -379,7 +347,7 @@ func _show_skill(id: String) -> void:
 	var info: Dictionary = _skills[id]
 	var list := open_sheet(Loc.name_of("skills", id))
 	var top := row_in(list, 10)
-	top.add_child(_skill_picture(id, 64))
+	top.add_child(SkillIcon.make(id, z(64), info.stage < Archive.EXACT))
 	var texts := VBoxContainer.new()
 	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(texts)
@@ -426,7 +394,7 @@ func _show_skill(id: String) -> void:
 		for x in lit:
 			button(list, Loc.name_of("skills", x), _show_skill.bind(x), 20).alignment = HORIZONTAL_ALIGNMENT_LEFT
 		if lit.size() < into.size():
-			label(list, Loc.t("archive.dark_skills", {"n": into.size() - lit.size()}), 17, PaperBox.SOFT)
+			_unknown(list, "archive.dark_skill")
 	_leads_to(list, DB.get_all("classes").filter(func(k): return k.get("requires", {}).get("skills", []).has(id)).map(func(k): return k.id))
 
 
@@ -435,25 +403,15 @@ func _show_skill(id: String) -> void:
 func _build_monsters() -> void:
 	var all := DB.get_all("monsters")
 	var known := all.filter(func(m): return GameState.known_monsters.has(m.id))
-	label(_list, Loc.t("archive.count", {"n": known.size(), "all": all.size()}), 18, PaperBox.SOFT)
+	label(_list, Loc.t("archive.count", {"n": known.size()}), 18, PaperBox.SOFT)
 	for m in known:
 		var about := BookWindow.about(m)
-		_card(_monster_picture(m.id, false), [[about[0], 22, PaperBox.TEXT], [about[1], 17, PaperBox.SOFT]], Callable())
-	if known.size() == all.size():
-		return
-	heading(_list, Loc.t("archive.stage.shadow"))
-	var flow := HFlowContainer.new()
-	flow.add_theme_constant_override("h_separation", z(6))
-	flow.add_theme_constant_override("v_separation", z(6))
-	flow.mouse_filter = Control.MOUSE_FILTER_PASS
-	_list.add_child(flow)
-	for m in all:
-		if not known.has(m):
-			flow.add_child(_monster_picture(m.id, true))
-	label(_list, Loc.t("archive.dark_monsters"), 17, PaperBox.SOFT)
+		_card(_monster_picture(m.id), [[about[0], 22, PaperBox.TEXT], [about[1], 17, PaperBox.SOFT]], Callable())
+	if known.size() < all.size():
+		_unknown(_list, "archive.dark_monsters")
 
 
-func _monster_picture(id: String, shadow: bool) -> Control:
+func _monster_picture(id: String) -> Control:
 	var sheet: Dictionary = CombatantFactory.from_monster(id, 1).msprite
 	var pic := Control.new()
 	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -463,5 +421,4 @@ func _monster_picture(id: String, shadow: bool) -> Control:
 			var src := UnitIcon.crop(sheet, tex)
 			var s := minf(pic.size.x / src.size.x, pic.size.y / src.size.y)
 			pic.draw_texture_rect_region(tex, Rect2((pic.size - src.size * s) / 2.0, src.size * s), src))
-	pic.modulate = DARK if shadow else Color.WHITE
-	return _framed(pic, 58, "#d9c69c" if shadow else "#4a3322")
+	return _framed(pic, 58, "#4a3322")

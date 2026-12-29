@@ -77,9 +77,9 @@ func _fusion(r: Dictionary) -> Control:
 	return _row_with(" + ".join(r.inputs.map(func(i): return Loc.name_of("skills", i))), Loc.t("ui.book.fusion", {"class": Loc.name_of("classes", r["class"])}))
 
 
-## Classes nobody can choose yet, with the ones they grow out of.
+## Classes that could come next, with the ones they grow out of.
 func _classes() -> Array:
-	return DB.get_all("classes").filter(func(k): return not k.get("parents", []).is_empty() and not GameState.roster.any(func(c): return ClassRules.is_unlocked(c, k.id)))
+	return DB.get_all("classes").filter(func(k): return not k.get("parents", []).is_empty() and [Archive.HINT, Archive.EXACT].has(Archive.class_stage(GameState.roster, k.id)))
 
 
 func _hidden_class(k: Dictionary) -> Control:
