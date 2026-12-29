@@ -8153,6 +8153,18 @@
      "grid": "4 columns x 3 rows",
      "items": "\n- Row 1 (straight wall pieces, each exactly 2 floor tiles long and as high as the walls in Image 1, seen as an upper LEFT wall): 1) plain plaster wall with timber beams, 2) the same wall with a wide OPEN archway without a door, 3) the same wall with an open double door, wings swung aside, 4) the same wall with a large window with flower box.\n- Row 2 (separate pieces, seen as an upper LEFT wall): 5) low half wall with a wooden rail on top, knee-high, 2 tiles long, 6) carved wooden folding screen, 7) free-standing timber post from floor to ceiling height, 8) a wide timber beam carried by two posts, 3 tiles long, with a free passage below.\n- Row 3 (steps and levels): 9) three wide wooden steps going up to the upper left, 10) a wooden platform of 2 x 2 tiles, one step high, with a carved edge, 11) a staircase to an upper floor along an upper left wall, 12) an open trapdoor with a ladder going down into a cellar.",
      "shape": "Every part stands alone on the plain background with a clear gap around it: NO floor under it, NO room around it, no shadow. Same timber, same plaster, same line thickness, same angle and the same scale as in Image 1. Through archways, doors and under beams only the plain background is visible."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_inside_building.jpg"
+     ]
+    },
+    "check": {
+     "files": {
+      "interiors": [
+       "assets/town/interior/tavern_3.png"
+      ]
+     }
     }
    },
    {
@@ -8168,6 +8180,18 @@
      "grid": "4 columns x 3 rows",
      "items": "\n- Row 1 (stalls, each standing alone, fresh straw inside, empty): 1) small stall of 2 x 2 tiles with an open half door at the front, 2) wide stall of 3 x 2 tiles with an open double half door, 3) tall roosting stall with perches and a nest for flying creatures, 4) low round stall with a shallow stone basin for slimes.\n- Row 2 (ways to the outside, each 2 to 3 tiles long, seen as an upper LEFT wall in the style of Image 1): 5) barn wall with a big OPEN double gate, 6) barn wall with a low animal hatch, 7) barn wall with an open half door, 8) a wide wooden gate in a paddock fence, standing open.\n- Row 3 (for the open ground): 9) straight paddock fence, 2 tiles long, 10) corner of the same fence, 11) a feeding rack with hay and a long water trough, 12) a wooden sun roof on four posts with straw below.",
      "shape": "Every part stands alone on the plain background with a clear gap around it: NO floor or grass under it, no shadow. Same timber, same plaster, same line thickness, same angle and the same scale as in Image 1. Through gates and doors only the plain background is visible. No people, no animals, no signs or writing."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_inside_stalls.jpg"
+     ]
+    },
+    "check": {
+     "files": {
+      "interiors": [
+       "assets/town/interior/stable_3.png"
+      ]
+     }
     }
    },
    {
@@ -8183,6 +8207,18 @@
      "grid": "4 columns x 4 rows",
      "items": "\n- Rows 1 and 2 (a warm, lively TAVERN): 1) waist-high wooden divider with turned posts and hanging hop vines, 2) corner bench with red cushions, 3) small stage with a stool and a lute, 4) tall shelf with colorful mugs, 5) round window table with a flower vase and two stools, 6) iron stove with a kettle, 7) potted laurel tree in a small barrel, 8) beer garden table with a parasol of striped cloth.\n- Rows 3 and 4 (a proud ADVENTURERS GUILD): 9) waist-high divider of dark wood with crossed swords carved into it, 10) trophy shelf with cups and a dragon skull, 11) tall banner stand with a red and gold cloth without symbols, 12) weapon rack with training swords and bows, 13) leather armchair beside a small table with a candle, 14) big round shield on a wooden stand, 15) long planter box with red flowers, 16) mission counter with drawers and a brass bell.",
      "shape": "Every object stands alone on the plain background with a clear gap around it: NO floor under it, NO wall behind it, no shadow. Same line thickness, same colors of timber, same angle and exactly the same scale as in Image 1 (a table there is a table here). Long objects run from the upper left to the lower right, about 2 floor tiles long. No people, no signs with writing."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_inside_pieces_a.jpg"
+     ]
+    },
+    "check": {
+     "files": {
+      "interiors": [
+       "assets/town/interior/tavern_3.png"
+      ]
+     }
     }
    },
    {
@@ -8198,6 +8234,18 @@
      "grid": "4 columns x 4 rows",
      "items": "\n- Rows 1 and 2 (a colorful GENERAL SHOP): 1) waist-high shelf as a divider, filled with jars and boxes, 2) round display table with hats and scarves, 3) glass cabinet with jewelry, 4) stand with umbrellas and walking sticks, 5) globe-like candy jar on a small pillar, 6) rolling ladder leaning on a tall goods shelf, 7) flower stand with three steps of potted flowers, 8) open travel trunk full of curiosities.\n- Rows 3 and 4 (a sooty SMITHY): 9) waist-high iron railing with a coal box, 10) big leather bellows on a frame, 11) weapon stand with finished axes and hammers, 12) stone quenching basin with steaming water, 13) rack with glowing horseshoes and iron bars, 14) heavy wooden chest with iron bands, 15) hand-turned drill press, 16) small cactus in an old helmet as a flower pot.",
      "shape": "Every object stands alone on the plain background with a clear gap around it: NO floor under it, NO wall behind it, no shadow. Same line thickness, same colors of timber, same angle and exactly the same scale as in Image 1 (a table there is a table here). Long objects run from the upper left to the lower right, about 2 floor tiles long. No people, no signs with writing."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_inside_pieces_b.jpg"
+     ]
+    },
+    "check": {
+     "files": {
+      "interiors": [
+       "assets/town/interior/tavern_3.png"
+      ]
+     }
     }
    },
    {
@@ -8213,6 +8261,18 @@
      "grid": "4 columns x 4 rows",
      "items": "\n- Rows 1 and 2 (a calm, bright HOUSE OF HEALING): 1) folding screen with pale green cloth and painted leaves, 2) bedside table with white flowers and a cup, 3) small stone fountain with clear water, 4) shelf with folded white towels and bandages, 5) comfortable reading chair with a blanket, 6) tea table with a steaming pot, 7) window bench with cushions, 8) tall white vase with branches in blossom.\n- Rows 3 and 4 (an overgrown HERBALIST): 9) waist-high lattice divider full of climbing roses, 10) tiered plant stand with many small pots, 11) glass greenhouse box with glowing mushrooms, 12) drying frame with bundles of herbs, 13) copper still with glass tubes, 14) big terracotta pot with a lemon tree, 15) potting table with soil, shovel and seedlings, 16) hanging basket on a wooden stand with trailing flowers.",
      "shape": "Every object stands alone on the plain background with a clear gap around it: NO floor under it, NO wall behind it, no shadow. Same line thickness, same colors of timber, same angle and exactly the same scale as in Image 1 (a table there is a table here). Long objects run from the upper left to the lower right, about 2 floor tiles long. No people, no signs with writing."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_inside_pieces_c.jpg"
+     ]
+    },
+    "check": {
+     "files": {
+      "interiors": [
+       "assets/town/interior/tavern_3.png"
+      ]
+     }
     }
    },
    {
@@ -8228,6 +8288,18 @@
      "grid": "4 columns x 4 rows",
      "items": "\n- Rows 1 and 2 (a quiet LIBRARY): 1) waist-high book shelf as a divider with a bust on top, 2) round reading nook with cushions and a standing lamp, 3) brass telescope on a tripod, 4) book cart with two shelves, 5) long reading table with green lamps, 6) glass case with an old open book, 7) spiral stair to nowhere used as a book stand, 8) potted fern on a carved pillar.\n- Rows 3 and 4 (a playful TAILOR WORKSHOP): 9) changing cabin with a pink curtain, 10) standing mirror with three wings, 11) wall-free shelf with colorful fabric rolls, 12) round platform with a half-finished festive dress on a figure, 13) basket tower with yarn balls, 14) ironing table with a coal iron, 15) rack with colorful hats, 16) flower arrangement made of cloth ribbons in a vase.",
      "shape": "Every object stands alone on the plain background with a clear gap around it: NO floor under it, NO wall behind it, no shadow. Same line thickness, same colors of timber, same angle and exactly the same scale as in Image 1 (a table there is a table here). Long objects run from the upper left to the lower right, about 2 floor tiles long. No people, no signs with writing."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_inside_pieces_d.jpg"
+     ]
+    },
+    "check": {
+     "files": {
+      "interiors": [
+       "assets/town/interior/tavern_3.png"
+      ]
+     }
     }
    },
    {
@@ -8243,6 +8315,18 @@
      "grid": "4 columns x 4 rows",
      "items": "\n- Rows 1 and 2 (an inventive WORKSHOP): 1) waist-high divider of pegboard with hanging tools, 2) half-built wooden flying machine, small, 3) shelf with gears and springs, 4) crystal lamp made of brass arms, 5) drawing board with a blueprint without writing, 6) barrel full of wooden slats, 7) toy carousel on a small table, 8) bonsai tree growing out of a wooden gear box.\n- Rows 3 and 4 (a rustic TANNERY): 9) waist-high divider of rough logs with a hide laid over it, 10) rack with rolled leather in brown, green and red, 11) dye vat with blue water and a stirring pole, 12) table with half-finished boots and belts, 13) stand with leather armor, 14) basket with bark and oak leaves, 15) wooden mannequin with a fur coat, 16) clay pots with sunflowers.",
      "shape": "Every object stands alone on the plain background with a clear gap around it: NO floor under it, NO wall behind it, no shadow. Same line thickness, same colors of timber, same angle and exactly the same scale as in Image 1 (a table there is a table here). Long objects run from the upper left to the lower right, about 2 floor tiles long. No people, no signs with writing."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_inside_pieces_e.jpg"
+     ]
+    },
+    "check": {
+     "files": {
+      "interiors": [
+       "assets/town/interior/tavern_3.png"
+      ]
+     }
     }
    },
    {
@@ -8258,6 +8342,18 @@
      "grid": "4 columns x 4 rows",
      "items": "\n- Row 1: 1) herringbone parquet in warm brown, 2) dark polished planks, 3) checkered black and cream stone, 4) pale scrubbed planks.\n- Row 2: 5) small green and white glazed tiles, 6) sooty stone slabs with ash, 7) terracotta tiles, 8) thick straw and clay.\n- Row 3 (straight thresholds, a flat wooden sill runs exactly along the middle line from edge to edge): 9) planks to grey stone, sill along the first diagonal, 10) the same along the second diagonal, 11) planks to grass, first diagonal, 12) the same along the second diagonal.\n- Row 4 (carpets that continue seamlessly from block to block): 13) red carpet with golden border on two opposite edges, 14) the same carpet without border, 15) blue carpet with silver border on two opposite edges, 16) the same carpet without border.",
      "shape": "All 16 blocks have exactly the same size, the same diamond footprint and the same flat, level top. The front edges are perfectly straight lines, nothing sticks out over them. Patterns fit together when blocks of the same kind stand side by side."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_inside_floors.jpg"
+     ]
+    },
+    "check": {
+     "files": {
+      "interiors": [
+       "assets/town/interior/tavern_3.png"
+      ]
+     }
     }
    }
   ]
