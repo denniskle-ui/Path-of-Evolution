@@ -41,7 +41,7 @@ const STATUS_COLORS := {"poison": Color("#c070f0"), "slow": Color("#7ddc6a"), "c
 	"inspired": Color("#ffd75e"), "harnessed": Color("#c0c8d8"), "banished": Color("#8060f0"), "warded": Color("#90e8e0"), "blood_marked": Color("#e02040"),
 	"spell_parry": Color("#c8a8ff"), "opening": Color("#ffffff"), "airborne": Color("#a0e0ff"), "light_feet": Color("#a0e0ff"), "dueling": Color("#ff7050"),
 	"bleeding": Color("#d02030"), "blood_poison": Color("#e050a0"), "numbed": Color("#a090d0"), "brew": Color("#90c040"), "second_wind": Color("#80ff90"),
-	"honor_guard": Color("#ffe27a"), "watching": Color("#c0c8d8"), "intercepted": Color("#d8dde8")}
+	"honor_guard": Color("#ffe27a"), "shielded": Color("#80c0ff"), "watching": Color("#c0c8d8"), "intercepted": Color("#d8dde8")}
 
 var grid_w := 10
 var grid_h := 7

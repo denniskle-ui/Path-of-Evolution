@@ -1,6 +1,7 @@
 [
 	{
 		"id": "healer",
+		"trait": "overflow",
 		"outfit": {"male": ["pants_male", "boots_male", "tunic_blue_male"], "female": ["pants_female", "boots_female", "robe_blue_female"]},
 		"figure": "standin_healer",
 		"tier": "base",
@@ -21,6 +22,7 @@
 	},
 	{
 		"id": "spearman",
+		"trait": "keep_away",
 		"outfit": {"male": ["plate_legs_male", "plate_feet_male", "plate_torso_male"], "female": ["plate_legs_female", "plate_feet_female", "plate_torso_female"]},
 		"figure": "standin_spearman",
 		"tier": "base",
@@ -41,6 +43,7 @@
 	},
 	{
 		"id": "brawler",
+		"trait": "bare_hands",
 		"outfit": {"male": ["pants_male", "boots_male", "leather_torso_male"], "female": ["pants_female", "boots_female", "leather_torso_female"]},
 		"figure": "standin_brawler",
 		"tier": "base",
@@ -62,6 +65,7 @@
 	},
 	{
 		"id": "thief",
+		"trait": "opportunity",
 		"outfit": {"male": ["pants_male", "boots_male", "leather_torso_male"], "female": ["pants_female", "boots_female", "leather_torso_female"]},
 		"figure": "standin_thief",
 		"tier": "base",
@@ -82,6 +86,7 @@
 	},
 	{
 		"id": "herbalist",
+		"trait": "herb_pouch",
 		"outfit": {"male": ["pants_male", "boots_male", "tunic_blue_male"], "female": ["pants_female", "boots_female", "robe_blue_female"]},
 		"figure": "standin_herbalist",
 		"tier": "base",
@@ -123,6 +128,7 @@
 	},
 	{
 		"id": "shieldbearer",
+		"trait": "shield_wall",
 		"outfit": {"male": ["plate_legs_male", "plate_feet_male", "plate_torso_male"], "female": ["plate_legs_female", "plate_feet_female", "plate_torso_female"]},
 		"figure": "standin_shieldbearer",
 		"tier": "base",
@@ -144,6 +150,7 @@
 	},
 	{
 		"id": "axeman",
+		"trait": "axe_lore",
 		"outfit": {"male": ["plate_legs_male", "plate_feet_male", "plate_torso_male"], "female": ["plate_legs_female", "plate_feet_female", "plate_torso_female"]},
 		"figure": "standin_axeman",
 		"tier": "base",
@@ -164,6 +171,7 @@
 	},
 	{
 		"id": "trapper",
+		"trait": "patience",
 		"outfit": {"male": ["pants_male", "boots_male", "leather_torso_male"], "female": ["pants_female", "boots_female", "leather_torso_female"]},
 		"figure": "standin_trapper",
 		"tier": "base",

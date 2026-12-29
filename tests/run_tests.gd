@@ -587,6 +587,26 @@ func _check_follow_up_classes(gs: Node) -> void:
 	calm.skill_state("equanimity").learned = true
 	calm.passives = ["equanimity"]
 	_check(CombatantFactory.from_character(calm).passives.get("calm", 0.0) > 0.0, "passives reach the unit")
+	# traits of the base classes
+	for cls in DB.get_all("classes"):
+		_check(cls.get("trait", "") != "", "class '%s' has a trait" % cls.id)
+	r = use.call("spearman", "old_spear", ["spear_thrust"], [foe.call(5000)])
+	_check(r[0].events.any(func(e): return e.type == "action" and e.uid == 0 and e.skill == "counter"), "the spearman stabs who steps up")
+	r = use.call("herbalist", "acid_bottle", ["acid_vial"], [foe.call(5000)])
+	_check(r[0].events.any(func(e): return e.type == "action" and e.skill == "acid_vial" and e.tiles.size() == 5), "three herbs widen the area")
+	var crit_shots: Array = use.call("archer", "normal_bow", ["power_shot"], [foe.call(5000)])
+	_check(not crit_shots[0].events.filter(func(e): return e.type == "damage" and e.uid == 1).is_empty(), "the archer shoots with a steady hand")
+	var fists := _make_char("brawler", "")
+	fists.class_xp["brawler"] = 130
+	_check(is_equal_approx(CombatantFactory.from_character(fists).passives.strikes, 0.15), "bare hands grow with the class level")
+	var medic := _make_char("healer", "old_staff")
+	medic.xp = 4000
+	medic.skill_state("heal").learned = true
+	medic.slots_by_class["healer"] = [{"skill": "heal", "condition": "always", "value": 0, "target": "lowest_hp"}]
+	pair = [CombatantFactory.from_character(medic), CombatantFactory.from_character(_make_char("warrior", "old_sword"))]
+	pair[1].stats.def = 500
+	pair[1].hp = pair[1].max_hp - 1
+	_check(CombatSimulator.new().simulate(pair, [foe.call(3000)], 5).events.any(func(e): return e.type == "status" and e.status == "shielded"), "too much healing becomes a shield")
 	_check(BattleRules.sweep_tiles(Vector2i(2, 2), Vector2i(3, 2)) == [Vector2i(3, 2), Vector2i(3, 3), Vector2i(3, 1)], "three tiles side by side")
 
 

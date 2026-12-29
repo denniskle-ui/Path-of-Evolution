@@ -58,7 +58,7 @@
 	{
 		"id": "worn_knuckles",
 		"weapon_type": "fist",
-		"stat_bonus": {"str": 2},
+		"stat_bonus": {"str": 1},
 		"attack": {"stat": "str", "power": 1.0, "range": [1, 1], "damage_type": "physical", "element": "physical"},
 		"teaches": ["combo"],
 		"art": {"sprite": "res://assets/sprites/weapons/worn_knuckles.png", "icon": "res://assets/sprites/weapons/icons/worn_knuckles.png", "size": [7, 8], "grip": [3, 4]}
@@ -66,7 +66,7 @@
 	{
 		"id": "iron_knuckles",
 		"weapon_type": "fist",
-		"stat_bonus": {"str": 4, "vit": 1},
+		"stat_bonus": {"str": 2, "vit": 1},
 		"attack": {"stat": "str", "power": 1.05, "range": [1, 1], "damage_type": "physical", "element": "physical"},
 		"teaches": ["combo", "spin_kick"],
 		"art": {"sprite": "res://assets/sprites/weapons/iron_knuckles.png", "icon": "res://assets/sprites/weapons/icons/iron_knuckles.png", "size": [8, 8], "grip": [4, 4]}
@@ -74,7 +74,7 @@
 	{
 		"id": "tiger_claws",
 		"weapon_type": "fist",
-		"stat_bonus": {"str": 7, "agi": 3},
+		"stat_bonus": {"str": 4, "agi": 1},
 		"crit_chance": 0.05,
 		"attack": {"stat": "str", "power": 1.15, "range": [1, 1], "damage_type": "physical", "element": "physical"},
 		"teaches": ["combo", "inner_calm"],

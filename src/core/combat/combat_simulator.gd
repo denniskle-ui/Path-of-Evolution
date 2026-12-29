@@ -249,6 +249,11 @@ func _on_beat() -> void:
 	for u in _units:
 		if u.alive and _winner() == "":
 			_tick_damage(u)
+		match u.get("trait", ""):
+			"herb_pouch":
+				u["herbs"] = mini(3, int(u.get("herbs", 0)) + 1)
+			"steady_hand":
+				_steady(u, mini(3, int(u.get("steady", 0)) + 1))
 	_expire_statuses()
 	var gone := _shadows.keys().filter(func(c): return _shadows[c].until <= _time + EPS)
 	if not gone.is_empty():
@@ -369,6 +374,14 @@ func _expire_statuses() -> void:
 
 
 func _lose_hp(t: Dictionary, amount: int, info: Dictionary) -> void:
+	if t.statuses.has("shielded") and not info.has("paid"):
+		var s: Dictionary = t.statuses.shielded
+		var kept := mini(amount, int(s.shield))
+		s.shield = int(s.shield) - kept
+		amount -= kept
+		if int(s.shield) <= 0:
+			t.statuses.erase("shielded")
+			_log.add(_round, "status_end", {"uid": t.uid, "status": "shielded"})
 	t.hp = maxi(0, t.hp - amount)
 	var event := {"uid": t.uid, "amount": amount, "hp": t.hp}
 	event.merge(info)
@@ -666,7 +679,9 @@ func _move_into_range(u: Dictionary, target: Vector2i, lo: int, hi: int, skill: 
 				step = prev[step]
 				left.append(step)
 			_cast_shadow(u, left)
+		_steady(u, 0)
 		_trigger_trap(u)
+		_approach(u)
 
 
 func _trap_hits(u: Dictionary, cell: Vector2i) -> bool:
@@ -679,7 +694,10 @@ func _trigger_trap(u: Dictionary) -> void:
 	var trap: Dictionary = _traps[u.pos]
 	_traps.erase(u.pos)
 	_log.add(_round, "trap", {"uid": u.uid, "pos": u.pos, "skill_name": trap.skill.name, "impact": trap.skill.get("impact", "")})
-	_strike(trap.owner, trap.skill, int(trap.level), u.pos)
+	var strength := 1.0
+	if trap.owner.get("trait", "") == "patience":
+		strength += 0.2 * mini(3, floori((_time - float(trap.laid)) / _beat()))
+	_strike(trap.owner, _stronger(trap.skill, strength), int(trap.level), u.pos)
 
 
 ## Traps go on the enemy's walking route towards the trapper: the free tile nearest to the enemy
@@ -702,7 +720,7 @@ func _trap_spot(u: Dictionary, enemy: Dictionary, skill: Dictionary) -> Vector2i
 func _set_trap(u: Dictionary, skill: Dictionary, level: int, enemy: Dictionary) -> void:
 	var spot := _trap_spot(u, enemy, skill)
 	_log_action(u, skill, spot, spot, false)
-	_traps[spot] = {"owner": u, "skill": skill, "level": level}
+	_traps[spot] = {"owner": u, "skill": skill, "level": level, "laid": _time}
 	_log.add(_round, "trap_set", {"uid": u.uid, "pos": spot})
 
 
@@ -722,7 +740,9 @@ func _execute(u: Dictionary, skill: Dictionary, level: int, target: Dictionary) 
 				_cast_shadow(u, [u.pos])
 			u.pos = land
 			jumped = true
+			_steady(u, 0)
 			_trigger_trap(u)
+			_approach(u)
 			if not u.alive:
 				return
 	if skill.get("shade", false):
@@ -736,6 +756,8 @@ func _execute(u: Dictionary, skill: Dictionary, level: int, target: Dictionary) 
 		return
 	if skill.has("cost_hp"):
 		_pay_hp(u, float(skill.cost_hp))
+	if u.get("trait", "") == "herb_pouch" and skill.id != CombatantFactory.BASIC_ID:
+		skill = _with_herbs(u, skill)
 	skill = _with_trait(u, skill)
 	if skill.has("targets_max"):
 		var others := _enemies_of(u).filter(func(e): return e.uid != target.uid and _in_range(u.pos, e.pos, skill))
@@ -770,7 +792,11 @@ func _support(u: Dictionary, skill: Dictionary, level: int, at: Vector2i) -> voi
 	for t in _hits(u, skill, at):
 		if skill.get("heal", false) and t.hp < t.max_hp:
 			var v := float(DB.bal("combat/damage_variance", 0.1))
-			_heal(t, roundi(StatCalculator.raw_damage(skill.scaling, level, _stats(u)) * _rng.randf_range(1.0 - v, 1.0 + v)))
+			var amount := roundi(StatCalculator.raw_damage(skill.scaling, level, _stats(u)) * _rng.randf_range(1.0 - v, 1.0 + v))
+			var over: int = amount - (t.max_hp - t.hp)
+			_heal(t, amount)
+			if over > 0 and u.get("trait", "") == "overflow":
+				_own_status(t, "shielded", _time + 4.0 * _beat(), {"shield": mini(over, ceili(t.max_hp * SHIELD_MAX))})
 		if skill.has("status"):
 			_add_status(u, skill, t, level)
 		if skill.get("cleanse", false):
@@ -834,7 +860,7 @@ const NO_ELEMENT := ["physical", "neutral", "last", ""]
 
 
 func _pay_hp(u: Dictionary, share: float) -> void:
-	_lose_hp(u, clampi(roundi(u.max_hp * share), 0, u.hp - 1), {"crit": false, "element_mult": 1.0})
+	_lose_hp(u, clampi(roundi(u.max_hp * share), 0, u.hp - 1), {"crit": false, "element_mult": 1.0, "paid": true})
 
 
 ## The skill as this unit uses it right now: element of the last spell, class traits.
@@ -935,6 +961,13 @@ func _damage_factor(u: Dictionary, skill: Dictionary, t: Dictionary, elem: float
 		f *= 1.0 + float(skill.in_shadow)
 	if u.get("trait", "") == "duel" and _enemies_of(u).filter(func(e): return _beside(e, u)).size() == 1:
 		f *= 1.2
+	var magic: bool = skill.get("damage_type", "physical") == "magic"
+	if magic and u.get("trait", "") == "focus" and not _alive(t.team).any(func(e): return _beside(e, u)):
+		f *= 1.1
+	if not magic:
+		f *= 1.0 + _passive(u, "strikes")
+	if _alive(t.team).any(func(o): return o.get("trait", "") == "shield_wall" and o.get("shield", false) and _beside(o, t)):
+		f *= 0.9
 	if _is_weakened(t):
 		f *= 1.0 + _passive(u, "vs_weakened")
 	if elem > 1.0:
@@ -1022,10 +1055,13 @@ func _ward_of(knight: Dictionary) -> int:
 func _push(u: Dictionary, t: Dictionary) -> void:
 	var d: Vector2i = t.pos - u.pos
 	var to: Vector2i = t.pos + (Vector2i(signi(d.x), 0) if absi(d.x) >= absi(d.y) else Vector2i(0, signi(d.y)))
+	if t.get("trait", "") == "steadfast" and t.get("shield", false):
+		return
 	if _occupied(to) or not _map.inside(to) or _map.blocked(to) or not _map.can_step(t.pos, to):
 		return
 	_log.add(_round, "push", {"uid": t.uid, "from": t.pos, "to": to})
 	t.pos = to
+	_steady(t, 0)
 	_trigger_trap(t)
 
 
@@ -1063,6 +1099,7 @@ func _strike(u: Dictionary, skill: Dictionary, level: int, at: Vector2i) -> void
 	var magic: bool = skill.get("damage_type", "physical") == "magic"
 	var stats := _stats(u)
 	var targets := _hits(u, skill, at)
+	var steady := 0.05 * int(u.get("steady", 0))
 	var landed := 0
 	for t in targets:
 		if not skill.has("scaling"):  # pure effects (taunt) always work
@@ -1076,19 +1113,19 @@ func _strike(u: Dictionary, skill: Dictionary, level: int, at: Vector2i) -> void
 		if not t.alive:
 			continue  # fell while covering a neighbour hit by the same strike
 		var t_stats := _stats(t)
-		if not magic and _rng.randf() > StatCalculator.hit_chance(stats.dex, t_stats.agi, _map.level(u.pos) - _map.level(t.pos)) + float(skill.get("hit_bonus", 0.0)) + _hit_aura(u) - (SHADOW_MISS if _in_shadow(u.pos, t.team) else 0.0):
+		if not magic and _rng.randf() > StatCalculator.hit_chance(stats.dex, t_stats.agi, _map.level(u.pos) - _map.level(t.pos)) + float(skill.get("hit_bonus", 0.0)) + _hit_aura(u) + (0.15 if _opportunity(u, t) else 0.0) - (SHADOW_MISS if _in_shadow(u.pos, t.team) else 0.0):
 			_log.add(_round, "miss", {"uid": t.uid})
 			continue
 		var dmg := StatCalculator.raw_damage(skill.scaling, level, stats)
 		var elem := StatCalculator.element_multiplier(skill.get("element", "physical"), t.element)
 		dmg *= elem
-		var crit := _rng.randf() < StatCalculator.crit_chance(stats.dex, u.crit_bonus + float(skill.get("crit_bonus", 0.0)))
+		var crit := _rng.randf() < StatCalculator.crit_chance(stats.dex, u.crit_bonus + steady + float(skill.get("crit_bonus", 0.0)))
 		if crit:
 			dmg *= float(DB.bal("combat/crit_multiplier", 1.5))
 			if u.has("char_id") and u.weapon_type != "":
 				_log.count_crit(u.char_id, u.weapon_type)
 		if not skill.get("pierce", false):
-			dmg *= StatCalculator.defense_factor(t_stats.res if magic else t_stats.def)
+			dmg *= StatCalculator.defense_factor(t_stats.res if magic else t_stats.def * (0.7 if u.get("trait", "") == "axe_lore" else 1.0))
 		if skill.has("payback"):
 			dmg += int(u.get("absorbed", 0)) * float(skill.payback)
 			u["absorbed"] = 0
@@ -1108,7 +1145,7 @@ func _strike(u: Dictionary, skill: Dictionary, level: int, at: Vector2i) -> void
 		if skill.has("drain") and u.hp < u.max_hp:
 			_heal(u, roundi(dealt * float(skill.drain) * (1.0 + _passive(u, "self_heal"))))
 			_deed(u, "self_heal")
-		if skill.has("steal") and t.has("monster_id") and not t.get("robbed", false) and _rng.randf() < float(skill.steal):
+		if skill.has("steal") and t.has("monster_id") and not t.get("robbed", false) and _rng.randf() < float(skill.steal) * (1.5 if _opportunity(u, t) else 1.0):
 			t["robbed"] = true  # once per monster
 			_log.stolen.append({"monster_id": t.monster_id, "level": t.level})
 			_log.add(_round, "steal", {"uid": u.uid, "from": t.uid})
@@ -1220,3 +1257,60 @@ func _spread(t: Dictionary) -> void:
 			if POISONS.has(id) and not o.statuses.has(id) and not o.get("immune", []).has(id):
 				o.statuses[id] = t.statuses[id].duplicate()
 				_log.add(_round, "status", {"uid": o.uid, "status": id})
+
+
+# --- Traits of the base classes --------------------------------------------------------------
+
+## "overflow": the shield is never bigger than this share of the target's HP.
+const SHIELD_MAX := 0.25
+
+
+static func _stronger(skill: Dictionary, factor: float) -> Dictionary:
+	if factor == 1.0 or not skill.has("scaling"):
+		return skill
+	var out := skill.duplicate()
+	out["scaling"] = skill.scaling.duplicate()
+	for key in ["base", "per_level", "secondary_ratio"]:
+		out.scaling[key] = float(out.scaling.get(key, 0.0)) * factor
+	return out
+
+
+## "steady_hand": n beats without moving; shots reach n tiles further (critical hits: _strike).
+func _steady(u: Dictionary, n: int) -> void:
+	if u.get("trait", "") != "steady_hand" or n == int(u.get("steady", 0)):
+		return
+	var more: int = n - int(u.get("steady", 0))
+	u["steady"] = n
+	for skill in [u.basic] + u.slots.map(func(s): return s.skill):
+		if skill.get("anim", "") == "shoot":
+			skill["range"] = [skill.range[0], int(skill.range[1]) + more]
+
+
+## "keep_away": the first enemy of a beat who steps up to a spearman is stabbed at once.
+func _approach(u: Dictionary) -> void:
+	for o in _units:
+		if o.alive and o.team != u.get("team", o.team) and u.alive and o.get("trait", "") == "keep_away" and int(o.get("stabbed", 0)) != _round and BattleRules.distance(o.pos, u.pos) == 1 and _in_range(o.pos, u.pos, o.basic):
+			o["stabbed"] = _round
+			var skill: Dictionary = o.basic.duplicate()
+			skill.id = "counter"
+			skill.name = Loc.name_of("class_traits", "keep_away")
+			_log_action(o, skill, u.pos, u.pos, false)
+			_strike(o, skill, 1, u.pos)
+
+
+func _opportunity(u: Dictionary, t: Dictionary) -> bool:
+	return u.get("trait", "") == "opportunity" and _alive(u.team).any(func(o): return o.uid != u.uid and _beside(o, t))
+
+
+## "herb_pouch": 1 herb = statuses last longer, 2 = also stronger, 3 = also a wider area.
+func _with_herbs(u: Dictionary, skill: Dictionary) -> Dictionary:
+	var n := int(u.get("herbs", 0))
+	u["herbs"] = 0
+	if n == 0:
+		return skill
+	var out := _stronger(skill, 1.25 if n >= 2 else 1.0).duplicate()
+	if out.has("status"):
+		out["status"] = out.status.merged({"rounds": int(out.status.rounds) + 1}, true)
+	if n >= 3 and out.get("area", "single") == "single":
+		out["area"] = "plus"
+	return out

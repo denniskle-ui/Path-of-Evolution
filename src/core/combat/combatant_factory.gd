@@ -72,6 +72,9 @@ static func from_character(c: CharacterData) -> Dictionary:
 		if eff.has("crit_chance"):
 			var lvl := LearningSystem.skill_level(c, p) if c.is_learned(p) else 1
 			crit_bonus += StatCalculator.skill_multiplier(eff.crit_chance, lvl)
+	for id in ClassRules.lineage(c.active_class_id):
+		if DB.get_entry("classes", id).get("trait", "") == "bare_hands" and item.get("weapon_type", "fist") == "fist":
+			passives["strikes"] = 0.03 * c.class_level(id)
 	var slots := []
 	var limit := int(cls.get("active_slots", 5))
 	for slot in c.active_slots():
@@ -94,6 +97,7 @@ static func from_character(c: CharacterData) -> Dictionary:
 		"color": cls.get("color", "#4a7bd0"), "element": "neutral",
 		"stats": stats, "hp": stats.hp, "max_hp": stats.hp,
 		"weapon_type": item.get("weapon_type", ""), "crit_bonus": crit_bonus, "trait": cls.get("trait", ""), "passives": passives,
+		"shield": offhand.get("item_type", "") == "shield",
 		"basic": basic_skill_for(c), "slots": slots,
 		"basic_rule": {"condition": basic_slot.get("condition", "always"), "value": float(basic_slot.get("value", 0)),
 			"target": basic_slot.get("target", "nearest")},

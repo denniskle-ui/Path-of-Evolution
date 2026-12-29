@@ -1,6 +1,7 @@
 [
 	{
 		"id": "warrior",
+		"trait": "steadfast",
 		"outfit": { "male": ["plate_legs_male", "plate_feet_male", "plate_torso_male"], "female": ["plate_legs_female", "plate_feet_female", "plate_torso_female"] },
 		"tier": "base",
 		"color": "#c0503c",
@@ -21,6 +22,7 @@
 	},
 	{
 		"id": "mage",
+		"trait": "focus",
 		"outfit": { "male": ["pants_male", "boots_male", "tunic_blue_male", "wizard_hat_blue"], "female": ["pants_female", "boots_female", "robe_blue_female", "wizard_hat_blue"] },
 		"tier": "base",
 		"color": "#5a6fd6",
@@ -41,6 +43,7 @@
 	},
 	{
 		"id": "archer",
+		"trait": "steady_hand",
 		"outfit": { "male": ["quiver", "pants_male", "boots_male", "leather_torso_male"], "female": ["quiver", "pants_female", "boots_female", "leather_torso_female"] },
 		"tier": "base",
 		"color": "#4f9a4a",
