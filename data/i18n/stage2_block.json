@@ -1,0 +1,16 @@
+[
+	{"id": "skills.block", "en": "Block", "de": "Block"},
+	{"id": "skills.block.desc", "en": "Blocks 15 % more physical attacks with the shield. A block takes off 60 % of the damage.", "de": "Blockt mit dem Schild 15 % mehr körperliche Angriffe. Ein Block senkt den Schaden um 60 %."},
+	{"id": "skills.firm_stance", "en": "Firm Stance", "de": "Fester Stand"},
+	{"id": "skills.firm_stance.desc", "en": "Blocks 10 % more attacks after standing still for a beat.", "de": "Blockt 10 % mehr Angriffe, wenn er sich einen Takt lang nicht bewegt hat."},
+	{"id": "skills.shield_spikes", "en": "Spiked Shield", "de": "Stachelschild"},
+	{"id": "skills.shield_spikes.desc", "en": "Whoever is blocked from up close takes 30 % of the damage.", "de": "Wer aus der Nähe geblockt wird, nimmt selbst 30 % des Schadens."},
+	{"id": "skills.shields_up", "en": "Shields Up", "de": "Schild hoch"},
+	{"id": "skills.shields_up.desc", "en": "Blocks every shot and throw at him or the ally right behind him for 1 beat.", "de": "Blockt 1 Takt lang alle Schüsse und Würfe auf ihn oder den Verbündeten direkt hinter ihm."},
+	{"id": "status.shields_up", "en": "Shield raised", "de": "Schild oben"},
+	{"id": "battle.block", "en": "Block", "de": "Geblockt"},
+	{"id": "log.block", "en": "   » {unit} blocks", "de": "   » {unit} blockt"},
+	{"id": "log.block_for", "en": "   » {unit} blocks for {ally}", "de": "   » {unit} blockt für {ally}"},
+	{"id": "ui.inv.block", "en": "Block chance {block} %", "de": "Blockchance {block} %"},
+	{"id": "deed.block", "en": "Block attacks ({have}/{need})", "de": "Angriffe blocken ({have}/{need})"}
+]

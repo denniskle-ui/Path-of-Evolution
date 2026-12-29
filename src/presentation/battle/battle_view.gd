@@ -41,7 +41,7 @@ const STATUS_COLORS := {"poison": Color("#c070f0"), "slow": Color("#7ddc6a"), "c
 	"inspired": Color("#ffd75e"), "harnessed": Color("#c0c8d8"), "banished": Color("#8060f0"), "warded": Color("#90e8e0"), "blood_marked": Color("#e02040"),
 	"spell_parry": Color("#c8a8ff"), "opening": Color("#ffffff"), "airborne": Color("#a0e0ff"), "light_feet": Color("#a0e0ff"), "dueling": Color("#ff7050"),
 	"bleeding": Color("#d02030"), "blood_poison": Color("#e050a0"), "numbed": Color("#a090d0"), "brew": Color("#90c040"), "second_wind": Color("#80ff90"),
-	"honor_guard": Color("#ffe27a"), "shielded": Color("#80c0ff"), "watching": Color("#c0c8d8"), "intercepted": Color("#d8dde8")}
+	"honor_guard": Color("#ffe27a"), "shielded": Color("#80c0ff"), "shields_up": Color("#a8d0ff"), "watching": Color("#c0c8d8"), "intercepted": Color("#d8dde8")}
 
 var grid_w := 10
 var grid_h := 7
@@ -504,6 +504,11 @@ func apply_event(e: Dictionary) -> float:
 			if not skip_fx:
 				_float(units[e.uid].pos, Loc.t("battle.steal"), Color("#ffd75e"))
 			return 0.2
+		"block":
+			if not skip_fx:
+				_float(units[e.uid].pos, Loc.t("battle.block"), Color("#a8d0ff"))
+				_floaters[-1]["lift"] = 14.0  # the damage number follows right below
+			return 0.05
 		"miss":
 			if not skip_fx:
 				_float(units[e.uid].pos, Loc.t("battle.miss"), Color(0.85, 0.85, 0.85))
@@ -787,7 +792,7 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	for f in _floaters:
 		var age: float = _clock - f.t0
-		var p := (_tile_center(Vector2(f.pos)) + Vector2(0, -22 - 14 * age) + offset) * _z - Vector2(60, 0)
+		var p := (_tile_center(Vector2(f.pos)) + Vector2(0, -22 - 14 * age - float(f.get("lift", 0.0))) + offset) * _z - Vector2(60, 0)
 		var size := int(round(9 * f.size))
 		var col: Color = f.color
 		col.a = clampf(1.6 - age * 2.0, 0, 1)

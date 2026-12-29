@@ -145,7 +145,8 @@
 		"active_slots": 5,
 		"passive_slots": 5,
 		"default_slots": [
-			{"skill": "taunt", "condition": "enemies_in_area", "value": 1, "target": "nearest"}
+			{"skill": "taunt", "condition": "enemies_in_area", "value": 1, "target": "nearest"},
+			{"skill": "shield_bash", "condition": "always", "value": 0, "target": "nearest"}
 		]
 	},
 	{

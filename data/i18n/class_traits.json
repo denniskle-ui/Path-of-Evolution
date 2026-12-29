@@ -16,7 +16,7 @@
 	{"id": "class_traits.herb_pouch", "en": "Herb Pouch", "de": "Kräuterbeutel"},
 	{"id": "class_traits.herb_pouch.desc", "en": "Gathers 1 herb per beat, up to 3. The next skill uses them all: 1 lasts longer, 2 are also stronger, 3 also hit an area.", "de": "Sammelt jeden Takt 1 Kraut, höchstens 3. Der nächste Skill verbraucht alle: 1 verlängert, 2 verstärken auch, 3 wirken auch auf eine Fläche."},
 	{"id": "class_traits.shield_wall", "en": "Shield Wall", "de": "Schildmauer"},
-	{"id": "class_traits.shield_wall.desc", "en": "With a shield, allies beside him take 10 % less damage.", "de": "Mit Schild nehmen Verbündete direkt neben ihm 10 % weniger Schaden."},
+	{"id": "class_traits.shield_wall.desc", "en": "His block also protects the allies beside him.", "de": "Sein Block schützt auch Verbündete direkt neben ihm."},
 	{"id": "class_traits.axe_lore", "en": "Axe Lore", "de": "Waffenkunde Axt"},
 	{"id": "class_traits.axe_lore.desc", "en": "His blows ignore 30 % of the armor.", "de": "Seine Hiebe ignorieren 30 % der Rüstung."},
 	{"id": "class_traits.patience", "en": "Patience", "de": "Geduld"},

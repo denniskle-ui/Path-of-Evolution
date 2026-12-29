@@ -42,7 +42,7 @@
 	{"id": "skills.earth_cleaver", "en": "Earth Cleaver", "de": "Erdspalter"},
 	{"id": "skills.earth_cleaver.desc", "en": "Hits three tiles in a line.", "de": "Trifft drei Felder in einer Linie."},
 	{"id": "skills.shield_breaker", "en": "Shield Breaker", "de": "Schildbrecher"},
-	{"id": "skills.shield_breaker.desc", "en": "Ignores defence, removes protection and lowers defence for 2 beats.", "de": "Ignoriert die Verteidigung, entfernt Schutz und senkt die Verteidigung 2 Takte lang."},
+	{"id": "skills.shield_breaker.desc", "en": "Cannot be blocked and ignores defence. Removes protection, lowers defence and stops the target from blocking for 2 beats.", "de": "Kann nicht geblockt werden und ignoriert die Verteidigung. Entfernt Schutz, senkt die Verteidigung und verhindert 2 Takte lang das Blocken."},
 	{"id": "skills.judging_blow", "en": "Judging Blow", "de": "Richthieb"},
 	{"id": "skills.judging_blow.desc", "en": "50 % stronger against an enemy who just attacked an ally.", "de": "50 % stärker gegen Gegner, die gerade einen Verbündeten angegriffen haben."},
 	{"id": "skills.standard", "en": "Standard", "de": "Standarte"},

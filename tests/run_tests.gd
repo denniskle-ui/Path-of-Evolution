@@ -587,6 +587,32 @@ func _check_follow_up_classes(gs: Node) -> void:
 	calm.skill_state("equanimity").learned = true
 	calm.passives = ["equanimity"]
 	_check(CombatantFactory.from_character(calm).passives.get("calm", 0.0) > 0.0, "passives reach the unit")
+	# blocking
+	var wall := _make_char("shieldbearer", "old_mace")
+	wall.offhand_id = "tower_shield"
+	for p in ["block", "firm_stance", "shield_spikes"]:
+		wall.skill_state(p).learned = true
+		wall.passives.append(p)
+	var blocker := CombatantFactory.from_character(wall)
+	_check(is_equal_approx(blocker.block, 0.15) and blocker.passives.has("block"), "shield and passive give a block chance")
+	blocker.hp = 9000
+	blocker.max_hp = 9000
+	var bout := CombatSimulator.new().simulate([blocker], [foe.call(5000)], 3)
+	var blocks: Array = bout.events.filter(func(e): return e.type == "block")
+	_check(not blocks.is_empty() and int(bout.usage.values()[0].deeds.block) == blocks.size(), "blocks happen and count as deeds")
+	var judge := CombatSimulator.new()
+	judge._log = BattleLog.new()
+	var bearer: Dictionary = blocker.duplicate(true)
+	bearer.merge({"uid": 0, "team": "a", "alive": true, "pos": Vector2i(2, 2), "statuses": {"shields_up": {"shield_up": true}}}, true)
+	var mate := {"uid": 1, "team": "a", "alive": true, "pos": Vector2i(1, 2), "statuses": {}, "hp": 50, "max_hp": 50}
+	var sniper := {"uid": 2, "team": "b", "alive": true, "pos": Vector2i(6, 2), "statuses": {}, "hp": 50, "max_hp": 50}
+	judge._units = [bearer, mate, sniper]
+	_check(judge._block(sniper, {"anim": "shoot"}, mate, 100) == 40, "a raised shield stops the shot at the ally behind")
+	_check(judge._block(sniper, {"anim": "shoot", "unblockable": true}, mate, 100) == 100, "some skills cannot be blocked")
+	bearer.statuses = {"guard_broken": {"no_block": true}}
+	_check(range(50).all(func(_i): return judge._block(sniper, {}, bearer, 100) == 100), "a broken guard cannot block")
+	bearer.statuses = {}
+	_check(range(50).any(func(_i): return judge._block(sniper, {}, mate, 100) == 40), "shield wall blocks for the ally beside")
 	# traits of the base classes
 	for cls in DB.get_all("classes"):
 		_check(cls.get("trait", "") != "", "class '%s' has a trait" % cls.id)

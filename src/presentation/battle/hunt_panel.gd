@@ -204,6 +204,8 @@ func _log_event(e: Dictionary) -> void:
 			_write(Loc.t("log.damage", {"unit": _name(e.uid), "amount": e.amount, "extra": extra}))
 		"miss":
 			_write(Loc.t("log.miss", {"unit": _name(e.uid)}))
+		"block":
+			_write(Loc.t("log.block" if e.uid == e["for"] else "log.block_for", {"unit": _name(e.uid), "ally": _name(e["for"])}))
 		"windup":
 			_write(Loc.t("log.windup", {"unit": _name(e.uid), "skill": e.skill_name}))
 		"interrupt":

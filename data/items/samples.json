@@ -6,7 +6,7 @@
 	{ "id": "sample_dagger", "sample": true, "weapon_type": "dagger", "stat_bonus": { "dex": 3, "agi": 2 } },
 	{ "id": "sample_oak_staff", "sample": true, "weapon_type": "staff", "stat_bonus": { "int": 5 } },
 	{ "id": "sample_long_bow", "sample": true, "weapon_type": "bow", "stat_bonus": { "dex": 4 } },
-	{ "id": "sample_buckler", "sample": true, "item_type": "shield", "stat_bonus": { "vit": 2 } },
+	{ "id": "sample_buckler", "block": 0.05, "sample": true, "item_type": "shield", "stat_bonus": { "vit": 2 } },
 	{ "id": "sample_tome", "sample": true, "item_type": "tome", "stat_bonus": { "int": 2 } },
 	{ "id": "sample_quiver", "sample": true, "item_type": "quiver", "stat_bonus": { "dex": 1 } },
 	{ "id": "sample_iron_helmet", "sample": true, "item_type": "helmet", "stat_bonus": { "vit": 2 } },

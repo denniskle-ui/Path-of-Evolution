@@ -30,7 +30,7 @@ extends RefCounted
 ## Second group: "opens" / "spends" (gaps in the guard, see _openings), "lone", "vs_flying", "in_shadow" (more
 ## damage in that case), "payback" (damage taken for others comes back), "knockback", "heal_weakest" / "drain_missing",
 ## "cleanse", "spread" (poisons jump over), "duel" (both only attack each other), "shade" (casts a shadow),
-## "others" (allies without the user), areas "behind", "diamond_2" and "shadows".
+## "unblockable", status "no_block" / "shield_up" (see _block), "others" (allies without the user), areas "behind", "diamond_2" and "shadows".
 ## A "taunted" unit may only target the taunter; "cover" sends part of the damage to the protector.
 ## Support skills have "targets": "allies" or "self"; "heal": true restores HP instead of damage.
 ## No friendly fire. Units are Dictionaries from CombatantFactory.
@@ -966,8 +966,6 @@ func _damage_factor(u: Dictionary, skill: Dictionary, t: Dictionary, elem: float
 		f *= 1.1
 	if not magic:
 		f *= 1.0 + _passive(u, "strikes")
-	if _alive(t.team).any(func(o): return o.get("trait", "") == "shield_wall" and o.get("shield", false) and _beside(o, t)):
-		f *= 0.9
 	if _is_weakened(t):
 		f *= 1.0 + _passive(u, "vs_weakened")
 	if elem > 1.0:
@@ -1136,6 +1134,8 @@ func _strike(u: Dictionary, skill: Dictionary, level: int, at: Vector2i) -> void
 		var v := float(DB.bal("combat/damage_variance", 0.1))
 		dmg *= _rng.randf_range(1.0 - v, 1.0 + v)
 		var amount := maxi(1, roundi(dmg))
+		if not magic:
+			amount = _block(u, skill, t, amount)
 		amount = _cover(t, amount)
 		var hp_before: int = t.hp
 		var dealt := mini(amount, t.hp)
@@ -1277,6 +1277,8 @@ static func _stronger(skill: Dictionary, factor: float) -> Dictionary:
 
 ## "steady_hand": n beats without moving; shots reach n tiles further (critical hits: _strike).
 func _steady(u: Dictionary, n: int) -> void:
+	if n == 0:
+		u["moved_at"] = _time
 	if u.get("trait", "") != "steady_hand" or n == int(u.get("steady", 0)):
 		return
 	var more: int = n - int(u.get("steady", 0))
@@ -1314,3 +1316,53 @@ func _with_herbs(u: Dictionary, skill: Dictionary) -> Dictionary:
 	if n >= 3 and out.get("area", "single") == "single":
 		out["area"] = "plus"
 	return out
+
+
+# --- Blocking with a shield ------------------------------------------------------------------
+
+## A block takes this share off a physical hit; no unit blocks more often than BLOCK_MOST.
+const BLOCKED := 0.6
+const BLOCK_MOST := 0.6
+
+
+## Chance to block: the shield itself ("block" of the item), "block" and, standing still for a beat, "firm_stance".
+func _block_chance(t: Dictionary) -> float:
+	if not t.get("shield", false) or _has_status(t, "no_block"):
+		return 0.0
+	var chance := float(t.get("block", 0.0)) + _passive(t, "block")
+	if _time - float(t.get("moved_at", -INF)) >= _beat() - EPS:
+		chance += _passive(t, "firm_stance")
+	return minf(BLOCK_MOST, chance)
+
+
+## Who blocks for t: t himself or a shield bearer beside him ("shield_wall"). A raised shield
+## ("shield_up") stops every shot at its bearer and at the ally right behind him.
+func _block(u: Dictionary, skill: Dictionary, t: Dictionary, amount: int) -> int:
+	if skill.get("trap", false) or skill.get("unblockable", false):
+		return amount
+	var by: Dictionary = {}
+	var best := 0.0
+	var shot: bool = BattleRules.distance(u.pos, t.pos) > 1 and (skill.get("anim", "") == "shoot" or skill.get("projectile", "") != "")
+	for o in _alive(t.team):
+		var chance := 0.0
+		if o.uid == t.uid or (o.get("trait", "") == "shield_wall" and _beside(o, t)):
+			chance = _block_chance(o)
+		if shot and _has_status(o, "shield_up") and not _has_status(o, "no_block") and (o.uid == t.uid or _is_behind(t.pos, o.pos, u.pos)):
+			chance = 1.0
+		if chance > best:
+			best = chance
+			by = o
+	if best <= 0.0 or _rng.randf() >= best:
+		return amount
+	_log.add(_round, "block", {"uid": by.uid, "for": t.uid})
+	_deed(by, "block")
+	if _passive(by, "spikes") > 0.0 and _beside(u, by) and u.alive:
+		_lose_hp(u, maxi(1, roundi(amount * _passive(by, "spikes"))), {"crit": false, "element_mult": 1.0})
+	return maxi(1, roundi(amount * (1.0 - BLOCKED)))
+
+
+## True if "at" is the tile right behind the guard, seen from where the shot comes from.
+static func _is_behind(at: Vector2i, guard: Vector2i, from: Vector2i) -> bool:
+	var d := guard - from
+	var step := Vector2i(signi(d.x), 0) if absi(d.x) >= absi(d.y) else Vector2i(0, signi(d.y))
+	return at == guard + step

@@ -171,6 +171,8 @@ func _about(id: String) -> String:
 	var parts: PackedStringArray = []
 	for s in item.get("stat_bonus", {}):
 		parts.append("%+d %s" % [int(item.stat_bonus[s]), Loc.t("stat." + s)])
+	if item.has("block"):
+		parts.append(Loc.t("ui.inv.block", {"block": roundi(float(item.block) * 100)}))
 	for s in item.get("teaches", []):
 		parts.append(Loc.t("ui.shop.teaches", {"skill": Loc.name_of("skills", s)}))
 	var n := GameState.free_count(id) if _selling else int(GameState.inventory.get(id, 0))

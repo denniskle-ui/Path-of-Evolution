@@ -226,7 +226,8 @@ func _build_skills(c: CharacterData) -> void:
 		var granted := LearningSystem.granted_skill_ids(c).has(s.id)
 		var xp := int(c.skills.get(s.id, {}).get("xp", 0))
 		var learn_deed: String = s.get("learn", {}).get("deed", "")
-		var by_deed: bool = learn_deed != "" and LearningSystem.fits_class(s, c.active_class_id)
+		var by_deed: bool = learn_deed != "" and LearningSystem.fits_class(s, c.active_class_id) \
+				and (s.get("requires_offhand", []).is_empty() or s.requires_offhand.any(func(o): return DataRegistry.get_entry("classes", c.active_class_id).get("offhand_types", []).has(o)))
 		if not (learned or granted or xp > 0 or by_deed):
 			continue
 		shown += 1

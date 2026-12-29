@@ -105,6 +105,7 @@ Folgeklassen (`classes/stage2_spec*.json`, `skills/stage2_spec*.json`, Logik `sr
 | `status.untargetable` / `bite` / `grow` / `jealous` / `once` | nicht angreifbar / Schaden bei jedem eigenen Angriff / `pct` wächst jeden Takt / doppelt, wenn jemand anderes angegriffen wird / Deckung nur für einen Treffer |
 
 Merkmale der Basisklassen: `steadfast`, `focus`, `steady_hand`, `overflow`, `keep_away`, `bare_hands`, `opportunity`, `herb_pouch`, `shield_wall`, `axe_lore`, `patience`.
+Blocken: Schilde haben `block` (Chance, 0.05 bis 0.15), dazu kommen die passiven Wirkungen `block`, `firm_stance` und `spikes`. Ein Block senkt körperlichen Schaden um 60 %, höchstens 60 % Chance. `unblockable` (Skill), `status.no_block` und `status.shield_up` steuern Ausnahmen, die Tat `block` zählt mit.
 Weitere Merkmale: `openings`, `duel`, `high_jump`, `giving_hands`, `poison_mix`, `bodyguard`, `shadow_trail`. Weitere passive Wirkungen: `kill_heal`, `landing`, `calm`, `long_poison`, `second_wind`, `silent`.
 
 Klassen-Felder: `figure` = Figur (`sprite_layers`) für alle ohne eigenes `alt_sprites`-Bild dieser Klasse;

@@ -97,7 +97,7 @@ static func from_character(c: CharacterData) -> Dictionary:
 		"color": cls.get("color", "#4a7bd0"), "element": "neutral",
 		"stats": stats, "hp": stats.hp, "max_hp": stats.hp,
 		"weapon_type": item.get("weapon_type", ""), "crit_bonus": crit_bonus, "trait": cls.get("trait", ""), "passives": passives,
-		"shield": offhand.get("item_type", "") == "shield",
+		"shield": offhand.get("item_type", "") == "shield", "block": float(offhand.get("block", 0.0)),
 		"basic": basic_skill_for(c), "slots": slots,
 		"basic_rule": {"condition": basic_slot.get("condition", "always"), "value": float(basic_slot.get("value", 0)),
 			"target": basic_slot.get("target", "nearest")},

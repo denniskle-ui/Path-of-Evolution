@@ -1,0 +1,6 @@
+[
+	{"id": "block", "kind": "passive", "skill_tier": "base", "requires_weapon": [], "requires_offhand": ["shield"], "learn": {"type": "deed", "deed": "block", "count": 10}, "effect": {"block": {"base": 0.15, "per_level": 0.01}}},
+	{"id": "firm_stance", "kind": "passive", "skill_tier": "base", "class_bound": "shieldbearer", "requires_weapon": [], "requires_offhand": ["shield"], "learn": {"type": "deed", "deed": "block", "count": 30}, "effect": {"firm_stance": {"base": 0.1, "per_level": 0.01}}},
+	{"id": "shield_spikes", "kind": "passive", "skill_tier": "base", "requires_weapon": [], "requires_offhand": ["shield"], "learn": {"type": "deed", "deed": "block", "count": 50}, "effect": {"spikes": {"base": 0.3, "per_level": 0.02}}},
+	{"id": "shields_up", "kind": "active", "skill_tier": "base", "damage_type": "magic", "element": "neutral", "requires_weapon": [], "requires_offhand": ["shield"], "range": [0, 0], "area": "single", "cooldown": 4, "anim": "spellcast", "weight": "light", "targets": "self", "impact": "steel_ring", "status": {"id": "shields_up", "rounds": 1, "shield_up": true}, "slot_rule": {"condition": "self_hp_below", "value": 80, "target": "nearest"}, "learn": {"type": "use", "count": 10}}
+]
