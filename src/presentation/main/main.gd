@@ -1,5 +1,5 @@
 extends Control
-## Root of the prototype: tabs Town, Team, Inventory, Hunt, Help and Settings. UI is built in code
+## Root of the prototype: tabs Town, Team, Inventory, Archive, Quests, Hunt, Help and Settings. UI is built in code
 ## (placeholder look), so the scene file stays tiny. All texts come from data/i18n via Loc;
 ## switching the language rebuilds the whole UI.
 
@@ -37,6 +37,7 @@ func _build_tabs(current: int) -> void:
 	_add_tab(town, "ui.tab.town")
 	_add_tab(TeamView.new(), "ui.tab.team")
 	_add_tab(InventoryView.new(), "ui.tab.inventory")
+	_add_tab(ArchiveView.new(), "ui.tab.archive")
 	_add_tab(QuestView.new(), "ui.tab.quests")
 	var hunt := preload("res://src/presentation/battle/hunt_panel.gd").new()
 	hunt.home_requested.connect(func():

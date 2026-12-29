@@ -24,6 +24,7 @@ func _run() -> void:
 	_check_game_state()
 	_check_expedition()
 	_check_bosses()
+	_check_archive()
 	_check_town(registry)
 	_check_interiors(registry)
 	_check_houses(root.get_node("GameState"))
@@ -1549,3 +1550,25 @@ func _check_bosses() -> void:
 	state._note_monsters(won)
 	_check(first[0] > 1 and first[1] == 200 and state._boss_reward(won).is_empty(), "boss reward only once (%s)" % [first])
 	state.free()
+
+
+## The archive reveals in steps: shadow, hint, exact conditions, known.
+func _check_archive() -> void:
+	var c := _make_char("warrior", "old_sword")
+	var roster := [c]
+	_check(Archive.class_stage(roster, "warrior") == Archive.KNOWN and Archive.class_stage(roster, "titan_blade" if DB.has_entry("classes", "titan_blade") else ClassRules.followers("greatswordsman")[0]) == Archive.SHADOW, "open classes are known, far ones only shadows")
+	_check(Archive.class_stage(roster, "greatswordsman") == Archive.HINT and Archive.class_hint(roster, "greatswordsman").contains(Loc.name_of("classes", "warrior")), "a played class hints at what follows")
+	_check(Archive.class_stage(roster, ClassRules.followers("greatswordsman")[0], true) == Archive.HINT, "the library's top floor lifts the shadows")
+	var skills := Archive.skills(roster, [])
+	_check(skills.slash.stage == Archive.HINT and skills.fire_slash.stage == Archive.SHADOW, "a skill starts as a hint, its fusion in the dark")
+	_check(not Archive.skill_source("slash", skills.slash, roster).contains(Loc.name_of("items", "old_sword")), "a hint names no item")
+	_check(Archive.skills(roster, ["old_sword"]).slash.stage == Archive.EXACT, "owning the teacher shows the exact way")
+	c.skill_state("slash").learned = true
+	skills = Archive.skills(roster, [])
+	_check(Archive.class_stage(roster, "greatswordsman") == Archive.EXACT, "a first condition met shows all of them")
+	_check(skills.slash.stage == Archive.KNOWN and skills.fire_slash.stage == Archive.HINT and Archive.skill_source("fire_slash", skills.fire_slash, roster).contains("???"), "one part known: the fusion shows half")
+	c.skill_state("fireball").learned = true
+	_check(Archive.skills(roster, []).fire_slash.stage == Archive.EXACT, "both parts known: the whole recipe")
+	for k in DB.get_all("classes"):
+		if not k.get("requires", {}).is_empty():
+			_check(Archive.class_hint(roster, k.id).length() > 10, "class '%s' has a hint" % k.id)

@@ -504,7 +504,11 @@ func _pick_class() -> void:
 			continue
 		heading(list, Loc.t(group[0]))
 		for id in group[1]:
-			_class_needs(list, c, id)
+			if Archive.class_stage(GameState.roster, id) >= Archive.EXACT:
+				_class_needs(list, c, id)
+			else:  # only a hint so far, as in the archive
+				label(list, Loc.name_of("classes", id), 19)
+				label(list, "   " + Archive.class_hint(GameState.roster, id), 16, PaperBox.SOFT)
 
 
 # --- Teams -----------------------------------------------------------------------

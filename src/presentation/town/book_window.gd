@@ -44,6 +44,11 @@ func _row_with(title: String, about: String) -> Control:
 
 
 func _monster(m: Dictionary) -> Control:
+	return _row_with.callv(about(m))
+
+
+## [name with the number beaten, what is known about it], also for the archive.
+static func about(m: Dictionary) -> Array:
 	var n := int(GameState.known_monsters[m.id])
 	var element: String = m.get("element", "neutral")
 	var weak := StatCalculator.weak_to(element)
@@ -59,7 +64,7 @@ func _monster(m: Dictionary) -> Control:
 		lines.append(Loc.t("ui.book.loot", {"list": ", ".join(parts)}))
 	else:
 		lines.append(Loc.t("ui.book.loot_later", {"n": KNOWN_WELL - n}))
-	return _row_with("%s (%d)" % [Loc.name_of("monsters", m.id), n], "\n".join(lines))
+	return ["%s (%d)" % [Loc.name_of("monsters", m.id), n], "\n".join(lines)]
 
 
 ## Fusions of open classes somebody already knows a part of, without the result.
