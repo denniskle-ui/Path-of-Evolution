@@ -61,6 +61,8 @@
 			"windup": 0.5,
 			"interrupt_hp": 0.2
 		},
+		"_boss": "Bosse: held = so viele Takte verliert ein Boss, wenn ihn etwas betäubt, festhält oder bannt.",
+		"boss": {"held": 0.25},
 		"hit_base": 0.9,
 		"hit_per_point": 0.01,
 		"hit_min": 0.5,

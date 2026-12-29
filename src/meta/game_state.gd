@@ -563,6 +563,21 @@ func _change_copy(item_id: String, who: String, change: Dictionary) -> String:
 # --- Monster book --------------------------------------------------------------------
 
 ## Every beaten monster is noted, with a scholar in the team it counts twice.
+## The first victory over a boss brings the area's one-time reward (data/areas "boss").
+func _boss_reward(battle_log: BattleLog) -> Array:
+	var boss: Dictionary = DataRegistry.get_entry("areas", area_id).get("boss", {})
+	if boss.is_empty() or known_monsters.has(boss.monster) or not battle_log.defeated.any(func(d): return d.monster_id == boss.monster):
+		return []
+	var out := [Loc.msg("msg.boss_first", {"boss": Loc.name_of("monsters", boss.monster)})]
+	gold += int(boss.first.gold)
+	out.append(Loc.msg("msg.gold", {"gold": int(boss.first.gold)}))
+	for id in boss.first.get("items", {}):
+		var n := int(boss.first["items"][id])
+		add_item(id, n, false)
+		out.append(Loc.msg("msg.loot", {"item": Loc.name_of("items", id) + (" x%d" % n if n > 1 else "")}))
+	return out
+
+
 func _note_monsters(battle_log: BattleLog) -> void:
 	var n := 2 if in_team("scholar") else 1
 	for d in battle_log.defeated:
@@ -914,6 +929,8 @@ func _apply_results(battle_log: BattleLog, rng: RandomNumberGenerator) -> Array:
 		"b": messages.append(Loc.msg("msg.defeat"))
 		_: messages.append(Loc.msg("msg.draw"))
 	messages.append_array(quests.search(area_id, rng, is_away()) if battle_log.winner == "a" else quests.lose_escorts() if battle_log.winner == "b" else [])
+	if battle_log.winner == "a":
+		messages.append_array(_boss_reward(battle_log))
 	_note_monsters(battle_log)
 	var xp := 0
 	var class_xp := 0

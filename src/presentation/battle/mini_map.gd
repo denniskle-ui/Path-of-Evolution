@@ -83,7 +83,7 @@ func _draw() -> void:
 		_dot(_spot(Vector2(c)) + shift, 2, Color("#ffd75e"))
 	for u in view.units.values():
 		if u.team == "b" and u.alive:
-			_dot(_spot(Vector2(u.pos)) + shift, 1, GROUP)
+			_dot(_spot(Vector2(u.pos)) + shift, 3 if u.boss else 1, GROUP)
 	_dot(centre + shift, 3, Color.WHITE)
 	_dot(centre + shift, 2, Color("#4a8cff"))
 	draw_rect(Rect2(0, 0, size.x, CAPTION), Color("#12182c", 0.9))

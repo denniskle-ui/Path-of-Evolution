@@ -154,7 +154,7 @@ static func from_monster(monster_id: String, level: int) -> Dictionary:
 		var rule: Dictionary = entry if entry is Dictionary else {"skill": entry}
 		slots.append({"skill": _named_skill(rule.skill), "level": 1, "condition": rule.get("condition", "always"),
 			"value": float(rule.get("value", 0)), "target": rule.get("target", "nearest")})
-	return {
+	var out := {
 		"name": Loc.t("unit.monster", {"name": monster_name, "level": level}), "monster_id": monster_id, "level": level,
 		"label": monster_name.substr(0, 1), "color": m.get("color", "#c04040"),
 		"sprite": Appearance.sort_layers(layers), "msprite": msprite,
@@ -163,6 +163,12 @@ static func from_monster(monster_id: String, level: int) -> Dictionary:
 		"basic": _attack_from(m.get("attack", {}), Loc.t("monsters.%s.attack" % monster_id)), "slots": slots,
 		"flying": bool(m.get("flying", false)),
 	}
+	for key in ["boss", "rules", "mods"]:
+		if m.has(key):
+			out[key] = m[key].duplicate(true)
+	if m.has("move"):
+		out.stats["move"] = int(m.move)
+	return out
 
 
 ## "reach" skills (spears) go as far as the weapon: a pike with range 3 thrusts 3 tiles.

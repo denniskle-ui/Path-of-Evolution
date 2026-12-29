@@ -1,0 +1,18 @@
+[
+	{"id": "monsters.tree_spirit", "en": "Ancient Tree Spirit", "de": "Uralter Baumgeist"},
+	{"id": "monsters.tree_spirit.attack", "en": "Branch blow", "de": "Asthieb"},
+	{"id": "monsters.goblin_king", "en": "Goblin King", "de": "Goblinkönig"},
+	{"id": "monsters.goblin_king.attack", "en": "Club blow", "de": "Keulenhieb"},
+	{"id": "minions.royal_guard", "en": "Royal guard", "de": "Leibwächter"},
+	{"id": "skills.root_lash", "en": "Root Lash", "de": "Wurzelhieb"},
+	{"id": "skills.resin_skin", "en": "Resin Skin", "de": "Harzhaut"},
+	{"id": "skills.forest_wrath", "en": "Wrath of the Forest", "de": "Zorn des Waldes"},
+	{"id": "skills.royal_club", "en": "Royal Club", "de": "Königskeule"},
+	{"id": "skills.royal_guard", "en": "Royal Guard", "de": "Leibwache"},
+	{"id": "skills.kings_feast", "en": "Feast", "de": "Festmahl"},
+	{"id": "status.resin", "en": "Resin skin", "de": "Harzhaut"},
+	{"id": "msg.boss_first", "en": "{boss} defeated for the first time!", "de": "{boss} zum ersten Mal besiegt!"},
+	{"id": "ui.explore.boss_near", "en": "{boss} lurks on this map", "de": "{boss} lauert auf dieser Karte"},
+	{"id": "ui.hunt.boss", "en": "Boss: {boss} (level {level}) waits on map {map}. The first victory brings a reward.", "de": "Boss: {boss} (Stufe {level}) wartet auf Karte {map}. Der erste Sieg bringt eine Belohnung."},
+	{"id": "ui.hunt.boss_beaten", "en": "Boss: {boss} (level {level}) waits on map {map}. Already defeated.", "de": "Boss: {boss} (Stufe {level}) wartet auf Karte {map}. Schon besiegt."}
+]

@@ -16,6 +16,7 @@ Neue Inhalte = neue Einträge oder neue Dateien, **kein Code nötig**. `DataRegi
 | `inherent/` | Inherent-Effekte (3 Slots, via Vererbung/Mutation/Events), noch ohne Wirkung |
 | `monsters/` | Gegner: Stat-Skalierung, Element, Angriff, eigener Skill, EP, Beute-Tabelle |
 | `areas/` | Jagdgebiete: Stufenbereich, Gegnergruppen mit Gewichtung; mit `explore` fortlaufende Erkundung (Gruppen je Karte, Gruppengröße, Truhen) |
+| Boss (`monsters/bosses.json`, `skills/bosses.json`) | Monster mit `boss`: `break` = Anteil der LP, der als Schaden beim Ausholen den großen Skill abbricht. Betäuben, Festhalten und Bannen kosten Bosse nur Zeit (`balance.json` → `combat/boss/held`). Gebiet `boss`: `monster`, `level`, `map` (letzte Gruppe dieser Karte), `first` (einmalige Belohnung) |
 | `characters/` | Start-Team: Name, Klasse, Waffe, Affinität |
 | `sprite_layers/` | Grafik-Ebenen (vom Import-Skript erzeugt): id + Zeichenreihenfolge `z` |
 | `town/` | Stadt: Gebäude (`opens` = Reiter, der sich öffnet, `marker`, `door`), Bewohner, Tiere, Lichter, Uhrzeiten für den Abend, begehbare Felder (`grid`, halbe Kacheln). Bilder in `assets/town/` |
@@ -116,6 +117,7 @@ Alle übrigen Klassen (`*/stage3.json`, `minions/minions.json`, Logik `src/core/
 | Skill `also` / `on_hit` / `pre` | Aktionen nach dem Einsatz / je Treffer / davor |
 | Skill `zone` | Feld auf dem Boden: `kind`, `rounds`, `x` (Schaden je Takt), `heal`, `status` (Gegner), `buff` (Verbündete), `spread`, `once` (löst beim Betreten aus) |
 | Skill `summon` | `minion` (`data/minions`), `n`, `max`, `rounds`, `power`, `hp`. Wer nur noch Helfer hat, hat verloren |
+| Skill `area: wilds`, `windup` | `wilds` = alles im Umkreis außer neben Bäumen, Felsen und Wänden, die Felder werden beim Ausholen rot markiert. `windup` = eigene Ausholzeit in Takten |
 | Skill `needs` | wird nur eingesetzt, solange die Bedingungen gelten |
 | Skill `delay` | schlägt erst nach so vielen Takten ein, das Feld ist vorher markiert |
 | `element: "weakest"` | nimmt ein Element, gegen das das Ziel schwach ist |

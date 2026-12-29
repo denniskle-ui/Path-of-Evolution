@@ -133,7 +133,7 @@ func setup(start_event: Dictionary) -> void:
 
 ## State of a unit from its description (CombatSimulator.describe).
 func _new_unit(u: Dictionary) -> Dictionary:
-	return {"name": u.name, "label": u.label, "color": Color(u.color), "team": u.team, "minion": u.get("minion", false), "tint": u.get("tint", ""),
+	return {"name": u.name, "label": u.label, "color": Color(u.color), "team": u.team, "minion": u.get("minion", false), "tint": u.get("tint", ""), "boss": u.get("boss", false),
 		"pos": u.pos, "hp": u.hp, "max_hp": u.max_hp, "alive": true, "sprite": u.get("sprite", []),
 		"attack_anim": u.get("attack_anim", ""), "msprite": u.get("msprite", {}),
 		"dir": LayeredSprite.DIR_RIGHT if u.team == "a" else LayeredSprite.DIR_LEFT,
@@ -904,7 +904,7 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 		if u.casting != "":
 			shadow = Color(CAST_COLOR, 0.7 + 0.3 * sin(_clock * 10.0))
 		_xf(offset + Vector2(center.x, tile.end.y - 4), Vector2(1, 0.45))
-		draw_circle(Vector2.ZERO, 8, shadow)
+		draw_circle(Vector2.ZERO, 14 if u.boss else 8, shadow)
 		_xf(offset)
 
 	if not u.msprite.is_empty():

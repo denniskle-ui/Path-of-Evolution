@@ -14,6 +14,7 @@ var _screen: BattleScreen  # the one in use
 var _start_btn: Button
 var _instant_btn: Button
 var _recovery: Label
+var _boss: Label
 
 
 func _ready() -> void:
@@ -32,6 +33,9 @@ func _ready() -> void:
 	bar.add_child(_area)
 	_start_btn = _button(bar, "", _start)
 	_instant_btn = _button(bar, Loc.t("ui.hunt.instant"), _run_instant)
+	_boss = Label.new()
+	_boss.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(_boss)
 	_recovery = Label.new()
 	add_child(_recovery)
 	_log = RichTextLabel.new()
@@ -99,6 +103,11 @@ func _explores() -> bool:
 
 func _name_start_button() -> void:
 	_start_btn.text = Loc.t("ui.explore.start") if _explores() else Loc.t("ui.hunt.start")
+	var boss: Dictionary = DataRegistry.get_entry("areas", GameState.area_id).get("boss", {})
+	_boss.visible = not boss.is_empty()
+	if _boss.visible:
+		var won := int(GameState.known_monsters.get(boss.monster, 0)) > 0
+		_boss.text = Loc.t("ui.hunt.boss_beaten" if won else "ui.hunt.boss", {"boss": Loc.name_of("monsters", boss.monster), "map": int(boss.map), "level": int(boss.level)})
 
 
 func _start() -> void:
@@ -169,7 +178,7 @@ func _write(line: String) -> void:
 func _format_message(m: Dictionary) -> String:
 	var text := Loc.format_msg(m)
 	match m.get("key", ""):
-		"msg.learned", "msg.fused", "msg.chest", "msg.quest_found":
+		"msg.learned", "msg.fused", "msg.chest", "msg.quest_found", "msg.boss_first":
 			return "[color=#ffd75e]%s[/color]" % text
 		"msg.loot", "msg.stolen":
 			return "[color=#9fe07f]%s[/color]" % text
@@ -187,6 +196,11 @@ func _log_event(e: Dictionary) -> void:
 			_log.clear()
 			_screen.log_label.clear()
 			_write(_map_title(e.n))
+			var boss: String = DataRegistry.get_entry("areas", GameState.area_id).get("boss", {}).get("monster", "")
+			if boss != "" and int(DataRegistry.get_entry("areas", GameState.area_id).boss.map) == int(e.n):
+				var line := "[color=#ff8a60]%s[/color]" % Loc.t("ui.explore.boss_near", {"boss": Loc.name_of("monsters", boss)})
+				_write(line)
+				_explore.toast(line)
 		"messages":
 			for m in e.list:
 				var line := _format_message(m)
