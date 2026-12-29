@@ -346,11 +346,27 @@ def monster_views() -> str:
                  "What is on the LEFT side of the image in the front view is on the RIGHT side of the image in the back view.")
 
 
-def monster_reference(m: dict) -> str:
+def monster_reference(m: dict, design: int) -> str:
     return finish({
         "TASK": "Redraw ONE of the four attached monster designs in two views.",
-        "IMAGES": images(" (four designs side by side): use ONLY design number {pick}, counted from the left. Keep its shape, colors, details and pixel size exactly. Ignore the other three."),
-        "MONSTER": monster_text(m), "VIEWS": monster_views()}, "same size and proportions as design number {pick} in Image 1.")
+        "IMAGES": images(" (four designs side by side): use ONLY design number %d, counted from the left. Keep its shape, colors, details and pixel size exactly. Ignore the other three." % design),
+        "MONSTER": monster_text(m), "MY OWN CHOICES": TRAITS, "VIEWS": monster_views()}, "same size and proportions as design number %d in Image 1." % design)
+
+
+def monster_refresh(m: dict, look: str) -> str:
+    """A monster that is in the game already gets a new, better look."""
+    return finish({
+        "TASK": "Design a NEW, better look of the attached monster, shown in two views.",
+        "IMAGES": images(" (its present animation sheet): it must stay recognizable by its main color and basic shape. Improve everything else: a stronger silhouette, clearer details, more character. Draw only the two views, no sheet."),
+        "MONSTER": monster_text(m) + ("\n- " + look + "." if look else ""), "MY OWN CHOICES": TRAITS, "VIEWS": monster_views()}, m["size"] + ".")
+
+
+def monster_single(m: dict) -> str:
+    """A monster that Den adds himself: his name and words say what it is."""
+    return finish({
+        "TASK": "Design ONE NEW monster" + (" of this kind: " + m["kind"] if m["kind"] else "") + ", shown in two views. Its (German) name says what it is: \"{name}\".",
+        "IMAGES": images(" (a finished monster from the same game): use it ONLY for pixel size, outline, shading and viewing angles. Do NOT copy its colors or details."),
+        "MONSTER": monster_text(m), "MY OWN CHOICES": TRAITS, "VIEWS": monster_views()}, m["size"] + ".")
 
 
 def monster_stays(m: dict) -> str:

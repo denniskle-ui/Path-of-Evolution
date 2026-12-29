@@ -86,6 +86,8 @@ textarea:focus-visible,input:focus-visible,a.btn:focus-visible{outline:3px solid
 .up>a{grid-row:1/4}.up img{display:block;width:96px;height:96px;object-fit:contain;background:var(--bg);border-radius:6px}
 .up textarea{min-height:44px;height:44px;font:14px/1.4 Inter,system-ui,sans-serif}.up .row{margin:0;justify-content:space-between}
 .up .new{color:var(--got)}.up .taken{color:var(--ok)}.up .redo{color:light-dark(#a3261c,#ff9a8c)}.up b{overflow-wrap:anywhere}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:min(420px,92vw)}dialog::backdrop{background:#0009}
+.mons small{opacity:.75}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -118,7 +120,7 @@ let L;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const STATE = { built: "✓ eingebaut", received: "Bild da, nicht eingebaut", design: "Entwurf da", open: "offen" };
-let st = { tab: "c", view: "race", open: false, cls: "", gender: "m", race: "", status: "", pick: true, group: "", sub: "", type: "", kind: "", area: "", mon: "", form: "base", need: "" };
+let st = { tab: "c", view: "race", open: false, cls: "", gender: "m", race: "", status: "", pick: true, group: "", sub: "", type: "", kind: "", area: "", mon: "", one: "", form: "base", need: "" };
 try { st = { ...st, ...JSON.parse(localStorage.getItem("prompts:filter") || "{}") }; } catch (e) {}
 
 const cat = id => CONFIG.cats.find(c => c.id === id);
@@ -148,7 +150,7 @@ let canSave = null;
 let picks = {};
 try { picks = JSON.parse(localStorage.getItem("prompts:traits") || "{}"); } catch (e) {}
 // One set per race and class, shared by the male and female figure; the own race is the same for all classes.
-const pickKey = () => st.tab === "m" ? "monster/" + st.mon + "/" + st.form : st.race === "custom" ? "custom" : st.race + "/" + st.cls;
+const pickKey = () => st.tab === "m" ? "monster/" + st.one + "/" + (st.one === "sheet" ? st.mon : st.form) : st.race === "custom" ? "custom" : st.race + "/" + st.cls;
 const myPick = () => picks[pickKey()] || { on: [], free: "" };
 const traitId = (g, o) => g.name + "|" + o.name;
 function chosenTraits() {
@@ -170,17 +172,18 @@ const fill = s => {
   const own = s.traits && !LIVE ? traitText(s.traits) : "";
   const size = own && chosenTraits().flatMap(g => g.options).find(o => o.heads);
   const text = size ? s.text.replace(/(about) [\d.]+ heads tall/gi, (_, w) => `${w} ${size.heads} heads tall`) : s.text;
-  if (s.skills || s.pick) return text.replace("{traits}", () => own).replace("{skill_rows}", skillRows).replaceAll("{pick}", monPick().design);
+  if (s.skills) return text.replace("{traits}", () => own).replace("{skill_rows}", skillRows);
   return text.replace("{wish}", () => own ? "see MY OWN CHOICES below" : "none, surprise me").replace("{traits}", () => own);
 };
 // ---- Skill animations: types the skills of the class or monster need and the basic sheets do not show ----
 let anims = {}, monsters = {};
-try { anims = JSON.parse(localStorage.getItem("prompts:anims") || "{}"); monsters = JSON.parse(localStorage.getItem("prompts:monsters") || "{}"); } catch (e) {}
+try { anims = JSON.parse(localStorage.getItem("prompts:anims") || "{}"); monsters = JSON.parse(localStorage.getItem("prompts:redraw") || "{}"); } catch (e) {}
 const MAX_ANIMS = 3;  // per sheet, each needs a row from the front and one from behind
-const animKey = () => st.tab !== "m" ? st.cls : [monPick().from, kindOf(monPick().design)].find(k => k && L.skills.anims[k]) || "fam_" + st.mon;
-const kindOf = n => (monOf(st.mon)?.kinds || [])[n - 1] || "";  // monster of the class tree behind design 1 to 4
-const covered = () => st.tab === "m" ? ["strike"] : L.skills.covers[st.cls] || [];
-const defaultAnims = () => [...L.skills.anims[animKey()] || [], ...L.skills.suggested[animKey()] || []].filter(t => !covered().includes(t) && !L.skills.coded.includes(t) && L.skills.types.some(x => x.id === t)).slice(0, MAX_ANIMS);
+const animKey = () => st.tab !== "m" ? st.cls : st.one;
+const covered = () => st.tab === "m" ? monster()?.covers || [] : L.skills.covers[st.cls] || [];
+const starsOf = () => st.tab === "m" ? monster()?.stars || [] : [];  // [type, "own" or "fits"], most important first
+// A monster gets its starred ones, a class what its skills need and the game does not move by itself.
+const defaultAnims = () => (st.tab === "m" ? starsOf().map(x => x[0]) : [...L.skills.anims[st.cls] || [], ...L.skills.suggested[st.cls] || []].filter(t => !covered().includes(t) && !L.skills.coded.includes(t) && L.skills.types.some(x => x.id === t))).slice(0, MAX_ANIMS);
 const chosenAnims = () => anims[animKey()] || defaultAnims();
 function skillRows() {
   const who = st.tab === "m" ? "monster" : "hero";
@@ -188,11 +191,14 @@ function skillRows() {
   return `${rows.length} rows with 5 cells each, one figure per cell. Cell 1 of every row is the standing pose from Image 1, the 4 frames follow in cells 2 to 5.` + rows.map((r, i) => `\n- Row ${i + 1}, ${r}`).join("");
 }
 function skillPanel() {
-  const on = chosenAnims(), base = covered();
-  const need = (L.skills.suggested[animKey()] || []).map(t => L.skills.types.find(x => x.id === t).name).join(", ");
+  const on = chosenAnims(), base = covered(), stars = starsOf(), nameOf = t => L.skills.types.find(x => x.id === t).name;
+  const need = (L.skills.suggested[animKey()] || []).map(nameOf).join(", ");
+  const part = why => stars.filter(x => x[1] === why).map(x => nameOf(x[0])).join(", ");
+  const why = [part("own") && `★ ${part("own")}: braucht ein Skill, den dieses Monster schon hat.`, part("fits") && `★ ${part("fits")}: passt zur Art, als Reserve für spätere Skills.`].filter(Boolean);
   return `<div class="card" id="skillcard"><h2>Skill-Animationen</h2><p class="note">✓ steckt schon in den Grundbildern. ${on.length ? "Die markierten kommen ins Skill-Sheet, höchstens " + MAX_ANIMS + "." : "Ein eigenes Skill-Sheet ist nicht nötig."}${need ? " Vorschlag: " + need + "." : ""}</p>
+    ${why.length ? `<p class="note">${why.join("<br>")}</p>` : ""}
     <div class="row">${L.skills.types.map(t => base.includes(t.id) ? `<button disabled>${t.name} ✓</button>`
-      : `<button data-anim="${t.id}" class="${on.includes(t.id) ? "on" : ""}" aria-pressed="${on.includes(t.id)}"${!on.includes(t.id) && on.length >= MAX_ANIMS ? " disabled" : ""}>${t.name}</button>`).join("")}</div></div>`;
+      : `<button data-anim="${t.id}" class="${on.includes(t.id) ? "on" : ""}" aria-pressed="${on.includes(t.id)}"${!on.includes(t.id) && on.length >= MAX_ANIMS ? " disabled" : ""}>${stars.some(x => x[0] === t.id) ? "★ " : ""}${t.name}</button>`).join("")}</div></div>`;
 }
 function toggleAnim(id) {
   const on = chosenAnims(), next = on.includes(id) ? on.filter(x => x !== id) : [...on, id];
@@ -201,36 +207,87 @@ function toggleAnim(id) {
   render();
 }
 
-// ---- Monsters: list of kinds, then template (new design or a monster of the game) and form ----
+// ---- Monsters: kind, then one monster of it, then its form. Every monster has its own prompts and uploads. ----
+// Rows of the collection "monsters": id of the monster -> name, and for the ones Den added also kind and n.
+let named = [];
 const monOf = id => L.monsters.find(m => m.id === id);
-const monPick = () => ({ design: "1", from: "", ...monsters[st.mon] });
-function saveMon(change) {
-  monsters[st.mon] = { ...monPick(), ...change };
-  try { localStorage.setItem("prompts:monsters", JSON.stringify(monsters)); } catch (e) {}
+const filled = {};
+function monstersOf(m) {
+  const own = named.filter(x => x.kind === m.id && x.n && m.blank).sort((a, b) => a.n - b.n).map(x => {
+    const key = x.id + "|" + x.name;
+    return filled[key] ||= { ...JSON.parse(JSON.stringify(m.blank), (k, v) => typeof v !== "string" ? v : v.replaceAll(m.id + "_own0", x.id).replaceAll(m.blank.forms[0].code, m.blank.forms[0].code.slice(0, -1) + x.n).replaceAll("{name}", x.name)), own: true };
+  });
+  return [...m.monsters.map(x => ({ ...x, name: named.find(y => y.id === x.id)?.name || x.name })), ...own];
+}
+const monster = () => monOf(st.mon) && monstersOf(monOf(st.mon)).find(x => x.id === st.one);
+// A monster of the game keeps its picture until Den wants a new one or has uploaded one.
+const redrawn = x => !x.game || (monsters[x.id] ?? [0, 1].some(i => uploadsOf(x.id + "_base/" + i).length));
+function saveRedraw(on) {
+  monsters[st.one] = on;
+  try { localStorage.setItem("prompts:redraw", JSON.stringify(monsters)); } catch (e) {}
   render();
 }
 const MON_NEEDS = ["todo", "redo", "part", "wait", "got", "done"];
-const monNeed = (m, f) => needOf(f.id, f.steps.filter(s => !s.skills).length, f.form === "base" && m.game.length ? "built" : "open");
+const monNeed = (x, f) => needOf(f.id, f.steps.filter(s => !s.skills).length, f.form === "base" && x.game ? "built" : "open");
 function monsterPage() {
-  const hits = m => m.forms.filter(f => fits(MON_NEEDS, monNeed(m, f)));
+  const formsOf = x => x.forms.filter(f => fits(MON_NEEDS, monNeed(x, f)));
+  const hits = m => monstersOf(m).filter(x => formsOf(x).length);
   const list = L.monsters.filter(m => hits(m).length && (m.id !== "custom" || !MON_NEEDS.includes(st.need)));
-  const stand = needChips(MON_NEEDS, L.monsters.filter(m => m.id !== "custom").flatMap(m => m.forms.map(f => monNeed(m, f))));
+  const stand = needChips(MON_NEEDS, L.monsters.filter(m => m.id !== "custom").flatMap(m => monstersOf(m).flatMap(x => x.forms.map(f => monNeed(x, f)))));
   if (!list.length) return [stand, nothing()];
   if (!list.some(m => m.id === st.mon)) st.mon = list[0].id;
-  if (st.need && !hits(monOf(st.mon)).some(f => f.form === st.form)) st.form = hits(monOf(st.mon))[0].form;
-  const m = monOf(st.mon);
-  if (!m.forms.some(f => f.form === st.form)) st.form = "base";
-  const form = m.forms.find(f => f.form === st.form), game = m.game.find(g => g.id === monPick().from);
-  const steps = form.steps.map(s => ({ ...s, hidden: !!(game && s.new) || !!(s.skills && !chosenAnims().length), refs: s.refs.map(r => game && r.base ? { ...r, name: game.name + " (im Spiel)", file: game.file } : r) }));
+  const m = monOf(st.mon), all = hits(m);
+  if (st.one === "sheet" ? !m.sheet : !all.some(x => x.id === st.one)) st.one = all[0].id;
+  const mark = x => { const n = x.forms.filter(f => !["todo", "part"].includes(monNeed(x, f))).length; return n ? ` <small>${n}/${x.forms.length}</small>` : ""; };
+  const button = (key, value, on, html) => `<button data-k="${key}" data-v="${esc(value)}" class="${on ? "on" : ""}" aria-pressed="${on}">${html}</button>`;
+  const kinds = (title, x) => x.length ? `<optgroup label="${title}">${x.map(y => `<option value="${y.id}"${y.id === st.mon ? " selected" : ""}>${esc(y.name)}</option>`).join("")}</optgroup>` : "";
+  let f = stand + `<div class="row"><span class="lbl">Art</span><select id="monkind" aria-label="Monsterart">${kinds("Monsterarten", list.filter(x => !x.zone_boss)) + kinds("Zonenbosse", list.filter(x => x.zone_boss))}</select></div>`;
+  if (!m.zone_boss) f += `<div class="cols mons">${all.map(x => button("one", x.id, x.id === st.one, esc(x.name) + mark(x))).join("")}</div>
+    <div class="row">${m.sheet ? button("one", "sheet", st.one === "sheet", "Bogen mit 4 Ideen") : ""}${canUp && m.blank ? `<button data-newmon>+ Weiteres Monster</button>` : ""}</div>`;
+  if (st.one === "sheet") {
+    const from = m.monsters.map(x => ({ ...x, n: x.forms[0].steps[0].refs.some(r => r.from === m.sheet.id + "/0") })).filter(x => x.n).map(x => monstersOf(m).find(y => y.id === x.id).name);
+    return [f, card(m.sheet.code, m.name, "open", "Ein Bild mit vier Entwürfen nebeneinander. Daraus entstehen: " + from.join(", ") + ". Lade es hier einmal hoch, danach geht es bei jedem dieser Monster mit „Referenz“ weiter.", m.sheet.steps, m.sheet.id).replace(`<span class="state open">offen</span>`, "")];
+  }
+  const x = all.find(y => y.id === st.one);
+  if (!formsOf(x).some(y => y.form === st.form)) st.form = formsOf(x)[0].form;
+  const form = x.forms.find(y => y.form === st.form), old = x.game && !redrawn(x);
+  const steps = form.steps.map(s => ({ ...s, hidden: !!(old && s.new) || !!(s.skills && !chosenAnims().length), refs: s.refs.map(r => old && r.base ? { ...r, name: x.name + " (im Spiel)", file: x.game, from: "" } : r) }));
   const wish = steps.some(s => s.traits && !s.hidden) ? `<div class="card" id="picker"><label class="attach" for="free">Eigene Worte zum Design (Deutsch geht)</label>
-    <textarea id="free" maxlength="1000" placeholder="${st.mon === "custom" ? "z. B. Krabbe mit Koralle auf dem Panzer" : "z. B. lebt im Vulkan, dunkle Farben"}">${esc(myPick().free)}</textarea></div>` : "";
-  const f = stand + `<div class="cols mons">${list.map(x => `<button data-k="mon" data-v="${x.id}" class="${x.id === st.mon ? "on" : ""}" aria-pressed="${x.id === st.mon}">${esc(x.name)}</button>`).join("")}</div>`
-    + chips("Form", hits(m).map(x => [x.form, x.name]), st.form, "form")
-    + (m.game.length ? `<div class="row"><span class="lbl">Vorlage</span>${selectHtml("monfrom", "Vorlage", [["", "Neues Design"], ...m.game.map(g => [g.id, g.name + " (im Spiel)"])], monPick().from)}</div>` : "");
-  const about = { base: game ? "Die Grundbilder von " + game.name + " sind fertig." + (chosenAnims().length ? " Es fehlt nur noch das Skill-Sheet." : " Mehr braucht es hier nicht.") : "", rare: "Seltene Form: gleiche Bewegungen, andere Farben und Schmuck. Besondere Beute legst du im Klassenbaum fest.", boss: "Stärkere Form mit denselben Bewegungen. Im Spiel wird sie größer gezeigt." }[st.form];
-  return [f, wish + skillPanel() + card(form.code, m.name + ", " + form.name, "open", about, steps, form.id).replace(`<span class="state open">offen</span>`, "")];
+    <textarea id="free" maxlength="1000" placeholder="${x.own ? "z. B. Krabbe mit Koralle auf dem Panzer" : "z. B. lebt im Vulkan, dunkle Farben"}">${esc(myPick().free)}</textarea></div>` : "";
+  if (!m.zone_boss) f += chips("Form", formsOf(x).map(y => [y.form, y.name]), st.form, "form");
+  if (x.game) f += `<div class="row"><span class="lbl">Bild</span>${[["", "Wie im Spiel"], ["1", "Neu zeichnen"]].map(([v, n]) => `<button data-redraw="${v}" class="${!v === !!old ? "on" : ""}" aria-pressed="${!v === !!old}">${n}</button>`).join("")}</div>`;
+  if (canUp && !x.game && !m.zone_boss) f += `<div class="row"><button data-rename>Umbenennen</button>${x.own && !uploads.some(u => u.key.startsWith(x.id + "_")) ? `<button data-dropmon>Entfernen</button>` : ""}</div>`;
+  const about = { base: old ? "Die Grundbilder von " + x.name + " sind im Spiel." + (chosenAnims().length ? " Es fehlt nur noch das Skill-Sheet." : " Mehr braucht es hier nicht.") : "", rare: "Seltene Form: gleiche Bewegungen, andere Farben und Schmuck. Besondere Beute legst du im Klassenbaum fest.", boss: "Stärkere Form mit denselben Bewegungen. Im Spiel wird sie größer gezeigt." }[st.form];
+  return [f, wish + skillPanel() + card(form.code, x.name + ", " + form.name, "open", about, steps, form.id).replace(`<span class="state open">offen</span>`, "")];
 }
-const designChips = () => `<div class="row"><span class="lbl">Design</span>${[1, 2, 3, 4].map(n => `<button data-design="${n}" class="${monPick().design === String(n) ? "on" : ""}" aria-pressed="${monPick().design === String(n)}">${n}${kindOf(n) ? " " + esc(L.skills.names[kindOf(n)]) : ""}</button>`).join("")}</div>`;
+// Name window: a new monster of the kind shown or another name for the one shown.
+function askName(isNew) {
+  const x = monster(), m = monOf(st.mon), box = document.createElement("dialog");
+  box.innerHTML = `<form method="dialog"><label for="monname">${isNew ? "Name des neuen Monsters (" + esc(m.name) + ")" : "Neuer Name"}</label>
+    <input type="text" id="monname" maxlength="40" required autocomplete="off" value="${isNew ? "" : esc(x.name)}"><p class="err" role="alert"></p>
+    <div class="row"><button class="go" value="ok">Speichern</button><button type="button" data-shut>Abbrechen</button></div></form>`;
+  document.body.append(box);
+  box.addEventListener("close", () => box.remove());
+  box.querySelector("[data-shut]").onclick = () => box.close();
+  box.querySelector("form").onsubmit = async e => {
+    e.preventDefault();
+    const name = box.querySelector("input").value.trim();
+    if (!name) return;
+    const n = Math.max(20, ...named.filter(y => y.kind === m.id).map(y => y.n || 0)) + 1, id = isNew ? m.id + "_own" + n : x.id;
+    try {
+      if (isNew) await canUp.db.doc("monsters/" + id).set({ kind: m.id, n, name, at: Date.now() });
+      else await canUp.db.doc("monsters/" + id).set({ ...(({ id: _, ...rest }) => rest)(named.find(y => y.id === id) || {}), name, at: Date.now() });
+      box.close();
+      if (isNew) { st.one = id; st.form = "base"; st.need = ""; }
+      drawUploads();
+    } catch (err) { box.querySelector(".err").textContent = "Nicht gespeichert. Bitte noch einmal versuchen."; }
+  };
+  box.showModal();
+}
+async function dropMonster(b) {
+  if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Wirklich entfernen?"; return; }
+  try { await canUp.db.doc("monsters/" + st.one).delete(); } catch (e) { b.textContent = "Nicht entfernt"; }
+}
 
 function pickSummary() {
   const names = chosenTraits().flatMap(g => g.options.map(o => [traitId(g, o), o.name]));
@@ -274,7 +331,7 @@ function stepHtml(s, i, key, code = "") {
     <textarea data-prompt aria-label="Prompt ${esc(s.title)}" spellcheck="false">${esc(drafts[key] ?? fill(s))}</textarea>
     ${s.after ? `<p class="note">${esc(s.after)}</p>` : ""}<div class="live">${liveHtml(key)}</div></div>`;
   return `<div class="step"><h3><span>${s.code && s.code !== code ? `<span class="code">${esc(s.code)}</span>` : ""}${esc(s.title)}</span><button data-copy="${i}">Kopieren</button></h3>
-    ${s.pick ? designChips() : ""}${attachHtml(s)}<pre tabindex="0" data-i="${i}" title="Tippen zum Aufklappen">${esc(fill(s))}</pre>
+    ${attachHtml(s)}<pre tabindex="0" data-i="${i}" title="Tippen zum Aufklappen">${esc(fill(s))}</pre>
     ${s.after ? `<p class="note">${esc(s.after)}</p>` : ""}${uploadBox(key)}</div>`;
 }
 let copyTexts = [], shown = [];  // same index: finished prompt and its step
@@ -476,7 +533,9 @@ document.addEventListener("click", async e => {
   if (b.matches(".tile, .line")) { st.pick = false; st.race = b.dataset.race; st.cls = b.dataset.cls; st.gender = "m"; st.open = true; render(); scrollTo(0, 0); return; }
   if ("back" in b.dataset) { st.open = false; render(); return; }
   if (b.dataset.anim) { toggleAnim(b.dataset.anim); return; }
-  if (b.dataset.design) { saveMon({ design: b.dataset.design }); return; }
+  if ("redraw" in b.dataset) { saveRedraw(!!b.dataset.redraw); return; }
+  if ("newmon" in b.dataset || "rename" in b.dataset) { askName("newmon" in b.dataset); return; }
+  if ("dropmon" in b.dataset) { dropMonster(b); return; }
   if (b.dataset.trait) { toggleTrait(b.dataset.trait); return; }
   if ("clear" in b.dataset) { $("free").value = ""; savePick({ on: [], free: "" }); return; }
   if (b.dataset.up) { pickFiles(b.dataset.up); return; }
@@ -504,7 +563,7 @@ document.addEventListener("click", async e => {
 });
 document.addEventListener("toggle", e => { if (e.target.id === "racePicker") st.pick = e.target.open; }, true);
 document.addEventListener("input", e => { if (e.target.id === "free") savePick({ ...myPick(), free: e.target.value }); });
-document.addEventListener("change", e => { if (e.target.id === "cls") { st.cls = e.target.value; render(); } if (e.target.id === "monfrom") saveMon({ from: e.target.value }); });
+document.addEventListener("change", e => { if (e.target.id === "cls") { st.cls = e.target.value; render(); } if (e.target.id === "monkind") { st.mon = e.target.value; st.one = ""; render(); } });
 // ---- Uploads: finished images go to the page's own storage, one row per image in the collection "images" ----
 // Claude reads the rows with status "new", imports them and sets "taken" or "redo" with an answer.
 const ownerNames = {};
@@ -547,7 +606,6 @@ function pickFiles(key) {
 }
 async function sendFiles(key, files) {
   const s = stepsByKey[key], where = key === "free" ? "Ohne Prompt" : [ownerNames[key], s.title].filter(Boolean).join(", ");
-  const design = s && st.tab === "m" ? monPick().design : "";
   busy[key] = true; drawUploads();
   try {
     for (const file of files) {
@@ -555,7 +613,7 @@ async function sendFiles(key, files) {
       const { id: asset, sizeBytes } = await canUp.assets.upload(file);
       const at = Date.now(), id = "u" + at + Math.random().toString(36).slice(2, 6);
       try {
-        await canUp.db.doc("images/" + id).set({ key, code: (s && s.code) || "", title: where, design, asset, name: file.name || "bild", type: file.type, size: sizeBytes, w: bmp.width, h: bmp.height, note: "", status: "new", at });
+        await canUp.db.doc("images/" + id).set({ key, code: (s && s.code) || "", title: where, asset, name: file.name || "bild", type: file.type, size: sizeBytes, w: bmp.width, h: bmp.height, note: "", status: "new", at });
       } catch (e) { canUp.assets.delete(asset).catch(() => {}); throw e; }
     }
     delete busy[key];
@@ -584,8 +642,14 @@ async function startUploads() {
     if (!snap.docs.length && snap.metadata?.fromCache) return;
     uploads = snap.docs.map(d => ({ ...d.data(), id: d.id }));
     drawUploads();
-  }, () => { busy.free = "Verbindung zum Speicher verloren. Bitte Seite neu öffnen."; drawUploads(); });
+  }, lost);
+  store.collection("monsters").onSnapshot(snap => {
+    if (!snap.docs.length && snap.metadata?.fromCache) return;
+    named = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+    drawUploads();
+  }, lost);
 }
+function lost() { busy.free = "Verbindung zum Speicher verloren. Bitte Seite neu öffnen."; drawUploads(); }
 function start(config) {
   CONFIG = config;
   L = CONFIG.lib;
@@ -764,7 +828,13 @@ if (LIVE) {
 } else {
   (async () => {
     const packed = Uint8Array.from(atob(CONFIG), c => c.charCodeAt(0));
-    start(await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("gzip"))).json());
+    const config = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+    // Prompt texts come as the numbers of their lines and are put together when they are read.
+    (function unpack(v) {
+      if (typeof v.text === "string" && v.refs) { const lines = v.text; Object.defineProperty(v, "text", { enumerable: true, get: () => lines.split(" ").map(n => config.lines[n]).join("\n") }); }
+      for (const k in v) if (k !== "text" && k !== "lines" && v[k] && typeof v[k] === "object") unpack(v[k]);
+    })(config);
+    start(config);
     window.claude?.use?.("downloads").then(d => { if (d) { canSave = d; render(); } });
     startUploads();
   })().catch(e => { $("list").textContent = "Die Prompts konnten nicht geladen werden: " + e.message; });

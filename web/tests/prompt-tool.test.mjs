@@ -31,6 +31,8 @@ const post = body => POST(new Request("http://x/api/prompt-tool", { method: "POS
 const gen = extra => post({ action: "generate", password: PW, prompt: "a sword", refs: [], aspect: "16:9", size: "2K", ...extra });
 const code = async res => [res.status, (await res.json()).code];
 
+const monsterEntries = lib => lib.monsters.flatMap(k => [...(k.sheet ? [k.sheet] : []), ...[...k.monsters, ...(k.blank ? [k.blank] : [])].flatMap(m => m.forms)]);
+
 test("nothing works without the right password", async () => {
   for (const action of ["config", "ref", "generate"]) {
     assert.deepEqual(await code(await post({ action, password: "wrong", prompt: "x", file: ARON })), [401, "wrong_password"]);
@@ -51,14 +53,14 @@ test("missing or weak settings keep the tool closed", async () => {
 
 test("every reference in the library is deliverable or comes from an existing earlier step", async () => {
   const config = await (await post({ action: "config", password: PW })).json();
-  const owners = Object.fromEntries([...config.lib.characters, ...config.lib.items, ...config.lib.layout_items, ...config.lib.monsters.flatMap(m => m.forms)].map(e => [e.id, e.steps ?? []]));
+  const owners = Object.fromEntries([...config.lib.characters, ...config.lib.items, ...config.lib.layout_items, ...monsterEntries(config.lib)].map(e => [e.id, e.steps ?? []]));
   const areaOf = Object.fromEntries(config.lib.layout_items.map(e => [e.id, e.area])); // map sheets build on a sheet of their own area
   for (const [id, steps] of Object.entries({ ...owners, design: [config.lib.design] })) {
     steps.forEach((step, i) => {
       assert.ok(Array.isArray(step.refs), `${id}/${i} has no refs`);
       for (const ref of step.refs) {
         assert.ok(ref.en && (ref.file ? config.refs[ref.file] : ref.from || ref.optional), `${id}/${i}: ${ref.name}`);
-        if (ref.from) { const [o, n] = ref.from.split("/"); assert.ok(o === id ? +n < i : (id === o.replace(/_m$/, "_f") || o === id.replace(/_(rare|boss)$/, "_base") || o === "all_chest" || (areaOf[id] && areaOf[id] === areaOf[o])) && owners[o][n], ref.from); }
+        if (ref.from) { const [o, n] = ref.from.split("/"); assert.ok(o === id ? +n < i : (id === o.replace(/_m$/, "_f") || o === id.replace(/_(rare|boss)$/, "_base") || o.endsWith("_designs") || o === "all_chest" || (areaOf[id] && areaOf[id] === areaOf[o])) && owners[o][n], ref.from); }
       }
     });
   }
@@ -104,7 +106,7 @@ test("races without hair or a normal face: no prompt asks for them, a back item 
 const ORDER = ["TASK", "IMAGES", "RACE", "CLASS", "MONSTER", "CHANGES", "HER LOOK", "{traits}", "CONTENT", "HANDS", "VIEWS", "SHEET", "SIDES", "SHAPE", "SIZE", "STYLE", "BACKGROUND"];
 test("every prompt has the same structure: fixed sections in one order, each once, no contradictions", async () => {
   const { lib } = await (await post({ action: "config", password: PW })).json();
-  const entries = [...lib.characters, ...lib.items, ...lib.layout_items, ...lib.idea_figures, ...lib.monsters.flatMap(m => m.forms)];
+  const entries = [...lib.characters, ...lib.items, ...lib.layout_items, ...lib.idea_figures, ...monsterEntries(lib)];
   const steps = [...entries.flatMap(e => e.steps ?? []), ...lib.races.flatMap(r => r.fix?.steps ?? []), lib.design];
   assert.ok(steps.length > 1000);
   for (const s of steps) {
@@ -140,17 +142,24 @@ test("skill sheets: every class and monster has known animation types, only the 
   }
 });
 
-test("monsters: four designs first, then rare form and sub-boss; monsters of the game can be the template", async () => {
+test("monsters: every monster has prompts and uploads of its own, stars name its most important animations", async () => {
   const { lib, refs } = await (await post({ action: "config", password: PW })).json();
   const inGame = JSON.parse(readFileSync(path.join(root, "data/monsters/stage1.json"), "utf8")).map(m => m.id);
-  assert.deepEqual(lib.monsters.flatMap(m => m.game.map(g => g.id)).sort(), inGame.sort());
-  for (const b of lib.monsters.filter(m => m.zone_boss)) assert.ok(b.forms.length === 1 && b.forms[0].steps.length === 3 && lib.skills.anims[b.id] && lib.skills.names[b.id], b.id);
-  for (const m of lib.monsters.filter(m => !m.zone_boss)) {
-    assert.deepEqual(m.forms.map(f => f.form), ["base", "rare", "boss"], m.id);
-    assert.ok(m.forms[0].steps[0].text.startsWith("TASK: Design FOUR") && m.forms[0].steps[1].text.includes("{pick}"), m.id);
-    for (const g of m.game) assert.ok(refs[g.file] && lib.skills.anims[g.id], g.id);
-    assert.ok(m.id === "custom" || lib.skills.anims["fam_" + m.id], m.id);
-    for (const k of m.kinds.filter(k => k)) assert.ok(lib.skills.anims[k] && lib.skills.names[k], k);
+  const all = lib.monsters.flatMap(k => k.monsters), entries = monsterEntries(lib);
+  assert.deepEqual(all.filter(m => m.game).map(m => m.id).sort(), inGame.sort());
+  assert.equal(new Set(entries.map(e => e.id)).size, entries.length);
+  for (const m of all) {
+    assert.ok(m.name && m.stars.length === 3 || lib.monsters.find(k => k.id === m.id)?.zone_boss, m.id);
+    assert.ok(m.stars.every(([t, why]) => lib.skills.types.some(x => x.id === t) && !m.covers.includes(t) && ["own", "fits"].includes(why)), m.id);
+    if (m.game) assert.ok(refs[m.game], m.id);
+    // nothing of one monster refers to another one
+    for (const r of m.forms.flatMap(f => f.steps).flatMap(s => s.refs)) assert.ok(!r.from || r.from.startsWith(m.id + "_") || r.from.endsWith("_designs/0"), m.id + ": " + r.from);
+  }
+  for (const k of lib.monsters) {
+    if (k.zone_boss) { assert.ok(k.monsters[0].forms.length === 1 && k.monsters[0].forms[0].steps.length === 3 && lib.skills.anims[k.id], k.id); continue; }
+    assert.ok(!k.sheet || k.sheet.steps[0].text.startsWith("TASK: Design FOUR"), k.id);
+    for (const m of [...k.monsters, k.blank]) assert.deepEqual(m.forms.map(f => f.form), ["base", "rare", "boss"], m.id);
+    assert.ok(k.blank.forms[0].steps[0].text.includes("{name}") && k.blank.forms[0].code.endsWith("0"), k.id);
   }
 });
 
