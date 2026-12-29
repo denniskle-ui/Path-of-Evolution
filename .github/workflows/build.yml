@@ -104,8 +104,7 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-      actions: write # delete older APKs
+      contents: write # put the APK into the release
     env:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       ANDROID_KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
@@ -152,19 +151,18 @@ jobs:
         run: |
           godot --headless --path . --export-release "Android" build/android/path-of-evolution-release.apk
           test -f build/android/path-of-evolution-release.apk
-      # Pull requests only check that the export works; stored APKs count against the artifact quota.
-      - uses: actions/upload-artifact@v7
-        if: github.event_name != 'pull_request'
-        with:
-          name: android
-          path: build/android/*.apk
-          retention-days: 3
-      # Only the newest APK stays, older ones fill up the storage quota. Runs after the upload, so one is always left.
-      - name: Delete older APKs
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      # Pull requests only check that the export works.
+      # The APK goes into one rolling release, because stored artifacts hit the Actions storage quota.
+      # --clobber replaces the old file, so only the newest build is kept.
+      - name: Put APK into the release "latest-apk"
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: latest-apk
         run: |
-          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?name=android&per_page=100" \
-            --jq ".artifacts[] | select(.workflow_run.id < $GITHUB_RUN_ID) | .id" |
-          while read -r id; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"; done
+          notes="Build of $(TZ=Europe/Berlin date '+%d.%m.%Y %H:%M'), commit ${GITHUB_SHA::7}"
+          gh release view "$TAG" >/dev/null 2>&1 ||
+            gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "Newest Android build" --notes "$notes"
+          gh release upload "$TAG" build/android/*.apk --clobber
+          gh release edit "$TAG" --notes "$notes"
+          echo "### APK: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
