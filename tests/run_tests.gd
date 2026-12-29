@@ -1105,6 +1105,15 @@ func _check_team_view(gs: Node) -> void:
 		_check(view.find_children("*", "Button", true, false).size() > 8, "the team view shows its buttons")
 		view._page = "chars"
 	view.free()
+	var bag: Control = load("res://src/presentation/ui/inventory_panel.gd").new()
+	root.add_child(bag)
+	bag.size = Vector2(540, 1100)
+	bag._filter = ["equipment", "weapon", ""]
+	bag._rebuild()
+	_check(not bag._shown.is_empty() and bag._shown.all(func(s): return InventoryModel.path_of(s.item).has("weapon")), "the inventory page filters by group")
+	for i in bag._shown.size():
+		bag._show_details(i)
+	bag.free()
 	var fenn: CharacterData = gs.roster[2]
 	_check(figure.place(fenn, "offhand", "back").item == "leather_quiver" and figure.place(fenn, "offhand", "hand").state == "both", "quiver on the back, the bow takes both hands")
 	gs.new_game(7)

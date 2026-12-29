@@ -36,7 +36,7 @@ func _build_tabs(current: int) -> void:
 	town.open_requested.connect(func(tab: String): _tabs.current_tab = _tab_index[tab])
 	_add_tab(town, "ui.tab.town")
 	_add_tab(TeamView.new(), "ui.tab.team")
-	_add_tab(preload("res://src/presentation/ui/inventory_panel.gd").new(), "ui.tab.inventory")
+	_add_tab(InventoryView.new(), "ui.tab.inventory")
 	var hunt := preload("res://src/presentation/battle/hunt_panel.gd").new()
 	hunt.home_requested.connect(func():
 		_tabs.current_tab = _tab_index["town"]

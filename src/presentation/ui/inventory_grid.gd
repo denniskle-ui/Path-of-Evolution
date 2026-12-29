@@ -1,12 +1,13 @@
 class_name InventoryGrid
 extends Control
-## The inventory raster: cells of CELL px, as many columns as fit the width, rows grow
+## The inventory raster: cells of `cell` px, as many columns as fit the width, rows grow
 ## downwards inside a ScrollContainer. Only the visible rows are drawn, so 9999 slots stay cheap.
 ## Items with "art.icon" show that image; others simple shapes per item type (data/item_categories "icon"), tinted by subgroup color.
 
 signal slot_selected(index: int)
 
-const CELL := 22
+## Side of a cell, set by the page (larger on phones).
+var cell := 56
 const PAD := 1
 ## Marks of items somebody wears, and of items that wait in a set nobody has on right now.
 const WORN := Color("#ffd75e")
@@ -41,13 +42,13 @@ func columns() -> int:
 	var w := size.x
 	var scroll := get_parent() as ScrollContainer
 	if scroll:
-		w = scroll.size.x - 8
-	return maxi(1, int(w) / CELL)
+		w = scroll.size.x - scroll.get_v_scroll_bar().get_combined_minimum_size().x
+	return maxi(1, int(w) / cell)
 
 
 func _update_size() -> void:
 	var rows := ceili(float(total_cells) / columns())
-	custom_minimum_size.y = rows * CELL
+	custom_minimum_size.y = rows * cell
 	queue_redraw()
 
 
@@ -59,12 +60,12 @@ func _gui_input(event: InputEvent) -> void:
 	if event.pressed:
 		_press_pos = event.global_position
 		return
-	if event.global_position.distance_to(_press_pos) > 4:
+	if event.global_position.distance_to(_press_pos) > 8:
 		return
-	var col := int(event.position.x) / CELL
+	var col := int(event.position.x) / cell
 	if col >= columns():
 		return
-	var index := int(event.position.y) / CELL * columns() + col
+	var index := int(event.position.y) / cell * columns() + col
 	selected = index if index < slots.size() else -1
 	queue_redraw()
 	slot_selected.emit(selected)
@@ -78,43 +79,39 @@ func _draw() -> void:
 	if scroll:
 		top = scroll.scroll_vertical
 		height = scroll.size.y
-	var first_row := int(top) / CELL
-	var last_row := mini(ceili(float(total_cells) / cols), int(top + height) / CELL + 1)
-	var font := get_theme_default_font()
+	var first_row := int(top) / cell
+	var last_row := mini(ceili(float(total_cells) / cols), int(top + height) / cell + 1)
+	var font := PaperBox.font()
 	for row in range(first_row, last_row):
 		for col in cols:
 			var i := row * cols + col
 			if i >= total_cells:
 				return
-			var r := Rect2(col * CELL + PAD, row * CELL + PAD, CELL - 2 * PAD, CELL - 2 * PAD)
+			var r := Rect2(col * cell + PAD, row * cell + PAD, cell - 2 * PAD, cell - 2 * PAD)
 			if i >= slots.size():
-				draw_rect(r, Color("#232f5c"))
+				draw_rect(r, PaperBox.CARD)
 				continue
 			var s: Dictionary = slots[i]
-			var tint := Color(String(InventoryModel.category_value(s.item, "color", "#888888")))
-			draw_rect(r, Color("#2f3f73"))
-			draw_rect(r, tint.darkened(0.35), false, 1.0)
-			var tex := _art_icon(s.item)
-			if tex:
-				# Real item art (data/items "art.icon"), drawn 1:1 when it fits, otherwise halved.
-				var scale := 1.0 if maxf(tex.get_width(), tex.get_height()) <= r.size.x else 0.5
-				var sz := tex.get_size() * scale
-				draw_texture_rect(tex, Rect2((r.get_center() - sz / 2).floor(), sz), false)
-			else:
-				_draw_icon(self, String(InventoryModel.category_value(s.item, "icon", "")), r.get_center(), tint.lightened(0.35), font, s.item)
+			var u := cell / 28.0  # the marks grow with the cell
+			var line := maxf(1.0, roundf(u))
+			draw_rect(r, FIELD)
+			draw_rect(r.grow(-line / 2.0), Color(String(InventoryModel.category_value(s.item, "color", "#888888"))), false, line)
+			draw_item(self, s.item, r.grow(-2.0 * u))
 			if int(s.count) > 1:
-				draw_string(font, Vector2(r.position.x, r.end.y - 1), str(s.count), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 1, 6, Color.WHITE)
+				var at := Vector2(r.position.x, r.end.y - 2.0 * u)
+				draw_string_outline(font, at, str(s.count), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 3.0 * u, roundi(10 * u), roundi(3 * u), FIELD)
+				draw_string(font, at, str(s.count), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 3.0 * u, roundi(10 * u), Color.WHITE)
 			if String(s.equipped_by) != "":
-				var mark := Rect2(r.position + Vector2(1, 1), Vector2(5, 5))
+				var mark := Rect2(r.position + Vector2(2, 2) * u, Vector2(6, 6) * u)
 				if s.active:
 					draw_rect(mark, WORN)
 				else:
-					draw_rect(mark, Color("#1d2b53"))
-					draw_rect(mark.grow(-0.5), RESTING, false, 1.0)
+					draw_rect(mark, FIELD)
+					draw_rect(mark.grow(-u * 0.75), RESTING, false, u * 1.5)
 			if DB.get_entry("items", s.item).get("sample", false):
-				draw_rect(Rect2(r.end - Vector2(4, r.size.y - 1), Vector2(3, 3)), Color("#8fd3ff"))
+				draw_rect(Rect2(r.position + Vector2(r.size.x - 6.0 * u, 2.0 * u), Vector2(4, 4) * u), Color("#8fd3ff"))
 			if i == selected:
-				draw_rect(r.grow(0.5), Color("#ffd75e"), false, 1.0)
+				draw_rect(r, PaperBox.GOLD, false, line * 2.0)
 
 
 static var _icon_cache := {}
