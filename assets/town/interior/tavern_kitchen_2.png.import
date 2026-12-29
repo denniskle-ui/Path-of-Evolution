@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dtcssuy22alk7"
-path="res://.godot/imported/tavern_0.png-ed99e47f8de923af8db9cea22bd3c36c.ctex"
+uid="uid://bsqa1kdtjurbe"
+path="res://.godot/imported/tavern_kitchen_2.png-1293dcf451544573d10ffb8365ad2efc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/town/interior/tavern_0.png"
-dest_files=["res://.godot/imported/tavern_0.png-ed99e47f8de923af8db9cea22bd3c36c.ctex"]
+source_file="res://assets/town/interior/tavern_kitchen_2.png"
+dest_files=["res://.godot/imported/tavern_kitchen_2.png-1293dcf451544573d10ffb8365ad2efc.ctex"]
 
 [params]
 

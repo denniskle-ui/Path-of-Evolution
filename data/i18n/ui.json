@@ -192,7 +192,6 @@
 	{"id": "ui.room.closed", "en": "Closed: nobody cooks here yet.", "de": "Geschlossen: Hier kocht noch niemand."},
 	{"id": "ui.room.dishes", "en": "Dishes", "de": "Gerichte"},
 	{"id": "ui.room.from_stage", "en": "from stage {n}", "de": "ab Stufe {n}"},
-	{"id": "ui.room.later", "en": "This room is still being built.", "de": "Dieser Raum wird noch gebaut."},
 	{"id": "room.taproom", "en": "Taproom", "de": "Gastraum"},
 	{"id": "room.kitchen", "en": "Kitchen", "de": "Küche"},
 	{"id": "room.backroom", "en": "Back room", "de": "Hinterzimmer"},

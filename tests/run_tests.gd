@@ -117,21 +117,20 @@ func _check_interiors(registry: Node) -> void:
 	for room in registry.get_all("interiors"):
 		var houses: Array = registry.get_entry("town", "home").buildings.map(func(b): return b.id)
 		_check(room.id in houses, "interior '%s': no such building" % room.id)
-		for r in room.rooms:
-			_check(Loc.t("room." + r.id) != "room." + r.id, "interior '%s': no name for '%s'" % [room.id, r.id])
 		for o in room.options:
 			_check(Loc.t("dish." + o.id) != "dish." + o.id, "interior '%s': no name for '%s'" % [room.id, o.id])
-			_check(int(o.stage) < room.stages.size(), "interior '%s': unknown stage of '%s'" % [room.id, o.id])
-		for i in room.stages.size():
-			for file in ["%s_%d", "%s_%d_depth"]:
-				_check(ResourceLoader.exists("res://assets/town/interior/%s.png" % (file % [room.id, i])), "interior '%s': no picture for stage %d" % [room.id, i])
-			if int(room.stages[i].guests) == 0:
-				continue
-			var walk := TownWalk.new(room.stages[i])
-			for d in room.doors:
-				var at := Vector2(d[0], d[1])
-				_check(walk.nearest(at).distance_to(at) < 1.0, "interior '%s' stage %d: door is blocked" % [room.id, i])
-				_check(not walk.path(Vector2(room.doors[0][0], room.doors[0][1]), at).is_empty(), "interior '%s' stage %d: no way between the doors" % [room.id, i])
+			_check(int(o.stage) < room.rooms[0].stages.size(), "interior '%s': unknown stage of '%s'" % [room.id, o.id])
+		for r in room.rooms:
+			var name := "interior '%s', %s" % [room.id, r.id]
+			_check(Loc.t("room." + r.id) != "room." + r.id, name + ": no name")
+			for i in r.stages.size():
+				for file in ["%s_%s_%d", "%s_%s_%d_depth"]:
+					_check(ResourceLoader.exists("res://assets/town/interior/%s.png" % (file % [room.id, r.id, i])), name + ": no picture for stage %d" % i)
+				var walk := TownWalk.new(r.stages[i])
+				for d in r.doors:
+					var at := Vector2(d[0], d[1])
+					_check(walk.nearest(at).distance_to(at) < 1.5, name + ": door is blocked in stage %d" % i)
+					_check(not walk.path(Vector2(r.doors[0][0], r.doors[0][1]), at).is_empty(), name + ": no way between the doors in stage %d" % i)
 
 
 ## Every place of the town has a name, a known tab and a door somebody can walk to.

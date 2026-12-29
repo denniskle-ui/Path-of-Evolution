@@ -8,6 +8,8 @@ signal left
 
 ## Interface pixels kept free for the panel.
 const PANEL_HEIGHT := 128.0
+## The door in the pictures of all side rooms.
+const BACK_DOOR := Rect2(74, 108, 34, 68)
 
 ## Chosen stage per building, kept while the game runs.
 static var stages := {}
@@ -64,8 +66,9 @@ func _build_room() -> void:
 		c.queue_free()
 	_fires.clear()
 	var n := stage()
-	var now: Dictionary = entry.stages[n]
-	var file := "res://assets/town/interior/%s_%d" % [entry.id, n]
+	var room: Dictionary = entry.rooms[_room]
+	var now: Dictionary = room.stages[n]
+	var file := "res://assets/town/interior/%s_%s_%d" % [entry.id, room.id, n]
 	var picture := Sprite2D.new()
 	picture.centered = false
 	picture.texture = load(file + ".png")
@@ -74,12 +77,13 @@ func _build_room() -> void:
 	if int(now.guests) > 0:
 		# The walkers of the town work here too; the room is a very small town to them.
 		var walk := TownWalk.new(now)
+		var place := entry.merged({"doors": room.doors})
 		var shadow := TownView._shadow_texture()
 		var figures: Array = DB.get_entry("town", "home").walkers.duplicate()
 		figures.shuffle()
 		for id in figures.slice(0, int(now.guests)):
 			var w := TownWalker.new()
-			w.setup(entry, walk, Appearance.resolved_sheet(id), depth, shadow)
+			w.setup(place, walk, Appearance.resolved_sheet(id), depth, shadow)
 			w.speed = randf_range(1.6, 2.4)  # tiles are half as big as outside
 			w.tile = walk.random_point()
 			_world.add_child(w)
@@ -117,9 +121,9 @@ func _build_panel() -> void:
 	for i in entry.rooms.size():
 		_button(rooms, Loc.t("room." + entry.rooms[i].id), _go_to_room.bind(i), i == _room)
 
-	if _room > 0:
-		var id: String = entry.rooms[_room].id
-		_text(Loc.t("room.%s.desc" % id) + "\n" + Loc.t("ui.room.later"))
+	var id: String = entry.rooms[_room].id
+	if id == "backroom":
+		_text(Loc.t("room.backroom.desc"))
 	elif stage() == 0:
 		_text(Loc.t("ui.room.closed"))
 	else:
@@ -129,18 +133,19 @@ func _build_panel() -> void:
 			if int(o.stage) > stage():
 				name += " (%s)" % Loc.t("ui.room.from_stage", {"n": int(o.stage)})
 			parts.append(name)
+		if id == "kitchen":
+			_text(Loc.t("room.kitchen.desc"))
 		_text("%s: %s. %s." % [Loc.t("ui.room.dishes"), ", ".join(parts), Loc.t("ui.town.later")])
 
 	var look := _row()
 	_label(look, Loc.t("ui.room.stage"), 10, Color.WHITE).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for i in entry.stages.size():
+	for i in entry.rooms[_room].stages.size():
 		_button(look, str(i), _set_stage.bind(i), i == stage())
 
 
 func _go_to_room(i: int) -> void:
 	_room = i
-	_build_panel()
-	_layout()
+	_show()
 
 
 func _set_stage(i: int) -> void:
@@ -202,10 +207,14 @@ func _layout() -> void:
 	_world.position = ((area - room * zoom) / 2.0 * px).round() / px
 
 
-## A door of the room leads to the next one.
+## A door leads to the next room; from there the only door leads back to the first one.
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and not event.pressed:
 		var at: Vector2 = (event.position - _world.position) / _world.scale
+		if _room > 0:
+			if BACK_DOOR.has_point(at):
+				_go_to_room(0)
+			return
 		for i in entry.rooms.size():
 			var d: Array = entry.rooms[i].get("door", [])
 			if not d.is_empty() and Rect2(d[0], d[1], d[2], d[3]).has_point(at):
