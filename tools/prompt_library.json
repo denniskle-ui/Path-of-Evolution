@@ -1002,22 +1002,214 @@
    ]
   },
   {
+   "id": "whips",
+   "title": "Peitschen, aufgerollt und im Schlag (6)",
+   "types": [
+    "whip"
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_whips.jpg"
+   ],
+   "note": "Zweite Zeile für den Angriff.",
+   "code": "I-PE",
+   "prompt": {
+    "what": "6 different WHIPS, each shown twice",
+    "grid": "6 columns x 2 rows. Row 1: the 6 whips at rest, the lash hanging in two loose loops from the handle. Row 2: the SAME 6 whips while striking, the lash stretched out in one long gentle S-curve, each directly below its first version.",
+    "items": "From simple to precious: 1) braided brown leather whip with a plain wooden handle. 2) thin black whip with a small steel tip and a steel-ringed handle. 3) ribbon whip: a wide silk ribbon in soft red with a slim white handle. 4) heavy whip with short bone spikes along the lash and a bone handle. 5) royal whip: dark blue lash with golden bands and a golden crown-shaped pommel. 6) whip of the wilderness: living green-brown vine and fur strands braided together, handle carved like an antler.",
+    "view": "diagonal at exactly 45 degrees, handle at the bottom-left, lash towards the top-right",
+    "size": "handle as long as the forearm of the character in Image 1; row 1 about as long as his arm, row 2 about as long as his body"
+   },
+   "attach": "Arons Referenz",
+   "refs": [
+    {
+     "name": "Arons Referenz",
+     "en": "Aron, the warrior",
+     "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
+    }
+   ]
+  },
+  {
+   "id": "crossbows",
+   "title": "Armbrüste, gespannt und abgeschossen (6)",
+   "types": [
+    "crossbow"
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_crossbows.jpg"
+   ],
+   "note": "Erste Zeile gespannt mit Bolzen, zweite Zeile nach dem Schuss.",
+   "code": "I-AR",
+   "prompt": {
+    "what": "6 different CROSSBOWS, each shown twice",
+    "grid": "6 columns x 2 rows. Row 1: the 6 crossbows loaded, string pulled back and one bolt lying on the rail. Row 2: the SAME 6 crossbows after the shot, string relaxed and straight, without a bolt, each directly below its first version.",
+    "items": "From simple to precious: 1) workshop crossbow of light wood, patched with nails and a small gear. 2) crossbow with a copper coil and an ignition spark wheel on the side. 3) heavy crossbow of dark wood with thick iron limbs. 4) winch crossbow with a crank and a small cable drum at the back. 5) crystal crossbow: silver frame, limbs and bolt tip of pale blue crystal. 6) siege crossbow: massive bronze and black steel, double limbs, lion-head ornament.",
+    "view": "diagonal at exactly 45 degrees, shoulder stock at the bottom-left, bolt tip pointing to the top-right, limbs crosswise",
+    "size": "as long as the arm of the character in Image 1, the siege crossbow one third bigger"
+   },
+   "attach": "Fenns Bild ohne Bogen",
+   "refs": [
+    {
+     "name": "Fenns Bild ohne Bogen",
+     "en": "Fenn, the archer",
+     "file": "assets/sprites/custom/source/ai_archer_fenn_bare_reference.jpg"
+    }
+   ]
+  },
+  {
+   "id": "throwing_knives",
+   "title": "Wurfmesser und Wurfnadeln (9)",
+   "types": [
+    "throwing_knife"
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_throwing_knives.jpg"
+   ],
+   "note": "Dasselbe Bild liegt in der Hand und fliegt.",
+   "code": "I-WM",
+   "prompt": {
+    "what": "9 different THROWING WEAPONS",
+    "grid": "3 columns x 3 rows",
+    "items": "1) old plain throwing knife with a nicked blade and a cord-wrapped handle. 2) fan of three slim knives held together at the handles. 3) feather knife: thin light blade shaped like a black feather. 4) circus knife with a red and white striped handle and a short yellow ribbon. 5) nail knife: thick square iron spike with a flat head. 6) ricochet knife: wide springy blade with rounded edges and a ring at the end. 7) thread knife: small curved blade with a ring and a short white thread. 8) bundle of three long tailor's needles with a bit of thread. 9) juggler's master knife: gold and violet, blade with the four card suits engraved.",
+    "view": "diagonal at exactly 45 degrees, handle at the bottom-left, point at the top-right",
+    "size": "single knives as long as the hand and wrist of the character in Image 1, the fan and the needles just as long"
+   },
+   "attach": "Arons Referenz",
+   "refs": [
+    {
+     "name": "Arons Referenz",
+     "en": "Aron, the warrior",
+     "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
+    }
+   ]
+  },
+  {
+   "id": "two_hand_swords",
+   "title": "Zweihandschwerter (4)",
+   "types": [
+    "two_hand_sword"
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_two_hand_swords.jpg"
+   ],
+   "note": "Das vierte Schwert ist die Meisterwaffe für Runenkönig und Titanenklinge.",
+   "code": "I-ZH",
+   "prompt": {
+    "what": "4 different TWO-HANDED SWORDS",
+    "grid": "4 columns x 1 row",
+    "items": "From simple to precious: 1) claymore: long straight steel blade, crossguard with sloping arms. 2) mountain splitter: very broad stone-grey blade with a rough broken edge. 3) executioner's sword: broad blade with a flat, blunt end instead of a point, dark leather grip. 4) king's greatsword: bright blade with a rune-engraved center line, golden crossguard with a small crown and a blue gem.",
+    "view": "diagonal at exactly 45 degrees, handle at the bottom-left, blade tip at the top-right, grip long enough for two hands",
+    "size": "all the same length, almost as long as the character in Image 1 is tall"
+   },
+   "attach": "Arons Referenz",
+   "refs": [
+    {
+     "name": "Arons Referenz",
+     "en": "Aron, the warrior",
+     "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
+    }
+   ]
+  },
+  {
+   "id": "kick_boots",
+   "title": "Kampfstiefel (4)",
+   "types": [
+    "kick_boots"
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_kick_boots.jpg"
+   ],
+   "note": "Nur Inventarbild. Auf der Figur sieht man die Waffe an der Stiefelfarbe und am Tritt.",
+   "code": "I-KS",
+   "prompt": {
+    "what": "4 different pairs of KICKING BOOTS for a martial artist",
+    "grid": "4 columns x 1 row, equal square cells",
+    "items": "From simple to precious: 1) sickle boots: dark leather with a short curved steel blade on each toe. 2) jump boots: light brown leather with thick springy soles and a coil at the heel. 3) steel-capped boots with shin guards. 4) cloud boots: white and pale blue leather, soft cloud-shaped trim and small golden buckles.",
+    "view": "one pair per cell, from the side with toes to the right, the second boot slightly behind",
+    "size": "same pixel scale for all, clearly readable at 18 x 18 pixels"
+   },
+   "attach": "Arons Referenz",
+   "refs": [
+    {
+     "name": "Arons Referenz",
+     "en": "Aron, the warrior",
+     "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
+    }
+   ]
+  },
+  {
+   "id": "tomes",
+   "title": "Folianten (8)",
+   "types": [
+    "tome"
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_tomes.jpg"
+   ],
+   "note": "Nebenhand für viele Magier, geschlossen getragen.",
+   "code": "I-BU",
+   "prompt": {
+    "what": "8 different closed MAGIC TOMES",
+    "grid": "4 columns x 2 rows",
+    "items": "1) workshop tome: brown leather, brass gear on the cover, a ruler as bookmark. 2) scribbled tome: worn beige cover, many loose notes sticking out. 3) tome of circles: blue cover with a white magic circle. 4) forbidden tome: black cover with an iron chain, a lock and one closed eye. 5) tome of ashes: charred cover with glowing orange cracks. 6) tome of storms: grey-blue cover with a silver swirl and a lightning clasp. 7) tome of hours: dark green cover with a golden clock face. 8) plain precious tome: red cover with golden corners and no symbol.",
+    "view": "standing upright, front cover turned slightly to the right so that spine and cover are visible, centered in the cell",
+    "size": "about as tall as the head of the character in Image 1",
+    "no": "no open book, no letters"
+   },
+   "attach": "Arons Referenz",
+   "refs": [
+    {
+     "name": "Arons Referenz",
+     "en": "Aron, the warrior",
+     "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
+    }
+   ]
+  },
+  {
+   "id": "offhand_fencer",
+   "title": "Handarmbrüste, Umhänge, Parierdolche (12)",
+   "types": [
+    "hand_crossbow",
+    "cape",
+    "parry_dagger"
+   ],
+   "sources": [
+    "assets/sprites/weapons/source/ai_offhand_fencer.jpg"
+   ],
+   "note": "Nebenhand der Fechter und Diebe.",
+   "code": "I-NH",
+   "prompt": {
+    "what": "12 OFF-HAND ITEMS for fencers and thieves",
+    "grid": "4 columns x 3 rows",
+    "items": "Row 1 HAND CROSSBOWS (small, for one hand, loaded with one bolt): 1) light wooden one, 2) one with a hook bolt and a small rope coil, 3) one with jagged iron limbs, 4) very short stocky one with brass fittings.\nRow 2 CAPES (held by the collar, hanging down in folds): 5) heavy dark red wool cape, 6) light violet silk cape with a fine silver edge, 7) thick brown travel cape with a fur collar, 8) shiny white silk cape with a blue lining.\nRow 3 PARRYING DAGGERS: 9) catching dagger with two side prongs like a trident, 10) dagger with deep notches in one edge, 11) long slim dagger with a wide straight guard, 12) precious dagger with a golden shell guard.",
+    "view": "rows 1 and 3 diagonal at exactly 45 degrees, grip at the bottom-left, point at the top-right; row 2 upright with the collar at the top",
+    "size": "hand crossbows as long as the forearm of the character in Image 1, capes as long as his upper body, daggers as long as his forearm"
+   },
+   "attach": "Arons Referenz",
+   "refs": [
+    {
+     "name": "Arons Referenz",
+     "en": "Aron, the warrior",
+     "file": "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg"
+    }
+   ]
+  },
+  {
    "id": "fists",
-   "title": "Faustwaffen (3)",
+   "title": "Faustwaffen: Bandagen, Schlagringe, Krallen (12)",
    "types": [
     "fist"
    ],
    "sources": [
     "assets/sprites/weapons/source/ai_fists.jpg"
    ],
-   "note": "Im Spiel stehen bis dahin einfache, selbst gezeichnete Platzhalter.",
+   "note": "Bandagen für Qi und Heilung, Schlagringe für wenige harte Treffer, Krallen für schnelle, blutende Treffer. Im Spiel stehen bis dahin Platzhalter.",
    "code": "I-FW",
    "prompt": {
-    "what": "3 different FIST WEAPONS (one piece each, for the right hand)",
-    "grid": "3 columns x 1 row",
-    "items": "From simple to precious: worn leather knuckle straps, iron knuckles, golden claw gauntlet with three steel claws.",
-    "view": "diagonal at exactly 45 degrees, grip at the bottom-left, knuckles or claws pointing to the top-right",
-    "size": "about as big as the fist of the character in Image 1 (the claws twice as long)"
+    "what": "12 different FIST WEAPONS (one piece each, for the right hand, empty: no hand inside)",
+    "grid": "4 columns x 3 rows",
+    "items": "Row 1 HAND WRAPS (wound as if around a fist, loose end hanging): 1) worn beige linen wraps. 2) brown leather wraps with iron studs. 3) prayer wraps: orange-red cloth with a string of wooden beads. 4) ancestor wraps: pale cloth with painted dark signs, a small bone and a feather.\nRow 2: 5) master's wraps: clean black cloth with a golden edge and a knotted end. KNUCKLES: 6) iron knuckles. 7) thunder knuckles: copper with a small coil and a yellow crystal. 8) heavy steel knuckles with four blunt spikes.\nRow 3 CLAWS (gauntlet strap with blades): 9) tiger claws: golden bracer with three curved steel claws. 10) ghost claws: pale bone claws with a blue shimmer painted on them. 11) simple leather strap with two iron claws. 12) black gauntlet with four long silver claws.",
+    "view": "diagonal at exactly 45 degrees, wrist side at the bottom-left, knuckles or claws pointing to the top-right",
+    "size": "about as big as the fist of the character in Image 1, the claws twice as long"
    },
    "attach": "Arons Referenz",
    "refs": [
@@ -3045,6 +3237,41 @@
     "id": "blowpipe",
     "parent": "weapon",
     "name": "Blasrohr"
+   },
+   {
+    "id": "whip",
+    "parent": "weapon",
+    "name": "Peitsche"
+   },
+   {
+    "id": "crossbow",
+    "parent": "weapon",
+    "name": "Armbrust"
+   },
+   {
+    "id": "throwing_knife",
+    "parent": "weapon",
+    "name": "Wurfmesser"
+   },
+   {
+    "id": "kick_boots",
+    "parent": "weapon",
+    "name": "Kampfstiefel"
+   },
+   {
+    "id": "hand_crossbow",
+    "parent": "offhand",
+    "name": "Handarmbrust"
+   },
+   {
+    "id": "cape",
+    "parent": "offhand",
+    "name": "Umhang"
+   },
+   {
+    "id": "parry_dagger",
+    "parent": "offhand",
+    "name": "Parierdolch"
    }
   ]
  },

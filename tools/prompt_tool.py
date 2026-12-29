@@ -108,7 +108,9 @@ def build_config() -> dict:
         art = it.get("art", {})
         if (art.get("icon") or art.get("sprite")) and not art.get("standin"):
             with_art[t] = with_art.get(t, 0) + 1
+    used = weapon_pictures()
     for e in lib["items"]:
+        e["used_by"] = used.get(e["code"], [])
         e["steps"] = [{"title": "Sheet", "text": fmt.item(e.pop("prompt"), e["refs"]), "attach": e.pop("attach"), "refs": e.pop("refs")}]
         built = all(with_art.get(t, 0) > 0 for t in e["types"])
         e["state"] = "built" if built else ("received" if has_sources(e) else "open")
@@ -379,6 +381,20 @@ def expand_monsters(kinds: list, de: dict) -> list:
 
 def monster_forms(lib: dict) -> list:
     return [f for m in lib["monsters"] for f in m["forms"]]
+
+
+def weapon_pictures() -> dict:
+    """{sheet code: ["1 Altes Schwert", "3 Stahlschwert (gold)" ...]} from tools/weapon_pictures.json."""
+    with open(os.path.join(ROOT, "tools/weapon_pictures.json"), encoding="utf-8") as f:
+        data = json.load(f)
+    out, seen = {}, set()
+    for w in data["items"]:
+        code, cell = w["pic"].split(".")
+        text = cell + " " + w["name"] + (" (" + w["tint"] + ")" if "tint" in w else "")
+        if (code, text) not in seen:
+            seen.add((code, text))
+            out.setdefault(code, []).append((int(cell), text))
+    return {code: [t for _, t in sorted(rows)] for code, rows in out.items()}
 
 
 def add_codes(lib: dict) -> None:

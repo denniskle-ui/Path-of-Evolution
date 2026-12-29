@@ -455,7 +455,7 @@ function render() {
     const want = st.type ? [st.type] : typesUnder(st.sub || st.group || "");
     const items = L.items.filter(e => fits(ENTRY, needOfEntry(e)) && (!st.group || e.types.some(t => want.includes(t))));
     built = items.filter(e => e.state === "built").length; n = items.length;
-    out = items.map(e => card(e.code, e.title, e.state, [e.note, "Typen: " + e.types.map(t => (cat(t) || {}).name || t).join(", ")].filter(Boolean).join(" · "), e.steps, e.id)).join("")
+    out = items.map(e => card(e.code, e.title, e.state, [e.note, "Typen: " + e.types.map(t => (cat(t) || {}).name || t).join(", "), (e.used_by || []).length ? "Bild für: " + e.used_by.join(", ") : ""].filter(Boolean).join(" · "), e.steps, e.id)).join("")
       || nothing();
     if (st.need) text = `${n} ${n === 1 ? "Prompt" : "Prompts"}`;
   }

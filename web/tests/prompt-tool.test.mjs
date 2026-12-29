@@ -283,3 +283,19 @@ test("races: the chosen peoples stand under \"Im Spiel\", all others by their be
   for (const name of ["Mensch", "Puschel", "Laternlinge", "Herdleute", "Glockenweise", "Drachlinge", "Tiefenvolk", "Schnurrbartlinge", "Schemen"]) assert.equal(group[name], "game", name);
   assert.deepEqual([group["Luchsohren"], group["Eichlinge"], group["Moosbärte"], group["Launenmasken"], group["Tonlinge"]], ["fav", "proto", "reserve", "out", "missing"]);
 });
+
+test("every weapon W1-W283 and off-hand item O1-O15 has exactly one picture on a sheet that exists or is planned", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const root = new URL("../../", import.meta.url);
+  const data = JSON.parse(await readFile(new URL("tools/weapon_pictures.json", root)));
+  const lib = JSON.parse(await readFile(new URL("tools/prompt_library.json", root)));
+  const nrs = data.items.map(w => w.nr);
+  const want = [...Array.from({ length: 283 }, (_, i) => `W${i + 1}`), ...Array.from({ length: 15 }, (_, i) => `O${i + 1}`)];
+  assert.deepEqual([...nrs].sort(), [...want].sort());
+  const count = Object.fromEntries(lib.items.map(e => [e.code, Number(e.title.match(/\((\d+)\)/)?.[1] ?? 99)]));
+  for (const w of data.items) {
+    const [code, cell] = w.pic.split(".");
+    assert.ok(code in count || code in data.planned_sheets, `${w.nr}: sheet ${code}`);
+    assert.ok(Number(cell) >= 1 && Number(cell) <= (count[code] ?? 8), `${w.nr}: cell ${w.pic}`);
+  }
+});
