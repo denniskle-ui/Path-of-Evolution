@@ -166,6 +166,10 @@ func _build_panel() -> void:
 			_button(rooms, Loc.t("room." + id), _look_at.bind(id))
 	if stage() == 0:
 		_text(Loc.t("ui.room.closed"))
+	var quest := GameState.house_quest(entry.id)
+	if quest != "" and GameState.house_stage(entry.id) == 0:
+		var giver: String = DB.get_entry("quests", quest).giver
+		_text(Loc.t("ui.quest.house_unknown") if GameState.quests.status(quest) == "hidden" else Loc.t("ui.quest.house_closed", {"name": Loc.name_of("quests", quest), "house": Loc.name_of("town", giver)}))
 	_build_offer()
 	var look := _row()
 	_label(look, Loc.t("ui.room.stage"), 10, Color.WHITE).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -181,6 +185,8 @@ func _build_offer() -> void:
 		_text(Loc.t("ui.house.preview", {"n": stage()}))
 	var cost := GameState.house_cost(entry.id)
 	if cost.is_empty():
+		if built == 0:
+			return  # a quest opens it
 		_text(Loc.t("ui.house.done"))
 		return
 	_text(Loc.t("ui.house.next", {"n": built + 1, "text": Loc.t("house.%s.%d" % [entry.id, built + 1])}) + later)
@@ -265,7 +271,9 @@ func open_talk() -> void:
 	if _talk or not _keeper:
 		return
 	_talk = TalkWindow.new()
-	_talk.setup(entry.keeper, entry.actions)
+	var kitchen := "cook"
+	var actions: Array = entry.actions.filter(func(a): return a != kitchen or GameState.quests.is_done(kitchen))
+	_talk.setup(entry.keeper, actions, entry.id)
 	_talk.chosen.connect(_on_chosen)
 	add_child(_talk)
 	_panel.hide()
@@ -288,6 +296,7 @@ func _on_chosen(action: String) -> void:
 			close_talk()
 			open_requested.emit("team")
 		"buy", "sell": _open_shop(action == "sell")
+		"quest_done": _build_panel()
 		"cook": _open_window(MealWindow.new())
 
 

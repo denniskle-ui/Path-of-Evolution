@@ -1,7 +1,7 @@
 [
 {"id": "workshop",
 "tile": [32, 16], "lights": [], "evening": {"ambient": [1, 1, 1], "warm": [0, 0, 0]}, "keeper": "workshop",
-"actions": ["talk"], "start_stage": 0, "costs": [{"gold": 200, "items": {"scrap_iron": 3, "crow_feather": 3}}, {"gold": 600, "items": {"scrap_iron": 10, "spider_silk": 6}}, {"gold": 1800, "items": {"scrap_iron": 22, "bat_wing": 8}}], "works": false, "stages": [
+"actions": ["talk"], "start_stage": 0, "costs": [null, {"gold": 600, "items": {"scrap_iron": 10, "spider_silk": 6}}, {"gold": 1800, "items": {"scrap_iron": 22, "bat_wing": 8}}], "works": false, "stages": [
 {"size": [496, 304], "origin": [136.0, 4.0], "room": 256, "guests": 0, "doors": [[6.75, 11.25]], "square": [11.4, 10.8, 5], "keeper": [], "views": {"workbench": [144, 140], "grinding_room": [320, 180]}, "fires": [], "grid": [
 "............................................",
 "...............................#############",

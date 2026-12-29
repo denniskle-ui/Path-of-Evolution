@@ -28,6 +28,7 @@ var town: Dictionary
 var _world := Node2D.new()
 var _evening_picture := Sprite2D.new()
 var _markers := {}  # building id -> Sprite2D
+var _quest_marks := {}  # building id -> Node2D, seen when somebody there has a quest
 var _motion := TownMotion.new()
 var _walkers: Array[TownWalker] = []
 var _walk: TownWalk
@@ -85,6 +86,13 @@ func _ready() -> void:
 		m.position = Vector2(b.marker[0], b.marker[1])
 		_world.add_child(m)
 		_markers[b.id] = m
+		var mark := Node2D.new()
+		mark.draw.connect(func(): QuestView.draw_mark(mark, Vector2.ZERO, 1.0))
+		mark.position = Vector2(ICON.x / 2.0 - 4, -ICON.y + 4)
+		m.add_child(mark)
+		_quest_marks[b.id] = mark
+	_update_quest_marks()
+	GameState.changed.connect(_update_quest_marks)
 	_build_ui()
 	_curtain.color = Color(0.03, 0.03, 0.06, 0.0)
 	_curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -177,6 +185,11 @@ func _icon(b: Dictionary) -> AtlasTexture:
 	t.atlas = _icons
 	t.region = Rect2(Vector2(int(b.icon) % ICONS_PER_ROW, int(b.icon) / ICONS_PER_ROW) * ICON, ICON)
 	return t
+
+
+func _update_quest_marks() -> void:
+	for id in _quest_marks:
+		_quest_marks[id].visible = GameState.has_quest_mark(id)
 
 
 func _building(id: String) -> Dictionary:
@@ -286,7 +299,7 @@ func _select(b: Dictionary) -> void:
 	var inside := DB.has_entry("interiors", b.id)
 	var opens: bool = inside or b.has("opens")
 	_card_open.text = Loc.t("ui.town.enter" if inside else "ui.town.open")
-	_card_text.text = Loc.desc_of("town", b.id) + ("" if opens else "\n" + Loc.t("ui.town.later"))
+	_card_text.text = Loc.desc_of("town", b.id) + ("" if opens else "\n" + Loc.t("ui.town.later")) + ("\n" + Loc.t("ui.quest.marker") if GameState.has_quest_mark(b.id) else "")
 	_card_open.visible = opens
 	_layout_card()
 	_layout_card.call_deferred()  # once more when the wrapped text knows its height
