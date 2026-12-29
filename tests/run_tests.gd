@@ -27,6 +27,7 @@ func _run() -> void:
 	_check_interiors(registry)
 	_check_houses(root.get_node("GameState"))
 	_check_shop(root.get_node("GameState"))
+	_check_quests(root.get_node("GameState"))
 
 	if _failures.is_empty():
 		print("All checks passed.")
@@ -128,7 +129,7 @@ func _check_interiors(registry: Node) -> void:
 		for file in ["%s.png", "%s_portrait.png"]:
 			_check(ResourceLoader.exists("res://assets/town/keepers/" + file % house.keeper), "interior '%s': no picture of the keeper" % house.id)
 		for a in house.actions:
-			_check(TalkWindow.ICONS.has(a) and Loc.t("ui.talk." + a) != "ui.talk." + a, "interior '%s': unknown action '%s'" % [house.id, a])
+			_check(load("res://src/presentation/town/talk_window.gd").ICONS.has(a) and Loc.t("ui.talk." + a) != "ui.talk." + a, "interior '%s': unknown action '%s'" % [house.id, a])
 		for o in house.get("options", []):
 			_check(Loc.t("dish." + o.id) != "dish." + o.id, "interior '%s': no name for '%s'" % [house.id, o.id])
 			_check(int(o.stage) < house.stages.size(), "interior '%s': unknown stage of '%s'" % [house.id, o.id])
@@ -157,7 +158,7 @@ func _check_houses(gs: Node) -> void:
 		_check(house.costs.size() == house.stages.size() - 1, "interior '%s': a price for every stage" % house.id)
 		for i in house.costs.size():
 			_check(Loc.t("house.%s.%d" % [house.id, i + 1]) != "house.%s.%d" % [house.id, i + 1], "interior '%s': no text for stage %d" % [house.id, i + 1])
-			_check((house.costs[i] == null) == (i < int(house.start_stage)), "interior '%s': price of stage %d" % [house.id, i + 1])
+			_check((house.costs[i] == null) == (i < maxi(int(house.start_stage), 1 if gs.house_quest(house.id) != "" else 0)), "interior '%s': price of stage %d" % [house.id, i + 1])
 			for id in (house.costs[i].items if house.costs[i] != null else {}):
 				_check(DB.has_entry("items", id), "interior '%s': unknown material '%s'" % [house.id, id])
 	var dropped := {}
@@ -192,6 +193,47 @@ func _check_houses(gs: Node) -> void:
 	_check(gs._team_units()[0].max_hp > plain and gs.meal.is_empty(), "the stew gives more HP for one hunt")
 	gs.start_expedition()
 	_check(gs._team_units()[0].max_hp == plain, "afterwards it is gone")
+	gs.new_game(7)
+
+
+func _check_quests(gs: Node) -> void:
+	for q in DB.get_all("quests"):
+		for key in ["quests.%s", "quests.%s.desc", "quests.%s.thanks"]:
+			_check(Loc.t(key % q.id) != key % q.id, "quest '%s': no text %s" % [q.id, key])
+		_check(DB.has_entry("interiors", q.giver) and DB.has_entry("classes", q["class"]) and DB.has_entry("items", q.reward), "quest '%s': unknown giver, class or reward" % q.id)
+		_check(DB.get_entry("classes", q["class"]).weapon_types.has(DB.get_entry("items", q.reward).weapon_type), "quest '%s': the class can use its reward" % q.id)
+		_check(DB.get_entry("classes", q["class"]).requires.quest == q.id, "quest '%s' opens its class" % q.id)
+		for f in q.get("finds", []):
+			_check(DB.has_entry("areas", f.area) and Loc.name_of("quest_finds", f.id) != f.id, "quest '%s': find '%s'" % [q.id, f.id])
+	gs.new_game(5)
+	var log: QuestLog = gs.quests
+	var aron: CharacterData = gs.roster[0]
+	_check(gs.quests_at() == ["cook"] and gs.has_quest_mark("tavern"), "the game starts with the quest of the cook")
+	gs.take_quest("cook")
+	_check(not gs.has_quest_mark("tavern") and not gs.finish_quest("cook") and not ClassRules.is_unlocked(aron, "cook"), "nothing handed in, nothing opened")
+	gs.inventory["forest_mushroom"] = 6
+	gs.inventory["wolf_meat"] = 3
+	_check(gs.has_quest_mark("tavern") and gs.finish_quest("cook"), "with mushrooms and meat the cook is content")
+	_check(gs.inventory["forest_mushroom"] == 1 and gs.inventory.has("wooden_ladle") and ClassRules.is_unlocked(aron, "cook"), "the class cook is open, the ladle in the inventory")
+	_check(gs.quests_at("guild") == ["smith"] and gs.quests_at("healer").is_empty(), "next quests follow, later ones stay hidden")
+	gs.take_quest("smith")
+	var rng := RandomNumberGenerator.new()
+	_check(log.search("green_forest", rng, false, true).is_empty() and log.search("collapsed_shaft", rng, false, true).size() == 1, "the anvil lies in the shaft only")
+	_check(gs.finish_quest("smith") and gs.house_stage("smithy") == 1, "the smithy opens")
+	for id in ["leatherworker"]:
+		gs.take_quest(id)
+		log.finish(id)
+	gs.take_quest("monster_breeder")
+	gs.set_out()
+	log.search("green_forest", rng, true, true)
+	_check(not log.is_ready("monster_breeder", gs.free_count) and log.lose_escorts().size() == 1, "a beaten team loses the pup")
+	log.search("green_forest", rng, true, true)
+	gs.come_home()
+	_check(log.is_ready("monster_breeder", gs.free_count), "safe in town the pup counts")
+	gs.save_game()
+	log.restore({})
+	gs.load_game()
+	_check(log.is_done("cook") and log.is_ready("monster_breeder", gs.free_count), "quests are saved")
 	gs.new_game(7)
 
 

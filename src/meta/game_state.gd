@@ -37,11 +37,14 @@ var _last_encounter_formation := ""
 ## Way home and stay in the house of healing after a lost fight: { "from", "home", "well" } in Unix
 ## seconds, {} = the team is fit.
 var recovery: Dictionary = {}
+## Side quests, see data/quests.
+var quests := QuestLog.new()
 ## Running exploration of an area with "explore" (data/areas); null = the team is at home. Not saved.
 var expedition: Expedition
 
 
 func _ready() -> void:
+	ClassRules.quests = quests
 	if not load_game():
 		new_game()
 
@@ -71,6 +74,7 @@ func new_game(seed_value: int = -1) -> void:
 	gold = int(DataRegistry.bal("economy/start_gold", 0))
 	area_id = DataRegistry.bal("new_game/start_area", "")
 	houses = {}
+	quests.restore({})
 	meal = {}
 	battle_counter = 0
 	base_seed = seed_value if seed_value >= 0 else randi()
@@ -210,6 +214,7 @@ func set_out() -> void:
 func come_home() -> Array:
 	expedition = null
 	_out = {}
+	quests.arrive()
 	var messages := []
 	for c in roster:
 		for id in c.planned_fusions:
@@ -312,6 +317,53 @@ func add_item(item_id: String, count: int = 1, notify: bool = true) -> int:
 		if notify:
 			_after_change()
 	return added
+
+
+# --- Side quests ---------------------------------------------------------------------
+
+## Quests somebody in this house has to offer or waits for, "" = all houses.
+func quests_at(house: String = "") -> Array:
+	return DataRegistry.get_all("quests").filter(func(q): return (house == "" or q.giver == house) and house_stage(q.giver) > 0 and quests.status(q.id) in ["open", "active"]).map(func(q): return q.id)
+
+
+## True if a talk in this house leads on: a new quest, or one that can be handed in.
+func has_quest_mark(house: String) -> bool:
+	return quests_at(house).any(func(id): return quests.status(id) == "open" or quests.is_ready(id, free_count))
+
+
+func take_quest(id: String) -> void:
+	quests.take(id)
+	_after_change()
+
+
+## Hands everything over: the class is open to all, the house begins its work, a first tool comes along.
+func finish_quest(id: String) -> bool:
+	if not quests.is_ready(id, free_count):
+		return false
+	var q := DataRegistry.get_entry("quests", id)
+	_pay({"items": q.get("items", {})})
+	quests.finish(id)
+	if q.has("opens"):
+		houses[q.opens] = maxi(1, house_stage(q.opens))
+	add_item(q.reward, 1, false)
+	_after_change()
+	return true
+
+
+## The quest that opens a closed house, "" = none.
+func house_quest(house: String) -> String:
+	for q in DataRegistry.get_all("quests"):
+		if q.get("opens", "") == house:
+			return q.id
+	return ""
+
+
+## Saves from before there were quests: what has been opened or learned another way counts as done.
+func _quests_of_old_save() -> void:
+	for q in DataRegistry.get_all("quests"):
+		if roster.any(func(c): return c.class_xp.has(q["class"]) or c.active_class_id == q["class"]) or (q.has("opens") and house_stage(q.opens) > 0) \
+				or (q.get("action", "") == "cook" and (not meal.is_empty() or house_stage("tavern") > 1)):
+			quests.finish(q.id)
 
 
 # --- Houses and kitchen --------------------------------------------------------------
@@ -691,6 +743,7 @@ func _open_chest(rng: RandomNumberGenerator) -> Array:
 		if item_id != "":
 			var fits := add_item(item_id, 1, false) > 0
 			messages.append(Loc.msg("msg.loot" if fits else "msg.inventory_full", {"item": Loc.name_of("items", item_id)}))
+	messages.append_array(quests.search(area_id, rng, is_away(), true))
 	return messages
 
 
@@ -715,6 +768,7 @@ func _apply_results(battle_log: BattleLog, rng: RandomNumberGenerator) -> Array:
 		"a": messages.append(Loc.msg("msg.victory"))
 		"b": messages.append(Loc.msg("msg.defeat"))
 		_: messages.append(Loc.msg("msg.draw"))
+	messages.append_array(quests.search(area_id, rng, is_away()) if battle_log.winner == "a" else quests.lose_escorts() if battle_log.winner == "b" else [])
 	var xp := 0
 	var class_xp := 0
 	var earned := 0
@@ -778,7 +832,7 @@ func save_game() -> void:
 	var chars := []
 	for c in roster:
 		chars.append(c.to_dict())
-	var data := {"version": SAVE_VERSION, "roster": chars, "inventory": inventory, "gold": gold, "houses": houses, "meal": meal, "granted": DataRegistry.bal("new_game/inventory", {}).keys(), "area": area_id,
+	var data := {"version": SAVE_VERSION, "roster": chars, "inventory": inventory, "gold": gold, "houses": houses, "meal": meal, "quests": quests.state, "granted": DataRegistry.bal("new_game/inventory", {}).keys(), "area": area_id,
 		"battle_counter": battle_counter, "seed": base_seed, "teams": teams, "team": team_index, "recovery": recovery, "language": Loc.language(),
 		"settings": {"ai_characters": Appearance.use_ai_sprites, "ai_monsters": CombatantFactory.use_ai_monsters}}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -822,6 +876,9 @@ func load_game() -> bool:
 	gold = int(data.get("gold", DataRegistry.bal("economy/start_gold", 0)))  # saves from before the shop
 	houses = data.get("houses", {})
 	meal = data.get("meal", {})
+	quests.restore(data.get("quests", {}))
+	if not data.has("quests"):
+		_quests_of_old_save()
 	area_id = data.get("area", "")
 	if not DataRegistry.has_entry("areas", area_id):
 		area_id = DataRegistry.bal("new_game/start_area", "")

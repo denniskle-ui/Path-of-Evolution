@@ -169,7 +169,7 @@ func _write(line: String) -> void:
 func _format_message(m: Dictionary) -> String:
 	var text := Loc.format_msg(m)
 	match m.get("key", ""):
-		"msg.learned", "msg.fused", "msg.chest":
+		"msg.learned", "msg.fused", "msg.chest", "msg.quest_found":
 			return "[color=#ffd75e]%s[/color]" % text
 		"msg.loot", "msg.stolen":
 			return "[color=#9fe07f]%s[/color]" % text

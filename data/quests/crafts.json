@@ -1,0 +1,10 @@
+[
+	{"id": "cook", "giver": "tavern", "class": "cook", "action": "cook", "items": {"forest_mushroom": 5, "wolf_meat": 3}, "reward": "wooden_ladle"},
+	{"id": "smith", "giver": "guild", "after": ["cook"], "class": "smith_apprentice", "opens": "smithy", "finds": [{"id": "anvil", "area": "collapsed_shaft", "count": 1, "chance": 0.2}], "reward": "forge_hammer"},
+	{"id": "leatherworker", "giver": "shop", "after": ["cook"], "class": "leatherworker", "opens": "tannery", "items": {"wolf_pelt": 5}, "reward": "tanning_knife"},
+	{"id": "tailor", "giver": "tavern", "after": ["cook"], "class": "tailor", "opens": "tailor", "items": {"spider_silk": 6}, "reward": "throwing_needles"},
+	{"id": "mechanic", "giver": "guild", "after": ["smith"], "class": "mechanic", "opens": "workshop", "finds": [{"id": "gear", "area": "collapsed_shaft", "count": 2, "chance": 0.25}, {"id": "cable_drum", "area": "stone_hills", "count": 1, "chance": 0.25}], "reward": "igniter_crossbow"},
+	{"id": "scholar", "giver": "healer", "after": ["tailor"], "class": "scholar", "opens": "library", "finds": [{"id": "page", "area": "green_forest", "count": 1, "chance": 0.25}, {"id": "page", "area": "collapsed_shaft", "count": 1, "chance": 0.25}, {"id": "page", "area": "stone_hills", "count": 1, "chance": 0.25}, {"id": "page", "area": "beach", "count": 1, "chance": 0.25}], "reward": "writing_stylus"},
+	{"id": "monster_breeder", "giver": "healer", "after": ["leatherworker"], "class": "monster_breeder", "opens": "stable", "finds": [{"id": "pup", "area": "green_forest", "count": 1, "chance": 0.2, "escort": true}], "reward": "soft_whip"},
+	{"id": "gem_cutter", "giver": "smithy", "after": ["smith"], "class": "gem_cutter", "finds": [{"id": "crystal", "area": "stone_hills", "count": 1, "chance": 0.2}], "reward": "polishing_hammer"}
+]

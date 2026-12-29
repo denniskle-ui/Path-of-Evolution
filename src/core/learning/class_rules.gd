@@ -2,8 +2,13 @@ class_name ClassRules
 extends RefCounted
 ## Follow-up classes (data/classes "tier": "spec"): "parents" = the classes they grow out of,
 ## "requires": { "classes": { id: level }, "skills": [ids learned or fused once],
+## "quest": a finished side quest (data/quests),
 ## "any": one of the class levels is enough,
 ## "deed": { "id", "count" } (counted per character, see BattleLog.deeds) }.
+
+
+## The quests of the running game (set by GameState).
+static var quests: QuestLog
 
 
 ## The class itself and everything it grows out of: it may use their skills and fusions.
@@ -29,6 +34,8 @@ static func requirements(c: CharacterData, class_id: String) -> Array:
 	for id in r.get("skills", []):
 		var fusion: bool = DB.get_entry("skills", id).get("skill_tier", "base") != "base"
 		out.append({"ok": c.knew(id), "text": Loc.t("ui.class.fusion" if fusion else "ui.class.skill", {"skill": Loc.name_of("skills", id)})})
+	if r.has("quest"):
+		out.append({"ok": quests != null and quests.is_done(r.quest), "text": Loc.t("ui.class.quest", {"name": Loc.name_of("quests", r.quest)})})
 	if r.has("deed"):
 		out.append({"ok": int(c.deeds.get(r.deed.id, 0)) >= int(r.deed.count), "text": deed_text(c, r.deed.id, int(r.deed.count))})
 	return out

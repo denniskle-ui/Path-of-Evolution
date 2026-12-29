@@ -15,6 +15,8 @@ var target := Vector2.ZERO:
 
 var _keeper := ""
 var _actions: Array = []
+var _house := ""
+var _rows: Array[Button] = []
 var _line := 0
 var _panel := PanelContainer.new()
 var _list := VBoxContainer.new()
@@ -23,9 +25,10 @@ var _text: Label
 var _tail_layer := Control.new()  # above the window, it opens the window's edge
 
 
-func setup(keeper: String, actions: Array) -> void:
+func setup(keeper: String, actions: Array, house := "") -> void:
 	_keeper = keeper
 	_actions = actions
+	_house = house
 
 
 func _ready() -> void:
@@ -55,13 +58,61 @@ func _ready() -> void:
 	_text = PaperBox.label("", 19)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	texts.add_child(_text)
-	for a in _actions + ["leave"]:
-		_list.add_child(_row(a))
-	_say(0)
+	_start_page()
 	_panel.minimum_size_changed.connect(_layout.call_deferred)
 	resized.connect(_layout)
 	_layout()
 	_layout.call_deferred()
+
+
+## What one can do here, quests first.
+func _start_page() -> void:
+	var rows := []
+	for id in GameState.quests_at(_house) if _house != "" else []:
+		rows.append(_row("quest", Loc.t("ui.quest.row", {"name": Loc.name_of("quests", id)}), _show_quest.bind(id)))
+	for a in _actions + ["leave"]:
+		rows.append(_row(a))
+	_fill(rows)
+	_say(0)
+
+
+func _fill(rows: Array) -> void:
+	for b in _rows:
+		_list.remove_child(b)
+		b.queue_free()
+	_rows.assign(rows)
+	for b in _rows:
+		_list.add_child(b)
+	if _panel.is_inside_tree():
+		_layout()
+		_layout.call_deferred()
+
+
+func _show_quest(id: String) -> void:
+	var active := GameState.quests.status(id) == "active"
+	var ready := GameState.quests.is_ready(id, GameState.free_count)
+	var text := Loc.desc_of("quests", id)
+	if active:
+		text += "\n" + "\n".join(QuestView.need_lines(id))
+	_text.text = text
+	var rows := []
+	if ready:
+		rows.append(_row("quest", Loc.t("ui.quest.give"), _hand_over.bind(id)))
+	elif not active:
+		rows.append(_row("quest", Loc.t("ui.quest.take"), func():
+			GameState.take_quest(id)
+			_start_page()))
+	rows.append(_row("back", Loc.t("ui.quest.back"), _start_page))
+	_fill(rows)
+
+
+func _hand_over(id: String) -> void:
+	if not GameState.finish_quest(id):
+		return
+	_text.text = Loc.t("quests.%s.thanks" % id) + "\n" + QuestView.reward_line(id)
+	_actions = _actions + [DB.get_entry("quests", id).action] if DB.get_entry("quests", id).has("action") else _actions
+	_fill([_row("back", Loc.t("ui.quest.back"), _start_page)])
+	chosen.emit("quest_done")
 
 
 ## Next line of the conversation; after the last one it starts again after the greeting.
@@ -77,14 +128,17 @@ func _say(n: int) -> void:
 	_text.text = Loc.t("keeper.%s.%d" % [_keeper, n])
 
 
-func _row(action: String) -> Button:
+func _row(action: String, text := "", tapped := Callable()) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size.y = 42
 	PaperBox.style_button(b, PaperBox.PAPER, 21, PaperBox.ACCENT if action == "leave" else PaperBox.TEXT)
-	b.text = "      " + Loc.t("ui.talk." + action)
+	b.text = "      " + (text if text != "" else Loc.t("ui.talk." + action))
+	b.clip_text = true
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.pressed.connect(func():
-		if action == "talk":
+		if tapped.is_valid():
+			tapped.call()
+		elif action == "talk":
 			next_line()
 		else:
 			chosen.emit(action))
@@ -93,7 +147,10 @@ func _row(action: String) -> Button:
 		while x < b.size.x - 10:
 			b.draw_rect(Rect2(x, 0, 2, 2), Color("#c9a86c"))
 			x += 5
-		b.draw_texture_rect_region(preload("res://assets/town/dialog_icons.png"), Rect2(10, floorf(b.size.y / 2.0) - 10, 20, 20), Rect2(int(ICONS[action]) * 10, 0, 10, 10))
+		if action == "quest":
+			QuestView.draw_mark(b, Vector2(20, floorf(b.size.y / 2.0)), 1.0)
+		else:
+			b.draw_texture_rect_region(preload("res://assets/town/dialog_icons.png"), Rect2(10, floorf(b.size.y / 2.0) - 10, 20, 20), Rect2(int(ICONS[action]) * 10, 0, 10, 10))
 		if action != "leave":
 			for i in 5:
 				b.draw_rect(Rect2(b.size.x - 20 + mini(i, 4 - i) * 2, floorf(b.size.y / 2.0) - 5 + i * 2, 2, 2), Color("#a8741a")))

@@ -1,7 +1,7 @@
 [
 {"id": "tannery",
 "tile": [32, 16], "lights": [], "evening": {"ambient": [1, 1, 1], "warm": [0, 0, 0]}, "keeper": "tannery",
-"actions": ["talk"], "start_stage": 0, "costs": [{"gold": 150, "items": {"wolf_pelt": 3}}, {"gold": 500, "items": {"wolf_pelt": 8, "slime_gel": 8}}, {"gold": 1600, "items": {"wolf_pelt": 18, "bat_wing": 10}}], "works": false, "stages": [
+"actions": ["talk"], "start_stage": 0, "costs": [null, {"gold": 500, "items": {"wolf_pelt": 8, "slime_gel": 8}}, {"gold": 1600, "items": {"wolf_pelt": 18, "bat_wing": 10}}], "works": false, "stages": [
 {"size": [464, 296], "origin": [136.0, 4.0], "room": 256, "guests": 0, "doors": [[6.75, 11.25]], "square": [10.8, 10.8, 5], "keeper": [], "views": {"tan_room": [136, 136], "yard": [296, 176]}, "fires": [], "grid": [
 "..........................................",
 "..........................................",
