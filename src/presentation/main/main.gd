@@ -35,8 +35,8 @@ func _build_tabs(current: int) -> void:
 	var town := TownView.new()
 	town.open_requested.connect(func(tab: String): _tabs.current_tab = _tab_index[tab])
 	_add_tab(town, "ui.tab.town")
-	_add_tab(preload("res://src/presentation/ui/team_panel.gd").new(), "ui.tab.team")
-	_add_tab(preload("res://src/presentation/ui/inventory_panel.gd").new(), "ui.tab.inventory")
+	_add_tab(TeamView.new(), "ui.tab.team")
+	_add_tab(InventoryView.new(), "ui.tab.inventory")
 	var hunt := preload("res://src/presentation/battle/hunt_panel.gd").new()
 	hunt.home_requested.connect(func():
 		_tabs.current_tab = _tab_index["town"]
@@ -126,7 +126,21 @@ func _make_settings() -> Control:
 	sample_note.add_theme_font_size_override("font_size", 7)
 	sample_note.add_theme_color_override("font_color", Color(0.75, 0.75, 0.75))
 	box.add_child(sample_note)
+	var reset := Button.new()
+	reset.text = Loc.t("ui.team.new_game")
+	reset.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	reset.pressed.connect(_confirm_reset)
+	box.add_child(reset)
 	return box
+
+
+func _confirm_reset() -> void:
+	var d := ConfirmationDialog.new()
+	d.title = Loc.t("ui.reset.title")
+	d.dialog_text = Loc.t("ui.reset.text")
+	add_child(d)
+	d.popup_centered()
+	d.confirmed.connect(func(): GameState.new_game())
 
 
 func _make_theme() -> Theme:

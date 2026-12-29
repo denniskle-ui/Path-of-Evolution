@@ -282,6 +282,7 @@ func _check_combat() -> void:
 	_check_basic_skill()
 	_check_monster_skills()
 	_check_class_skills()
+	_check_all_classes_fight()
 	_check_new_classes()
 	_check_follow_up_classes(root.get_node("GameState"))
 	_check_flying()
@@ -448,24 +449,81 @@ func _check_class_skills() -> void:
 			var weapon_type: String = DB.get_entry("items", weapon).get("weapon_type", "")
 			if weapon_type == "":
 				# taught by a shield
-				var bearers: Array = DB.get_all("classes").filter(func(k): return k.get("offhand_types", []).has("shield") and LearningSystem.fits_class(s, k.id))
-				weapon_type = bearers[0].weapon_types[0] if not bearers.is_empty() else ""
-				weapon = "guardian_mace" if weapon_type == "mace" else "old_sword"
+				var bearers: Array = DB.get_all("classes").filter(func(k): return k.get("offhand_types", []).has(item.item_type) and LearningSystem.fits_class(s, k.id))
+				var need: Array = s.get("requires_weapon", [])
+				weapon_type = (need[0] if not need.is_empty() else bearers[0].weapon_types[0]) if not bearers.is_empty() else ""
+				weapon = _weapon_of(weapon_type)
 			var fits: Array = DB.get_all("classes").filter(func(k): return k.weapon_types.has(weapon_type) and LearningSystem.fits_class(s, k.id))
 			_check(not fits.is_empty(), "'%s' teaches '%s' to someone" % [item.id, s.id])
 			if fits.is_empty():
 				continue
-			if s.get("others", false) or s.get("spread", false) or s.get("area", "") == "shadows":
+			if s.has("needs") or s.get("others", false) or s.get("spread", false) or s.get("area", "") == "shadows":
 				continue  # needs company or preparation, see _check_follow_up_classes
 			var class_id: String = fits[0].id
 			var c := _make_char(class_id, weapon)
-			c.offhand_id = item.id if item.has("item_type") else ("buckler" if s.has("requires_offhand") else "")
+			c.offhand_id = item.id if item.has("item_type") else (_offhand_of(s.requires_offhand[0]) if s.has("requires_offhand") else "")
 			c.slots_by_class[class_id] = [{"skill": s.id, "condition": "always", "value": 0, "target": "nearest"}]
 			var foe := CombatantFactory.from_monster("slime_blue" if s.id == "elemental_ward" else "goblin", 1)
 			foe.max_hp = 9999
 			foe.hp = 9999
 			var log := CombatSimulator.new().simulate([CombatantFactory.from_character(c)], [foe], 5)
 			_check(int(log.usage.get(c.id, {"uses": {}}).uses.get(s.id, 0)) > 0, "'%s' with %s is used in battle" % [s.id, item.id])
+
+
+static func _weapon_of(type: String) -> String:
+	for i in DB.get_all("items"):
+		if i.get("weapon_type", "") == type and not i.get("sample", false):
+			return i.id
+	return ""
+
+
+static func _offhand_of(type: String) -> String:
+	for i in DB.get_all("items"):
+		if i.get("item_type", "") == type and not i.get("sample", false):
+			return i.id
+	return ""
+
+
+## Every class fights with its suggested skills, and every active skill (fusions too) goes off
+## for someone who may use it. Prepared for picky ones: a helper, an ally, a weak and ill enemy.
+func _check_all_classes_fight() -> void:
+	var used := {}
+	for cls in DB.get_all("classes"):
+		var mine: Array = DB.get_all("skills").filter(func(s): return s.get("kind", "") == "active" and LearningSystem.bound_to(s).has(cls.id))
+		var sets: Array = [cls.get("default_slots", []).map(func(x): return x.skill)]
+		for s in mine:
+			sets.append([s.id])
+		for list in sets:
+			if list.is_empty():
+				continue
+			var first: Dictionary = LearningSystem.skill_data(list[0])
+			var need: Array = first.get("requires_weapon", [])
+			var kinds: Array = cls.weapon_types.filter(func(w): return need.is_empty() or need.has(w))
+			if kinds.is_empty():
+				_check(false, "'%s' of '%s' fits none of its weapons" % [first.id, cls.id])
+				continue
+			var c := _make_char(cls.id, _weapon_of(kinds[0]))
+			c.xp = 4000
+			var off: Array = first.get("requires_offhand", [])
+			var hold: Array = cls.get("offhand_types", []).filter(func(o): return off.is_empty() or off.has(o))
+			_check(off.is_empty() or not hold.is_empty(), "'%s' of '%s' fits none of its off-hands" % [first.id, cls.id])
+			c.offhand_id = _offhand_of(hold[0]) if not hold.is_empty() else ""
+			for id in list:
+				c.skill_state(id).learned = true
+			c.slots_by_class[cls.id] = list.map(func(id): return {"skill": id, "condition": "always", "value": 0, "target": "nearest"})
+			var foes: Array = []
+			for m in ["goblin", "wolf", "bat"]:
+				var foe := CombatantFactory.from_monster(m, 5)
+				foe.max_hp = 9000
+				foe.hp = 3000
+				foes.append(foe)
+			var sim := CombatSimulator.new()
+			var log := sim.simulate([CombatantFactory.from_character(c), CombatantFactory.from_character(_make_char("healer", "old_staff"))], foes, 5)
+			for id in log.usage.get(c.id, {"uses": {}}).uses:
+				used[id] = true
+			for id in list:
+				if not used.has(id) and list.size() == 1 and not LearningSystem.skill_data(id).has("needs") and not LearningSystem.skill_data(id).has("others") and not LearningSystem.skill_data(id).has("delay"):
+					_check(false, "'%s' of '%s' never goes off" % [id, cls.id])
 
 
 ## Follow-up classes: conditions, one skill book per family, traits and the new skill effects.
@@ -646,7 +704,7 @@ func _check_new_classes() -> void:
 			wearer.offhand_id = "buckler" if cls.get("auto_offhand", false) else ""
 			LearningSystem.fill_free_slots(wearer)
 			var unit := CombatantFactory.from_character(wearer)
-			_check(unit.slots.size() > 0 or item.weapon_type == "one_hand_sword" or not item.teaches.any(func(t): return LearningSystem.fits_class(LearningSystem.skill_data(t), cls.id)), "class '%s' can use a start skill with %s" % [cls.id, item.id])
+			_check(unit.slots.size() > 0 or item.weapon_type == "one_hand_sword" or not item.get("teaches", []).any(func(t): return LearningSystem.fits_class(LearningSystem.skill_data(t), cls.id) and not LearningSystem.skill_data(t).has("requires_offhand")), "class '%s' can use a start skill with %s" % [cls.id, item.id])
 		if cls.has("figure"):
 			var sheet := Appearance.resolved_sheet(cls.figure)
 			_check(ResourceLoader.exists(sheet.get("file", "")) and sheet.rows.size() == 12, "class '%s': figure '%s' exists" % [cls.id, cls.figure])
@@ -957,7 +1015,114 @@ func _check_inventory(gs: Node) -> void:
 	_check(gs.add_sample_items() > 0, "test items can be added")
 
 
+func _check_teams(gs: Node) -> void:
+	gs.new_game(7)
+	var aron: CharacterData = gs.roster[0]
+	var edrin: CharacterData = gs.roster[1]
+	_check(gs.members().size() == 3 and gs.team_slots() == 3, "the first team holds the three starters")
+	gs.add_team()
+	_check(gs.add_to_team(1, aron) and gs.team_of(aron) == 1 and gs.members(0).size() == 2, "a character belongs to one team only")
+	gs.remove_from_team(1, aron)
+	_check(gs.team_of(aron) == -1, "minus takes a character out of the team")
+	gs.set_team_formation(1, gs.teams[0].formation)
+	gs.remove_team(1)
+	_check(gs.teams.size() == 1 and gs.add_to_team(0, aron), "a team can be given up")
+	# Sets
+	_check(gs.set_count() == 1, "one equipment set at the start")
+	gs.use_set(aron, 1)
+	_check(aron.set_index == 0, "the second set is locked at first")
+	var crafts: Array = root.get_node("DataRegistry").get_all("classes").filter(func(k): return k.get("craft", false)).map(func(k): return k.id)
+	for id in crafts.slice(0, 2):
+		edrin.class_xp[id] = 100000
+	_check(gs.set_count() == 3, "two crafting classes open sets two and three for everybody")
+	var sword: String = aron.weapon_id
+	gs.use_set(aron, 1)
+	_check(aron.weapon_id == "" and gs.equipped_count(sword) == 1, "set two starts empty, the sword stays in set one")
+	gs.equip(aron, sword)
+	_check(gs.equipped_count(sword) == 1 and aron.weapon_id == sword, "one copy serves in two sets of the same character")
+	gs.equip(aron, "wood_axe")
+	var marks: Dictionary = gs.equipped_map()
+	_check(marks["wood_axe"][0].active and not marks[sword][0].active and marks[sword][0].sets == [1], "worn and resting equipment are told apart")
+	_check(CharacterData.from_dict(JSON.parse_string(JSON.stringify(aron.to_dict()))).set_at(0).weapon == sword, "sets survive the save")
+	# Choice of a slot
+	var rows: Array = gs.slot_choices(aron, "weapon")
+	_check(rows.any(func(r): return r.item == sword) and not rows.any(func(r): return r.item == edrin.weapon_id), "a slot offers only what fits the class")
+	gs.switch_class(edrin, "warrior")
+	gs.take(edrin, sword, "weapon", aron.id)
+	_check(edrin.weapon_id == sword and aron.set_at(0).weapon == "", "an item worn by someone else can be taken over")
+	# On the way
+	gs.new_game(7)
+	aron = gs.roster[0]
+	sword = aron.weapon_id
+	gs.set_out()
+	gs.equip(aron, "wood_axe")
+	gs.set_slot(aron, 0, {"skill": "", "condition": "always", "value": 0, "target": "nearest"})
+	_check(gs.has_open_changes(aron) and aron.weapon_id == "wood_axe", "changes can be made on the way")
+	var unit: Dictionary = gs._team_units()[0]
+	_check(unit.weapon_type == "one_hand_sword" and aron.weapon_id == "wood_axe", "the team still fights as it set out")
+	gs.run_battle()
+	_check(aron.xp > 0 and aron.weapon_id == "wood_axe", "experience counts at once, the plan stays")
+	gs.come_home()
+	_check(not gs.is_away() and gs._team_units()[0].weapon_type == "axe", "back in town the changes count")
+	# Weapon master
+	gs.new_game(7)
+	aron = gs.roster[0]
+	aron.active_class_id = "weapon_master"
+	aron.set_index = 0
+	aron.weapon_id = "wood_axe"
+	aron.offhand_id = ""
+	aron.other_sets = {1: {"weapon": "old_sword", "armor": "", "offhand": "", "head": "", "gear": {}}}
+	aron.skill_state("slash").learned = true
+	_check(LearningSystem.can_use(aron, "slash"), "the weapon master uses the weapons of all his sets")
+	aron.slots_by_class["weapon_master"] = [{"skill": "slash", "condition": "always", "value": 0, "target": "nearest"}]
+	var fight := CombatSimulator.new().simulate([CombatantFactory.from_character(aron)], [CombatantFactory.from_monster("goblin_brute", 9)], 3, "green_forest")
+	_check(fight.events.any(func(e): return e.type == "arm"), "he changes the weapon in battle")
+	aron.active_class_id = "warrior"
+	_check(not LearningSystem.can_use(aron, "slash"), "other classes use only the worn set")
+
+
+## Builds every page of the team view for classes with different off-hand places.
+func _check_team_view(gs: Node) -> void:
+	gs.new_game(7)
+	gs.add_team()
+	var view: Control = load("res://src/presentation/team/team_view.gd").new()
+	root.add_child(view)
+	var figure: GDScript = load("res://src/presentation/team/equipment_figure.gd")
+	for shape in [Vector2(540, 1100), Vector2(480, 250)]:
+		view.size = shape
+		for id in ["warrior", "archer", "mage", "weapon_master"]:
+			gs.roster[0].active_class_id = id
+			for sub in ["gear", "skills", "values"]:
+				view._sub = sub
+				view._rebuild()
+			for p in figure.PLACES:
+				if not figure.place(gs.roster[0], p[0], p[1]).is_empty():
+					view._pick_item(p[0], p[1])
+			view._pick_class()
+		view._page = "teams"
+		view._rebuild()
+		view._pick_member(1)
+		_check(view.find_children("*", "Button", true, false).size() > 8, "the team view shows its buttons")
+		view._page = "chars"
+	view.free()
+	var bag: Control = load("res://src/presentation/ui/inventory_panel.gd").new()
+	root.add_child(bag)
+	bag.size = Vector2(540, 1100)
+	bag._filter = ["equipment", "weapon", ""]
+	bag._rebuild()
+	_check(not bag._shown.is_empty() and bag._shown.all(func(s): return InventoryModel.path_of(s.item).has("weapon")), "the inventory page filters by group")
+	for i in bag._shown.size():
+		bag._show_details(i)
+	bag.free()
+	var fenn: CharacterData = gs.roster[2]
+	_check(figure.place(fenn, "offhand", "back").item == "leather_quiver" and figure.place(fenn, "offhand", "hand").state == "both", "quiver on the back, the bow takes both hands")
+	gs.new_game(7)
+	_check(figure.place(gs.roster[0], "offhand", "hand").item == "buckler" and figure.place(gs.roster[0], "offhand", "back").is_empty(), "the shield is in the free hand")
+
+
 func _check_game_state() -> void:
+	_check_teams(root.get_node("GameState"))
+	_check_team_view(root.get_node("GameState"))
 	var gs: Node = root.get_node("GameState")
 	gs.new_game(7)
 	_check_inventory(gs)

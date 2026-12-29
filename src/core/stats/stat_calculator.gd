@@ -66,6 +66,15 @@ static func element_multiplier(attack_element: String, defend_element: String) -
 	return float(matrix.get(attack_element, {}).get(defend_element, 1.0))
 
 
+## An attack element the defender is weak to ("weakest" skills); light if there is none.
+static func weak_to(defend_element: String) -> String:
+	var matrix: Dictionary = cfg("elements/matrix", {})
+	for element: String in matrix:
+		if float(matrix[element].get(defend_element, 1.0)) > 1.0:
+			return element
+	return "light"
+
+
 ## height_diff = attacker level - defender level (high ground helps, low ground hurts).
 static func hit_chance(attacker_dex: float, defender_agi: float, height_diff: int = 0) -> float:
 	var chance := float(cfg("combat/hit_base", 0.9)) + (attacker_dex - defender_agi) * float(cfg("combat/hit_per_point", 0.01))

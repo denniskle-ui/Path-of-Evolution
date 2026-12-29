@@ -129,7 +129,7 @@ func _update_patients() -> void:
 		var from := _building(town.way_home[0])
 		var to := _building(town.way_home[1])
 		var way := _walk.path(Vector2(from.door[0], from.door[1]), Vector2(to.door[0], to.door[1]))
-		for c in GameState.roster:
+		for c in GameState.members():
 			var sheet: Dictionary = CombatantFactory.from_character(c).get("msprite", {})
 			if sheet.is_empty():
 				continue  # classic figures have no town pictures

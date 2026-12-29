@@ -20,8 +20,19 @@ var _hunt_dish := ""  # the dish that counts on the current hunt
 var area_id: String = ""
 var battle_counter: int = 0
 var base_seed: int = 0
-## Formation of the player team (data/formations); kept per team, changeable any time.
-var formation_id := "triangle"
+## Teams: [{ "members": [character ids], "formation": id }]. A character belongs to one team at most.
+var teams: Array = []
+## The team that sets out.
+var team_index := 0
+## Formation of that team (data/formations).
+var formation_id: String:
+	get:
+		return teams[team_index].formation if not teams.is_empty() else "triangle"
+	set(id):
+		if not teams.is_empty():
+			teams[team_index]["formation"] = id
+## The team out hunting: character id -> plan() it set out with. Changes made meanwhile wait until it is home.
+var _out := {}
 var _last_encounter_formation := ""
 ## Way home and stay in the house of healing after a lost fight: { "from", "home", "well" } in Unix
 ## seconds, {} = the team is fit.
@@ -63,7 +74,10 @@ func new_game(seed_value: int = -1) -> void:
 	meal = {}
 	battle_counter = 0
 	base_seed = seed_value if seed_value >= 0 else randi()
-	formation_id = "triangle"
+	teams = [{"members": roster.slice(0, team_slots()).map(func(c): return c.id), "formation": "triangle"}]
+	team_index = 0
+	_out = {}
+	expedition = null
 	recovery = {}
 	save_game()
 	changed.emit()
@@ -75,20 +89,210 @@ func equipped_count(item_id: String, except: CharacterData = null) -> int:
 	var n := 0
 	for c in roster:
 		if c != except:
-			n += c.gear_ids().count(item_id)
+			n += c.copies(item_id)
 	return n
 
 
-## item_id -> names of the characters wearing a copy (for the inventory grid).
+## item_id -> who has a copy: [{ "name", "active" (worn right now), "sets" (their numbers from 1) }].
 func equipped_map() -> Dictionary:
 	var result := {}
 	for c in roster:
-		for item_id in c.gear_ids():
-			if item_id != "":
-				if not result.has(item_id):
-					result[item_id] = []
-				result[item_id].append(c.display_name)
+		var seen := {}
+		for item_id in c.gear_ids() + c.other_sets.values().map(func(s): return CharacterData.ids_of(s)).reduce(func(a, b): return a + b, []):
+			if seen.has(item_id):
+				continue
+			seen[item_id] = true
+			var worn: int = c.gear_ids().count(item_id)
+			var sets := range(MAX_SETS).filter(func(i): return CharacterData.ids_of(c.set_at(i)).has(item_id)).map(func(i): return i + 1)
+			for k in c.copies(item_id):
+				result.get_or_add(item_id, []).append({"name": c.display_name, "id": c.id, "active": k < worn, "sets": sets})
 	return result
+
+
+# --- Teams -------------------------------------------------------------------------
+
+const MAX_SETS := 3
+
+
+func character(id: String) -> CharacterData:
+	for c in roster:
+		if c.id == id:
+			return c
+	return null
+
+
+func members(index: int = -1) -> Array:
+	return teams[team_index if index < 0 else index].members.map(character).filter(func(c): return c != null)
+
+
+## Places in a team; more come later (balance team/slots_max is the end).
+func team_slots() -> int:
+	return int(DataRegistry.bal("team/slots", 3))
+
+
+func team_of(c: CharacterData) -> int:
+	return teams.find_custom(func(t): return t.members.has(c.id))
+
+
+func add_to_team(index: int, c: CharacterData) -> bool:
+	if teams[index].members.has(c.id) or teams[index].members.size() >= team_slots():
+		return false
+	for t in teams:
+		t.members.erase(c.id)
+	teams[index].members.append(c.id)
+	_after_change()
+	return true
+
+
+func remove_from_team(index: int, c: CharacterData) -> void:
+	teams[index].members.erase(c.id)
+	_after_change()
+
+
+func add_team() -> void:
+	if teams.size() < int(DataRegistry.bal("team/teams_max", 5)):
+		teams.append({"members": [], "formation": "triangle"})
+		_after_change()
+
+
+func remove_team(index: int) -> void:
+	if teams.size() > 1:
+		teams.remove_at(index)
+		team_index = clampi(team_index - (1 if index < team_index else 0), 0, teams.size() - 1)
+		_after_change()
+
+
+func choose_team(index: int) -> void:
+	team_index = index
+	_after_change()
+
+
+func set_team_formation(index: int, id: String) -> void:
+	teams[index].formation = id
+	_after_change()
+
+
+# --- Away and back -----------------------------------------------------------------
+
+func is_away(c: CharacterData = null) -> bool:
+	return not _out.is_empty() and (c == null or _out.has(c.id))
+
+
+## True if something about this character waits for the way home.
+func has_open_changes(c: CharacterData) -> bool:
+	return is_away(c) and (not c.planned_fusions.is_empty() or JSON.stringify(_out[c.id]) != JSON.stringify(c.plan()))
+
+
+## Runs `what` with the character as it set out, afterwards the new plans hold again.
+func _as_out(c: CharacterData, what: Callable) -> Variant:
+	if not _out.has(c.id):
+		return what.call()
+	var planned := c.plan()
+	c.follow_plan(_out[c.id])
+	var had: Array = c.passives.duplicate()
+	var result: Variant = what.call()
+	_out[c.id] = c.plan()
+	var learned: Array = c.passives.filter(func(p): return not had.has(p))
+	c.follow_plan(planned)
+	c.passives.append_array(learned.filter(func(p): return not c.passives.has(p)))
+	return result
+
+
+## From now on the team fights as it is; changes wait for come_home().
+func set_out() -> void:
+	_out = {}
+	for c in members():
+		c.active_slots()
+		_out[c.id] = c.plan()
+
+
+## The team is back in town: from now on all changes count.
+func come_home() -> Array:
+	expedition = null
+	_out = {}
+	var messages := []
+	for c in roster:
+		for id in c.planned_fusions:
+			var msg := LearningSystem.fuse(c, id)
+			if msg != "":
+				messages.append(msg)
+		c.planned_fusions = []
+	_after_change()
+	return messages
+
+
+# --- Equipment sets ----------------------------------------------------------------
+
+## Sets every character may have: one, and one more for each crafting class somebody has brought to
+## the level in balance team/set_craft_level.
+func set_count() -> int:
+	var need := int(DataRegistry.bal("team/set_craft_level", 5))
+	var n := 1
+	for cls in DataRegistry.get_all("classes"):
+		if cls.get("craft", false) and roster.any(func(c): return c.class_xp.has(cls.id) and c.class_level(cls.id) >= need):
+			n += 1
+	return mini(n, MAX_SETS)
+
+
+func use_set(c: CharacterData, index: int) -> void:
+	if index < 0 or index >= set_count():
+		return
+	c.use_set(index)
+	_drop_unfit(c)
+	LearningSystem.fill_free_slots(c)
+	_after_change()
+
+
+## What the class cannot wear goes back into the inventory.
+func _drop_unfit(c: CharacterData) -> void:
+	for slot in SLOT_KEYS:
+		var item := worn_in(c, slot)
+		if item != "" and (not fits_slot(c, item, slot) or (slot == "offhand" and not _offhand_fits(c.weapon_id, item))):
+			_put(c, slot, "")
+
+
+func worn_in(c: CharacterData, slot: String, of_set := -1) -> String:
+	var s := c.set_at(c.set_index if of_set < 0 else of_set)
+	return s.get("gear", {}).get(slot, "") if slot in GEAR_SLOTS else s.get(slot, "")
+
+
+func fits_slot(c: CharacterData, item_id: String, slot: String) -> bool:
+	var keys: Array = SLOT_KEYS[slot]
+	return slot_types(c, slot).has(DataRegistry.get_entry("items", item_id).get(keys[1], ""))
+
+
+## Item types that go into a slot for the character's class.
+func slot_types(c: CharacterData, slot: String) -> Array:
+	var keys: Array = SLOT_KEYS[slot]
+	return keys[2] if keys[0] == "" else DataRegistry.get_entry("classes", c.active_class_id).get(keys[0], [])
+
+
+func _put(c: CharacterData, slot: String, item_id: String) -> void:
+	if slot in GEAR_SLOTS:
+		c.gear[slot] = item_id
+	else:
+		c.set({"weapon": "weapon_id", "armor": "armor_id", "offhand": "offhand_id", "head": "head_id"}[slot], item_id)
+
+
+## For the choice in a slot: [{ "item", "free" (copies nobody has), "wearers" (as in equipped_map) }],
+## the ones worn by others included. "blocked": the weapon needs both hands.
+func slot_choices(c: CharacterData, slot: String) -> Array:
+	var worn := equipped_map()
+	var out := []
+	for item_id in inventory:
+		if not fits_slot(c, item_id, slot):
+			continue
+		out.append({"item": item_id, "free": int(inventory[item_id]) - equipped_count(item_id), "wearers": worn.get(item_id, []),
+			"blocked": slot == "offhand" and not _offhand_fits(c.weapon_id, item_id)})
+	return out
+
+
+## Puts an item on; without a free copy the wearer named in `from` hands his over.
+func take(c: CharacterData, item_id: String, slot: String, from: String = "") -> void:
+	var owner := character(from) if from != "" else null
+	if owner != null and owner != c:
+		owner.give_up(item_id)
+	equip(c, item_id, slot)
 
 
 ## Puts count copies of an item into the inventory as far as the grid has room.
@@ -243,11 +447,12 @@ func _offhand_fits(weapon_id: String, offhand_id: String) -> bool:
 ## Items this character could equip now in that slot (fits class, a free copy exists).
 func equippable_items(c: CharacterData, slot: String = "weapon") -> Array:
 	var keys: Array = SLOT_KEYS[slot]
-	var types: Array = keys[2] if keys[0] == "" else DataRegistry.get_entry("classes", c.active_class_id).get(keys[0], [])
+	var types := slot_types(c, slot)
 	var result := []
 	for item_id in inventory:
 		var item := DataRegistry.get_entry("items", item_id)
-		if types.has(item.get(keys[1], "")) and int(inventory[item_id]) - equipped_count(item_id, c) > 0:
+		var other: bool = c.gear.get("ear2" if slot == "ear1" else "ear1", "") == item_id if slot in ["ear1", "ear2"] else false
+		if types.has(item.get(keys[1], "")) and int(inventory[item_id]) - equipped_count(item_id, c) > (1 if other else 0):
 			if slot != "offhand" or _offhand_fits(c.weapon_id, item_id):
 				result.append(item_id)
 	return result
@@ -255,18 +460,9 @@ func equippable_items(c: CharacterData, slot: String = "weapon") -> Array:
 
 func equip(c: CharacterData, item_id: String, slot: String = "weapon") -> void:
 	if item_id == "" or equippable_items(c, slot).has(item_id):
-		if slot == "armor":
-			c.armor_id = item_id
-		elif slot == "offhand":
-			c.offhand_id = item_id
-		elif slot == "head":
-			c.head_id = item_id
-		elif slot in GEAR_SLOTS:
-			c.gear[slot] = item_id
-		else:
-			c.weapon_id = item_id
-			if not _offhand_fits(item_id, c.offhand_id):
-				c.offhand_id = ""  # a two-handed weapon takes the shield hand
+		_put(c, slot, item_id)
+		if slot == "weapon" and not _offhand_fits(item_id, c.offhand_id):
+			c.offhand_id = ""  # a two-handed weapon takes the shield hand
 		if slot in ["weapon", "offhand"]:
 			LearningSystem.fill_free_slots(c)
 		_after_change()
@@ -307,6 +503,13 @@ func switch_class(c: CharacterData, class_id: String) -> void:
 
 
 func fuse(c: CharacterData, recipe_id: String) -> String:
+	if is_away(c):  # out there the team still needs both skills
+		if c.planned_fusions.has(recipe_id):
+			c.planned_fusions.erase(recipe_id)
+		else:
+			c.planned_fusions.append(recipe_id)
+		_after_change()
+		return ""
 	var before := ClassRules.unlocked(c)
 	var msg := LearningSystem.fuse(c, recipe_id)
 	for m in _unlock_messages(c, before):
@@ -441,7 +644,7 @@ func run_battle() -> Dictionary:
 
 
 func _team_units() -> Array:
-	var units := roster.map(CombatantFactory.from_character)
+	var units := members().map(CombatantFactory.from_character) if _out.is_empty() else _out.keys().map(character).map(func(c): return _as_out(c, func(): return CombatantFactory.from_character(c)))
 	var d := dish(_hunt_dish)
 	for u in units:
 		for stat in d.get("bonus", {}):
@@ -455,6 +658,7 @@ func _team_units() -> Array:
 ## Sets out into the current area (needs "explore" in data/areas). Returns the first events.
 func start_expedition() -> Array:
 	_eat()
+	set_out()
 	expedition = Expedition.new(area_id, hash([base_seed, battle_counter]), formation_id)
 	return expedition.start(_team_units())
 
@@ -534,18 +738,24 @@ func _apply_results(battle_log: BattleLog, rng: RandomNumberGenerator) -> Array:
 	if earned > 0:
 		gold += earned
 		messages.append(Loc.msg("msg.gold", {"gold": earned}))
-	for c in roster:
-		var lvl_before := c.level()
-		var cl_before := c.class_level()
-		var classes_before := ClassRules.unlocked(c)
-		c.xp += xp
-		c.class_xp[c.active_class_id] = int(c.class_xp.get(c.active_class_id, 0)) + class_xp
-		if c.level() > lvl_before:
-			messages.append(Loc.msg("msg.level_up", {"name": c.display_name, "level": c.level()}))
-		if c.class_level() > cl_before:
-			messages.append(Loc.msg("msg.class_level_up", {"name": c.display_name, "class": Loc.name_of("classes", c.active_class_id), "level": c.class_level()}))
-		messages.append_array(LearningSystem.apply_usage(c, battle_log.usage.get(c.id, {})))
-		messages.append_array(_unlock_messages(c, classes_before))
+	for c in (members() if _out.is_empty() else _out.keys().map(character)):
+		messages.append_array(_as_out(c, _reward.bind(c, xp, class_xp, battle_log)))
+	return messages
+
+
+func _reward(c: CharacterData, xp: int, class_xp: int, battle_log: BattleLog) -> Array:
+	var messages := []
+	var lvl_before := c.level()
+	var cl_before := c.class_level()
+	var classes_before := ClassRules.unlocked(c)
+	c.xp += xp
+	c.class_xp[c.active_class_id] = int(c.class_xp.get(c.active_class_id, 0)) + class_xp
+	if c.level() > lvl_before:
+		messages.append(Loc.msg("msg.level_up", {"name": c.display_name, "level": c.level()}))
+	if c.class_level() > cl_before:
+		messages.append(Loc.msg("msg.class_level_up", {"name": c.display_name, "class": Loc.name_of("classes", c.active_class_id), "level": c.class_level()}))
+	messages.append_array(LearningSystem.apply_usage(c, battle_log.usage.get(c.id, {})))
+	messages.append_array(_unlock_messages(c, classes_before))
 	return messages
 
 
@@ -569,7 +779,7 @@ func save_game() -> void:
 	for c in roster:
 		chars.append(c.to_dict())
 	var data := {"version": SAVE_VERSION, "roster": chars, "inventory": inventory, "gold": gold, "houses": houses, "meal": meal, "granted": DataRegistry.bal("new_game/inventory", {}).keys(), "area": area_id,
-		"battle_counter": battle_counter, "seed": base_seed, "formation": formation_id, "recovery": recovery, "language": Loc.language(),
+		"battle_counter": battle_counter, "seed": base_seed, "teams": teams, "team": team_index, "recovery": recovery, "language": Loc.language(),
 		"settings": {"ai_characters": Appearance.use_ai_sprites, "ai_monsters": CombatantFactory.use_ai_monsters}}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
@@ -617,9 +827,18 @@ func load_game() -> bool:
 		area_id = DataRegistry.bal("new_game/start_area", "")
 	battle_counter = int(data.get("battle_counter", 0))
 	base_seed = int(data.get("seed", 0))
-	formation_id = String(data.get("formation", "triangle"))
-	if not DataRegistry.has_entry("formations", formation_id):
-		formation_id = "triangle"
+	# Saves from before there were teams: everybody goes together.
+	teams = data.get("teams", [{"members": roster.slice(0, team_slots()).map(func(c): return c.id), "formation": data.get("formation", "triangle")}])
+	for t in teams:
+		if not DataRegistry.has_entry("formations", t.formation):
+			t.formation = "triangle"
+	team_index = clampi(int(data.get("team", 0)), 0, teams.size() - 1)
+	_out = {}
+	expedition = null
+	for c in roster:  # the game was closed on the way: the team is home
+		for id in c.planned_fusions:
+			LearningSystem.fuse(c, id)
+		c.planned_fusions = []
 	recovery = data.get("recovery", {})
 	var settings: Dictionary = data.get("settings", {})
 	Appearance.use_ai_sprites = bool(settings.get("ai_characters", true))

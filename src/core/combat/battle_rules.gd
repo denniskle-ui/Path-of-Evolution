@@ -18,6 +18,7 @@ const TARGETS: Array[Dictionary] = [
 	{"id": "lowest_hp"},
 	{"id": "highest_hp"},
 	{"id": "most_in_area"},
+	{"id": "farthest"},
 ]
 
 

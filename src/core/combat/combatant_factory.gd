@@ -62,6 +62,7 @@ static func from_character(c: CharacterData) -> Dictionary:
 		for stat in extra_bonus:
 			bonus[stat] = float(bonus.get(stat, 0)) + float(extra_bonus[stat])
 	var stats := StatCalculator.compute_stats(c.level(), c.affinity, cls.get("stat_scaling", {}), c.class_level(), bonus)
+	stats["move"] = stats.move + int(cls.get("move", 0))
 	var crit_bonus := float(item.get("crit_chance", 0.0))
 	var passives := {}  # other passive effects: name -> value (see CombatSimulator)
 	for p in LearningSystem.active_passives(c):
@@ -75,6 +76,15 @@ static func from_character(c: CharacterData) -> Dictionary:
 	for id in ClassRules.lineage(c.active_class_id):
 		if DB.get_entry("classes", id).get("trait", "") == "bare_hands" and item.get("weapon_type", "fist") == "fist":
 			passives["strikes"] = 0.03 * c.class_level(id)
+	var rules: Array = cls.get("rules", []).duplicate(true)
+	var mods: Array = cls.get("mods", []).duplicate(true)
+	for p in LearningSystem.active_passives(c):
+		var own := LearningSystem.skill_data(p)
+		var grown := CombatSimulator._grown(LearningSystem.skill_level(c, p) if c.is_learned(p) else 1)
+		for r in own.get("rules", []):
+			rules.append(r.duplicate(true).merged({"lvl": grown}))
+		for m in own.get("mods", []):
+			mods.append(m.merged({"add": float(m.add) * grown}, true))
 	var slots := []
 	var limit := int(cls.get("active_slots", 5))
 	for slot in c.active_slots():
@@ -83,25 +93,48 @@ static func from_character(c: CharacterData) -> Dictionary:
 		var skill_id: String = slot.get("skill", "")
 		if skill_id == "" or not LearningSystem.can_use(c, skill_id):
 			continue
+		var held := LearningSystem.arm_for(c, LearningSystem.skill_data(skill_id))
+		if held != c.set_index:
+			item = DB.get_entry("items", c.set_at(held).get("weapon", ""))
 		slots.append({
+			"arm": held if not LearningSystem.skill_data(skill_id).get("requires_weapon", []).is_empty() else -1,
 			"skill": _with_weapon_reach(_named_skill(skill_id), item),
 			"level": LearningSystem.skill_level(c, skill_id) if c.is_learned(skill_id) else 1,
 			"condition": slot.get("condition", "always"),
 			"value": float(slot.get("value", 0)),
 			"target": slot.get("target", "nearest"),
 		})
+		item = DB.get_entry("items", c.weapon_id)
 	var basic_slot := c.basic_slot()
 	return {
+		"arms": _arms(c), "arm": c.set_index,
 		"name": c.display_name, "char_id": c.id, "label": c.display_name.substr(0, 1),
 		"sprite": Appearance.layers_for(c), "msprite": _with_gear(Appearance.battle_sheet(c), item, armor, offhand, head),
 		"color": cls.get("color", "#4a7bd0"), "element": "neutral",
 		"stats": stats, "hp": stats.hp, "max_hp": stats.hp,
 		"weapon_type": item.get("weapon_type", ""), "crit_bonus": crit_bonus, "trait": cls.get("trait", ""), "passives": passives,
 		"shield": offhand.get("item_type", "") == "shield", "block": float(offhand.get("block", 0.0)),
-		"basic": basic_skill_for(c), "slots": slots,
+		"basic": basic_skill_for(c), "slots": slots, "rules": rules, "mods": mods, "slow_hands": cls.get("slow_hands", 0.0), "follow": cls.get("follow", false),
 		"basic_rule": {"condition": basic_slot.get("condition", "always"), "value": float(basic_slot.get("value", 0)),
 			"target": basic_slot.get("target", "nearest")},
 	}
+
+
+## What changes when a weapon master takes the weapon of another set: set number -> values; {} with one weapon.
+static func _arms(c: CharacterData) -> Dictionary:
+	var out := {}
+	var sets := LearningSystem.arms(c)
+	if sets.size() < 2:
+		return out
+	for i in sets:
+		var worn := CharacterData.new()
+		worn.active_class_id = c.active_class_id
+		worn.wear(c.set_at(i))
+		var item: Dictionary = DB.get_entry("items", worn.weapon_id)
+		var off: Dictionary = DB.get_entry("items", worn.offhand_id)
+		out[i] = {"weapon_type": item.get("weapon_type", ""), "basic": basic_skill_for(worn), "shield": off.get("item_type", "") == "shield",
+			"block": float(off.get("block", 0.0)), "art": {"weapon": item.get("art", {}), "offhand": off.get("art", {})}}
+	return out
 
 
 ## AI monster sheets ("sprite") are the default; when off, monsters use their optional
@@ -164,7 +197,8 @@ static func _with_gear(sheet: Dictionary, item: Dictionary, armor: Dictionary, o
 		out = out.duplicate()
 		out["head"] = head.art
 	var recolor: Dictionary = armor.get("art", {}).get("recolor", {})
-	if sheet.has("color_groups") and not recolor.is_empty():
+	# Stand-in figures bring their own "recolor", which marks the class, and keep it.
+	if sheet.has("color_groups") and not sheet.has("recolor") and not recolor.is_empty():
 		out = out.duplicate()
 		out["recolor"] = recolor
 	return out

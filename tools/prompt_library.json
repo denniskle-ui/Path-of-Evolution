@@ -926,6 +926,4217 @@
    }
   },
   {
+   "id": "summoner_m",
+   "branch": "summoner",
+   "class": "summoner",
+   "gender": "m",
+   "name": "Beschwörer",
+   "check": {
+    "layers": [
+     "ai_summoner_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_summoner_m_reference.jpg",
+    "assets/sprites/custom/source/ai_summoner_m_walk.jpg",
+    "assets/sprites/custom/source/ai_summoner_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_summoner_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "BE-M",
+   "prompt": {
+    "title": "SUMMONER",
+    "mood": "cheerful and curious",
+    "look": "short, round glasses, wild orange hair",
+    "outfit": "blue travelling robe with chalk marks and a belt full of scrolls",
+    "no": "wand",
+    "attack": "throwing magic with a wand: 4 frames (right fist raised to the shoulder, quick flick forward, right arm stretched forward, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "acrobat_m",
+   "branch": "acrobat",
+   "class": "acrobat",
+   "gender": "m",
+   "name": "Akrobat",
+   "check": {
+    "layers": [
+     "ai_acrobat_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_acrobat_m_reference.jpg",
+    "assets/sprites/custom/source/ai_acrobat_m_walk.jpg",
+    "assets/sprites/custom/source/ai_acrobat_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_acrobat_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "AK-M",
+   "prompt": {
+    "title": "ACROBAT",
+    "mood": "proud and brave",
+    "look": "slim, short blond curls, cheerful grin",
+    "outfit": "tight red and white costume with golden seams, bare forearms",
+    "no": "knife",
+    "attack": "throwing a knife: 4 frames (right fist drawn back beside the ear, arm whips forward, open hand stretched far in front, recover).",
+    "skill": "a leap: 3 frames (deep crouch, in the air with bent knees and the right fist above the head, landing in a crouch with the fist pointing down).",
+    "covers": [
+     "shoot",
+     "leap"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "smith_apprentice_m",
+   "branch": "smith_apprentice",
+   "class": "smith_apprentice",
+   "gender": "m",
+   "name": "Schmied",
+   "check": {
+    "layers": [
+     "ai_smith_apprentice_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_smith_apprentice_m_reference.jpg",
+    "assets/sprites/custom/source/ai_smith_apprentice_m_walk.jpg",
+    "assets/sprites/custom/source/ai_smith_apprentice_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_smith_apprentice_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "CH-M",
+   "prompt": {
+    "title": "SMITH",
+    "mood": "stern and dutiful",
+    "look": "stocky, soot on the cheeks, short brown beard",
+    "outfit": "thick leather apron over a rolled-up linen shirt, heavy gloves",
+    "no": "hammer",
+    "attack": "a one-handed hammer blow: 4 frames (raise the right fist beside the head, strike forward and down, fist low in front, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "scholar_m",
+   "branch": "scholar",
+   "class": "scholar",
+   "gender": "m",
+   "name": "Gelehrter",
+   "check": {
+    "layers": [
+     "ai_scholar_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_scholar_m_reference.jpg",
+    "assets/sprites/custom/source/ai_scholar_m_walk.jpg",
+    "assets/sprites/custom/source/ai_scholar_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_scholar_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "EE-M",
+   "prompt": {
+    "title": "SCHOLAR",
+    "mood": "cold and distant",
+    "look": "thin, grey hair, monocle",
+    "outfit": "brown scholar's gown with ink stains and a satchel of papers",
+    "no": "stylus",
+    "attack": "writing a sign into the air: 4 frames (right fist raised to the left shoulder, wide diagonal stroke to the lower right, right fist pushed straight forward, recover).",
+    "skill": "a leap: 3 frames (deep crouch, in the air with bent knees and the right fist above the head, landing in a crouch with the fist pointing down).",
+    "covers": [
+     "cast",
+     "leap"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "mechanic_m",
+   "branch": "mechanic",
+   "class": "mechanic",
+   "gender": "m",
+   "name": "Mechaniker",
+   "check": {
+    "layers": [
+     "ai_mechanic_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_mechanic_m_reference.jpg",
+    "assets/sprites/custom/source/ai_mechanic_m_walk.jpg",
+    "assets/sprites/custom/source/ai_mechanic_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_mechanic_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "ME-M",
+   "prompt": {
+    "title": "MECHANIC",
+    "mood": "sly and amused",
+    "look": "messy black hair, welding goggles on the forehead",
+    "outfit": "oil-stained grey overalls with copper pipes and a tool belt",
+    "no": "crossbow",
+    "attack": "shooting an invisible crossbow: 4 frames (both fists raised to the right shoulder, aim with the left fist stretched forward, short recoil backwards, both fists lowered).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "shoot",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots",
+    "hands": "BOTH hands closed as fists in front of the body, the left far in front of the right, as if holding an invisible crossbow."
+   }
+  },
+  {
+   "id": "tailor_m",
+   "branch": "tailor",
+   "class": "tailor",
+   "gender": "m",
+   "name": "Schneider",
+   "check": {
+    "layers": [
+     "ai_tailor_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_tailor_m_reference.jpg",
+    "assets/sprites/custom/source/ai_tailor_m_walk.jpg",
+    "assets/sprites/custom/source/ai_tailor_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_tailor_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "CN-M",
+   "prompt": {
+    "title": "TAILOR",
+    "mood": "dreamy and mysterious",
+    "look": "elegant, long dark hair in a bun, pins in the collar",
+    "outfit": "fitted plum-coloured vest, white shirt, measuring tape around the neck",
+    "no": "knife",
+    "attack": "throwing a knife: 4 frames (right fist drawn back beside the ear, arm whips forward, open hand stretched far in front, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "shoot",
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "leatherworker_m",
+   "branch": "leatherworker",
+   "class": "leatherworker",
+   "gender": "m",
+   "name": "Lederer",
+   "check": {
+    "layers": [
+     "ai_leatherworker_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_leatherworker_m_reference.jpg",
+    "assets/sprites/custom/source/ai_leatherworker_m_walk.jpg",
+    "assets/sprites/custom/source/ai_leatherworker_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_leatherworker_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "LR-M",
+   "prompt": {
+    "title": "LEATHERWORKER",
+    "mood": "wild and restless",
+    "look": "broad, tanned skin, bald with a red beard",
+    "outfit": "hide apron with stitched patches, fur collar",
+    "no": "dagger",
+    "attack": "a quick low dagger stab: 4 frames (crouch with the right fist pulled back at the hip, fast lunge with the right arm stretched forward, short cut sideways, recover).",
+    "skill": "a leap: 3 frames (deep crouch, in the air with bent knees and the right fist above the head, landing in a crouch with the fist pointing down).",
+    "covers": [
+     "strike",
+     "leap"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "monster_breeder_m",
+   "branch": "monster_breeder",
+   "class": "monster_breeder",
+   "gender": "m",
+   "name": "Monsterzüchter",
+   "check": {
+    "layers": [
+     "ai_monster_breeder_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_monster_breeder_m_reference.jpg",
+    "assets/sprites/custom/source/ai_monster_breeder_m_walk.jpg",
+    "assets/sprites/custom/source/ai_monster_breeder_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_monster_breeder_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "MN-M",
+   "prompt": {
+    "title": "MONSTER BREEDER",
+    "mood": "grim and determined",
+    "look": "stout, curly brown hair, scratch on the cheek",
+    "outfit": "mud-stained green coat, feeding pouch",
+    "no": "whip",
+    "attack": "cracking an invisible whip: 4 frames (right fist raised high behind the head, arm whips forward, right fist stretched far in front at shoulder height, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "cook_m",
+   "branch": "cook",
+   "class": "cook",
+   "gender": "m",
+   "name": "Koch",
+   "check": {
+    "layers": [
+     "ai_cook_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_cook_m_reference.jpg",
+    "assets/sprites/custom/source/ai_cook_m_walk.jpg",
+    "assets/sprites/custom/source/ai_cook_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_cook_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "KO-M",
+   "prompt": {
+    "title": "COOK",
+    "mood": "calm and focused",
+    "look": "chubby, rosy cheeks, big moustache, tall white cook's hat",
+    "outfit": "white cook's jacket, checked neckerchief",
+    "no": "hammer",
+    "attack": "a one-handed hammer blow: 4 frames (raise the right fist beside the head, strike forward and down, fist low in front, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "ancestral_fighter_m",
+   "branch": "ancestral_fighter",
+   "class": "ancestral_fighter",
+   "gender": "m",
+   "name": "Ahnenkämpfer",
+   "check": {
+    "layers": [
+     "ai_ancestral_fighter_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_ancestral_fighter_m_reference.jpg",
+    "assets/sprites/custom/source/ai_ancestral_fighter_m_walk.jpg",
+    "assets/sprites/custom/source/ai_ancestral_fighter_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_ancestral_fighter_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "AH-M",
+   "prompt": {
+    "title": "ANCESTRAL FIGHTER",
+    "mood": "wise and patient",
+    "look": "long grey braids, blue spirit marks on the arms",
+    "outfit": "bare chest with bone necklace, long loincloth in dark blue",
+    "no": "weapon",
+    "attack": "quick punches: 4 frames (guard with both fists up, straight right punch, straight left punch, recover to guard).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "astrologer_m",
+   "branch": "astrologer",
+   "class": "astrologer",
+   "gender": "m",
+   "name": "Sterndeuter",
+   "check": {
+    "layers": [
+     "ai_astrologer_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_astrologer_m_reference.jpg",
+    "assets/sprites/custom/source/ai_astrologer_m_walk.jpg",
+    "assets/sprites/custom/source/ai_astrologer_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_astrologer_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "SU-M",
+   "prompt": {
+    "title": "ASTROLOGER",
+    "mood": "cheerful and curious",
+    "look": "long silver hair, star freckles",
+    "outfit": "midnight-blue robe with golden constellations",
+    "no": "staff",
+    "attack": "throwing magic with a staff: 4 frames (right fist drawn back at the hip, right fist thrust forward at chest height, hold with the left palm open beside it, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "beast_tamer_m",
+   "branch": "beast_tamer",
+   "class": "beast_tamer",
+   "gender": "m",
+   "name": "Tierbändiger",
+   "check": {
+    "layers": [
+     "ai_beast_tamer_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_beast_tamer_m_reference.jpg",
+    "assets/sprites/custom/source/ai_beast_tamer_m_walk.jpg",
+    "assets/sprites/custom/source/ai_beast_tamer_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_beast_tamer_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "TI-M",
+   "prompt": {
+    "title": "BEAST TAMER",
+    "mood": "proud and brave",
+    "look": "sun-tanned, dreadlocks, warm smile",
+    "outfit": "open leather vest, claw necklace, fur-trimmed trousers",
+    "no": "whip",
+    "attack": "cracking an invisible whip: 4 frames (right fist raised high behind the head, arm whips forward, right fist stretched far in front at shoulder height, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "beast_master_m",
+   "branch": "beast_master",
+   "class": "beast_master",
+   "gender": "m",
+   "name": "Bestienmeister",
+   "check": {
+    "layers": [
+     "ai_beast_master_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_beast_master_m_reference.jpg",
+    "assets/sprites/custom/source/ai_beast_master_m_walk.jpg",
+    "assets/sprites/custom/source/ai_beast_master_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_beast_master_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "BN-M",
+   "prompt": {
+    "title": "BEAST MASTER",
+    "mood": "stern and dutiful",
+    "look": "tall, scarred face, black mane of hair",
+    "outfit": "wolf-pelt cloak over dark leather, iron bracers",
+    "no": "whip",
+    "attack": "cracking an invisible whip: 4 frames (right fist raised high behind the head, arm whips forward, right fist stretched far in front at shoulder height, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "beast_rider_m",
+   "branch": "beast_rider",
+   "class": "beast_rider",
+   "gender": "m",
+   "name": "Bestienreiter",
+   "check": {
+    "layers": [
+     "ai_beast_rider_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_beast_rider_m_reference.jpg",
+    "assets/sprites/custom/source/ai_beast_rider_m_walk.jpg",
+    "assets/sprites/custom/source/ai_beast_rider_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_beast_rider_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "BR-M",
+   "prompt": {
+    "title": "BEAST RIDER",
+    "mood": "cold and distant",
+    "look": "weathered, braided red beard",
+    "outfit": "riding leathers with fur, long scarf, spurs",
+    "no": "spear",
+    "attack": "a spear thrust: 4 frames (both fists drawn back at the right hip, both arms pushed far forward, hold, recover).",
+    "skill": "a leap: 3 frames (deep crouch, in the air with bent knees and the right fist above the head, landing in a crouch with the fist pointing down).",
+    "covers": [
+     "thrust",
+     "leap"
+    ],
+    "shoes": "sturdy leather boots",
+    "hands": "BOTH hands closed as fists along one line, the left in front of the right, with a small gap in each fist, as if gripping one long invisible pole."
+   }
+  },
+  {
+   "id": "bolt_fencer_m",
+   "branch": "bolt_fencer",
+   "class": "bolt_fencer",
+   "gender": "m",
+   "name": "Bolzenfechter",
+   "check": {
+    "layers": [
+     "ai_bolt_fencer_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_bolt_fencer_m_reference.jpg",
+    "assets/sprites/custom/source/ai_bolt_fencer_m_walk.jpg",
+    "assets/sprites/custom/source/ai_bolt_fencer_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_bolt_fencer_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "BZ-M",
+   "prompt": {
+    "title": "BOLT FENCER",
+    "mood": "sly and amused",
+    "look": "short brown hair, sharp chin",
+    "outfit": "fitted grey coat with brass buttons, bolt bandolier",
+    "no": "rapier",
+    "attack": "a fencing LUNGE, no swing: 4 frames (en garde with the right fist at shoulder height, deep lunge with the right arm fully stretched forward and the left arm stretched back, hold the stretched pose, recover to en garde).",
+    "skill": "a leap: 3 frames (deep crouch, in the air with bent knees and the right fist above the head, landing in a crouch with the fist pointing down).",
+    "covers": [
+     "thrust",
+     "leap"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "bounty_hunter_m",
+   "branch": "bounty_hunter",
+   "class": "bounty_hunter",
+   "gender": "m",
+   "name": "Kopfgeldjäger",
+   "check": {
+    "layers": [
+     "ai_bounty_hunter_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_bounty_hunter_m_reference.jpg",
+    "assets/sprites/custom/source/ai_bounty_hunter_m_walk.jpg",
+    "assets/sprites/custom/source/ai_bounty_hunter_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_bounty_hunter_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "KF-M",
+   "prompt": {
+    "title": "BOUNTY HUNTER",
+    "mood": "dreamy and mysterious",
+    "look": "stubble, scar over one eye, wide-brimmed hat pushed back",
+    "outfit": "long dusty coat, rope at the belt",
+    "no": "dagger",
+    "attack": "a quick low dagger stab: 4 frames (crouch with the right fist pulled back at the hip, fast lunge with the right arm stretched forward, short cut sideways, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "cloak_fencer_m",
+   "branch": "cloak_fencer",
+   "class": "cloak_fencer",
+   "gender": "m",
+   "name": "Mantelfechter",
+   "check": {
+    "layers": [
+     "ai_cloak_fencer_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_cloak_fencer_m_reference.jpg",
+    "assets/sprites/custom/source/ai_cloak_fencer_m_walk.jpg",
+    "assets/sprites/custom/source/ai_cloak_fencer_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_cloak_fencer_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "MT-M",
+   "prompt": {
+    "title": "CLOAK FENCER",
+    "mood": "wild and restless",
+    "look": "long wavy black hair, one eyebrow raised",
+    "outfit": "dark-green doublet, wide shoulder clasp for a cape",
+    "no": "rapier",
+    "attack": "a fencing LUNGE, no swing: 4 frames (en garde with the right fist at shoulder height, deep lunge with the right arm fully stretched forward and the left arm stretched back, hold the stretched pose, recover to en garde).",
+    "skill": "a leap: 3 frames (deep crouch, in the air with bent knees and the right fist above the head, landing in a crouch with the fist pointing down).",
+    "covers": [
+     "thrust",
+     "leap"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "crossbowman_m",
+   "branch": "crossbowman",
+   "class": "crossbowman",
+   "gender": "m",
+   "name": "Armbrustschütze",
+   "check": {
+    "layers": [
+     "ai_crossbowman_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_crossbowman_m_reference.jpg",
+    "assets/sprites/custom/source/ai_crossbowman_m_walk.jpg",
+    "assets/sprites/custom/source/ai_crossbowman_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_crossbowman_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "AM-M",
+   "prompt": {
+    "title": "CROSSBOWMAN",
+    "mood": "grim and determined",
+    "look": "broad shoulders, cropped blond hair",
+    "outfit": "quilted brown jacket, leather shoulder pad, bolt case at the hip",
+    "no": "crossbow",
+    "attack": "shooting an invisible crossbow: 4 frames (both fists raised to the right shoulder, aim with the left fist stretched forward, short recoil backwards, both fists lowered).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "shoot",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots",
+    "hands": "BOTH hands closed as fists in front of the body, the left far in front of the right, as if holding an invisible crossbow."
+   }
+  },
+  {
+   "id": "crystal_shaper_m",
+   "branch": "crystal_shaper",
+   "class": "crystal_shaper",
+   "gender": "m",
+   "name": "Kristallformer",
+   "check": {
+    "layers": [
+     "ai_crystal_shaper_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_crystal_shaper_m_reference.jpg",
+    "assets/sprites/custom/source/ai_crystal_shaper_m_walk.jpg",
+    "assets/sprites/custom/source/ai_crystal_shaper_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_crystal_shaper_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "KI-M",
+   "prompt": {
+    "title": "CRYSTAL SHAPER",
+    "mood": "calm and focused",
+    "look": "translucent blue hair strands, calm",
+    "outfit": "white robe with crystal shards on the shoulders",
+    "no": "wand",
+    "attack": "throwing magic with a wand: 4 frames (right fist raised to the shoulder, quick flick forward, right arm stretched forward, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "dragon_tamer_m",
+   "branch": "dragon_tamer",
+   "class": "dragon_tamer",
+   "gender": "m",
+   "name": "Drachenbändiger",
+   "check": {
+    "layers": [
+     "ai_dragon_tamer_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_dragon_tamer_m_reference.jpg",
+    "assets/sprites/custom/source/ai_dragon_tamer_m_walk.jpg",
+    "assets/sprites/custom/source/ai_dragon_tamer_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_dragon_tamer_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "DA-M",
+   "prompt": {
+    "title": "DRAGON TAMER",
+    "mood": "wise and patient",
+    "look": "young, spiky green hair, burn marks on the gloves",
+    "outfit": "scaled vest over a rough tunic, egg pouch",
+    "no": "spear",
+    "attack": "a spear thrust: 4 frames (both fists drawn back at the right hip, both arms pushed far forward, hold, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "thrust",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots",
+    "hands": "BOTH hands closed as fists along one line, the left in front of the right, with a small gap in each fist, as if gripping one long invisible pole."
+   }
+  },
+  {
+   "id": "druid_m",
+   "branch": "druid",
+   "class": "druid",
+   "gender": "m",
+   "name": "Druide",
+   "check": {
+    "layers": [
+     "ai_druid_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_druid_m_reference.jpg",
+    "assets/sprites/custom/source/ai_druid_m_walk.jpg",
+    "assets/sprites/custom/source/ai_druid_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_druid_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "DD-M",
+   "prompt": {
+    "title": "DRUID",
+    "mood": "cheerful and curious",
+    "look": "wild brown beard, small antlers in the hair",
+    "outfit": "moss and bark cloak, wooden beads",
+    "no": "staff",
+    "attack": "commanding the plants: 4 frames (right fist drawn back at the hip, right fist thrust forward at chest height, left open palm turned upward, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "gem_cutter_m",
+   "branch": "gem_cutter",
+   "class": "gem_cutter",
+   "gender": "m",
+   "name": "Edelsteinschleifer",
+   "check": {
+    "layers": [
+     "ai_gem_cutter_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_gem_cutter_m_reference.jpg",
+    "assets/sprites/custom/source/ai_gem_cutter_m_walk.jpg",
+    "assets/sprites/custom/source/ai_gem_cutter_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_gem_cutter_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "ED-M",
+   "prompt": {
+    "title": "GEM CUTTER",
+    "mood": "proud and brave",
+    "look": "older, magnifying glass on one eye",
+    "outfit": "neat waistcoat with gem pins, leather sleeves",
+    "no": "hammer",
+    "attack": "a one-handed hammer blow: 4 frames (raise the right fist beside the head, strike forward and down, fist low in front, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "geomancer_m",
+   "branch": "geomancer",
+   "class": "geomancer",
+   "gender": "m",
+   "name": "Geomant",
+   "check": {
+    "layers": [
+     "ai_geomancer_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_geomancer_m_reference.jpg",
+    "assets/sprites/custom/source/ai_geomancer_m_walk.jpg",
+    "assets/sprites/custom/source/ai_geomancer_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_geomancer_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "GO-M",
+   "prompt": {
+    "title": "GEOMANCER",
+    "mood": "stern and dutiful",
+    "look": "stone-grey skin tone, short white hair",
+    "outfit": "sand-coloured robe with slate plates",
+    "no": "staff",
+    "attack": "commanding the plants: 4 frames (right fist drawn back at the hip, right fist thrust forward at chest height, left open palm turned upward, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "hexer_m",
+   "branch": "hexer",
+   "class": "hexer",
+   "gender": "m",
+   "name": "Hexer",
+   "check": {
+    "layers": [
+     "ai_hexer_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_hexer_m_reference.jpg",
+    "assets/sprites/custom/source/ai_hexer_m_walk.jpg",
+    "assets/sprites/custom/source/ai_hexer_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_hexer_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "HX-M",
+   "prompt": {
+    "title": "HEXER",
+    "mood": "cold and distant",
+    "look": "crooked nose, long dark-green hair",
+    "outfit": "ragged black robe with frog charms",
+    "no": "staff",
+    "attack": "throwing magic with a staff: 4 frames (right fist drawn back at the hip, right fist thrust forward at chest height, hold with the left palm open beside it, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "illusionist_m",
+   "branch": "illusionist",
+   "class": "illusionist",
+   "gender": "m",
+   "name": "Illusionist",
+   "check": {
+    "layers": [
+     "ai_illusionist_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_illusionist_m_reference.jpg",
+    "assets/sprites/custom/source/ai_illusionist_m_walk.jpg",
+    "assets/sprites/custom/source/ai_illusionist_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_illusionist_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "IL-M",
+   "prompt": {
+    "title": "ILLUSIONIST",
+    "mood": "sly and amused",
+    "look": "androgynous, two-coloured hair, half mask",
+    "outfit": "violet and black harlequin coat with mirror shards",
+    "no": "dagger",
+    "attack": "a quick low dagger stab: 4 frames (crouch with the right fist pulled back at the hip, fast lunge with the right arm stretched forward, short cut sideways, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "infernalist_m",
+   "branch": "infernalist",
+   "class": "infernalist",
+   "gender": "m",
+   "name": "Infernalist",
+   "check": {
+    "layers": [
+     "ai_infernalist_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_infernalist_m_reference.jpg",
+    "assets/sprites/custom/source/ai_infernalist_m_walk.jpg",
+    "assets/sprites/custom/source/ai_infernalist_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_infernalist_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "IF-M",
+   "prompt": {
+    "title": "INFERNALIST",
+    "mood": "dreamy and mysterious",
+    "look": "flame-red hair, glowing eyes",
+    "outfit": "black robe with burning hems",
+    "no": "staff",
+    "attack": "throwing magic with a staff: 4 frames (right fist drawn back at the hip, right fist thrust forward at chest height, hold with the left palm open beside it, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "knife_thrower_m",
+   "branch": "knife_thrower",
+   "class": "knife_thrower",
+   "gender": "m",
+   "name": "Werfer",
+   "check": {
+    "layers": [
+     "ai_knife_thrower_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_knife_thrower_m_reference.jpg",
+    "assets/sprites/custom/source/ai_knife_thrower_m_walk.jpg",
+    "assets/sprites/custom/source/ai_knife_thrower_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_knife_thrower_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "WR-M",
+   "prompt": {
+    "title": "THROWER",
+    "mood": "wild and restless",
+    "look": "lanky, headband, gap in the teeth",
+    "outfit": "sleeveless shirt with crossed knife belts",
+    "no": "knife",
+    "attack": "throwing a knife: 4 frames (right fist drawn back beside the ear, arm whips forward, open hand stretched far in front, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "shoot",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "minelayer_m",
+   "branch": "minelayer",
+   "class": "minelayer",
+   "gender": "m",
+   "name": "Minenleger",
+   "check": {
+    "layers": [
+     "ai_minelayer_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_minelayer_m_reference.jpg",
+    "assets/sprites/custom/source/ai_minelayer_m_walk.jpg",
+    "assets/sprites/custom/source/ai_minelayer_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_minelayer_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "MI-M",
+   "prompt": {
+    "title": "MINELAYER",
+    "mood": "grim and determined",
+    "look": "short, singed eyebrows, mischievous",
+    "outfit": "padded brown vest with small mines on the belt",
+    "no": "slingshot",
+    "attack": "shooting a slingshot: 4 frames (right fist stretched forward at shoulder height, left hand pulled back to the cheek, left hand opens, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "shoot",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "monster_sage_m",
+   "branch": "monster_sage",
+   "class": "monster_sage",
+   "gender": "m",
+   "name": "Monsterweiser",
+   "check": {
+    "layers": [
+     "ai_monster_sage_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_monster_sage_m_reference.jpg",
+    "assets/sprites/custom/source/ai_monster_sage_m_walk.jpg",
+    "assets/sprites/custom/source/ai_monster_sage_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_monster_sage_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "MS-M",
+   "prompt": {
+    "title": "MONSTER SAGE",
+    "mood": "calm and focused",
+    "look": "old, long white eyebrows, scale tattoo",
+    "outfit": "hooded robe with monster teeth, thick notebook on a chain",
+    "no": "stylus",
+    "attack": "writing a sign into the air: 4 frames (right fist raised to the left shoulder, wide diagonal stroke to the lower right, right fist pushed straight forward, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "pack_leader_m",
+   "branch": "pack_leader",
+   "class": "pack_leader",
+   "gender": "m",
+   "name": "Rudelführer",
+   "check": {
+    "layers": [
+     "ai_pack_leader_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_pack_leader_m_reference.jpg",
+    "assets/sprites/custom/source/ai_pack_leader_m_walk.jpg",
+    "assets/sprites/custom/source/ai_pack_leader_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_pack_leader_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "RD-M",
+   "prompt": {
+    "title": "PACK LEADER",
+    "mood": "wise and patient",
+    "look": "muscular, war paint, grey wolf tail in the hair",
+    "outfit": "layered furs, bone horn at the belt",
+    "no": "whip",
+    "attack": "cracking an invisible whip: 4 frames (right fist raised high behind the head, arm whips forward, right fist stretched far in front at shoulder height, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "prism_knight_m",
+   "branch": "prism_knight",
+   "class": "prism_knight",
+   "gender": "m",
+   "name": "Prismenritter",
+   "check": {
+    "layers": [
+     "ai_prism_knight_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_prism_knight_m_reference.jpg",
+    "assets/sprites/custom/source/ai_prism_knight_m_walk.jpg",
+    "assets/sprites/custom/source/ai_prism_knight_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_prism_knight_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "PI-M",
+   "prompt": {
+    "title": "PRISM KNIGHT",
+    "mood": "cheerful and curious",
+    "look": "long light-blue hair, noble",
+    "outfit": "mirror-polished armor with rainbow glints",
+    "no": "sword or shield",
+    "attack": "a sword blow: 4 frames (raise the right fist beside the head, slash forward and down, fist low on the left side, recover); the left forearm stays in front of the body.",
+    "skill": "a strong stance: 3 frames (wide stance with bent knees, both fists clenched in front of the chest with the head lowered, recover).",
+    "covers": [
+     "strike",
+     "guard"
+    ],
+    "shoes": "heavy metal boots",
+    "hands": "RIGHT hand: a closed fist with a small gap, as if gripping an invisible handle. LEFT forearm: bent in front of the body, as if carrying an invisible shield."
+   }
+  },
+  {
+   "id": "puppeteer_m",
+   "branch": "puppeteer",
+   "class": "puppeteer",
+   "gender": "m",
+   "name": "Puppenspieler",
+   "check": {
+    "layers": [
+     "ai_puppeteer_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_puppeteer_m_reference.jpg",
+    "assets/sprites/custom/source/ai_puppeteer_m_walk.jpg",
+    "assets/sprites/custom/source/ai_puppeteer_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_puppeteer_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "PP-M",
+   "prompt": {
+    "title": "PUPPETEER",
+    "mood": "proud and brave",
+    "look": "thin, long fingers, painted tear",
+    "outfit": "red velvet tailcoat with wooden crossbars",
+    "no": "knife",
+    "attack": "throwing a knife: 4 frames (right fist drawn back beside the ear, arm whips forward, open hand stretched far in front, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "shoot",
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "quake_caller_m",
+   "branch": "quake_caller",
+   "class": "quake_caller",
+   "gender": "m",
+   "name": "Bebenrufer",
+   "check": {
+    "layers": [
+     "ai_quake_caller_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_quake_caller_m_reference.jpg",
+    "assets/sprites/custom/source/ai_quake_caller_m_walk.jpg",
+    "assets/sprites/custom/source/ai_quake_caller_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_quake_caller_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "BU-M",
+   "prompt": {
+    "title": "QUAKE CALLER",
+    "mood": "stern and dutiful",
+    "look": "huge, clay-smeared, braided black beard",
+    "outfit": "ochre robe with stone rings",
+    "no": "staff",
+    "attack": "commanding the plants: 4 frames (right fist drawn back at the hip, right fist thrust forward at chest height, left open palm turned upward, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "quicksilver_fencer_m",
+   "branch": "quicksilver_fencer",
+   "class": "quicksilver_fencer",
+   "gender": "m",
+   "name": "Quecksilberfechter",
+   "check": {
+    "layers": [
+     "ai_quicksilver_fencer_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_quicksilver_fencer_m_reference.jpg",
+    "assets/sprites/custom/source/ai_quicksilver_fencer_m_walk.jpg",
+    "assets/sprites/custom/source/ai_quicksilver_fencer_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_quicksilver_fencer_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "QU-M",
+   "prompt": {
+    "title": "QUICKSILVER FENCER",
+    "mood": "cold and distant",
+    "look": "silver hair, metallic eyes",
+    "outfit": "slate-blue coat with vials on the chest",
+    "no": "rapier",
+    "attack": "a fencing LUNGE, no swing: 4 frames (en garde with the right fist at shoulder height, deep lunge with the right arm fully stretched forward and the left arm stretched back, hold the stretched pose, recover to en garde).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "thrust",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "ranger_m",
+   "branch": "ranger",
+   "class": "ranger",
+   "gender": "m",
+   "name": "Waldläufer",
+   "check": {
+    "layers": [
+     "ai_ranger_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_ranger_m_reference.jpg",
+    "assets/sprites/custom/source/ai_ranger_m_walk.jpg",
+    "assets/sprites/custom/source/ai_ranger_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_ranger_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "WL-M",
+   "prompt": {
+    "title": "RANGER",
+    "mood": "sly and amused",
+    "look": "long brown hair, leaf in the hair, pointed look",
+    "outfit": "moss-green hooded cloak (hood down), light leather",
+    "no": "bow, quiver or arrows",
+    "attack": "shooting an invisible bow: 4 frames (left fist raised forward at shoulder height with the arm straight, right hand pinched at the chest as if holding a string; right hand pulled back to the cheek at full draw; right hand released and open behind the head; recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "shoot",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots",
+    "hands": "LEFT hand: a closed fist with a small gap, as if gripping an invisible bow handle. RIGHT hand: relaxed and empty."
+   }
+  },
+  {
+   "id": "relic_thief_m",
+   "branch": "relic_thief",
+   "class": "relic_thief",
+   "gender": "m",
+   "name": "Reliktdieb",
+   "check": {
+    "layers": [
+     "ai_relic_thief_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_relic_thief_m_reference.jpg",
+    "assets/sprites/custom/source/ai_relic_thief_m_walk.jpg",
+    "assets/sprites/custom/source/ai_relic_thief_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_relic_thief_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "RE-M",
+   "prompt": {
+    "title": "RELIC THIEF",
+    "mood": "dreamy and mysterious",
+    "look": "short sandy hair, archaeologist's scarf",
+    "outfit": "brown vest with amulets and pouches",
+    "no": "dagger",
+    "attack": "a quick low dagger stab: 4 frames (crouch with the right fist pulled back at the hip, fast lunge with the right arm stretched forward, short cut sideways, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "rune_knight_m",
+   "branch": "rune_knight",
+   "class": "rune_knight",
+   "gender": "m",
+   "name": "Runenritter",
+   "check": {
+    "layers": [
+     "ai_rune_knight_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_rune_knight_m_reference.jpg",
+    "assets/sprites/custom/source/ai_rune_knight_m_walk.jpg",
+    "assets/sprites/custom/source/ai_rune_knight_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_rune_knight_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "RN-M",
+   "prompt": {
+    "title": "RUNE KNIGHT",
+    "mood": "grim and determined",
+    "look": "grey eyes, long dark-blond hair",
+    "outfit": "dark steel armor with three glowing runes on the chest",
+    "no": "sword",
+    "attack": "a wide two-handed swing: 4 frames (both fists drawn back over the right shoulder, sweep across the front at chest height, both fists low on the left side, recover).",
+    "skill": "a strong stance: 3 frames (wide stance with bent knees, both fists clenched in front of the chest with the head lowered, recover).",
+    "covers": [
+     "strike",
+     "guard"
+    ],
+    "shoes": "heavy metal boots",
+    "hands": "BOTH hands together at the right hip: closed fists one above the other with a small gap, as if gripping one long invisible handle."
+   }
+  },
+  {
+   "id": "shaman_m",
+   "branch": "shaman",
+   "class": "shaman",
+   "gender": "m",
+   "name": "Schamane",
+   "check": {
+    "layers": [
+     "ai_shaman_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_shaman_m_reference.jpg",
+    "assets/sprites/custom/source/ai_shaman_m_walk.jpg",
+    "assets/sprites/custom/source/ai_shaman_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_shaman_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "SA-M",
+   "prompt": {
+    "title": "SHAMAN",
+    "mood": "calm and focused",
+    "look": "tall mask pushed up, feathers in the hair",
+    "outfit": "painted hide skirt, bone chains, bare arms",
+    "no": "staff",
+    "attack": "commanding the plants: 4 frames (right fist drawn back at the hip, right fist thrust forward at chest height, left open palm turned upward, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "soul_archer_m",
+   "branch": "soul_archer",
+   "class": "soul_archer",
+   "gender": "m",
+   "name": "Seelenschütze",
+   "check": {
+    "layers": [
+     "ai_soul_archer_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_soul_archer_m_reference.jpg",
+    "assets/sprites/custom/source/ai_soul_archer_m_walk.jpg",
+    "assets/sprites/custom/source/ai_soul_archer_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_soul_archer_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "SS-M",
+   "prompt": {
+    "title": "SOUL ARCHER",
+    "mood": "wise and patient",
+    "look": "ash-grey hair, glowing blue eyes",
+    "outfit": "torn dark-blue cloak, bone-white leather",
+    "no": "bow, quiver or arrows",
+    "attack": "shooting an invisible bow: 4 frames (left fist raised forward at shoulder height with the arm straight, right hand pinched at the chest as if holding a string; right hand pulled back to the cheek at full draw; right hand released and open behind the head; recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "shoot",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots",
+    "hands": "LEFT hand: a closed fist with a small gap, as if gripping an invisible bow handle. RIGHT hand: relaxed and empty."
+   }
+  },
+  {
+   "id": "storm_caller_m",
+   "branch": "storm_caller",
+   "class": "storm_caller",
+   "gender": "m",
+   "name": "Sturmrufer",
+   "check": {
+    "layers": [
+     "ai_storm_caller_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_storm_caller_m_reference.jpg",
+    "assets/sprites/custom/source/ai_storm_caller_m_walk.jpg",
+    "assets/sprites/custom/source/ai_storm_caller_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_storm_caller_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "TU-M",
+   "prompt": {
+    "title": "STORM CALLER",
+    "mood": "cheerful and curious",
+    "look": "windblown white hair, lightning scar",
+    "outfit": "storm-grey robe with copper rings",
+    "no": "wand",
+    "attack": "throwing magic with a wand: 4 frames (right fist raised to the shoulder, quick flick forward, right arm stretched forward, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "thread_dancer_m",
+   "branch": "thread_dancer",
+   "class": "thread_dancer",
+   "gender": "m",
+   "name": "Fadentänzer",
+   "check": {
+    "layers": [
+     "ai_thread_dancer_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_thread_dancer_m_reference.jpg",
+    "assets/sprites/custom/source/ai_thread_dancer_m_walk.jpg",
+    "assets/sprites/custom/source/ai_thread_dancer_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_thread_dancer_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "FD-M",
+   "prompt": {
+    "title": "THREAD DANCER",
+    "mood": "proud and brave",
+    "look": "graceful, long black hair with red threads",
+    "outfit": "flowing white dress coat with red ribbons",
+    "no": "whip",
+    "attack": "cracking an invisible whip: 4 frames (right fist raised high behind the head, arm whips forward, right fist stretched far in front at shoulder height, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "thunder_fist_m",
+   "branch": "thunder_fist",
+   "class": "thunder_fist",
+   "gender": "m",
+   "name": "Donnerfaust",
+   "check": {
+    "layers": [
+     "ai_thunder_fist_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_thunder_fist_m_reference.jpg",
+    "assets/sprites/custom/source/ai_thunder_fist_m_walk.jpg",
+    "assets/sprites/custom/source/ai_thunder_fist_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_thunder_fist_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "DO-M",
+   "prompt": {
+    "title": "THUNDER FIST",
+    "mood": "stern and dutiful",
+    "look": "short electric-blue hair standing up",
+    "outfit": "sleeveless yellow vest with copper bands",
+    "no": "weapon",
+    "attack": "quick punches: 4 frames (guard with both fists up, straight right punch, straight left punch, recover to guard).",
+    "skill": "a leap: 3 frames (deep crouch, in the air with bent knees and the right fist above the head, landing in a crouch with the fist pointing down).",
+    "covers": [
+     "strike",
+     "leap"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "trophy_hunter_m",
+   "branch": "trophy_hunter",
+   "class": "trophy_hunter",
+   "gender": "m",
+   "name": "Trophäenjäger",
+   "check": {
+    "layers": [
+     "ai_trophy_hunter_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_trophy_hunter_m_reference.jpg",
+    "assets/sprites/custom/source/ai_trophy_hunter_m_walk.jpg",
+    "assets/sprites/custom/source/ai_trophy_hunter_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_trophy_hunter_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "TP-M",
+   "prompt": {
+    "title": "TROPHY HUNTER",
+    "mood": "sly and amused",
+    "look": "huge, boar tusks as earrings",
+    "outfit": "patchwork of monster hides, skull shoulder guard",
+    "no": "spear",
+    "attack": "a spear thrust: 4 frames (both fists drawn back at the right hip, both arms pushed far forward, hold, recover).",
+    "skill": "a leap: 3 frames (deep crouch, in the air with bent knees and the right fist above the head, landing in a crouch with the fist pointing down).",
+    "covers": [
+     "thrust",
+     "leap"
+    ],
+    "shoes": "sturdy leather boots",
+    "hands": "BOTH hands closed as fists along one line, the left in front of the right, with a small gap in each fist, as if gripping one long invisible pole."
+   }
+  },
+  {
+   "id": "turret_master_m",
+   "branch": "turret_master",
+   "class": "turret_master",
+   "gender": "m",
+   "name": "Geschützmeister",
+   "check": {
+    "layers": [
+     "ai_turret_master_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_turret_master_m_reference.jpg",
+    "assets/sprites/custom/source/ai_turret_master_m_walk.jpg",
+    "assets/sprites/custom/source/ai_turret_master_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_turret_master_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "GC-M",
+   "prompt": {
+    "title": "TURRET MASTER",
+    "mood": "dreamy and mysterious",
+    "look": "bald, big ears, grease on the nose",
+    "outfit": "heavy grey coat with ammunition belts",
+    "no": "crossbow",
+    "attack": "shooting an invisible crossbow: 4 frames (both fists raised to the right shoulder, aim with the left fist stretched forward, short recoil backwards, both fists lowered).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "shoot",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots",
+    "hands": "BOTH hands closed as fists in front of the body, the left far in front of the right, as if holding an invisible crossbow."
+   }
+  },
+  {
+   "id": "weapon_master_m",
+   "branch": "weapon_master",
+   "class": "weapon_master",
+   "gender": "m",
+   "name": "Waffenmeister",
+   "check": {
+    "layers": [
+     "ai_weapon_master_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_weapon_master_m_reference.jpg",
+    "assets/sprites/custom/source/ai_weapon_master_m_walk.jpg",
+    "assets/sprites/custom/source/ai_weapon_master_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_weapon_master_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "WN-M",
+   "prompt": {
+    "title": "WEAPON MASTER",
+    "mood": "wild and restless",
+    "look": "greying temples, calm stare",
+    "outfit": "dark-red armor with several scabbards",
+    "no": "sword",
+    "attack": "a sword blow: 4 frames (raise the right fist beside the head, slash forward and down, fist low on the left side, recover).",
+    "skill": "a strong stance: 3 frames (wide stance with bent knees, both fists clenched in front of the chest with the head lowered, recover).",
+    "covers": [
+     "strike",
+     "guard"
+    ],
+    "shoes": "heavy metal boots"
+   }
+  },
+  {
+   "id": "whirl_kicker_m",
+   "branch": "whirl_kicker",
+   "class": "whirl_kicker",
+   "gender": "m",
+   "name": "Wirbeltreter",
+   "check": {
+    "layers": [
+     "ai_whirl_kicker_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_whirl_kicker_m_reference.jpg",
+    "assets/sprites/custom/source/ai_whirl_kicker_m_walk.jpg",
+    "assets/sprites/custom/source/ai_whirl_kicker_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_whirl_kicker_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "WT-M",
+   "prompt": {
+    "title": "WHIRL KICKER",
+    "mood": "grim and determined",
+    "look": "short black hair, headband",
+    "outfit": "wide white trousers, open blue vest",
+    "no": "weapon",
+    "attack": "kicks: 4 frames (guard with raised knee, high right kick with the leg fully stretched, spinning low kick, recover to guard).",
+    "skill": "a leap: 3 frames (deep crouch, in the air with bent knees and the right fist above the head, landing in a crouch with the fist pointing down).",
+    "covers": [
+     "strike",
+     "leap"
+    ],
+    "shoes": "light, tightly laced fighting boots"
+   }
+  },
+  {
+   "id": "wind_blade_m",
+   "branch": "wind_blade",
+   "class": "wind_blade",
+   "gender": "m",
+   "name": "Windklinge",
+   "check": {
+    "layers": [
+     "ai_wind_blade_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_wind_blade_m_reference.jpg",
+    "assets/sprites/custom/source/ai_wind_blade_m_walk.jpg",
+    "assets/sprites/custom/source/ai_wind_blade_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_wind_blade_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "ID-M",
+   "prompt": {
+    "title": "WIND BLADE",
+    "mood": "calm and focused",
+    "look": "long pale-green hair, light smile",
+    "outfit": "white and teal short coat with fluttering tails",
+    "no": "rapier",
+    "attack": "a fencing LUNGE, no swing: 4 frames (en garde with the right fist at shoulder height, deep lunge with the right arm fully stretched forward and the left arm stretched back, hold the stretched pose, recover to en garde).",
+    "skill": "a leap: 3 frames (deep crouch, in the air with bent knees and the right fist above the head, landing in a crouch with the fist pointing down).",
+    "covers": [
+     "thrust",
+     "leap"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "elemental_summoner_m",
+   "branch": "elemental_summoner",
+   "class": "elemental_summoner",
+   "gender": "m",
+   "name": "Elementarbeschwörer",
+   "check": {
+    "layers": [
+     "ai_elemental_summoner_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_elemental_summoner_m_reference.jpg",
+    "assets/sprites/custom/source/ai_elemental_summoner_m_walk.jpg",
+    "assets/sprites/custom/source/ai_elemental_summoner_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_elemental_summoner_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "EN-M",
+   "prompt": {
+    "title": "ELEMENTAL SUMMONER",
+    "mood": "wise and patient",
+    "look": "four-coloured hair strands",
+    "outfit": "robe split into four coloured panels",
+    "no": "wand",
+    "attack": "throwing magic with a wand: 4 frames (right fist raised to the shoulder, quick flick forward, right arm stretched forward, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "falconer_m",
+   "branch": "falconer",
+   "class": "falconer",
+   "gender": "m",
+   "name": "Falkner",
+   "check": {
+    "layers": [
+     "ai_falconer_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_falconer_m_reference.jpg",
+    "assets/sprites/custom/source/ai_falconer_m_walk.jpg",
+    "assets/sprites/custom/source/ai_falconer_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_falconer_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "FK-M",
+   "prompt": {
+    "title": "FALCONER",
+    "mood": "cheerful and curious",
+    "look": "hawk nose, short auburn hair",
+    "outfit": "tan leather with feather shoulder and a thick falconry glove on the LEFT hand",
+    "no": "bow, quiver or arrows",
+    "attack": "shooting an invisible bow: 4 frames (left fist raised forward at shoulder height with the arm straight, right hand pinched at the chest as if holding a string; right hand pulled back to the cheek at full draw; right hand released and open behind the head; recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "shoot",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots",
+    "hands": "LEFT hand: a closed fist with a small gap, as if gripping an invisible bow handle. RIGHT hand: relaxed and empty."
+   }
+  },
+  {
+   "id": "paladin_m",
+   "branch": "paladin",
+   "class": "paladin",
+   "gender": "m",
+   "name": "Paladin",
+   "check": {
+    "layers": [
+     "ai_paladin_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_paladin_m_reference.jpg",
+    "assets/sprites/custom/source/ai_paladin_m_walk.jpg",
+    "assets/sprites/custom/source/ai_paladin_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_paladin_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "PA-M",
+   "prompt": {
+    "title": "PALADIN",
+    "mood": "proud and brave",
+    "look": "blond, kind eyes, square jaw",
+    "outfit": "white and gold plate armor with a sun emblem",
+    "no": "sword or shield",
+    "attack": "a sword blow: 4 frames (raise the right fist beside the head, slash forward and down, fist low on the left side, recover); the left forearm stays in front of the body.",
+    "skill": "a strong stance: 3 frames (wide stance with bent knees, both fists clenched in front of the chest with the head lowered, recover).",
+    "covers": [
+     "strike",
+     "guard"
+    ],
+    "shoes": "heavy metal boots",
+    "hands": "RIGHT hand: a closed fist with a small gap, as if gripping an invisible handle. LEFT forearm: bent in front of the body, as if carrying an invisible shield."
+   }
+  },
+  {
+   "id": "berserker_m",
+   "branch": "berserker",
+   "class": "berserker",
+   "gender": "m",
+   "name": "Berserker",
+   "check": {
+    "layers": [
+     "ai_berserker_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_berserker_m_reference.jpg",
+    "assets/sprites/custom/source/ai_berserker_m_walk.jpg",
+    "assets/sprites/custom/source/ai_berserker_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_berserker_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "BK-M",
+   "prompt": {
+    "title": "BERSERKER",
+    "mood": "stern and dutiful",
+    "look": "wild red mane, scars all over",
+    "outfit": "fur kilt, iron chains, bare chest",
+    "no": "axe",
+    "attack": "a heavy axe swing: 4 frames (wind up with the right fist far behind the head, full powerful swing forward, fist low in front with bent knees, slow recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "dancer_m",
+   "branch": "dancer",
+   "class": "dancer",
+   "gender": "m",
+   "name": "Tänzer",
+   "check": {
+    "layers": [
+     "ai_dancer_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_dancer_m_reference.jpg",
+    "assets/sprites/custom/source/ai_dancer_m_walk.jpg",
+    "assets/sprites/custom/source/ai_dancer_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_dancer_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "TZ-M",
+   "prompt": {
+    "title": "DANCER",
+    "mood": "cold and distant",
+    "look": "long pink hair with ribbons",
+    "outfit": "layered veil skirt in coral and gold, ankle bells",
+    "no": "whip",
+    "attack": "cracking an invisible whip: 4 frames (right fist raised high behind the head, arm whips forward, right fist stretched far in front at shoulder height, recover).",
+    "skill": "a leap: 3 frames (deep crouch, in the air with bent knees and the right fist above the head, landing in a crouch with the fist pointing down).",
+    "covers": [
+     "strike",
+     "leap"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "alchemist_m",
+   "branch": "alchemist",
+   "class": "alchemist",
+   "gender": "m",
+   "name": "Alchemist",
+   "check": {
+    "layers": [
+     "ai_alchemist_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_alchemist_m_reference.jpg",
+    "assets/sprites/custom/source/ai_alchemist_m_walk.jpg",
+    "assets/sprites/custom/source/ai_alchemist_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_alchemist_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "AC-M",
+   "prompt": {
+    "title": "ALCHEMIST",
+    "mood": "sly and amused",
+    "look": "white frizzy hair, burn-holed gloves",
+    "outfit": "yellow lab coat with bubbling tubes",
+    "no": "flask or bottle",
+    "attack": "throwing: 4 frames (right fist raised behind the head, arm swings forward, hand opens far in front, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "shoot",
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "counter_fencer_m",
+   "branch": "counter_fencer",
+   "class": "counter_fencer",
+   "gender": "m",
+   "name": "Konterfechter",
+   "check": {
+    "layers": [
+     "ai_counter_fencer_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_counter_fencer_m_reference.jpg",
+    "assets/sprites/custom/source/ai_counter_fencer_m_walk.jpg",
+    "assets/sprites/custom/source/ai_counter_fencer_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_counter_fencer_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "KT-M",
+   "prompt": {
+    "title": "COUNTER FENCER",
+    "mood": "dreamy and mysterious",
+    "look": "short platinum hair, cold stare",
+    "outfit": "black high-collar jacket with silver embroidery",
+    "no": "rapier",
+    "attack": "a fencing LUNGE, no swing: 4 frames (en garde with the right fist at shoulder height, deep lunge with the right arm fully stretched forward and the left arm stretched back, hold the stretched pose, recover to en garde).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "thrust",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "murim_fighter_m",
+   "branch": "murim_fighter",
+   "class": "murim_fighter",
+   "gender": "m",
+   "name": "Murim Kämpfer",
+   "check": {
+    "layers": [
+     "ai_murim_fighter_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_murim_fighter_m_reference.jpg",
+    "assets/sprites/custom/source/ai_murim_fighter_m_walk.jpg",
+    "assets/sprites/custom/source/ai_murim_fighter_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_murim_fighter_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "MM-M",
+   "prompt": {
+    "title": "MURIM FIGHTER",
+    "mood": "wild and restless",
+    "look": "long black topknot, calm",
+    "outfit": "dark-blue martial robe with white sash",
+    "no": "weapon",
+    "attack": "quick punches: 4 frames (guard with both fists up, straight right punch, straight left punch, recover to guard).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "spear_thrower_m",
+   "branch": "spear_thrower",
+   "class": "spear_thrower",
+   "gender": "m",
+   "name": "Speerwerfer",
+   "check": {
+    "layers": [
+     "ai_spear_thrower_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_spear_thrower_m_reference.jpg",
+    "assets/sprites/custom/source/ai_spear_thrower_m_walk.jpg",
+    "assets/sprites/custom/source/ai_spear_thrower_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_spear_thrower_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "PE-M",
+   "prompt": {
+    "title": "SPEAR THROWER",
+    "mood": "grim and determined",
+    "look": "dark skin, short dreadlocks, white war paint",
+    "outfit": "light leather, bundle of short javelin straps on the back",
+    "no": "spear",
+    "attack": "a spear thrust: 4 frames (both fists drawn back at the right hip, both arms pushed far forward, hold, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "thrust",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots",
+    "hands": "BOTH hands closed as fists along one line, the left in front of the right, with a small gap in each fist, as if gripping one long invisible pole."
+   }
+  },
+  {
+   "id": "dragon_knight_m",
+   "branch": "dragon_knight",
+   "class": "dragon_knight",
+   "gender": "m",
+   "name": "Drachenritter",
+   "check": {
+    "layers": [
+     "ai_dragon_knight_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_dragon_knight_m_reference.jpg",
+    "assets/sprites/custom/source/ai_dragon_knight_m_walk.jpg",
+    "assets/sprites/custom/source/ai_dragon_knight_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_dragon_knight_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "DC-M",
+   "prompt": {
+    "title": "DRAGON KNIGHT",
+    "mood": "calm and focused",
+    "look": "amber eyes with slit pupils, small horns",
+    "outfit": "crimson scale plate armor with wing-shaped pauldrons",
+    "no": "spear",
+    "attack": "a spear thrust: 4 frames (both fists drawn back at the right hip, both arms pushed far forward, hold, recover).",
+    "skill": "a strong stance: 3 frames (wide stance with bent knees, both fists clenched in front of the chest with the head lowered, recover).",
+    "covers": [
+     "thrust",
+     "guard"
+    ],
+    "shoes": "heavy metal boots",
+    "hands": "BOTH hands closed as fists along one line, the left in front of the right, with a small gap in each fist, as if gripping one long invisible pole."
+   }
+  },
+  {
+   "id": "ash_mage_m",
+   "branch": "ash_mage",
+   "class": "ash_mage",
+   "gender": "m",
+   "name": "Aschenmagier",
+   "check": {
+    "layers": [
+     "ai_ash_mage_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_ash_mage_m_reference.jpg",
+    "assets/sprites/custom/source/ai_ash_mage_m_walk.jpg",
+    "assets/sprites/custom/source/ai_ash_mage_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_ash_mage_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "AS-M",
+   "prompt": {
+    "title": "ASH MAGE",
+    "mood": "wise and patient",
+    "look": "grey dusty hair, charred fingertips",
+    "outfit": "charcoal robe with glowing orange cracks",
+    "no": "wand",
+    "attack": "throwing magic with a wand: 4 frames (right fist raised to the shoulder, quick flick forward, right arm stretched forward, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "sword_dancer_m",
+   "branch": "sword_dancer",
+   "class": "sword_dancer",
+   "gender": "m",
+   "name": "Schwerttänzer",
+   "check": {
+    "layers": [
+     "ai_sword_dancer_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_sword_dancer_m_reference.jpg",
+    "assets/sprites/custom/source/ai_sword_dancer_m_walk.jpg",
+    "assets/sprites/custom/source/ai_sword_dancer_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_sword_dancer_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "CW-M",
+   "prompt": {
+    "title": "SWORD DANCER",
+    "mood": "cheerful and curious",
+    "look": "long blue hair in two tails",
+    "outfit": "airy white and blue garment with metal bracers",
+    "no": "sword",
+    "attack": "a sword blow: 4 frames (raise the right fist beside the head, slash forward and down, fist low on the left side, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "seal_guard_m",
+   "branch": "seal_guard",
+   "class": "seal_guard",
+   "gender": "m",
+   "name": "Siegelwächter",
+   "check": {
+    "layers": [
+     "ai_seal_guard_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_seal_guard_m_reference.jpg",
+    "assets/sprites/custom/source/ai_seal_guard_m_walk.jpg",
+    "assets/sprites/custom/source/ai_seal_guard_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_seal_guard_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "SG-M",
+   "prompt": {
+    "title": "SEAL GUARD",
+    "mood": "proud and brave",
+    "look": "bald, seal tattoo on the forehead",
+    "outfit": "heavy bronze armor with paper talismans",
+    "no": "hammer or shield",
+    "attack": "a one-handed hammer blow: 4 frames (raise the right fist beside the head, strike forward and down, fist low in front, recover); the left forearm stays in front of the body.",
+    "skill": "a strong stance: 3 frames (wide stance with bent knees, both fists clenched in front of the chest with the head lowered, recover).",
+    "covers": [
+     "strike",
+     "guard"
+    ],
+    "shoes": "heavy metal boots",
+    "hands": "RIGHT hand: a closed fist with a small gap, as if gripping an invisible handle. LEFT forearm: bent in front of the body, as if carrying an invisible shield."
+   }
+  },
+  {
+   "id": "ice_mage_m",
+   "branch": "ice_mage",
+   "class": "ice_mage",
+   "gender": "m",
+   "name": "Eismagier",
+   "check": {
+    "layers": [
+     "ai_ice_mage_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_ice_mage_m_reference.jpg",
+    "assets/sprites/custom/source/ai_ice_mage_m_walk.jpg",
+    "assets/sprites/custom/source/ai_ice_mage_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_ice_mage_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "EA-M",
+   "prompt": {
+    "title": "ICE MAGE",
+    "mood": "stern and dutiful",
+    "look": "white-blue hair, frost on the lashes",
+    "outfit": "white fur-trimmed robe with icicles",
+    "no": "wand",
+    "attack": "throwing magic with a wand: 4 frames (right fist raised to the shoulder, quick flick forward, right arm stretched forward, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "tide_mage_m",
+   "branch": "tide_mage",
+   "class": "tide_mage",
+   "gender": "m",
+   "name": "Gezeitenmagier",
+   "check": {
+    "layers": [
+     "ai_tide_mage_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_tide_mage_m_reference.jpg",
+    "assets/sprites/custom/source/ai_tide_mage_m_walk.jpg",
+    "assets/sprites/custom/source/ai_tide_mage_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_tide_mage_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "GZ-M",
+   "prompt": {
+    "title": "TIDE MAGE",
+    "mood": "cold and distant",
+    "look": "sea-green wavy hair, shell earrings",
+    "outfit": "aqua robe with pearl strings",
+    "no": "staff",
+    "attack": "throwing magic with a staff: 4 frames (right fist drawn back at the hip, right fist thrust forward at chest height, hold with the left palm open beside it, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "mystic_m",
+   "branch": "mystic",
+   "class": "mystic",
+   "gender": "m",
+   "name": "Mystiker",
+   "check": {
+    "layers": [
+     "ai_mystic_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_mystic_m_reference.jpg",
+    "assets/sprites/custom/source/ai_mystic_m_walk.jpg",
+    "assets/sprites/custom/source/ai_mystic_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_mystic_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "MY-M",
+   "prompt": {
+    "title": "MYSTIC",
+    "mood": "sly and amused",
+    "look": "serene, third-eye jewel, long lilac hair",
+    "outfit": "layered lavender robe with moon and sun",
+    "no": "staff",
+    "attack": "throwing magic with a staff: 4 frames (right fist drawn back at the hip, right fist thrust forward at chest height, hold with the left palm open beside it, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "time_mage_m",
+   "branch": "time_mage",
+   "class": "time_mage",
+   "gender": "m",
+   "name": "Zeitmagier",
+   "check": {
+    "layers": [
+     "ai_time_mage_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_time_mage_m_reference.jpg",
+    "assets/sprites/custom/source/ai_time_mage_m_walk.jpg",
+    "assets/sprites/custom/source/ai_time_mage_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_time_mage_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "ZE-M",
+   "prompt": {
+    "title": "TIME MAGE",
+    "mood": "dreamy and mysterious",
+    "look": "clock-hand hairpins, grey-blond bob",
+    "outfit": "bronze and navy coat with gears",
+    "no": "wand",
+    "attack": "throwing magic with a wand: 4 frames (right fist raised to the shoulder, quick flick forward, right arm stretched forward, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "homunculus_summoner_m",
+   "branch": "homunculus_summoner",
+   "class": "homunculus_summoner",
+   "gender": "m",
+   "name": "Homunculusbeschwörer",
+   "check": {
+    "layers": [
+     "ai_homunculus_summoner_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_homunculus_summoner_m_reference.jpg",
+    "assets/sprites/custom/source/ai_homunculus_summoner_m_walk.jpg",
+    "assets/sprites/custom/source/ai_homunculus_summoner_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_homunculus_summoner_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "HM-M",
+   "prompt": {
+    "title": "HOMUNCULUS SUMMONER",
+    "mood": "wild and restless",
+    "look": "stitched scar on the cheek, dark circles",
+    "outfit": "stained white coat over a brown robe, jar at the belt",
+    "no": "flask or bottle",
+    "attack": "throwing: 4 frames (right fist raised behind the head, arm swings forward, hand opens far in front, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "shoot",
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "crystal_breaker_m",
+   "branch": "crystal_breaker",
+   "class": "crystal_breaker",
+   "gender": "m",
+   "name": "Kristallbrecher",
+   "check": {
+    "layers": [
+     "ai_crystal_breaker_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_crystal_breaker_m_reference.jpg",
+    "assets/sprites/custom/source/ai_crystal_breaker_m_walk.jpg",
+    "assets/sprites/custom/source/ai_crystal_breaker_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_crystal_breaker_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "KS-M",
+   "prompt": {
+    "title": "CRYSTAL BREAKER",
+    "mood": "grim and determined",
+    "look": "crystal eyepatch, brown beard",
+    "outfit": "heavy blast-proof armor with crystal splinters",
+    "no": "crossbow",
+    "attack": "shooting an invisible crossbow: 4 frames (both fists raised to the right shoulder, aim with the left fist stretched forward, short recoil backwards, both fists lowered).",
+    "skill": "a strong stance: 3 frames (wide stance with bent knees, both fists clenched in front of the chest with the head lowered, recover).",
+    "covers": [
+     "shoot",
+     "guard"
+    ],
+    "shoes": "heavy metal boots",
+    "hands": "BOTH hands closed as fists in front of the body, the left far in front of the right, as if holding an invisible crossbow."
+   }
+  },
+  {
+   "id": "shaolin_m",
+   "branch": "shaolin",
+   "class": "shaolin",
+   "gender": "m",
+   "name": "Shaolin",
+   "check": {
+    "layers": [
+     "ai_shaolin_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_shaolin_m_reference.jpg",
+    "assets/sprites/custom/source/ai_shaolin_m_walk.jpg",
+    "assets/sprites/custom/source/ai_shaolin_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_shaolin_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "HN-M",
+   "prompt": {
+    "title": "SHAOLIN",
+    "mood": "calm and focused",
+    "look": "shaved head with six dots",
+    "outfit": "orange and grey monk robe, wooden beads",
+    "no": "weapon",
+    "attack": "quick punches: 4 frames (guard with both fists up, straight right punch, straight left punch, recover to guard).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "raiser_m",
+   "branch": "raiser",
+   "class": "raiser",
+   "gender": "m",
+   "name": "Nekromant",
+   "check": {
+    "layers": [
+     "ai_raiser_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_raiser_m_reference.jpg",
+    "assets/sprites/custom/source/ai_raiser_m_walk.jpg",
+    "assets/sprites/custom/source/ai_raiser_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_raiser_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "NE-M",
+   "prompt": {
+    "title": "NECROMANCER",
+    "mood": "wise and patient",
+    "look": "gaunt, hollow eyes, long black hair",
+    "outfit": "black tattered robe with bone clasps",
+    "no": "staff",
+    "attack": "throwing magic with a staff: 4 frames (right fist drawn back at the hip, right fist thrust forward at chest height, hold with the left palm open beside it, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "dark_lord_m",
+   "branch": "dark_lord",
+   "class": "dark_lord",
+   "gender": "m",
+   "name": "Dunkler Lord",
+   "check": {
+    "layers": [
+     "ai_dark_lord_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_dark_lord_m_reference.jpg",
+    "assets/sprites/custom/source/ai_dark_lord_m_walk.jpg",
+    "assets/sprites/custom/source/ai_dark_lord_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_dark_lord_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "DN-M",
+   "prompt": {
+    "title": "DARK LORD",
+    "mood": "cheerful and curious",
+    "look": "crown of black iron, burning red eyes",
+    "outfit": "black plate armor with a torn purple cape",
+    "no": "wand",
+    "attack": "throwing magic with a wand: 4 frames (right fist raised to the shoulder, quick flick forward, right arm stretched forward, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "heavy metal boots"
+   }
+  },
+  {
+   "id": "bombardier_m",
+   "branch": "bombardier",
+   "class": "bombardier",
+   "gender": "m",
+   "name": "Bombardier",
+   "check": {
+    "layers": [
+     "ai_bombardier_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_bombardier_m_reference.jpg",
+    "assets/sprites/custom/source/ai_bombardier_m_walk.jpg",
+    "assets/sprites/custom/source/ai_bombardier_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_bombardier_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "OM-M",
+   "prompt": {
+    "title": "BOMBARDIER",
+    "mood": "proud and brave",
+    "look": "soot-black face, white teeth, bandana",
+    "outfit": "red padded jacket with round bombs",
+    "no": "slingshot",
+    "attack": "shooting a slingshot: 4 frames (right fist stretched forward at shoulder height, left hand pulled back to the cheek, left hand opens, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "shoot",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "light_envoy_m",
+   "branch": "light_envoy",
+   "class": "light_envoy",
+   "gender": "m",
+   "name": "Lichtgesandter",
+   "check": {
+    "layers": [
+     "ai_light_envoy_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_light_envoy_m_reference.jpg",
+    "assets/sprites/custom/source/ai_light_envoy_m_walk.jpg",
+    "assets/sprites/custom/source/ai_light_envoy_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_light_envoy_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "LI-M",
+   "prompt": {
+    "title": "ENVOY OF LIGHT",
+    "mood": "stern and dutiful",
+    "look": "golden eyes, halo-like braid",
+    "outfit": "white and gold robe with wide sleeves",
+    "no": "lantern",
+    "attack": "sending out light: 4 frames (right fist raised to the face, right fist swung forward, right arm stretched far forward, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes",
+    "hands": "RIGHT hand: a closed fist with a small gap, as if gripping an invisible handle, held a little forward at waist height, as if carrying a lantern by its handle. LEFT hand: relaxed and empty."
+   }
+  },
+  {
+   "id": "inquisitor_m",
+   "branch": "inquisitor",
+   "class": "inquisitor",
+   "gender": "m",
+   "name": "Inquisitor",
+   "check": {
+    "layers": [
+     "ai_inquisitor_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_inquisitor_m_reference.jpg",
+    "assets/sprites/custom/source/ai_inquisitor_m_walk.jpg",
+    "assets/sprites/custom/source/ai_inquisitor_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_inquisitor_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "IQ-M",
+   "prompt": {
+    "title": "INQUISITOR",
+    "mood": "cold and distant",
+    "look": "stern, grey hair, thin beard",
+    "outfit": "dark-red armor with white tabard and chains",
+    "no": "hammer",
+    "attack": "a one-handed hammer blow: 4 frames (raise the right fist beside the head, strike forward and down, fist low in front, recover).",
+    "skill": "a strong stance: 3 frames (wide stance with bent knees, both fists clenched in front of the chest with the head lowered, recover).",
+    "covers": [
+     "strike",
+     "guard"
+    ],
+    "shoes": "heavy metal boots"
+   }
+  },
+  {
+   "id": "gravity_fist_m",
+   "branch": "gravity_fist",
+   "class": "gravity_fist",
+   "gender": "m",
+   "name": "Gravitationsfaust",
+   "check": {
+    "layers": [
+     "ai_gravity_fist_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_gravity_fist_m_reference.jpg",
+    "assets/sprites/custom/source/ai_gravity_fist_m_walk.jpg",
+    "assets/sprites/custom/source/ai_gravity_fist_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_gravity_fist_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "GA-M",
+   "prompt": {
+    "title": "GRAVITY FIST",
+    "mood": "sly and amused",
+    "look": "floating strands of black hair, violet eyes",
+    "outfit": "black bodysuit with violet glowing lines",
+    "no": "weapon",
+    "attack": "quick punches: 4 frames (guard with both fists up, straight right punch, straight left punch, recover to guard).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "acid_mage_m",
+   "branch": "acid_mage",
+   "class": "acid_mage",
+   "gender": "m",
+   "name": "Säuremagier",
+   "check": {
+    "layers": [
+     "ai_acid_mage_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_acid_mage_m_reference.jpg",
+    "assets/sprites/custom/source/ai_acid_mage_m_walk.jpg",
+    "assets/sprites/custom/source/ai_acid_mage_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_acid_mage_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "AA-M",
+   "prompt": {
+    "title": "ACID MAGE",
+    "mood": "dreamy and mysterious",
+    "look": "yellow-green eyes, slick hair",
+    "outfit": "rubbery green robe with bubbles",
+    "no": "staff",
+    "attack": "throwing magic with a staff: 4 frames (right fist drawn back at the hip, right fist thrust forward at chest height, hold with the left palm open beside it, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "shield_thrower_m",
+   "branch": "shield_thrower",
+   "class": "shield_thrower",
+   "gender": "m",
+   "name": "Schildwerfer",
+   "check": {
+    "layers": [
+     "ai_shield_thrower_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_shield_thrower_m_reference.jpg",
+    "assets/sprites/custom/source/ai_shield_thrower_m_walk.jpg",
+    "assets/sprites/custom/source/ai_shield_thrower_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_shield_thrower_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "CI-M",
+   "prompt": {
+    "title": "SHIELD THROWER",
+    "mood": "wild and restless",
+    "look": "short blond hair, chin dimple",
+    "outfit": "blue and silver armor with a round emblem",
+    "no": "hammer or shield",
+    "attack": "a one-handed hammer blow: 4 frames (raise the right fist beside the head, strike forward and down, fist low in front, recover); the left forearm stays in front of the body.",
+    "skill": "a strong stance: 3 frames (wide stance with bent knees, both fists clenched in front of the chest with the head lowered, recover).",
+    "covers": [
+     "strike",
+     "guard"
+    ],
+    "shoes": "heavy metal boots",
+    "hands": "RIGHT hand: a closed fist with a small gap, as if gripping an invisible handle. LEFT forearm: bent in front of the body, as if carrying an invisible shield."
+   }
+  },
+  {
+   "id": "joker_m",
+   "branch": "joker",
+   "class": "joker",
+   "gender": "m",
+   "name": "Joker",
+   "check": {
+    "layers": [
+     "ai_joker_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_joker_m_reference.jpg",
+    "assets/sprites/custom/source/ai_joker_m_walk.jpg",
+    "assets/sprites/custom/source/ai_joker_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_joker_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "JO-M",
+   "prompt": {
+    "title": "JOKER",
+    "mood": "grim and determined",
+    "look": "white painted face, green hair, wide grin",
+    "outfit": "patched suit in black and red with card symbols",
+    "no": "knife",
+    "attack": "throwing a knife: 4 frames (right fist drawn back beside the ear, arm whips forward, open hand stretched far in front, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "shoot",
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "blade_avatar_m",
+   "branch": "blade_avatar",
+   "class": "blade_avatar",
+   "gender": "m",
+   "name": "Klingenavatar",
+   "check": {
+    "layers": [
+     "ai_blade_avatar_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_blade_avatar_m_reference.jpg",
+    "assets/sprites/custom/source/ai_blade_avatar_m_walk.jpg",
+    "assets/sprites/custom/source/ai_blade_avatar_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_blade_avatar_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "KL-M",
+   "prompt": {
+    "title": "AVATAR OF BLADES",
+    "mood": "calm and focused",
+    "look": "silver mask over the eyes, long black hair",
+    "outfit": "grey robe-armor with swords orbiting (no swords in the picture)",
+    "no": "sword",
+    "attack": "a sword blow: 4 frames (raise the right fist beside the head, slash forward and down, fist low on the left side, recover).",
+    "skill": "a strong stance: 3 frames (wide stance with bent knees, both fists clenched in front of the chest with the head lowered, recover).",
+    "covers": [
+     "strike",
+     "guard"
+    ],
+    "shoes": "heavy metal boots"
+   }
+  },
+  {
+   "id": "golem_summoner_m",
+   "branch": "golem_summoner",
+   "class": "golem_summoner",
+   "gender": "m",
+   "name": "Golembeschwörer",
+   "check": {
+    "layers": [
+     "ai_golem_summoner_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_golem_summoner_m_reference.jpg",
+    "assets/sprites/custom/source/ai_golem_summoner_m_walk.jpg",
+    "assets/sprites/custom/source/ai_golem_summoner_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_golem_summoner_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "OL-M",
+   "prompt": {
+    "title": "GOLEM SUMMONER",
+    "mood": "wise and patient",
+    "look": "clay on the hands, broad, brown beard",
+    "outfit": "earth-brown robe with chiselled stone tablets",
+    "no": "wand",
+    "attack": "throwing magic with a wand: 4 frames (right fist raised to the shoulder, quick flick forward, right arm stretched forward, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "mirror_duelist_m",
+   "branch": "mirror_duelist",
+   "class": "mirror_duelist",
+   "gender": "m",
+   "name": "Spiegelduellant",
+   "check": {
+    "layers": [
+     "ai_mirror_duelist_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_mirror_duelist_m_reference.jpg",
+    "assets/sprites/custom/source/ai_mirror_duelist_m_walk.jpg",
+    "assets/sprites/custom/source/ai_mirror_duelist_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_mirror_duelist_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "PG-M",
+   "prompt": {
+    "title": "MIRROR DUELIST",
+    "mood": "cheerful and curious",
+    "look": "mirrored half-mask, short silver hair",
+    "outfit": "half white, half black coat",
+    "no": "rapier",
+    "attack": "a fencing LUNGE, no swing: 4 frames (en garde with the right fist at shoulder height, deep lunge with the right arm fully stretched forward and the left arm stretched back, hold the stretched pose, recover to en garde).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "thrust",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "gravity_mage_m",
+   "branch": "gravity_mage",
+   "class": "gravity_mage",
+   "gender": "m",
+   "name": "Gravitationsmagier",
+   "check": {
+    "layers": [
+     "ai_gravity_mage_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_gravity_mage_m_reference.jpg",
+    "assets/sprites/custom/source/ai_gravity_mage_m_walk.jpg",
+    "assets/sprites/custom/source/ai_gravity_mage_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_gravity_mage_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "GV-M",
+   "prompt": {
+    "title": "GRAVITY MAGE",
+    "mood": "proud and brave",
+    "look": "floating hair, black eyes with stars",
+    "outfit": "dark violet robe with orbiting metal rings",
+    "no": "staff",
+    "attack": "throwing magic with a staff: 4 frames (right fist drawn back at the hip, right fist thrust forward at chest height, hold with the left palm open beside it, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "assassin_m",
+   "branch": "assassin",
+   "class": "assassin",
+   "gender": "m",
+   "name": "Assassine",
+   "check": {
+    "layers": [
+     "ai_assassin_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_assassin_m_reference.jpg",
+    "assets/sprites/custom/source/ai_assassin_m_walk.jpg",
+    "assets/sprites/custom/source/ai_assassin_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_assassin_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "AI-M",
+   "prompt": {
+    "title": "ASSASSIN",
+    "mood": "stern and dutiful",
+    "look": "half-covered face, black hair, red eyes",
+    "outfit": "black leather with red sash, many small blades",
+    "no": "dagger",
+    "attack": "a quick low dagger stab: 4 frames (crouch with the right fist pulled back at the hip, fast lunge with the right arm stretched forward, short cut sideways, recover).",
+    "skill": "a leap: 3 frames (deep crouch, in the air with bent knees and the right fist above the head, landing in a crouch with the fist pointing down).",
+    "covers": [
+     "strike",
+     "leap"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "miasma_thrower_m",
+   "branch": "miasma_thrower",
+   "class": "miasma_thrower",
+   "gender": "m",
+   "name": "Miasmawerfer",
+   "check": {
+    "layers": [
+     "ai_miasma_thrower_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_miasma_thrower_m_reference.jpg",
+    "assets/sprites/custom/source/ai_miasma_thrower_m_walk.jpg",
+    "assets/sprites/custom/source/ai_miasma_thrower_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_miasma_thrower_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "MW-M",
+   "prompt": {
+    "title": "MIASMA THROWER",
+    "mood": "cold and distant",
+    "look": "plague mask pushed up, green pallor",
+    "outfit": "waxed long coat with hoses",
+    "no": "flask or bottle",
+    "attack": "throwing: 4 frames (right fist raised behind the head, arm swings forward, hand opens far in front, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "shoot",
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "seal_master_m",
+   "branch": "seal_master",
+   "class": "seal_master",
+   "gender": "m",
+   "name": "Siegelmeister",
+   "check": {
+    "layers": [
+     "ai_seal_master_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_seal_master_m_reference.jpg",
+    "assets/sprites/custom/source/ai_seal_master_m_walk.jpg",
+    "assets/sprites/custom/source/ai_seal_master_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_seal_master_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "IE-M",
+   "prompt": {
+    "title": "SEAL MASTER",
+    "mood": "sly and amused",
+    "look": "long black hair, paper seals in the hair",
+    "outfit": "white onmyoji robe with red cords",
+    "no": "stylus",
+    "attack": "writing a sign into the air: 4 frames (right fist raised to the left shoulder, wide diagonal stroke to the lower right, right fist pushed straight forward, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "twin_blade_m",
+   "branch": "twin_blade",
+   "class": "twin_blade",
+   "gender": "m",
+   "name": "Zwillingsklinge",
+   "check": {
+    "layers": [
+     "ai_twin_blade_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_twin_blade_m_reference.jpg",
+    "assets/sprites/custom/source/ai_twin_blade_m_walk.jpg",
+    "assets/sprites/custom/source/ai_twin_blade_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_twin_blade_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "ZW-M",
+   "prompt": {
+    "title": "TWIN BLADE",
+    "mood": "dreamy and mysterious",
+    "look": "mirrored tattoos, short black hair",
+    "outfit": "dark sleeveless outfit with two scabbards",
+    "no": "dagger",
+    "attack": "a quick low dagger stab: 4 frames (crouch with the right fist pulled back at the hip, fast lunge with the right arm stretched forward, short cut sideways, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "elemental_guardian_m",
+   "branch": "elemental_guardian",
+   "class": "elemental_guardian",
+   "gender": "m",
+   "name": "Elementarwächter",
+   "check": {
+    "layers": [
+     "ai_elemental_guardian_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_elemental_guardian_m_reference.jpg",
+    "assets/sprites/custom/source/ai_elemental_guardian_m_walk.jpg",
+    "assets/sprites/custom/source/ai_elemental_guardian_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_elemental_guardian_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "ET-M",
+   "prompt": {
+    "title": "ELEMENTAL GUARDIAN",
+    "mood": "wild and restless",
+    "look": "crystal-studded beard, calm",
+    "outfit": "armor with four coloured gems, thick cloak",
+    "no": "wand",
+    "attack": "throwing magic with a wand: 4 frames (right fist raised to the shoulder, quick flick forward, right arm stretched forward, recover).",
+    "skill": "a strong stance: 3 frames (wide stance with bent knees, both fists clenched in front of the chest with the head lowered, recover).",
+    "covers": [
+     "cast",
+     "guard"
+    ],
+    "shoes": "heavy metal boots"
+   }
+  },
+  {
+   "id": "arcane_burster_m",
+   "branch": "arcane_burster",
+   "class": "arcane_burster",
+   "gender": "m",
+   "name": "Arkanburster",
+   "check": {
+    "layers": [
+     "ai_arcane_burster_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_arcane_burster_m_reference.jpg",
+    "assets/sprites/custom/source/ai_arcane_burster_m_walk.jpg",
+    "assets/sprites/custom/source/ai_arcane_burster_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_arcane_burster_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "AN-M",
+   "prompt": {
+    "title": "ARCANE BURSTER",
+    "mood": "grim and determined",
+    "look": "purple mohawk, glowing gauntlet",
+    "outfit": "black jacket with arcane tubes",
+    "no": "crossbow",
+    "attack": "shooting an invisible crossbow: 4 frames (both fists raised to the right shoulder, aim with the left fist stretched forward, short recoil backwards, both fists lowered).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "shoot",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots",
+    "hands": "BOTH hands closed as fists in front of the body, the left far in front of the right, as if holding an invisible crossbow."
+   }
+  },
+  {
+   "id": "meteor_mage_m",
+   "branch": "meteor_mage",
+   "class": "meteor_mage",
+   "gender": "m",
+   "name": "Meteormagier",
+   "check": {
+    "layers": [
+     "ai_meteor_mage_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_meteor_mage_m_reference.jpg",
+    "assets/sprites/custom/source/ai_meteor_mage_m_walk.jpg",
+    "assets/sprites/custom/source/ai_meteor_mage_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_meteor_mage_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "MG-M",
+   "prompt": {
+    "title": "METEOR MAGE",
+    "mood": "calm and focused",
+    "look": "dark skin, hair like glowing embers",
+    "outfit": "black and orange robe with meteor stones",
+    "no": "staff",
+    "attack": "throwing magic with a staff: 4 frames (right fist drawn back at the hip, right fist thrust forward at chest height, hold with the left palm open beside it, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "flood_bringer_m",
+   "branch": "flood_bringer",
+   "class": "flood_bringer",
+   "gender": "m",
+   "name": "Flutbringer",
+   "check": {
+    "layers": [
+     "ai_flood_bringer_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_flood_bringer_m_reference.jpg",
+    "assets/sprites/custom/source/ai_flood_bringer_m_walk.jpg",
+    "assets/sprites/custom/source/ai_flood_bringer_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_flood_bringer_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "FT-M",
+   "prompt": {
+    "title": "FLOOD BRINGER",
+    "mood": "wise and patient",
+    "look": "long dark-blue hair, coral crown",
+    "outfit": "deep-blue robe with waves",
+    "no": "staff",
+    "attack": "throwing magic with a staff: 4 frames (right fist drawn back at the hip, right fist thrust forward at chest height, hold with the left palm open beside it, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "hurricane_lord_m",
+   "branch": "hurricane_lord",
+   "class": "hurricane_lord",
+   "gender": "m",
+   "name": "Orkanfürst",
+   "check": {
+    "layers": [
+     "ai_hurricane_lord_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_hurricane_lord_m_reference.jpg",
+    "assets/sprites/custom/source/ai_hurricane_lord_m_walk.jpg",
+    "assets/sprites/custom/source/ai_hurricane_lord_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_hurricane_lord_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "OR-M",
+   "prompt": {
+    "title": "HURRICANE LORD",
+    "mood": "cheerful and curious",
+    "look": "tall, storm-white beard",
+    "outfit": "indigo robe with swirling silver clouds",
+    "no": "wand",
+    "attack": "throwing magic with a wand: 4 frames (right fist raised to the shoulder, quick flick forward, right arm stretched forward, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "archmage_m",
+   "branch": "archmage",
+   "class": "archmage",
+   "gender": "m",
+   "name": "Erzmagier",
+   "check": {
+    "layers": [
+     "ai_archmage_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_archmage_m_reference.jpg",
+    "assets/sprites/custom/source/ai_archmage_m_walk.jpg",
+    "assets/sprites/custom/source/ai_archmage_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_archmage_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "ER-M",
+   "prompt": {
+    "title": "ARCHMAGE",
+    "mood": "proud and brave",
+    "look": "long white beard, young eyes",
+    "outfit": "royal blue robe with four elemental gems",
+    "no": "staff",
+    "attack": "throwing magic with a staff: 4 frames (right fist drawn back at the hip, right fist thrust forward at chest height, hold with the left palm open beside it, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "blade_saint_m",
+   "branch": "blade_saint",
+   "class": "blade_saint",
+   "gender": "m",
+   "name": "Klingenheiliger",
+   "check": {
+    "layers": [
+     "ai_blade_saint_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_blade_saint_m_reference.jpg",
+    "assets/sprites/custom/source/ai_blade_saint_m_walk.jpg",
+    "assets/sprites/custom/source/ai_blade_saint_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_blade_saint_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "LN-M",
+   "prompt": {
+    "title": "BLADE SAINT",
+    "mood": "stern and dutiful",
+    "look": "long white ponytail, closed eyes",
+    "outfit": "simple white kimono-like coat with blue trim",
+    "no": "rapier",
+    "attack": "a fencing LUNGE, no swing: 4 frames (en garde with the right fist at shoulder height, deep lunge with the right arm fully stretched forward and the left arm stretched back, hold the stretched pose, recover to en garde).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "thrust",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "blood_berserker_m",
+   "branch": "blood_berserker",
+   "class": "blood_berserker",
+   "gender": "m",
+   "name": "Blutberserker",
+   "check": {
+    "layers": [
+     "ai_blood_berserker_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_blood_berserker_m_reference.jpg",
+    "assets/sprites/custom/source/ai_blood_berserker_m_walk.jpg",
+    "assets/sprites/custom/source/ai_blood_berserker_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_blood_berserker_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "LT-M",
+   "prompt": {
+    "title": "BLOOD BERSERKER",
+    "mood": "cold and distant",
+    "look": "blood-red eyes, black braids",
+    "outfit": "dark-red fur armor with chains",
+    "no": "axe",
+    "attack": "a heavy axe swing: 4 frames (wind up with the right fist far behind the head, full powerful swing forward, fist low in front with bent knees, slow recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "bulwark_m",
+   "branch": "bulwark",
+   "class": "bulwark",
+   "gender": "m",
+   "name": "Bollwerk",
+   "check": {
+    "layers": [
+     "ai_bulwark_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_bulwark_m_reference.jpg",
+    "assets/sprites/custom/source/ai_bulwark_m_walk.jpg",
+    "assets/sprites/custom/source/ai_bulwark_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_bulwark_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "BW-M",
+   "prompt": {
+    "title": "BULWARK",
+    "mood": "sly and amused",
+    "look": "giant, stone-grey beard",
+    "outfit": "tower-like plate armor with battlements on the shoulders",
+    "no": "hammer or shield",
+    "attack": "a one-handed hammer blow: 4 frames (raise the right fist beside the head, strike forward and down, fist low in front, recover); the left forearm stays in front of the body.",
+    "skill": "a strong stance: 3 frames (wide stance with bent knees, both fists clenched in front of the chest with the head lowered, recover).",
+    "covers": [
+     "strike",
+     "guard"
+    ],
+    "shoes": "heavy metal boots",
+    "hands": "RIGHT hand: a closed fist with a small gap, as if gripping an invisible handle. LEFT forearm: bent in front of the body, as if carrying an invisible shield."
+   }
+  },
+  {
+   "id": "chimera_master_m",
+   "branch": "chimera_master",
+   "class": "chimera_master",
+   "gender": "m",
+   "name": "Chimärenmeister",
+   "check": {
+    "layers": [
+     "ai_chimera_master_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_chimera_master_m_reference.jpg",
+    "assets/sprites/custom/source/ai_chimera_master_m_walk.jpg",
+    "assets/sprites/custom/source/ai_chimera_master_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_chimera_master_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "CM-M",
+   "prompt": {
+    "title": "CHIMERA MASTER",
+    "mood": "dreamy and mysterious",
+    "look": "two-coloured eyes, lion-like hair",
+    "outfit": "coat of fur on one side, scales on the other",
+    "no": "whip",
+    "attack": "cracking an invisible whip: 4 frames (right fist raised high behind the head, arm whips forward, right fist stretched far in front at shoulder height, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "colossus_pilot_m",
+   "branch": "colossus_pilot",
+   "class": "colossus_pilot",
+   "gender": "m",
+   "name": "Kolosslenker",
+   "check": {
+    "layers": [
+     "ai_colossus_pilot_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_colossus_pilot_m_reference.jpg",
+    "assets/sprites/custom/source/ai_colossus_pilot_m_walk.jpg",
+    "assets/sprites/custom/source/ai_colossus_pilot_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_colossus_pilot_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "OO-M",
+   "prompt": {
+    "title": "COLOSSUS PILOT",
+    "mood": "wild and restless",
+    "look": "young, leather flying cap",
+    "outfit": "armored pilot suit with levers and gauges",
+    "no": "crossbow",
+    "attack": "shooting an invisible crossbow: 4 frames (both fists raised to the right shoulder, aim with the left fist stretched forward, short recoil backwards, both fists lowered).",
+    "skill": "a strong stance: 3 frames (wide stance with bent knees, both fists clenched in front of the chest with the head lowered, recover).",
+    "covers": [
+     "shoot",
+     "guard"
+    ],
+    "shoes": "heavy metal boots",
+    "hands": "BOTH hands closed as fists in front of the body, the left far in front of the right, as if holding an invisible crossbow."
+   }
+  },
+  {
+   "id": "crimson_blade_m",
+   "branch": "crimson_blade",
+   "class": "crimson_blade",
+   "gender": "m",
+   "name": "Karmesinklinge",
+   "check": {
+    "layers": [
+     "ai_crimson_blade_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_crimson_blade_m_reference.jpg",
+    "assets/sprites/custom/source/ai_crimson_blade_m_walk.jpg",
+    "assets/sprites/custom/source/ai_crimson_blade_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_crimson_blade_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "KA-M",
+   "prompt": {
+    "title": "CRIMSON BLADE",
+    "mood": "grim and determined",
+    "look": "crimson hair, ash on the cheek",
+    "outfit": "crimson leather coat with vials and runes",
+    "no": "rapier",
+    "attack": "a fencing LUNGE, no swing: 4 frames (en garde with the right fist at shoulder height, deep lunge with the right arm fully stretched forward and the left arm stretched back, hold the stretched pose, recover to en garde).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "thrust",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "demolitionist_m",
+   "branch": "demolitionist",
+   "class": "demolitionist",
+   "gender": "m",
+   "name": "Sprengmeister",
+   "check": {
+    "layers": [
+     "ai_demolitionist_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_demolitionist_m_reference.jpg",
+    "assets/sprites/custom/source/ai_demolitionist_m_walk.jpg",
+    "assets/sprites/custom/source/ai_demolitionist_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_demolitionist_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "PN-M",
+   "prompt": {
+    "title": "DEMOLITIONIST",
+    "mood": "calm and focused",
+    "look": "missing eyebrow, wild grey hair",
+    "outfit": "thick yellow coat with fuses and barrels",
+    "no": "slingshot",
+    "attack": "shooting a slingshot: 4 frames (right fist stretched forward at shoulder height, left hand pulled back to the cheek, left hand opens, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "shoot",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "dragon_lord_m",
+   "branch": "dragon_lord",
+   "class": "dragon_lord",
+   "gender": "m",
+   "name": "Drachenfürst",
+   "check": {
+    "layers": [
+     "ai_dragon_lord_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_dragon_lord_m_reference.jpg",
+    "assets/sprites/custom/source/ai_dragon_lord_m_walk.jpg",
+    "assets/sprites/custom/source/ai_dragon_lord_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_dragon_lord_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "DH-M",
+   "prompt": {
+    "title": "DRAGON LORD",
+    "mood": "wise and patient",
+    "look": "golden slit eyes, long black hair, horns",
+    "outfit": "black and gold dragon scale armor",
+    "no": "spear",
+    "attack": "a spear thrust: 4 frames (both fists drawn back at the right hip, both arms pushed far forward, hold, recover).",
+    "skill": "a strong stance: 3 frames (wide stance with bent knees, both fists clenched in front of the chest with the head lowered, recover).",
+    "covers": [
+     "thrust",
+     "guard"
+    ],
+    "shoes": "heavy metal boots",
+    "hands": "BOTH hands closed as fists along one line, the left in front of the right, with a small gap in each fist, as if gripping one long invisible pole."
+   }
+  },
+  {
+   "id": "fate_weaver_m",
+   "branch": "fate_weaver",
+   "class": "fate_weaver",
+   "gender": "m",
+   "name": "Schicksalsweber",
+   "check": {
+    "layers": [
+     "ai_fate_weaver_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_fate_weaver_m_reference.jpg",
+    "assets/sprites/custom/source/ai_fate_weaver_m_walk.jpg",
+    "assets/sprites/custom/source/ai_fate_weaver_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_fate_weaver_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "SK-M",
+   "prompt": {
+    "title": "FATE WEAVER",
+    "mood": "cheerful and curious",
+    "look": "long silver-white hair woven with threads",
+    "outfit": "grey-gold robe with endless ribbons",
+    "no": "wand",
+    "attack": "throwing magic with a wand: 4 frames (right fist raised to the shoulder, quick flick forward, right arm stretched forward, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "geode_master_m",
+   "branch": "geode_master",
+   "class": "geode_master",
+   "gender": "m",
+   "name": "Geodenmeister",
+   "check": {
+    "layers": [
+     "ai_geode_master_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_geode_master_m_reference.jpg",
+    "assets/sprites/custom/source/ai_geode_master_m_walk.jpg",
+    "assets/sprites/custom/source/ai_geode_master_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_geode_master_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "GD-M",
+   "prompt": {
+    "title": "GEODE MASTER",
+    "mood": "proud and brave",
+    "look": "geode-like hair with violet tips",
+    "outfit": "purple robe with open geodes",
+    "no": "wand",
+    "attack": "throwing magic with a wand: 4 frames (right fist raised to the shoulder, quick flick forward, right arm stretched forward, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "glacier_mage_m",
+   "branch": "glacier_mage",
+   "class": "glacier_mage",
+   "gender": "m",
+   "name": "Gletschermagier",
+   "check": {
+    "layers": [
+     "ai_glacier_mage_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_glacier_mage_m_reference.jpg",
+    "assets/sprites/custom/source/ai_glacier_mage_m_walk.jpg",
+    "assets/sprites/custom/source/ai_glacier_mage_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_glacier_mage_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "GG-M",
+   "prompt": {
+    "title": "GLACIER MAGE",
+    "mood": "stern and dutiful",
+    "look": "ice-blue skin tone, snow-white beard",
+    "outfit": "robe of blue ice plates and white fur",
+    "no": "wand",
+    "attack": "throwing magic with a wand: 4 frames (right fist raised to the shoulder, quick flick forward, right arm stretched forward, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "grandmaster_m",
+   "branch": "grandmaster",
+   "class": "grandmaster",
+   "gender": "m",
+   "name": "Großmeister",
+   "check": {
+    "layers": [
+     "ai_grandmaster_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_grandmaster_m_reference.jpg",
+    "assets/sprites/custom/source/ai_grandmaster_m_walk.jpg",
+    "assets/sprites/custom/source/ai_grandmaster_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_grandmaster_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "RO-M",
+   "prompt": {
+    "title": "GRANDMASTER",
+    "mood": "cold and distant",
+    "look": "old, long white beard, straight posture",
+    "outfit": "white and gold martial robe",
+    "no": "weapon",
+    "attack": "quick punches: 4 frames (guard with both fists up, straight right punch, straight left punch, recover to guard).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "grove_elder_m",
+   "branch": "grove_elder",
+   "class": "grove_elder",
+   "gender": "m",
+   "name": "Hainältester",
+   "check": {
+    "layers": [
+     "ai_grove_elder_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_grove_elder_m_reference.jpg",
+    "assets/sprites/custom/source/ai_grove_elder_m_walk.jpg",
+    "assets/sprites/custom/source/ai_grove_elder_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_grove_elder_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "HS-M",
+   "prompt": {
+    "title": "ELDER OF THE GROVE",
+    "mood": "sly and amused",
+    "look": "tree-bark beard, mossy eyebrows",
+    "outfit": "cloak of living leaves and flowers",
+    "no": "staff",
+    "attack": "commanding the plants: 4 frames (right fist drawn back at the hip, right fist thrust forward at chest height, left open palm turned upward, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "lich_m",
+   "branch": "lich",
+   "class": "lich",
+   "gender": "m",
+   "name": "Lich",
+   "check": {
+    "layers": [
+     "ai_lich_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_lich_m_reference.jpg",
+    "assets/sprites/custom/source/ai_lich_m_walk.jpg",
+    "assets/sprites/custom/source/ai_lich_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_lich_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "LC-M",
+   "prompt": {
+    "title": "LICH",
+    "mood": "dreamy and mysterious",
+    "look": "skeletal face, blue flames in the eyes",
+    "outfit": "decayed royal robe with a glowing seal",
+    "no": "wand",
+    "attack": "throwing magic with a wand: 4 frames (right fist raised to the shoulder, quick flick forward, right arm stretched forward, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "life_shaper_m",
+   "branch": "life_shaper",
+   "class": "life_shaper",
+   "gender": "m",
+   "name": "Lebensschöpfer",
+   "check": {
+    "layers": [
+     "ai_life_shaper_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_life_shaper_m_reference.jpg",
+    "assets/sprites/custom/source/ai_life_shaper_m_walk.jpg",
+    "assets/sprites/custom/source/ai_life_shaper_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_life_shaper_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "LB-M",
+   "prompt": {
+    "title": "LIFE SHAPER",
+    "mood": "wild and restless",
+    "look": "patchwork scars, goggles, white hair",
+    "outfit": "blood-stained apron over a green robe",
+    "no": "flask or bottle",
+    "attack": "throwing: 4 frames (right fist raised behind the head, arm swings forward, hand opens far in front, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "shoot",
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "masked_fencer_m",
+   "branch": "masked_fencer",
+   "class": "masked_fencer",
+   "gender": "m",
+   "name": "Maskenfechter",
+   "check": {
+    "layers": [
+     "ai_masked_fencer_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_masked_fencer_m_reference.jpg",
+    "assets/sprites/custom/source/ai_masked_fencer_m_walk.jpg",
+    "assets/sprites/custom/source/ai_masked_fencer_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_masked_fencer_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "MF-M",
+   "prompt": {
+    "title": "MASKED FENCER",
+    "mood": "grim and determined",
+    "look": "white theatre mask over the face",
+    "outfit": "black and gold coat with a short cape collar",
+    "no": "rapier",
+    "attack": "a fencing LUNGE, no swing: 4 frames (en garde with the right fist at shoulder height, deep lunge with the right arm fully stretched forward and the left arm stretched back, hold the stretched pose, recover to en garde).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "thrust",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "master_thief_m",
+   "branch": "master_thief",
+   "class": "master_thief",
+   "gender": "m",
+   "name": "Meisterdieb",
+   "check": {
+    "layers": [
+     "ai_master_thief_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_master_thief_m_reference.jpg",
+    "assets/sprites/custom/source/ai_master_thief_m_walk.jpg",
+    "assets/sprites/custom/source/ai_master_thief_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_master_thief_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "MD-M",
+   "prompt": {
+    "title": "MASTER THIEF",
+    "mood": "calm and focused",
+    "look": "elegant, thin moustache, grey eyes",
+    "outfit": "midnight-blue suit with a short cloak",
+    "no": "dagger",
+    "attack": "a quick low dagger stab: 4 frames (crouch with the right fist pulled back at the hip, fast lunge with the right arm stretched forward, short cut sideways, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "phantom_m",
+   "branch": "phantom",
+   "class": "phantom",
+   "gender": "m",
+   "name": "Phantom",
+   "check": {
+    "layers": [
+     "ai_phantom_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_phantom_m_reference.jpg",
+    "assets/sprites/custom/source/ai_phantom_m_walk.jpg",
+    "assets/sprites/custom/source/ai_phantom_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_phantom_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "PH-M",
+   "prompt": {
+    "title": "PHANTOM",
+    "mood": "wise and patient",
+    "look": "translucent pale skin, white hair",
+    "outfit": "torn white and grey outfit fading at the edges",
+    "no": "dagger",
+    "attack": "a quick low dagger stab: 4 frames (crouch with the right fist pulled back at the hip, fast lunge with the right arm stretched forward, short cut sideways, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "plague_lord_m",
+   "branch": "plague_lord",
+   "class": "plague_lord",
+   "gender": "m",
+   "name": "Seuchenfürst",
+   "check": {
+    "layers": [
+     "ai_plague_lord_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_plague_lord_m_reference.jpg",
+    "assets/sprites/custom/source/ai_plague_lord_m_walk.jpg",
+    "assets/sprites/custom/source/ai_plague_lord_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_plague_lord_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "EU-M",
+   "prompt": {
+    "title": "PLAGUE LORD",
+    "mood": "cheerful and curious",
+    "look": "bird-like plague mask, green mist",
+    "outfit": "black waxed robe with rotting flowers",
+    "no": "flask or bottle",
+    "attack": "throwing: 4 frames (right fist raised behind the head, arm swings forward, hand opens far in front, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "shoot",
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "primal_beast_m",
+   "branch": "primal_beast",
+   "class": "primal_beast",
+   "gender": "m",
+   "name": "Urbestie",
+   "check": {
+    "layers": [
+     "ai_primal_beast_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_primal_beast_m_reference.jpg",
+    "assets/sprites/custom/source/ai_primal_beast_m_walk.jpg",
+    "assets/sprites/custom/source/ai_primal_beast_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_primal_beast_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "UR-M",
+   "prompt": {
+    "title": "PRIMAL BEAST",
+    "mood": "proud and brave",
+    "look": "half beast, long mane, fangs",
+    "outfit": "torn trophy furs, claws",
+    "no": "spear",
+    "attack": "a spear thrust: 4 frames (both fists drawn back at the right hip, both arms pushed far forward, hold, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "thrust",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots",
+    "hands": "BOTH hands closed as fists along one line, the left in front of the right, with a small gap in each fist, as if gripping one long invisible pole."
+   }
+  },
+  {
+   "id": "rune_king_m",
+   "branch": "rune_king",
+   "class": "rune_king",
+   "gender": "m",
+   "name": "Runenkönig",
+   "check": {
+    "layers": [
+     "ai_rune_king_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_rune_king_m_reference.jpg",
+    "assets/sprites/custom/source/ai_rune_king_m_walk.jpg",
+    "assets/sprites/custom/source/ai_rune_king_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_rune_king_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "RK-M",
+   "prompt": {
+    "title": "RUNE KING",
+    "mood": "stern and dutiful",
+    "look": "golden crown, long golden beard",
+    "outfit": "golden and stone armor covered with runes",
+    "no": "sword",
+    "attack": "a wide two-handed swing: 4 frames (both fists drawn back over the right shoulder, sweep across the front at chest height, both fists low on the left side, recover).",
+    "skill": "a strong stance: 3 frames (wide stance with bent knees, both fists clenched in front of the chest with the head lowered, recover).",
+    "covers": [
+     "strike",
+     "guard"
+    ],
+    "shoes": "heavy metal boots",
+    "hands": "BOTH hands together at the right hip: closed fists one above the other with a small gap, as if gripping one long invisible handle."
+   }
+  },
+  {
+   "id": "sky_kicker_m",
+   "branch": "sky_kicker",
+   "class": "sky_kicker",
+   "gender": "m",
+   "name": "Himmelstreter",
+   "check": {
+    "layers": [
+     "ai_sky_kicker_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_sky_kicker_m_reference.jpg",
+    "assets/sprites/custom/source/ai_sky_kicker_m_walk.jpg",
+    "assets/sprites/custom/source/ai_sky_kicker_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_sky_kicker_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "IM-M",
+   "prompt": {
+    "title": "SKY KICKER",
+    "mood": "cold and distant",
+    "look": "wind goggles, short light hair",
+    "outfit": "sky-blue vest, feather trims, light trousers",
+    "no": "weapon",
+    "attack": "kicks: 4 frames (guard with raised knee, high right kick with the leg fully stretched, spinning low kick, recover to guard).",
+    "skill": "a leap: 3 frames (deep crouch, in the air with bent knees and the right fist above the head, landing in a crouch with the fist pointing down).",
+    "covers": [
+     "strike",
+     "leap"
+    ],
+    "shoes": "light, tightly laced fighting boots"
+   }
+  },
+  {
+   "id": "slime_herder_m",
+   "branch": "slime_herder",
+   "class": "slime_herder",
+   "gender": "m",
+   "name": "Schleimhirte",
+   "check": {
+    "layers": [
+     "ai_slime_herder_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_slime_herder_m_reference.jpg",
+    "assets/sprites/custom/source/ai_slime_herder_m_walk.jpg",
+    "assets/sprites/custom/source/ai_slime_herder_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_slime_herder_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "CL-M",
+   "prompt": {
+    "title": "SLIME HERDER",
+    "mood": "sly and amused",
+    "look": "round face, green slime in the hair",
+    "outfit": "rubber dungarees with slime jars",
+    "no": "whip",
+    "attack": "cracking an invisible whip: 4 frames (right fist raised high behind the head, arm whips forward, right fist stretched far in front at shoulder height, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "star_archer_m",
+   "branch": "star_archer",
+   "class": "star_archer",
+   "gender": "m",
+   "name": "Sternenschütze",
+   "check": {
+    "layers": [
+     "ai_star_archer_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_star_archer_m_reference.jpg",
+    "assets/sprites/custom/source/ai_star_archer_m_walk.jpg",
+    "assets/sprites/custom/source/ai_star_archer_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_star_archer_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "TE-M",
+   "prompt": {
+    "title": "STAR ARCHER",
+    "mood": "dreamy and mysterious",
+    "look": "dark-blue hair with star sparkles",
+    "outfit": "navy coat with silver star clasps",
+    "no": "crossbow",
+    "attack": "shooting an invisible crossbow: 4 frames (both fists raised to the right shoulder, aim with the left fist stretched forward, short recoil backwards, both fists lowered).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "shoot",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots",
+    "hands": "BOTH hands closed as fists in front of the body, the left far in front of the right, as if holding an invisible crossbow."
+   }
+  },
+  {
+   "id": "titan_blade_m",
+   "branch": "titan_blade",
+   "class": "titan_blade",
+   "gender": "m",
+   "name": "Titanenklinge",
+   "check": {
+    "layers": [
+     "ai_titan_blade_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_titan_blade_m_reference.jpg",
+    "assets/sprites/custom/source/ai_titan_blade_m_walk.jpg",
+    "assets/sprites/custom/source/ai_titan_blade_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_titan_blade_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "TT-M",
+   "prompt": {
+    "title": "TITAN BLADE",
+    "mood": "wild and restless",
+    "look": "giant, bronze skin, short black beard",
+    "outfit": "massive bronze plate armor, bare arms",
+    "no": "sword",
+    "attack": "a wide two-handed swing: 4 frames (both fists drawn back over the right shoulder, sweep across the front at chest height, both fists low on the left side, recover).",
+    "skill": "a leap: 3 frames (deep crouch, in the air with bent knees and the right fist above the head, landing in a crouch with the fist pointing down).",
+    "covers": [
+     "strike",
+     "leap"
+    ],
+    "shoes": "heavy metal boots",
+    "hands": "BOTH hands together at the right hip: closed fists one above the other with a small gap, as if gripping one long invisible handle."
+   }
+  },
+  {
+   "id": "totem_warrior_m",
+   "branch": "totem_warrior",
+   "class": "totem_warrior",
+   "gender": "m",
+   "name": "Totemkrieger",
+   "check": {
+    "layers": [
+     "ai_totem_warrior_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_totem_warrior_m_reference.jpg",
+    "assets/sprites/custom/source/ai_totem_warrior_m_walk.jpg",
+    "assets/sprites/custom/source/ai_totem_warrior_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_totem_warrior_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "TM-M",
+   "prompt": {
+    "title": "TOTEM WARRIOR",
+    "mood": "grim and determined",
+    "look": "totem face paint, long black braid",
+    "outfit": "carved wooden armor plates and feathers",
+    "no": "weapon",
+    "attack": "quick punches: 4 frames (guard with both fists up, straight right punch, straight left punch, recover to guard).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "twilight_judge_m",
+   "branch": "twilight_judge",
+   "class": "twilight_judge",
+   "gender": "m",
+   "name": "Zwielichtrichter",
+   "check": {
+    "layers": [
+     "ai_twilight_judge_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_twilight_judge_m_reference.jpg",
+    "assets/sprites/custom/source/ai_twilight_judge_m_walk.jpg",
+    "assets/sprites/custom/source/ai_twilight_judge_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_twilight_judge_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "ZI-M",
+   "prompt": {
+    "title": "TWILIGHT JUDGE",
+    "mood": "calm and focused",
+    "look": "one white eye, one black eye",
+    "outfit": "half white, half black armor with scales of justice",
+    "no": "hammer",
+    "attack": "a one-handed hammer blow: 4 frames (raise the right fist beside the head, strike forward and down, fist low in front, recover).",
+    "skill": "a strong stance: 3 frames (wide stance with bent knees, both fists clenched in front of the chest with the head lowered, recover).",
+    "covers": [
+     "strike",
+     "guard"
+    ],
+    "shoes": "heavy metal boots"
+   }
+  },
+  {
+   "id": "volcano_caller_m",
+   "branch": "volcano_caller",
+   "class": "volcano_caller",
+   "gender": "m",
+   "name": "Vulkanrufer",
+   "check": {
+    "layers": [
+     "ai_volcano_caller_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_volcano_caller_m_reference.jpg",
+    "assets/sprites/custom/source/ai_volcano_caller_m_walk.jpg",
+    "assets/sprites/custom/source/ai_volcano_caller_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_volcano_caller_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "VL-M",
+   "prompt": {
+    "title": "VOLCANO CALLER",
+    "mood": "wise and patient",
+    "look": "magma veins on the skin, black hair",
+    "outfit": "basalt-black robe with lava cracks",
+    "no": "wand",
+    "attack": "throwing magic with a wand: 4 frames (right fist raised to the shoulder, quick flick forward, right arm stretched forward, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes"
+   }
+  },
+  {
+   "id": "wild_hunt_leader_m",
+   "branch": "wild_hunt_leader",
+   "class": "wild_hunt_leader",
+   "gender": "m",
+   "name": "Anführer der Wilden Jagd",
+   "check": {
+    "layers": [
+     "ai_wild_hunt_leader_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_wild_hunt_leader_m_reference.jpg",
+    "assets/sprites/custom/source/ai_wild_hunt_leader_m_walk.jpg",
+    "assets/sprites/custom/source/ai_wild_hunt_leader_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_wild_hunt_leader_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "AF-M",
+   "prompt": {
+    "title": "LEADER OF THE WILD HUNT",
+    "mood": "cheerful and curious",
+    "look": "antler crown, ghostly blue glow, grey beard",
+    "outfit": "dark hunting coat with spectral furs",
+    "no": "bow, quiver or arrows",
+    "attack": "shooting an invisible bow: 4 frames (left fist raised forward at shoulder height with the arm straight, right hand pinched at the chest as if holding a string; right hand pulled back to the cheek at full draw; right hand released and open behind the head; recover).",
+    "skill": "a leap: 3 frames (deep crouch, in the air with bent knees and the right fist above the head, landing in a crouch with the fist pointing down).",
+    "covers": [
+     "shoot",
+     "leap"
+    ],
+    "shoes": "sturdy leather boots",
+    "hands": "LEFT hand: a closed fist with a small gap, as if gripping an invisible bow handle. RIGHT hand: relaxed and empty."
+   }
+  },
+  {
+   "id": "harpooner_m",
+   "branch": "harpooner",
+   "class": "harpooner",
+   "gender": "m",
+   "name": "Harpunier",
+   "check": {
+    "layers": [
+     "ai_harpooner_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_harpooner_m_reference.jpg",
+    "assets/sprites/custom/source/ai_harpooner_m_walk.jpg",
+    "assets/sprites/custom/source/ai_harpooner_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_harpooner_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "HP-M",
+   "prompt": {
+    "title": "HARPOONER",
+    "mood": "proud and brave",
+    "look": "sea-weathered, white beard, pipe",
+    "outfit": "oilskin coat, thick rope over the shoulder",
+    "no": "spear",
+    "attack": "a spear thrust: 4 frames (both fists drawn back at the right hip, both arms pushed far forward, hold, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "thrust",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots",
+    "hands": "BOTH hands closed as fists along one line, the left in front of the right, with a small gap in each fist, as if gripping one long invisible pole."
+   }
+  },
+  {
+   "id": "phoenix_falconer_m",
+   "branch": "phoenix_falconer",
+   "class": "phoenix_falconer",
+   "gender": "m",
+   "name": "Phoenix-Falkner",
+   "check": {
+    "layers": [
+     "ai_phoenix_falconer_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_phoenix_falconer_m_reference.jpg",
+    "assets/sprites/custom/source/ai_phoenix_falconer_m_walk.jpg",
+    "assets/sprites/custom/source/ai_phoenix_falconer_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_phoenix_falconer_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "PO-M",
+   "prompt": {
+    "title": "PHOENIX FALCONER",
+    "mood": "stern and dutiful",
+    "look": "fiery feathers in long orange hair",
+    "outfit": "white and flame-red leather with a feather cape",
+    "no": "bow, quiver or arrows",
+    "attack": "shooting an invisible bow: 4 frames (left fist raised forward at shoulder height with the arm straight, right hand pinched at the chest as if holding a string; right hand pulled back to the cheek at full draw; right hand released and open behind the head; recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "shoot",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots",
+    "hands": "LEFT hand: a closed fist with a small gap, as if gripping an invisible bow handle. RIGHT hand: relaxed and empty."
+   }
+  },
+  {
+   "id": "night_watcher_m",
+   "branch": "night_watcher",
+   "class": "night_watcher",
+   "gender": "m",
+   "name": "Nachtwächter",
+   "check": {
+    "layers": [
+     "ai_night_watcher_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_night_watcher_m_reference.jpg",
+    "assets/sprites/custom/source/ai_night_watcher_m_walk.jpg",
+    "assets/sprites/custom/source/ai_night_watcher_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_night_watcher_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "NC-M",
+   "prompt": {
+    "title": "NIGHT WATCHER",
+    "mood": "cold and distant",
+    "look": "owl-like eyes, dark-grey hood down",
+    "outfit": "dark-grey cloak with a silver moon clasp",
+    "no": "dagger",
+    "attack": "a quick low dagger stab: 4 frames (crouch with the right fist pulled back at the hip, fast lunge with the right arm stretched forward, short cut sideways, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "strike",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "throwing_master_m",
+   "branch": "throwing_master",
+   "class": "throwing_master",
+   "gender": "m",
+   "name": "Wurfwaffenmeister",
+   "check": {
+    "layers": [
+     "ai_throwing_master_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_throwing_master_m_reference.jpg",
+    "assets/sprites/custom/source/ai_throwing_master_m_walk.jpg",
+    "assets/sprites/custom/source/ai_throwing_master_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_throwing_master_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "WU-M",
+   "prompt": {
+    "title": "MASTER OF THROWING",
+    "mood": "sly and amused",
+    "look": "one glove, confident smile, long brown hair",
+    "outfit": "belt armor with knives, short spears and a small shield",
+    "no": "knife",
+    "attack": "throwing a knife: 4 frames (right fist drawn back beside the ear, arm whips forward, open hand stretched far in front, recover).",
+    "skill": "casting: 3 frames (left hand raised open to the chest, left arm stretched forward with an open palm, recover).",
+    "covers": [
+     "shoot",
+     "cast"
+    ],
+    "shoes": "sturdy leather boots"
+   }
+  },
+  {
+   "id": "necromancer_m",
+   "branch": "necromancer",
+   "class": "necromancer",
+   "gender": "m",
+   "name": "Seelenrufer",
+   "check": {
+    "layers": [
+     "ai_necromancer_m"
+    ]
+   },
+   "sources": [
+    "assets/sprites/custom/source/ai_necromancer_m_reference.jpg",
+    "assets/sprites/custom/source/ai_necromancer_m_walk.jpg",
+    "assets/sprites/custom/source/ai_necromancer_m_combat_front.jpg",
+    "assets/sprites/custom/source/ai_necromancer_m_combat_back.jpg"
+   ],
+   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "code": "EF-M",
+   "prompt": {
+    "title": "SOUL CALLER",
+    "mood": "dreamy and mysterious",
+    "look": "young, sad blue eyes, black bob",
+    "outfit": "dark robe with glowing blue runes and lantern chains",
+    "no": "lantern",
+    "attack": "sending out light: 4 frames (right fist raised to the face, right fist swung forward, right arm stretched far forward, recover).",
+    "skill": "calling a helper: 3 frames (right fist lifted high above the head, left open palm pointing at the ground in front, recover).",
+    "covers": [
+     "cast"
+    ],
+    "shoes": "simple soft shoes",
+    "hands": "RIGHT hand: a closed fist with a small gap, as if gripping an invisible handle, held a little forward at waist height, as if carrying a lantern by its handle. LEFT hand: relaxed and empty."
+   }
+  },
+  {
    "id": "naturalist_m",
    "branch": "naturalist",
    "class": "naturalist",
@@ -942,7 +5153,7 @@
     "assets/sprites/custom/source/ai_naturalist_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_naturalist_m_combat_back.jpg"
    ],
-   "note": "Die Klasse ist geplant und noch nicht spielbar. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt. Die weibliche Figur folgt, wenn die männliche fertig ist.",
+   "note": "Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
    "code": "NM-M",
    "prompt": {
     "title": "NATURE MAGE",
@@ -975,7 +5186,7 @@
     "assets/sprites/custom/source/ai_spirit_seer_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_spirit_seer_m_combat_back.jpg"
    ],
-   "note": "Die Klasse ist geplant und noch nicht spielbar. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt. Die weibliche Figur folgt, wenn die männliche fertig ist.",
+   "note": "Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
    "code": "GS-M",
    "prompt": {
     "title": "SPIRIT SEER",
@@ -1008,7 +5219,7 @@
     "assets/sprites/custom/source/ai_rune_scribe_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_rune_scribe_m_combat_back.jpg"
    ],
-   "note": "Die Klasse ist geplant und noch nicht spielbar. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt. Die weibliche Figur folgt, wenn die männliche fertig ist.",
+   "note": "Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
    "code": "RS-M",
    "prompt": {
     "title": "RUNE SCRIBE",
@@ -1040,7 +5251,7 @@
     "assets/sprites/custom/source/ai_tracker_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_tracker_m_combat_back.jpg"
    ],
-   "note": "Die Klasse ist geplant und noch nicht spielbar. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt. Die weibliche Figur folgt, wenn die männliche fertig ist.",
+   "note": "Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
    "code": "FL-M",
    "prompt": {
     "title": "TRACKER",
@@ -4686,81 +8897,8 @@
  },
  "planned": {
   "_info": "Classes and item types that have prompts but are not in data/ yet. Remove an entry once data/ has the id.",
-  "classes": [
-   {
-    "id": "naturalist",
-    "name": "Naturmagier"
-   },
-   {
-    "id": "spirit_seer",
-    "name": "Geisterseher"
-   },
-   {
-    "id": "rune_scribe",
-    "name": "Runenschreiber"
-   },
-   {
-    "id": "tracker",
-    "name": "Fährtenleser"
-   }
-  ],
-  "types": [
-   {
-    "id": "vine_staff",
-    "parent": "weapon",
-    "name": "Rankenstab"
-   },
-   {
-    "id": "lantern",
-    "parent": "weapon",
-    "name": "Geisterlaterne"
-   },
-   {
-    "id": "stylus",
-    "parent": "weapon",
-    "name": "Runengriffel"
-   },
-   {
-    "id": "blowpipe",
-    "parent": "weapon",
-    "name": "Blasrohr"
-   },
-   {
-    "id": "whip",
-    "parent": "weapon",
-    "name": "Peitsche"
-   },
-   {
-    "id": "crossbow",
-    "parent": "weapon",
-    "name": "Armbrust"
-   },
-   {
-    "id": "throwing_knife",
-    "parent": "weapon",
-    "name": "Wurfmesser"
-   },
-   {
-    "id": "kick_boots",
-    "parent": "weapon",
-    "name": "Kampfstiefel"
-   },
-   {
-    "id": "hand_crossbow",
-    "parent": "offhand",
-    "name": "Handarmbrust"
-   },
-   {
-    "id": "cape",
-    "parent": "offhand",
-    "name": "Umhang"
-   },
-   {
-    "id": "parry_dagger",
-    "parent": "offhand",
-    "name": "Parierdolch"
-   }
-  ]
+  "classes": [],
+  "types": []
  },
  "races": {
   "_info": "Every race gets the figure prompts of all classes: the class steps of the human figure plus the race texts. 'about' = short German description on the page (keep it in line with 'design'), 'design' goes into step 1, 'frames' into all other steps. New race = one more entry in 'list' (own short code). 'stage': 'design' = idea: only step 1 and its alternative are offered; remove it and add 'frames' once the race is chosen. 'body' changes the proportions ('heads', 'height' in step 1, 'sheet' in the sheets); small races are drawn as large as humans and get their size at the import (ai_sheet_import.py --height, humans 51, small races about 44, the tall thin ones about 58). 'designs' = delivered images per class entry (assets/sprites/custom/source/ai_<race>_<class>_m_design.jpg): 'note' = what the check found, 'fix' = list for the correction prompt, 'rework' = the list is a new design and only what is named here stays, 'also' = further designs attached to the correction (name, image, text: which parts are taken over), 'frames' = extra line for the sheets. A design without errors is saved as ..._reference.jpg and is attached to steps 2 to 4 by itself. 'reference' = class entry whose finished reference shows the race to all other classes. 'female' = her look in step 1 of the female figure, for races without hair or a normal face. 'leave_out' = parts of the class outfit the race does not wear ('shoes', 'gloves'), they are left out of the prompt. 'human_head': true = the head stays human, so the hair of the class counts. 'female_frames' = replacements [male, female] in the race line of the female figure. The choice of size, build, surface and so on comes from tools/prompt_traits.json; the race 'custom' consists only of these choices. Wording and section order of all prompts: tools/prompt_format.py; write only what is special about the race here, no hand, view, size or style rules. 'chosen': true = Den has taken the people into the game; it stands under \"Im Spiel\" even while sheets are missing.",

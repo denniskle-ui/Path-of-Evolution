@@ -12,6 +12,7 @@ var _battle: BattleScreen
 var _explore: ExploreScreen
 var _screen: BattleScreen  # the one in use
 var _start_btn: Button
+var _instant_btn: Button
 var _recovery: Label
 
 
@@ -30,7 +31,7 @@ func _ready() -> void:
 	_area.item_selected.connect(_on_area_selected)
 	bar.add_child(_area)
 	_start_btn = _button(bar, "", _start)
-	_button(bar, Loc.t("ui.hunt.instant"), _run_instant)
+	_instant_btn = _button(bar, Loc.t("ui.hunt.instant"), _run_instant)
 	_recovery = Label.new()
 	add_child(_recovery)
 	_log = RichTextLabel.new()
@@ -49,6 +50,7 @@ func _ready() -> void:
 	for screen in [_battle, _explore]:
 		screen.event_played.connect(_log_event)
 		screen.defeated.connect(_on_defeated)
+		screen.closed.connect(_on_home)
 		add_child(screen)
 	_screen = _battle
 	_name_start_button()
@@ -57,10 +59,17 @@ func _ready() -> void:
 ## A beaten team cannot set out until it is well again.
 func _process(_delta: float) -> void:
 	var ill := GameState.is_recovering()
-	_start_btn.disabled = ill
+	_start_btn.disabled = ill or GameState.members().is_empty()
+	_instant_btn.disabled = _start_btn.disabled
 	_recovery.visible = ill
 	if ill:
 		_recovery.text = GameState.recovery_text()
+
+
+## The screen has been left: the team is back and what was changed on the way counts.
+func _on_home() -> void:
+	for message in GameState.come_home():
+		_log.append_text("[color=#ffd75e]%s[/color]\n" % message)
 
 
 func _on_defeated(now: bool) -> void:
@@ -113,6 +122,8 @@ func _start_battle() -> void:
 	if _screen.is_replaying():
 		return
 	_screen = _battle
+	if not GameState.is_away():
+		GameState.set_out()
 	var result := GameState.run_battle()
 	var battle_log: BattleLog = result.log
 	var header := Loc.t("log.battle_header", {"n": GameState.battle_counter, "area": Loc.name_of("areas", GameState.area_id)})

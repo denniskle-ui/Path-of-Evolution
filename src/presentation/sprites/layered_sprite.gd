@@ -27,8 +27,11 @@ var crop := Rect2(12, 8, 40, 56)
 
 static func texture(id: String) -> Texture2D:
 	if not _cache.has(id):
-		var path: String = DB.get_entry("sprite_layers", id).get("file", PATH % id)
+		var layer: Dictionary = DB.get_entry("sprite_layers", id)
+		var path: String = layer.get("file", PATH % id)
 		_cache[id] = load(path) if ResourceLoader.exists(path) else null
+		if _cache[id] != null and layer.has("recolor"):  # stand-in figures share a sheet in other colours
+			_cache[id] = SpriteRecolor.texture(path, _cache[id], layer.get("color_groups", {}), layer.recolor)
 	return _cache[id]
 
 

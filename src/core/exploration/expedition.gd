@@ -120,7 +120,7 @@ func _keep_health(events: Array) -> void:
 		if e.type == "fight_start":
 			for u in e.units:
 				hp[u.uid] = [u.hp, u.max_hp]
-		elif e.type in ["damage", "heal"]:
+		elif e.type in ["damage", "heal", "rise"] and hp.has(e.uid):
 			hp[e.uid][0] = e.hp
 	for uid in _team:
 		var share: float = float(hp[uid][0]) / hp[uid][1]
@@ -318,6 +318,10 @@ func _open_maps(at: int, events: Array) -> void:
 ## The simulator numbers its units 0, 1, ...; on the trail everyone keeps their own number.
 func _use_own_uids(events: Array, uids: Array) -> void:
 	for e in events:
+		if e.type == "spawn":
+			uids.append(_next_uid)
+			e.unit.uid = _next_uid
+			_next_uid += 1
 		if e.has("uid"):
 			e.uid = uids[e.uid]
 		if e.type == "steal":
@@ -329,5 +333,5 @@ func _use_own_uids(events: Array, uids: Array) -> void:
 				t.uid = uids[t.uid]
 		for u in e.get("units", []):
 			u.uid = uids[u.uid]
-		if e.type in ["move", "leap", "push"]:
-			_pos[e.uid] = e.to
+		if e.type in ["move", "leap", "push", "rise"] and _pos.has(e.uid):
+			_pos[e.uid] = e.pos if e.type == "rise" else e.to

@@ -21,7 +21,7 @@ static func draw(ci: CanvasItem, view: BattleView, u: Dictionary, rect: Rect2, f
 	if not u.msprite.is_empty():
 		var tex := view.sheet_texture(u.msprite)
 		if tex != null:
-			var src := _crop(u.msprite, tex)
+			var src := crop(u.msprite, tex)
 			var s := minf(inner.size.x / src.size.x, inner.size.y / src.size.y)
 			var dest := Rect2(inner.get_center() - src.size * s / 2.0, src.size * s)
 			if u.team == "b":
@@ -37,7 +37,7 @@ static func draw(ci: CanvasItem, view: BattleView, u: Dictionary, rect: Rect2, f
 
 
 ## Part of the sheet to show, measured once per sheet from the drawn pixels.
-static func _crop(ms: Dictionary, tex: Texture2D) -> Rect2:
+static func crop(ms: Dictionary, tex: Texture2D) -> Rect2:
 	var key: String = ms.get("file", ms.get("sheet", ""))
 	if _crops.has(key):
 		return _crops[key]

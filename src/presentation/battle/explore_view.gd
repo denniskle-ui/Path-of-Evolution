@@ -120,6 +120,10 @@ func apply_event(e: Dictionary) -> float:
 			actor_uid = -1
 			_traps.clear()
 			_shadows.clear()
+			_zones.clear()
+			for uid in units.keys():
+				if units[uid].minion:
+					units.erase(uid)
 			return 0.35
 		"recover":
 			for uid in e.hp:

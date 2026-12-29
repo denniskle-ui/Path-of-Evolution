@@ -1,196 +1,141 @@
-extends HBoxContainer
-## "Inventory" tab: the item grid (up to inventory/slots cells, data/balance.json) with quick
-## filters above it in three levels: group (Equipment / Items) -> subgroup (Weapons, Off-hand,
-## Head, ...) -> type (one-handed sword, bow, ...). The tree comes from data/item_categories.
-## Tapping a slot shows its details on the right.
-
-const InventoryGrid := preload("res://src/presentation/ui/inventory_grid.gd")
+class_name InventoryView
+extends PaperPage
+## "Inventory" tab: everything the group owns, without limits by class. Cells up to inventory/slots
+## (data/balance.json) under quick filters in three levels: group (Equipment / Items) -> subgroup
+## (Weapons, Head, ...) -> type (bow, ...) from data/item_categories. A tap shows the details.
 
 ## Chosen category per filter level ("" = all).
 var _filter: Array = ["", "", ""]
-var _header: Label
-var _rows: Array[HFlowContainer] = []
-var _scroll: ScrollContainer
-var _grid: Control
-var _details: VBoxContainer
 var _all_slots: Array = []
 var _shown: Array = []
-var _rebuild_queued := false
+var _scroll: ScrollContainer
+var _grid: InventoryGrid
 
 
-func _ready() -> void:
-	add_theme_constant_override("separation", 4)
-	var left := VBoxContainer.new()
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.add_theme_constant_override("separation", 2)
-	add_child(left)
-	_header = Label.new()
-	_header.add_theme_color_override("font_color", Color("#ffd75e"))
-	left.add_child(_header)
-	for level in 3:
-		var row := HFlowContainer.new()
-		row.add_theme_constant_override("h_separation", 2)
-		row.add_theme_constant_override("v_separation", 2)
-		left.add_child(row)
-		_rows.append(row)
+func _build() -> void:
+	var at := _scroll.scroll_vertical if _scroll != null else 0
+	_all_slots = InventoryModel.build_slots(GameState.inventory, GameState.equipped_map())
+	var category := _category()
+	_shown = InventoryModel.filter_slots(_all_slots, category)
+	var head := row_in(_box, 8)
+	var title := PaperBox.label(Loc.t("ui.tab.inventory"), z(26), PaperBox.ACCENT)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	head.add_child(PaperBox.label(Loc.t("ui.inv.places", {"used": _all_slots.size(), "total": InventoryModel.capacity()}), z(19), PaperBox.SOFT))
+	_build_filters()
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	left.add_child(_scroll)
+	_box.add_child(_scroll)
 	_grid = InventoryGrid.new()
 	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_scroll.add_child(_grid)
 	_grid.slot_selected.connect(_show_details)
-
-	var right := PanelContainer.new()
-	right.custom_minimum_size.x = 118
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#232f5c")
-	sb.content_margin_left = 4
-	sb.content_margin_right = 4
-	sb.content_margin_top = 3
-	sb.content_margin_bottom = 3
-	right.add_theme_stylebox_override("panel", sb)
-	add_child(right)
-	_details = VBoxContainer.new()
-	_details.add_theme_constant_override("separation", 1)
-	right.add_child(_details)
-
-	GameState.changed.connect(_queue_rebuild)
-	_rebuild()
+	_scroll.add_child(_grid)
+	_build_legend()
+	await get_tree().process_frame
+	if not is_instance_valid(_grid):
+		return
+	# As many columns as fit with cells of about 62, stretched to the full width.
+	var room := _scroll.size.x - _scroll.get_v_scroll_bar().get_combined_minimum_size().x
+	_grid.cell = maxi(8, int(room / maxi(1, int(room / z(62)))))
+	# Without a filter every slot up to the capacity shows, with one only the matches and a filled page.
+	var page := _grid.columns() * ceili(_scroll.size.y / _grid.cell)
+	_grid.set_slots(_shown, InventoryModel.capacity() if category == "" else maxi(_shown.size(), page))
+	await get_tree().process_frame
+	if is_instance_valid(_scroll):
+		_scroll.scroll_vertical = at
 
 
-func _queue_rebuild() -> void:
-	if not _rebuild_queued:
-		_rebuild_queued = true
-		_rebuild.call_deferred()
-
-
-func _rebuild() -> void:
-	_rebuild_queued = false
-	_all_slots = InventoryModel.build_slots(GameState.inventory, GameState.equipped_map())
-	_header.text = Loc.t("ui.inv.header", {"used": _all_slots.size(), "total": InventoryModel.capacity()})
-	_build_filters()
-	_apply_filter()
-
-
-func _current_category() -> String:
+func _category() -> String:
 	for level in range(2, -1, -1):
 		if _filter[level] != "":
 			return _filter[level]
 	return ""
 
 
+## One row per level; kinds nobody owns are left out.
 func _build_filters() -> void:
 	var counts := InventoryModel.count_by_category(_all_slots)
 	for level in 3:
-		var row := _rows[level]
-		for child in row.get_children():
-			child.queue_free()
 		var parent := "" if level == 0 else String(_filter[level - 1])
-		row.visible = level == 0 or parent != ""
-		if not row.visible:
-			continue
-		var group := ButtonGroup.new()
-		var all_key := "ui.inv.all" if level == 0 else "ui.inv.all_in"
-		_add_filter_button(row, group, level, "", Loc.t(all_key, {"n": counts.get(parent, _all_slots.size()) if parent != "" else _all_slots.size()}))
+		if level > 0 and parent == "":
+			break
+		var row := HFlowContainer.new()
+		row.add_theme_constant_override("h_separation", z(5))
+		row.add_theme_constant_override("v_separation", z(5))
+		_box.add_child(row)
+		_filter_button(row, level, "", Loc.t("ui.inv.all", {"n": counts.get(parent, 0) if parent != "" else _all_slots.size()}))
 		for id in InventoryModel.children(parent):
 			var n := int(counts.get(id, 0))
-			_add_filter_button(row, group, level, id, "%s %d" % [Loc.name_of("item_categories", id), n], n == 0)
+			if n > 0 or _filter[level] == id:
+				_filter_button(row, level, id, "%s %d" % [Loc.name_of("item_categories", id), n])
 
 
-func _add_filter_button(row: HFlowContainer, group: ButtonGroup, level: int, id: String, text: String, empty := false) -> void:
-	var b := Button.new()
-	b.toggle_mode = true
-	b.button_group = group
-	b.text = text
-	b.add_theme_font_size_override("font_size", 7)
-	if empty:
-		b.add_theme_color_override("font_color", Color(0.6, 0.6, 0.7))
-	b.button_pressed = _filter[level] == id
-	b.pressed.connect(_set_filter.bind(level, id))
-	row.add_child(b)
+func _filter_button(row: Control, level: int, id: String, text: String) -> void:
+	var b := button(row, " %s " % text, _set_filter.bind(level, id), 21 - level * 2, _filter[level] == id)
+	b.custom_minimum_size.y = z(40 - level * 3)
 
 
 func _set_filter(level: int, id: String) -> void:
 	_filter[level] = id
 	for deeper in range(level + 1, 3):
 		_filter[deeper] = ""
-	_build_filters.call_deferred()
-	_grid.selected = -1
 	_scroll.scroll_vertical = 0
-	_apply_filter()
+	_queue()
 
 
-func _apply_filter() -> void:
-	var category := _current_category()
-	_shown = InventoryModel.filter_slots(_all_slots, category)
-	# Unfiltered the grid shows every slot up to the capacity; filtered only the matches
-	# (padded to fill the visible area).
-	var cells := InventoryModel.capacity() if category == "" else _shown.size()
-	if category != "":
-		var visible_cells: int = _grid.columns() * maxi(1, int(_scroll.size.y) / _grid.CELL)
-		cells = maxi(cells, visible_cells)
-	_grid.set_slots(_shown, cells)
-	_show_details(_grid.selected)
+func _build_legend() -> void:
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", z(16))
+	_box.add_child(row)
+	for active in [true, false]:
+		var part := row_in(row, 6)
+		var mark := Control.new()
+		mark.custom_minimum_size = Vector2(z(18), z(18))
+		mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		mark.draw.connect(func():
+			mark.draw_rect(Rect2(Vector2.ZERO, mark.size), InventoryGrid.FIELD)
+			if active:
+				mark.draw_rect(Rect2(Vector2.ZERO, mark.size).grow(-z(3)), InventoryGrid.WORN)
+			else:
+				mark.draw_rect(Rect2(Vector2.ZERO, mark.size).grow(-z(5)), InventoryGrid.RESTING, false, z(3)))
+		part.add_child(mark)
+		part.add_child(PaperBox.label(Loc.t("ui.inv.mark_worn" if active else "ui.inv.mark_resting"), z(17), PaperBox.SOFT))
 
 
 func _show_details(index: int) -> void:
-	for child in _details.get_children():
-		child.queue_free()
 	if index < 0 or index >= _shown.size():
-		_add_line(Loc.t("ui.inv.pick"), Color(0.7, 0.7, 0.8))
-		_add_line(Loc.t("ui.inv.legend"), Color(0.7, 0.7, 0.8))
 		return
 	var s: Dictionary = _shown[index]
-	var item := DataRegistry.get_entry("items", s.item)
+	var item := DB.get_entry("items", s.item)
 	var path := InventoryModel.path_of(s.item)
-	var tint := Color(String(InventoryModel.category_value(s.item, "color", "#cccccc"))).lightened(0.35)
-	_add_line(Loc.name_of("items", s.item), tint)
-	var art_path := String(item.get("art", {}).get("sprite", ""))
-	if art_path != "" and ResourceLoader.exists(art_path):
-		# The in-hand image at 2x (integer scale keeps the pixels square).
-		var pic := TextureRect.new()
-		pic.texture = load(art_path)
-		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		pic.custom_minimum_size = pic.texture.get_size() * 2
-		pic.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		_details.add_child(pic)
-	_add_line(" › ".join(path.map(func(id): return Loc.name_of("item_categories", id))), Color(0.75, 0.75, 0.8))
+	var list := open_sheet(Loc.name_of("items", s.item))
+	var row := row_in(list, 12)
+	var pic := Control.new()
+	pic.custom_minimum_size = Vector2(z(120), z(120))
+	pic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pic.draw.connect(func():
+		pic.draw_rect(Rect2(Vector2.ZERO, pic.size), InventoryGrid.FIELD)
+		InventoryGrid.draw_item(pic, s.item, Rect2(Vector2.ZERO, pic.size).grow(-z(8))))
+	row.add_child(pic)
+	var texts := VBoxContainer.new()
+	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texts.add_theme_constant_override("separation", z(4))
+	row.add_child(texts)
+	label(texts, ", ".join(path.slice(1).map(func(id): return Loc.name_of("item_categories", id))), 18, PaperBox.SOFT)
 	if int(s.count) > 1:
-		_add_line(Loc.t("ui.inv.stack", {"n": s.count, "max": InventoryModel.stack_max()}))
-	var bonus: Dictionary = item.get("stat_bonus", {})
-	if not bonus.is_empty():
-		var parts := []
-		for stat in bonus:
-			parts.append("%s %+d" % [Loc.t("stat." + stat), int(bonus[stat])])
-		_add_line(", ".join(parts))
-	var attack: Dictionary = item.get("attack", {})
-	if not attack.is_empty():
-		var rng: Array = attack.get("range", [1, 1])
-		_add_line(Loc.t("ui.inv.attack", {"power": roundi(float(attack.get("power", 1.0)) * 100), "min": int(rng[0]), "max": int(rng[1])}))
-	if item.has("crit_chance"):
-		_add_line(Loc.t("ui.inv.crit", {"crit": roundi(float(item.crit_chance) * 100)}))
-	if item.has("block"):
-		_add_line(Loc.t("ui.inv.block", {"block": roundi(float(item.block) * 100)}))
-	var teaches: Array = item.get("teaches", [])
-	if not teaches.is_empty():
-		_add_line(Loc.t("ui.team.teaches", {"skills": ", ".join(teaches.map(func(id): return Loc.name_of("skills", id)))}))
+		label(texts, Loc.t("ui.inv.stack", {"n": s.count, "max": InventoryModel.stack_max()}), 20)
+	var about := TeamView.about_item(s.item)
+	if about != "":
+		label(texts, about, 20)
 	if String(s.equipped_by) != "":
-		_add_line(Loc.t("ui.inv.equipped_by", {"name": s.equipped_by}), Color("#ffd75e"))
-	if path.has("equipment") and not item.has("weapon_type") and not path.has("body") and not path.has("offhand") and not path.has("head") and not path.has("hands") and not path.has("feet") \
-			and not ["earring", "amulet", "belt"].has(InventoryModel.type_of(s.item)):
-		_add_line(Loc.t("ui.inv.not_equippable_yet"), Color(0.7, 0.7, 0.8))
+		label(texts, Loc.t("ui.inv.equipped_by" if s.active else "ui.inv.resting", {"name": s.equipped_by, "sets": ", ".join(s.sets.map(str))}), 20, TeamView.OK if s.active else PaperBox.ACCENT)
+	if InventoryModel.type_of(s.item) == "ring":
+		label(texts, Loc.t("ui.inv.no_slot"), 18, PaperBox.SOFT)
 	if item.get("sample", false):
-		_add_line(Loc.t("ui.inv.sample"), Color("#8fd3ff"))
-
-
-func _add_line(text: String, color := Color.WHITE) -> void:
-	var l := Label.new()
-	l.text = text
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size.x = 110
-	l.add_theme_font_size_override("font_size", 7)
-	l.add_theme_color_override("font_color", color)
-	_details.add_child(l)
+		label(texts, Loc.t("ui.inv.sample"), 18, PaperBox.SOFT)
+	for id in item.get("teaches", []):
+		var desc := Loc.desc_of("skills", id)
+		if desc != "":
+			label(list, "%s: %s" % [Loc.name_of("skills", id), desc], 18)

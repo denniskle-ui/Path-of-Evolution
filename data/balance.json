@@ -81,17 +81,27 @@
 	},
 	"elements": {
 		"_info": "Angreifer-Element -> Verteidiger-Element -> Multiplikator. Fehlende Einträge = 1.0. Neue Elemente einfach ergänzen.",
-		"names": { "physical": "Physisch", "fire": "Feuer", "wind": "Wind", "earth": "Erde", "water": "Wasser", "light": "Licht", "dark": "Dunkel", "lightning": "Blitz", "arcane": "Arkan", "neutral": "Neutral" },
+		"names": { "physical": "Physisch", "fire": "Feuer", "wind": "Wind", "earth": "Erde", "water": "Wasser", "light": "Licht", "dark": "Dunkel", "lightning": "Blitz", "arcane": "Arkan", "ice": "Eis", "nature": "Natur", "crystal": "Kristall", "neutral": "Neutral" },
 		"matrix": {
-			"fire": { "wind": 1.25, "water": 0.75 },
-			"wind": { "earth": 1.25, "fire": 0.75 },
-			"earth": { "water": 1.25, "lightning": 1.25, "wind": 0.75 },
-			"water": { "fire": 1.25, "earth": 0.75, "lightning": 0.75 },
-			"lightning": { "water": 1.25, "earth": 0.75 },
+			"fire": { "wind": 1.25, "ice": 1.25, "nature": 1.25, "water": 0.75 },
+			"wind": { "earth": 1.25, "fire": 0.75, "ice": 0.75, "crystal": 0.75 },
+			"earth": { "water": 1.25, "lightning": 1.25, "wind": 0.75, "nature": 0.75 },
+			"water": { "fire": 1.25, "crystal": 1.25, "earth": 0.75, "lightning": 0.75 },
+			"lightning": { "water": 1.25, "ice": 1.25, "earth": 0.75, "crystal": 0.75 },
+			"ice": { "wind": 1.25, "nature": 1.25, "fire": 0.75, "lightning": 0.75 },
+			"nature": { "earth": 1.25, "crystal": 1.25, "fire": 0.75, "ice": 0.75 },
+			"crystal": { "lightning": 1.25, "wind": 1.25, "water": 0.75, "nature": 0.75 },
 			"arcane": { "arcane": 1.25 },
 			"light": { "dark": 1.25 },
 			"dark": { "light": 1.25 }
 		}
+	},
+	"team": {
+		"_info": "slots = Plätze je Team (später erweiterbar bis slots_max). teams_max = so viele Teams. set_craft_level = Klassenstufe, ab der jede Handwerksklasse allen ein weiteres Ausrüstungsset gibt (1 am Anfang, höchstens 3).",
+		"slots": 3,
+		"slots_max": 5,
+		"teams_max": 5,
+		"set_craft_level": 5
 	},
 	"inventory": {
 		"_info": "Inventar-Raster: slots = Anzahl Plätze. Ausrüstung belegt je Stück einen Platz, Verbrauchsgüter/Material stapeln bis stack_max pro Platz. sample_fill = wie viele Test-Items der Knopf in Einstellungen hinzufügt.",

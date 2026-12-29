@@ -61,7 +61,7 @@
 		"weapon_type": "one_hand_sword",
 		"stat_bonus": {"str": 6},
 		"attack": {"stat": "str", "power": 1.1, "range": [1, 1], "damage_type": "physical", "element": "physical", "anim": "slash", "impact": "slash_spark"},
-		"teaches": ["slash", "whirl"]
+		"teaches": ["slash", "whirl", "gaping_wound"]
 	},
 	{
 		"id": "sabre",
@@ -71,7 +71,7 @@
 		"stat_bonus": {"str": 5, "dex": 2},
 		"crit_chance": 0.05,
 		"attack": {"stat": "str", "power": 1.05, "range": [1, 1], "damage_type": "physical", "element": "physical", "anim": "slash", "impact": "slash_spark"},
-		"teaches": ["slash", "double_strike"]
+		"teaches": ["slash", "double_strike", "scissor_cut", "disarm"]
 	},
 	{
 		"id": "knight_sword",
@@ -89,7 +89,7 @@
 		"weapon_type": "one_hand_sword",
 		"stat_bonus": {"str": 9, "int": 3},
 		"attack": {"stat": "str", "power": 1.2, "range": [1, 1], "damage_type": "physical", "element": "water", "anim": "slash", "impact": "slash_spark"},
-		"teaches": ["slash", "whirl"]
+		"teaches": ["slash", "whirl", "pirouette", "rainbow_slash"]
 	},
 	{
 		"id": "golden_sword",
@@ -116,7 +116,7 @@
 		"weapon_type": "rod",
 		"stat_bonus": {"int": 4, "vit": 1},
 		"attack": {"stat": "int", "power": 0.85, "range": [1, 3], "damage_type": "magic", "element": "dark", "anim": "spellcast", "projectile": "magic_bolt", "impact": "magic_spark"},
-		"teaches": ["fireball", "ice_shard", "blood_mark"]
+		"teaches": ["fireball", "ice_shard", "blood_mark", "bone_spear"]
 	},
 	{
 		"id": "fire_wand",
@@ -125,7 +125,7 @@
 		"weapon_type": "rod",
 		"stat_bonus": {"int": 6},
 		"attack": {"stat": "int", "power": 0.95, "range": [1, 3], "damage_type": "magic", "element": "fire", "anim": "spellcast", "projectile": "magic_bolt", "impact": "magic_spark"},
-		"teaches": ["fireball"]
+		"teaches": ["fireball", "fire_armor"]
 	},
 	{
 		"id": "ice_wand",
@@ -170,7 +170,7 @@
 		"weapon_type": "bow",
 		"stat_bonus": {"dex": 6},
 		"attack": {"stat": "dex", "power": 1.1, "range": [3, 6], "damage_type": "physical", "element": "physical", "anim": "shoot", "projectile": "arrow"},
-		"teaches": ["power_shot", "arrow_volley"]
+		"teaches": ["power_shot", "arrow_volley", "wing_shot"]
 	},
 	{
 		"id": "elven_bow",
@@ -194,7 +194,7 @@
 	{"id": "black_robe", "item_type": "robe", "stat_bonus": {"int": 3, "vit": 1}, "art": {"recolor": {"armor": {"sat": 0.3, "val": 0.6}}, "icon": "res://assets/sprites/weapons/icons/black_robe.png"}},
 	{"id": "violet_robe", "item_type": "robe", "stat_bonus": {"int": 4}, "art": {"recolor": {"armor": {"hue": 0.75, "sat": 1.2}}, "icon": "res://assets/sprites/weapons/icons/violet_robe.png"}},
 	{"id": "buckler", "block": 0.05, "item_type": "shield", "stat_bonus": {"vit": 1}, "art": {"sprite": "res://assets/sprites/weapons/buckler.png", "back": "res://assets/sprites/weapons/buckler_back.png", "icon": "res://assets/sprites/weapons/icons/buckler.png", "size": [12, 13], "grip": [6, 6], "back_grip": [6, 6]}},
-	{"id": "round_shield", "block": 0.08, "item_type": "shield", "stat_bonus": {"vit": 2}, "art": {"sprite": "res://assets/sprites/weapons/round_shield.png", "back": "res://assets/sprites/weapons/round_shield_back.png", "icon": "res://assets/sprites/weapons/icons/round_shield.png", "size": [15, 16], "grip": [7, 8], "back_grip": [7, 8]}},
+	{"id": "round_shield", "teaches": ["orbiting_shield"], "block": 0.08, "item_type": "shield", "stat_bonus": {"vit": 2}, "art": {"sprite": "res://assets/sprites/weapons/round_shield.png", "back": "res://assets/sprites/weapons/round_shield_back.png", "icon": "res://assets/sprites/weapons/icons/round_shield.png", "size": [15, 16], "grip": [7, 8], "back_grip": [7, 8]}},
 	{"id": "kite_shield", "block": 0.1, "item_type": "shield", "stat_bonus": {"vit": 3, "agi": -1}, "art": {"sprite": "res://assets/sprites/weapons/kite_shield.png", "back": "res://assets/sprites/weapons/kite_shield_back.png", "icon": "res://assets/sprites/weapons/icons/kite_shield.png", "size": [12, 21], "grip": [6, 10], "back_grip": [6, 10]}},
 	{"id": "heater_shield", "teaches": ["shields_up"], "block": 0.1, "item_type": "shield", "stat_bonus": {"vit": 3}, "art": {"sprite": "res://assets/sprites/weapons/heater_shield.png", "back": "res://assets/sprites/weapons/heater_shield_back.png", "icon": "res://assets/sprites/weapons/icons/heater_shield.png", "size": [13, 20], "grip": [6, 10], "back_grip": [6, 10]}},
 	{"id": "tower_shield", "block": 0.15, "item_type": "shield",
