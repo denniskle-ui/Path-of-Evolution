@@ -9,6 +9,17 @@ extends RefCounted
 ## colour grey metal). Shading survives because only hue is replaced and sat/val are scaled.
 
 
+static var _made := {}
+
+
+## The texture tinted by "recolor", computed once per sheet and colour scheme.
+static func texture(path: String, tex: Texture2D, groups: Dictionary, recolor: Dictionary) -> Texture2D:
+	var key := path + JSON.stringify(recolor)
+	if not _made.has(key):
+		_made[key] = ImageTexture.create_from_image(apply(tex.get_image(), groups, recolor))
+	return _made[key]
+
+
 static func apply(src: Image, groups: Dictionary, recolor: Dictionary) -> Image:
 	var img := src.duplicate() as Image
 	if img.is_compressed():

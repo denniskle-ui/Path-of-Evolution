@@ -59,6 +59,13 @@ var _highlight_color := Color(1, 1, 0.6, 0.4)
 var _highlight_until := 0.0
 var _traps := {}  # Vector2i -> true
 var _shadows := {}  # Vector2i -> true
+var _zones := {}  # Vector2i -> { kind: true }
+const ZONE_COLORS := {
+	"warning": Color("#ff5030"), "burn": Color("#ff8020"), "ash": Color("#807070"), "poison": Color("#80c030"), "miasma": Color("#609020"),
+	"green": Color("#50d050"), "holy": Color("#ffe890"), "rune": Color("#b080ff"), "ice": Color("#a0e0ff"), "water": Color("#4090e0"),
+	"seal": Color("#e0c060"), "acid": Color("#c0e020"), "smoke": Color("#a0a0a8"), "spores": Color("#c0a050"), "crack": Color("#805030"),
+	"star": Color("#f0f0ff"), "gravity": Color("#7050c0"), "dark": Color("#603080"), "storm": Color("#f0f060"), "web": Color("#d8d8e0"), "pitch": Color("#403028"),
+}
 var _fx: Array = []
 var _floaters: Array = []
 var _screen_shake_until := 0.0
@@ -114,6 +121,7 @@ func setup(start_event: Dictionary) -> void:
 	_highlight = []
 	_traps.clear()
 	_shadows.clear()
+	_zones.clear()
 	timeline = []
 	actor_uid = -1
 	_outline = DB.bal("view/outline", {})
@@ -125,7 +133,7 @@ func setup(start_event: Dictionary) -> void:
 
 ## State of a unit from its description (CombatSimulator.describe).
 func _new_unit(u: Dictionary) -> Dictionary:
-	return {"name": u.name, "label": u.label, "color": Color(u.color), "team": u.team,
+	return {"name": u.name, "label": u.label, "color": Color(u.color), "team": u.team, "minion": u.get("minion", false), "tint": u.get("tint", ""),
 		"pos": u.pos, "hp": u.hp, "max_hp": u.max_hp, "alive": true, "sprite": u.get("sprite", []),
 		"attack_anim": u.get("attack_anim", ""), "msprite": u.get("msprite", {}),
 		"dir": LayeredSprite.DIR_RIGHT if u.team == "a" else LayeredSprite.DIR_LEFT,
@@ -136,7 +144,7 @@ func _new_unit(u: Dictionary) -> Dictionary:
 
 ## Units shown in the icon column of a side.
 func column_uids(team: String) -> Array:
-	return units.keys().filter(func(uid): return units[uid].team == team)
+	return units.keys().filter(func(uid): return units[uid].team == team and not units[uid].minion)
 
 
 # --- Terrain ----------------------------------------------------------------------
@@ -276,6 +284,9 @@ func _draw_cell(cell: Vector2i, tile: String) -> int:
 		_draw_item(_terrain.deco, d[0], _top(cell) + Vector2(0, -3), 0, d[1])
 	if _traps.has(cell) or _shadows.has(cell):
 		_draw_trap(cell)
+	for kind in _zones.get(cell, {}):
+		var glow: Color = ZONE_COLORS.get(kind, Color.WHITE)
+		draw_colored_polygon(_diamond(Vector2(cell)), Color(glow, 0.3 + 0.08 * sin(_clock * 4.0 + cell.x + cell.y)))
 	if _clock < _highlight_until and _highlight.has(cell):
 		_draw_highlight(cell)
 	return lift
@@ -484,6 +495,38 @@ func apply_event(e: Dictionary) -> float:
 			for c in e.tiles:
 				_shadows[c] = true
 			return 0.0
+		"zone":
+			for c in e.tiles:
+				_zones.get_or_add(c, {})[e.kind] = true
+			return 0.05
+		"zone_end":
+			for c in e.tiles:
+				_zones.get(c, {}).erase(e.kind)
+			return 0.0
+		"spawn":
+			units[e.unit.uid] = _new_unit(e.unit)
+			return 0.15
+		"vanish":
+			units[e.uid].alive = false
+			units[e.uid]["gone"] = true
+			return 0.05
+		"rise":
+			var u: Dictionary = units[e.uid]
+			u.alive = true
+			u.hp = e.hp
+			u.pos = e.pos
+			u.from = Vector2(e.pos)
+			u.statuses = []
+			u.anim = ""
+			u.anim_hold = false
+			return 0.4
+		"effect":
+			if not skip_fx:
+				if e.skill_name != "":
+					_float(e.pos, e.skill_name, Color("#d8c8ff"), 0.8)
+					_floaters[-1]["lift"] = 14.0
+				_burst(e.pos, e.get("impact", ""))
+			return 0.15
 		"shadow_end":
 			for c in e.tiles:
 				_shadows.erase(c)
@@ -495,10 +538,7 @@ func apply_event(e: Dictionary) -> float:
 			_traps.erase(e.pos)
 			if not skip_fx:
 				_float(e.pos, e.skill_name, Color("#ffd75e"), 0.9)
-				var impact := DataRegistry.get_entry("effects", e.get("impact", ""))
-				if not impact.is_empty():
-					_fx.append({"kind": "burst", "def": impact, "t0": _clock, "dur": float(impact.get("duration", 0.4)),
-						"pos": _tile_center(e.pos) + Vector2(0, -6), "radius_mult": 1.0, "seed": int(_clock * 100)})
+				_burst(e.pos, e.get("impact", ""))
 			return 0.25
 		"steal":
 			if not skip_fx:
@@ -524,6 +564,13 @@ func apply_event(e: Dictionary) -> float:
 		"wait":
 			return 0.05
 	return 0.1
+
+
+func _burst(at: Vector2i, id: String) -> void:
+	var impact := DataRegistry.get_entry("effects", id)
+	if not impact.is_empty():
+		_fx.append({"kind": "burst", "def": impact, "t0": _clock, "dur": float(impact.get("duration", 0.4)),
+			"pos": _tile_center(at) + Vector2(0, -6), "radius_mult": 1.0, "seed": int(_clock * 100)})
 
 
 func _apply_action(e: Dictionary) -> float:
@@ -816,6 +863,8 @@ func _draw_plain_ground() -> void:
 
 
 func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
+	if u.has("gone"):
+		return
 	var tp := _unit_tile_pos(u)
 	var walk := clampf((_clock - u.move_t0) / MOVE_TIME, 0.0, 1.0)
 	var foot := _iso(tp) - Vector2(0, LEVEL_PX * lerpf(_stand(Vector2i(u.from.round())), _stand(u.pos), walk))
@@ -835,6 +884,8 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 		shake.x = sin(_clock * 120.0) * 1.5
 	var flash: bool = _clock < u.flash_until
 	var modulate := Color(4, 4, 4, 1) if flash else Color.WHITE
+	if u.tint != "" and not flash:
+		modulate = Color(u.tint)
 	if _ghost > 0.0:
 		modulate.a = _ghost
 	if not u.alive and anim_age > frames * FRAME_TIME:
@@ -1039,20 +1090,11 @@ func _draw_outlined(tex: Texture2D, dest: Rect2, src: Rect2, modulate: Color) ->
 func sheet_texture(ms: Dictionary) -> Texture2D:
 	var tex := _monster_texture(ms.get("file", "res://assets/sprites/monsters/%s.png" % ms.sheet))
 	if ms.has("recolor") and tex != null:
-		tex = _recolored_texture(ms.get("file", ""), tex, ms.get("color_groups", {}), ms.recolor)
+		tex = SpriteRecolor.texture(ms.get("file", ""), tex, ms.get("color_groups", {}), ms.recolor)
 	return tex
 
 
 var _monster_tex := {}
-var _recolor_tex := {}
-
-
-## Armour tint (SpriteRecolor), computed once per sheet and colour scheme.
-func _recolored_texture(path: String, tex: Texture2D, groups: Dictionary, recolor: Dictionary) -> Texture2D:
-	var key := path + JSON.stringify(recolor)
-	if not _recolor_tex.has(key):
-		_recolor_tex[key] = ImageTexture.create_from_image(SpriteRecolor.apply(tex.get_image(), groups, recolor))
-	return _recolor_tex[key]
 
 
 func _monster_texture(path: String) -> Texture2D:

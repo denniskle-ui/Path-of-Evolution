@@ -104,6 +104,28 @@ Folgeklassen (`classes/stage2_spec*.json`, `skills/stage2_spec*.json`, Logik `sr
 | `area: "behind"` / `"diamond_2"` / `"shadows"` | Ziel und das Feld dahinter / alles bis 2 Felder / alle eigenen Schattenfelder |
 | `status.untargetable` / `bite` / `grow` / `jealous` / `once` | nicht angreifbar / Schaden bei jedem eigenen Angriff / `pct` wächst jeden Takt / doppelt, wenn jemand anderes angegriffen wird / Deckung nur für einen Treffer |
 
+Alle übrigen Klassen (`*/stage3.json`, `minions/minions.json`, Logik `src/core/combat/battle_effects.gd`): Merkmale, passive und aktive Skills sind Daten aus Regeln, nicht eigener Code.
+
+| Feld | Wirkung |
+|---|---|
+| Klasse / passiver Skill `rules` | `[{ "on": Ereignis, "if": {Bedingungen}, "do": [Aktionen] }]`. Ereignisse: `start`, `beat`, `hit`, `crit`, `kill`, `hurt`, `dodge`, `miss`, `block`, `skill`, `fall`, `ally_fall`, `ally_hurt`, `death`, `push`, `spawn`, `save`, `stole` |
+| Klasse / Skill `mods` | `{ "add", "as": dmg / def / hit / dodge / crit / heal, "if", "per", "cap", "aura": beside / team }`. `per` zählt z. B. `minions`, `hostile`, `dist`, `walked`, `missing`, `charge:<name>`, `stack:<name>` |
+| `if` | u. a. `el`, `kind` (basic, skill, spell, weapon, shot, thrust, support, attack), `has` / `self_has` (Zustand), `hp`, `t_hp`, `near`, `allies_near`, `dist`, `still`, `contact`, `fallen`, `beats`, `charge`, `charge_below`, `minions`, `in_zone`, `t_zone`, `crit`, `chance`, `once`, `per_beat`, `every`. Bereiche als `[von, bis]` |
+| Aktion `do` | `status`, `unstatus`, `cleanse`, `heal`, `shield`, `hit`, `reflect`, `charge`, `spend`, `stack`, `cooldown`, `turn`, `delay_turn`, `push`, `pull`, `swap`, `zone`, `summon`, `dismiss`, `together`, `betray`, `tame`, `steal_buff`, `dispel`, `extend`, `spread_status`, `echo`, `copy`, `opening`, `blade`, `drain`, `share_damage`, `pick`, `grow`, `rise`. Ziel über `to`: `self`, `t`, `allies`, `weakest`, `near`, `near_t`, `enemies`, `minions`, `with:<Zustand>` ... |
+| Skill `also` / `on_hit` / `pre` | Aktionen nach dem Einsatz / je Treffer / davor |
+| Skill `zone` | Feld auf dem Boden: `kind`, `rounds`, `x` (Schaden je Takt), `heal`, `status` (Gegner), `buff` (Verbündete), `spread`, `once` (löst beim Betreten aus) |
+| Skill `summon` | `minion` (`data/minions`), `n`, `max`, `rounds`, `power`, `hp`. Wer nur noch Helfer hat, hat verloren |
+| Skill `needs` | wird nur eingesetzt, solange die Bedingungen gelten |
+| Skill `delay` | schlägt erst nach so vielen Takten ein, das Feld ist vorher markiert |
+| `element: "weakest"` | nimmt ein Element, gegen das das Ziel schwach ist |
+| `status` | zusätzlich `acc`, `crit`, `easy` (wird leichter getroffen), `healing`, `sealed`, `wakes`, `taunts`, `hunted`, `spent`, `max` + `full` (Schichten), `rules` |
+| `class_bound` | eine Klasse oder eine Liste |
+| Klasse `requires.any` | eine der Klassenstufen genügt |
+| Klasse `move`, `slow_hands`, `follow`, `craft` | mehr Schritte / längere Pausen / verzögerte Schläge folgen dem Ziel / Handwerksklasse |
+
+Nebenwirkungen und Regeln wachsen je Skillstufe um 5 %. Die Werte sind Startwerte aus Probekämpfen, die Handwerksklassen öffnen sich bis zu den Nebenaufträgen über gewonnene Kämpfe.
+Platzhalter-Figuren `standin_<klasse>` teilen sich vorhandene Bilder; `recolor` in `sprite_layers` färbt sie beim Laden um. Bilder der Helfer: `tools/minion_art.py`.
+
 Merkmale der Basisklassen: `steadfast`, `focus`, `steady_hand`, `overflow`, `keep_away`, `bare_hands`, `opportunity`, `herb_pouch`, `shield_wall`, `axe_lore`, `patience`.
 Blocken: Schilde haben `block` (Chance, 0.05 bis 0.15), dazu kommen die passiven Wirkungen `block`, `firm_stance` und `spikes`. Ein Block senkt körperlichen Schaden um 60 %, höchstens 60 % Chance. `unblockable` (Skill), `status.no_block` und `status.shield_up` steuern Ausnahmen, die Tat `block` zählt mit.
 Weitere Merkmale: `openings`, `duel`, `high_jump`, `giving_hands`, `poison_mix`, `bodyguard`, `shadow_trail`. Weitere passive Wirkungen: `kill_heal`, `landing`, `calm`, `long_poison`, `second_wind`, `silent`.

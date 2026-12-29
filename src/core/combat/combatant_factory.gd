@@ -62,6 +62,7 @@ static func from_character(c: CharacterData) -> Dictionary:
 		for stat in extra_bonus:
 			bonus[stat] = float(bonus.get(stat, 0)) + float(extra_bonus[stat])
 	var stats := StatCalculator.compute_stats(c.level(), c.affinity, cls.get("stat_scaling", {}), c.class_level(), bonus)
+	stats["move"] = stats.move + int(cls.get("move", 0))
 	var crit_bonus := float(item.get("crit_chance", 0.0))
 	var passives := {}  # other passive effects: name -> value (see CombatSimulator)
 	for p in LearningSystem.active_passives(c):
@@ -75,6 +76,15 @@ static func from_character(c: CharacterData) -> Dictionary:
 	for id in ClassRules.lineage(c.active_class_id):
 		if DB.get_entry("classes", id).get("trait", "") == "bare_hands" and item.get("weapon_type", "fist") == "fist":
 			passives["strikes"] = 0.03 * c.class_level(id)
+	var rules: Array = cls.get("rules", []).duplicate(true)
+	var mods: Array = cls.get("mods", []).duplicate(true)
+	for p in LearningSystem.active_passives(c):
+		var own := LearningSystem.skill_data(p)
+		var grown := CombatSimulator._grown(LearningSystem.skill_level(c, p) if c.is_learned(p) else 1)
+		for r in own.get("rules", []):
+			rules.append(r.duplicate(true).merged({"lvl": grown}))
+		for m in own.get("mods", []):
+			mods.append(m.merged({"add": float(m.add) * grown}, true))
 	var slots := []
 	var limit := int(cls.get("active_slots", 5))
 	for slot in c.active_slots():
@@ -98,7 +108,7 @@ static func from_character(c: CharacterData) -> Dictionary:
 		"stats": stats, "hp": stats.hp, "max_hp": stats.hp,
 		"weapon_type": item.get("weapon_type", ""), "crit_bonus": crit_bonus, "trait": cls.get("trait", ""), "passives": passives,
 		"shield": offhand.get("item_type", "") == "shield", "block": float(offhand.get("block", 0.0)),
-		"basic": basic_skill_for(c), "slots": slots,
+		"basic": basic_skill_for(c), "slots": slots, "rules": rules, "mods": mods, "slow_hands": cls.get("slow_hands", 0.0), "follow": cls.get("follow", false),
 		"basic_rule": {"condition": basic_slot.get("condition", "always"), "value": float(basic_slot.get("value", 0)),
 			"target": basic_slot.get("target", "nearest")},
 	}
@@ -164,7 +174,8 @@ static func _with_gear(sheet: Dictionary, item: Dictionary, armor: Dictionary, o
 		out = out.duplicate()
 		out["head"] = head.art
 	var recolor: Dictionary = armor.get("art", {}).get("recolor", {})
-	if sheet.has("color_groups") and not recolor.is_empty():
+	# Stand-in figures bring their own "recolor", which marks the class, and keep it.
+	if sheet.has("color_groups") and not sheet.has("recolor") and not recolor.is_empty():
 		out = out.duplicate()
 		out["recolor"] = recolor
 	return out

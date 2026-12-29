@@ -26,9 +26,21 @@
 	{ "id": "mace", "parent": "weapon", "icon": "axe" },
 	{ "id": "sling", "parent": "weapon", "icon": "bow" },
 
+	{ "id": "vine_staff", "parent": "weapon", "icon": "staff", "hands": 2 },
+	{ "id": "stylus", "parent": "weapon", "icon": "wand" },
+	{ "id": "lantern", "parent": "weapon", "icon": "potion" },
+	{ "id": "crossbow", "parent": "weapon", "icon": "bow", "hands": 2 },
+	{ "id": "blowpipe", "parent": "weapon", "icon": "wand" },
+	{ "id": "throwing_knife", "parent": "weapon", "icon": "dagger" },
+	{ "id": "whip", "parent": "weapon", "icon": "bow" },
+	{ "id": "kick_boots", "parent": "weapon", "icon": "boots" },
+
 	{ "id": "shield", "parent": "offhand", "icon": "shield" },
 	{ "id": "tome", "parent": "offhand", "icon": "book" },
 	{ "id": "quiver", "parent": "offhand", "icon": "quiver", "anchor": "back" },
+	{ "id": "cape", "parent": "offhand", "icon": "robe", "anchor": "back" },
+	{ "id": "hand_crossbow", "parent": "offhand", "icon": "bow" },
+	{ "id": "parry_dagger", "parent": "offhand", "icon": "dagger" },
 
 	{ "id": "helmet", "parent": "head", "icon": "helmet" },
 	{ "id": "hat", "parent": "head", "icon": "hat" },

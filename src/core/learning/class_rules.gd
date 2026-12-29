@@ -2,6 +2,7 @@ class_name ClassRules
 extends RefCounted
 ## Follow-up classes (data/classes "tier": "spec"): "parents" = the classes they grow out of,
 ## "requires": { "classes": { id: level }, "skills": [ids learned or fused once],
+## "any": one of the class levels is enough,
 ## "deed": { "id", "count" } (counted per character, see BattleLog.deeds) }.
 
 
@@ -24,7 +25,7 @@ static func requirements(c: CharacterData, class_id: String) -> Array:
 	var out := []
 	for id in r.get("classes", {}):
 		var need := int(r.classes[id])
-		out.append({"ok": c.class_level(id) >= need, "text": Loc.t("ui.class.level", {"class": Loc.name_of("classes", id), "need": need, "have": c.class_level(id)})})
+		out.append({"ok": c.class_level(id) >= need, "text": Loc.t("ui.class.level_any" if r.get("any", false) else "ui.class.level", {"class": Loc.name_of("classes", id), "need": need, "have": c.class_level(id)})})
 	for id in r.get("skills", []):
 		var fusion: bool = DB.get_entry("skills", id).get("skill_tier", "base") != "base"
 		out.append({"ok": c.knew(id), "text": Loc.t("ui.class.fusion" if fusion else "ui.class.skill", {"skill": Loc.name_of("skills", id)})})
@@ -34,7 +35,11 @@ static func requirements(c: CharacterData, class_id: String) -> Array:
 
 
 static func is_unlocked(c: CharacterData, class_id: String) -> bool:
-	return requirements(c, class_id).all(func(q): return q.ok)
+	var all := requirements(c, class_id)
+	var levels: Dictionary = DB.get_entry("classes", class_id).get("requires", {}).get("classes", {})
+	if not DB.get_entry("classes", class_id).get("requires", {}).get("any", false):
+		return all.all(func(q): return q.ok)
+	return all.slice(0, levels.size()).any(func(q): return q.ok) and all.slice(levels.size()).all(func(q): return q.ok)
 
 
 static func unlocked(c: CharacterData) -> Array:

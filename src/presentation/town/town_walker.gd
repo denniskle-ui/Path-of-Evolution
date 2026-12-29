@@ -38,6 +38,8 @@ func setup(p_town: Dictionary, p_walk: TownWalk, p_sheet: Dictionary, depth_map:
 	walk = p_walk
 	sheet = p_sheet
 	_sprite.texture = load(sheet.get("file", "res://assets/sprites/monsters/%s.png" % sheet.get("sheet", "")))
+	if sheet.has("recolor"):
+		_sprite.texture = SpriteRecolor.texture(sheet.get("file", ""), _sprite.texture, sheet.get("color_groups", {}), sheet.recolor)
 	_sprite.region_enabled = true
 	_shadow.texture = shadow
 	_shadow.modulate = Color(0, 0, 0, 0.3)

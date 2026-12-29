@@ -77,8 +77,14 @@ static func can_use(c: CharacterData, skill_id: String) -> bool:
 
 ## Class skills ("class_bound") belong to the class and all that grow out of it.
 static func fits_class(s: Dictionary, class_id: String) -> bool:
-	var bound: String = s.get("class_bound", "")
-	return bound == "" or ClassRules.lineage(class_id).has(bound)
+	var bound := bound_to(s)
+	return bound.is_empty() or ClassRules.lineage(class_id).any(func(id): return bound.has(id))
+
+
+## "class_bound" names one class or several.
+static func bound_to(s: Dictionary) -> Array:
+	var bound: Variant = s.get("class_bound", [])
+	return bound if bound is Array else [bound]
 
 
 static func usable_skills(c: CharacterData, kind: String) -> Array:

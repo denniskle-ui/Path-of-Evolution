@@ -272,9 +272,8 @@ func _build_skills(c: CharacterData) -> void:
 
 
 func _why_unusable(c: CharacterData, s: Dictionary) -> String:
-	var bound: String = s.get("class_bound", "")
 	if not LearningSystem.fits_class(s, c.active_class_id):
-		return Loc.t("ui.skill.only_class", {"class": Loc.name_of("classes", bound)})
+		return Loc.t("ui.skill.only_class", {"class": ", ".join(LearningSystem.bound_to(s).map(func(id): return Loc.name_of("classes", id)))})
 	if s.has("requires_offhand") and not s.requires_offhand.has(DataRegistry.get_entry("items", c.offhand_id).get("item_type", "")):
 		return Loc.t("ui.skill.needs_shield")
 	return Loc.t("ui.skill.needs_weapon")

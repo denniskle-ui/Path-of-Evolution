@@ -282,6 +282,7 @@ func _check_combat() -> void:
 	_check_basic_skill()
 	_check_monster_skills()
 	_check_class_skills()
+	_check_all_classes_fight()
 	_check_new_classes()
 	_check_follow_up_classes(root.get_node("GameState"))
 	_check_flying()
@@ -448,24 +449,81 @@ func _check_class_skills() -> void:
 			var weapon_type: String = DB.get_entry("items", weapon).get("weapon_type", "")
 			if weapon_type == "":
 				# taught by a shield
-				var bearers: Array = DB.get_all("classes").filter(func(k): return k.get("offhand_types", []).has("shield") and LearningSystem.fits_class(s, k.id))
-				weapon_type = bearers[0].weapon_types[0] if not bearers.is_empty() else ""
-				weapon = "guardian_mace" if weapon_type == "mace" else "old_sword"
+				var bearers: Array = DB.get_all("classes").filter(func(k): return k.get("offhand_types", []).has(item.item_type) and LearningSystem.fits_class(s, k.id))
+				var need: Array = s.get("requires_weapon", [])
+				weapon_type = (need[0] if not need.is_empty() else bearers[0].weapon_types[0]) if not bearers.is_empty() else ""
+				weapon = _weapon_of(weapon_type)
 			var fits: Array = DB.get_all("classes").filter(func(k): return k.weapon_types.has(weapon_type) and LearningSystem.fits_class(s, k.id))
 			_check(not fits.is_empty(), "'%s' teaches '%s' to someone" % [item.id, s.id])
 			if fits.is_empty():
 				continue
-			if s.get("others", false) or s.get("spread", false) or s.get("area", "") == "shadows":
+			if s.has("needs") or s.get("others", false) or s.get("spread", false) or s.get("area", "") == "shadows":
 				continue  # needs company or preparation, see _check_follow_up_classes
 			var class_id: String = fits[0].id
 			var c := _make_char(class_id, weapon)
-			c.offhand_id = item.id if item.has("item_type") else ("buckler" if s.has("requires_offhand") else "")
+			c.offhand_id = item.id if item.has("item_type") else (_offhand_of(s.requires_offhand[0]) if s.has("requires_offhand") else "")
 			c.slots_by_class[class_id] = [{"skill": s.id, "condition": "always", "value": 0, "target": "nearest"}]
 			var foe := CombatantFactory.from_monster("slime_blue" if s.id == "elemental_ward" else "goblin", 1)
 			foe.max_hp = 9999
 			foe.hp = 9999
 			var log := CombatSimulator.new().simulate([CombatantFactory.from_character(c)], [foe], 5)
 			_check(int(log.usage.get(c.id, {"uses": {}}).uses.get(s.id, 0)) > 0, "'%s' with %s is used in battle" % [s.id, item.id])
+
+
+static func _weapon_of(type: String) -> String:
+	for i in DB.get_all("items"):
+		if i.get("weapon_type", "") == type and not i.get("sample", false):
+			return i.id
+	return ""
+
+
+static func _offhand_of(type: String) -> String:
+	for i in DB.get_all("items"):
+		if i.get("item_type", "") == type and not i.get("sample", false):
+			return i.id
+	return ""
+
+
+## Every class fights with its suggested skills, and every active skill (fusions too) goes off
+## for someone who may use it. Prepared for picky ones: a helper, an ally, a weak and ill enemy.
+func _check_all_classes_fight() -> void:
+	var used := {}
+	for cls in DB.get_all("classes"):
+		var mine: Array = DB.get_all("skills").filter(func(s): return s.get("kind", "") == "active" and LearningSystem.bound_to(s).has(cls.id))
+		var sets: Array = [cls.get("default_slots", []).map(func(x): return x.skill)]
+		for s in mine:
+			sets.append([s.id])
+		for list in sets:
+			if list.is_empty():
+				continue
+			var first: Dictionary = LearningSystem.skill_data(list[0])
+			var need: Array = first.get("requires_weapon", [])
+			var kinds: Array = cls.weapon_types.filter(func(w): return need.is_empty() or need.has(w))
+			if kinds.is_empty():
+				_check(false, "'%s' of '%s' fits none of its weapons" % [first.id, cls.id])
+				continue
+			var c := _make_char(cls.id, _weapon_of(kinds[0]))
+			c.xp = 4000
+			var off: Array = first.get("requires_offhand", [])
+			var hold: Array = cls.get("offhand_types", []).filter(func(o): return off.is_empty() or off.has(o))
+			_check(off.is_empty() or not hold.is_empty(), "'%s' of '%s' fits none of its off-hands" % [first.id, cls.id])
+			c.offhand_id = _offhand_of(hold[0]) if not hold.is_empty() else ""
+			for id in list:
+				c.skill_state(id).learned = true
+			c.slots_by_class[cls.id] = list.map(func(id): return {"skill": id, "condition": "always", "value": 0, "target": "nearest"})
+			var foes: Array = []
+			for m in ["goblin", "wolf", "bat"]:
+				var foe := CombatantFactory.from_monster(m, 5)
+				foe.max_hp = 9000
+				foe.hp = 3000
+				foes.append(foe)
+			var sim := CombatSimulator.new()
+			var log := sim.simulate([CombatantFactory.from_character(c), CombatantFactory.from_character(_make_char("healer", "old_staff"))], foes, 5)
+			for id in log.usage.get(c.id, {"uses": {}}).uses:
+				used[id] = true
+			for id in list:
+				if not used.has(id) and list.size() == 1 and not LearningSystem.skill_data(id).has("needs") and not LearningSystem.skill_data(id).has("others") and not LearningSystem.skill_data(id).has("delay"):
+					_check(false, "'%s' of '%s' never goes off" % [id, cls.id])
 
 
 ## Follow-up classes: conditions, one skill book per family, traits and the new skill effects.
@@ -646,7 +704,7 @@ func _check_new_classes() -> void:
 			wearer.offhand_id = "buckler" if cls.get("auto_offhand", false) else ""
 			LearningSystem.fill_free_slots(wearer)
 			var unit := CombatantFactory.from_character(wearer)
-			_check(unit.slots.size() > 0 or item.weapon_type == "one_hand_sword" or not item.teaches.any(func(t): return LearningSystem.fits_class(LearningSystem.skill_data(t), cls.id)), "class '%s' can use a start skill with %s" % [cls.id, item.id])
+			_check(unit.slots.size() > 0 or item.weapon_type == "one_hand_sword" or not item.get("teaches", []).any(func(t): return LearningSystem.fits_class(LearningSystem.skill_data(t), cls.id) and not LearningSystem.skill_data(t).has("requires_offhand")), "class '%s' can use a start skill with %s" % [cls.id, item.id])
 		if cls.has("figure"):
 			var sheet := Appearance.resolved_sheet(cls.figure)
 			_check(ResourceLoader.exists(sheet.get("file", "")) and sheet.rows.size() == 12, "class '%s': figure '%s' exists" % [cls.id, cls.figure])
