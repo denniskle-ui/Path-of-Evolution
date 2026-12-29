@@ -2,6 +2,8 @@
 	{
 		"id": "collapsed_shaft",
 		"level_range": [3, 5],
+		"place": "hole",
+		"depth": 1,
 		"element": "earth",
 		"explore": {
 			"_info": "Siehe stage1.json, green_forest. Startwerte.",
@@ -10,6 +12,10 @@
 			"monsters": [["bat", 4], ["goblin", 5], ["goblin_archer", 3], ["goblin_brute", 1]],
 			"chest_chance": 0.005,
 			"chest_items": [2, 4],
+			"secret_chance": 0.005,
+			"secret_chance_keen": 0.00667,
+			"secret_items": [4, 6],
+			"secret_doors": [["rubble_heap", 3], ["block_corner", 2], ["barricade", 2], ["wall_x", 1]],
 			"engage": 5
 		},
 		"boss": {"monster": "goblin_king", "level": 5, "map": 5, "first": {"gold": 350, "items": {"ruby": 1, "scrap_iron": 6}}},

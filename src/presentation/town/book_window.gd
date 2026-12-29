@@ -74,7 +74,7 @@ func _fusions() -> Array:
 
 
 func _fusion(r: Dictionary) -> Control:
-	return _row_with(" + ".join(r.inputs.map(func(i): return Loc.name_of("skills", i))), Loc.t("ui.book.fusion", {"class": Loc.name_of("classes", r["class"])}))
+	return _row_with(" + ".join(r.inputs.map(func(i): return Loc.name_of("skills", i))), Loc.t("ui.book.fusion", {"class": Archive.title(GameState.roster, r["class"])}))
 
 
 ## Classes that could come next, with the ones they grow out of.
@@ -83,4 +83,4 @@ func _classes() -> Array:
 
 
 func _hidden_class(k: Dictionary) -> Control:
-	return _row_with(Loc.name_of("classes", k.id), Loc.t("ui.book.class", {"list": ", ".join(k.parents.map(func(p): return Loc.name_of("classes", p)))}))
+	return _row_with(Archive.title(GameState.roster, k.id), Loc.t("ui.book.class", {"list": ", ".join(k.parents.map(func(p): return Archive.title(GameState.roster, p)))}))

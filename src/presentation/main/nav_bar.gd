@@ -22,6 +22,7 @@ var page := "town":
 		for id in _buttons:
 			_color(id)
 var _buttons := {}
+var _out := 0
 
 
 func _ready() -> void:
@@ -48,6 +49,13 @@ func _color(id: String) -> void:
 	_buttons[id].queue_redraw()
 
 
+## The number of teams out hunting stands at the picture of the hunt.
+func _process(_delta: float) -> void:
+	if GameState.trips.size() != _out:
+		_out = GameState.trips.size()
+		_buttons["hunt"].queue_redraw()
+
+
 func _draw_button(b: Button, id: String) -> void:
 	var color := PaperBox.TEXT if id == page else PALE
 	var beside := b.size.x > b.size.y * 2.6  # lying screens: the name beside the picture
@@ -61,3 +69,9 @@ func _draw_button(b: Button, id: String) -> void:
 		b.draw_polyline(points, color, side / 11.0)
 	b.draw_string(PaperBox.font(), Vector2(at.x + side + 4, b.size.y * 0.5 + px * 0.33) if beside else Vector2(0, b.size.y * 0.9), name,
 		HORIZONTAL_ALIGNMENT_LEFT if beside else HORIZONTAL_ALIGNMENT_CENTER, -1 if beside else b.size.x, px, color)
+	if id == "hunt" and _out > 0:
+		var r := side * 0.28
+		var spot := at + (Vector2(-r * 0.9, r) if beside else Vector2(side + r * 0.4, r))
+		b.draw_circle(spot, r + maxf(1.0, r * 0.15), EDGE)
+		b.draw_circle(spot, r, Color("#5a9a3a"))
+		b.draw_string(PaperBox.font(), spot + Vector2(-r, r * 0.55), str(_out), HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, int(r * 1.6), Color.WHITE)

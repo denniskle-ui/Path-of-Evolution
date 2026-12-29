@@ -129,8 +129,9 @@ func _add_walkers(depth: Texture2D) -> void:
 
 ## A beaten team comes in from the forest's edge and goes to the house of healing.
 func _update_patients() -> void:
-	if GameState.is_recovering() and _patients_from != GameState.recovery.from:
-		_patients_from = GameState.recovery.from
+	var ill := GameState.ill_team()
+	if ill >= 0 and _patients_from != GameState.teams[ill].recovery.from:
+		_patients_from = GameState.teams[ill].recovery.from
 		for p in _patients:
 			_walkers.erase(p)
 			p.queue_free()
@@ -138,7 +139,7 @@ func _update_patients() -> void:
 		var from := _building(town.way_home[0])
 		var to := _building(town.way_home[1])
 		var way := _walk.path(Vector2(from.door[0], from.door[1]), Vector2(to.door[0], to.door[1]))
-		for c in GameState.members():
+		for c in GameState.members(ill):
 			var sheet: Dictionary = CombatantFactory.from_character(c).get("msprite", {})
 			if sheet.is_empty():
 				continue  # classic figures have no town pictures
@@ -150,7 +151,7 @@ func _update_patients() -> void:
 			_walkers.append(p)
 			_world.add_child(p)
 	if _selected.get("id", "") == town.way_home[1]:
-		_card_text.text = GameState.recovery_text() if GameState.is_recovering() else Loc.desc_of("town", _selected.id)
+		_card_text.text = GameState.recovery_text(ill) if ill >= 0 else Loc.desc_of("town", _selected.id)
 		_layout_card()  # the text changes, and right after a fight the size of the tab does too
 
 
@@ -235,13 +236,7 @@ func _build_ui() -> void:
 		btn.mouse_filter = Control.MOUSE_FILTER_PASS  # dragging over the buttons scrolls the list
 
 	_card = PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#1d2b53", 0.94)
-	sb.border_color = Color("#ffce3a")
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(3)
-	sb.set_content_margin_all(6)
-	_card.add_theme_stylebox_override("panel", sb)
+	_card.add_theme_stylebox_override("panel", PaperBox.make(10))
 	_card.hide()
 	add_child(_card)
 	var row := HBoxContainer.new()
@@ -254,13 +249,10 @@ func _build_ui() -> void:
 	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	texts.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(texts)
-	_card_name = Label.new()
-	_card_name.add_theme_font_size_override("font_size", 14)
-	_card_name.add_theme_color_override("font_color", Color("#ffce3a"))
+	_card_name = PaperBox.label("", 22, PaperBox.ACCENT)
 	texts.add_child(_card_name)
-	_card_text = Label.new()
+	_card_text = PaperBox.label("", 17)
 	_card_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_card_text.add_theme_font_size_override("font_size", 10)
 	texts.add_child(_card_text)
 	_card_open = _button(row, Loc.t("ui.town.open"), _open_selected)
 	_card_open.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -271,8 +263,8 @@ func _build_ui() -> void:
 func _button(parent: Control, text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(26, 26)
-	b.add_theme_font_size_override("font_size", 11)
+	b.custom_minimum_size = Vector2(34, 34)
+	PaperBox.style_button(b, PaperBox.CARD, 18)
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b
@@ -328,8 +320,6 @@ func _open_selected() -> void:
 	if DB.has_entry("interiors", _selected.id):
 		_enter(_selected)
 	else:
-		if _selected.has("area"):
-			GameState.area_id = _selected.area  # the hunt tab shows this area then
 		open_requested.emit(_selected.opens)
 
 
@@ -406,7 +396,7 @@ func _process(delta: float) -> void:
 	_clock += delta
 	_update_patients()
 	if _follow:
-		if _patients.is_empty() or GameState.way_home_done() >= 1.0 or not GameState.is_recovering():
+		if _patients.is_empty() or GameState.way_home_done(GameState.ill_team()) >= 1.0:
 			_follow = false
 		else:
 			_focus = to_map(town, _patients[0].tile) - Vector2(0, 20)
@@ -527,5 +517,5 @@ static func _draw_gear(b: Button) -> void:
 	var r := b.size.y * 0.23
 	for i in 8:
 		var d := Vector2.from_angle(TAU * i / 8.0)
-		b.draw_line(c + d * r, c + d * r * 1.55, Color.WHITE, r * 0.5)
-	b.draw_arc(c, r * 0.85, 0, TAU, 24, Color.WHITE, r * 0.6)
+		b.draw_line(c + d * r, c + d * r * 1.55, PaperBox.TEXT, r * 0.5)
+	b.draw_arc(c, r * 0.85, 0, TAU, 24, PaperBox.TEXT, r * 0.6)

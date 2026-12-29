@@ -6,7 +6,7 @@ extends PaperPage
 
 signal closed
 
-const OK := Color("#4f7a2a")
+const OK := Color("#3a681a")
 
 var overlay := false
 var _page := "chars"
@@ -46,7 +46,7 @@ func _scroll_to_top() -> void:
 func _build() -> void:
 	var at := _scroll.scroll_vertical if _scroll != null else 0
 	_build_top()
-	if GameState.is_away():
+	if GameState.is_away(character() if _page == "chars" and _open else null):
 		label(_box, Loc.t("ui.team.away"), 18, PaperBox.ACCENT)
 	if _message != "":
 		label(_box, _message, 18, OK)
@@ -177,7 +177,7 @@ func _char_row(parent: Control, c: CharacterData, tapped: Callable) -> Button:
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		icon.draw.connect(func():
-			icon.draw_rect(Rect2(Vector2.ZERO, icon.size), InventoryGrid.FIELD)
+			InventoryGrid.draw_field(icon, Rect2(Vector2.ZERO, icon.size))
 			InventoryGrid.draw_item(icon, c.weapon_id, Rect2(Vector2.ZERO, icon.size).grow(-z(3))))
 		row.add_child(icon)
 	var team := GameState.team_of(c)
@@ -223,7 +223,7 @@ func _build_character(c: CharacterData) -> void:
 	if wide() and _sub == "gear":  # lying screens: the equipment on the left, everything else beside it
 		var halves := row_in(_body, 12)
 		var tiles := _tiles(c)
-		var width := minf(_scroll_height() * EquipmentGrid.DESIGN.x / EquipmentGrid.DESIGN.y, size.x * 0.48)
+		var width := minf(_scroll_height() * EquipmentGrid.DESIGN.x / EquipmentGrid.DESIGN.y, size.x * 0.42)
 		tiles.custom_minimum_size = Vector2(width, width * EquipmentGrid.DESIGN.y / EquipmentGrid.DESIGN.x)
 		tiles.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		halves.add_child(tiles)
@@ -236,7 +236,8 @@ func _build_character(c: CharacterData) -> void:
 	pic.setup(c)
 	pic.zoom = 1.35
 	pic.feet = 0.04
-	pic.custom_minimum_size = Vector2(z(100), z(108))
+	pic.fit = true
+	pic.custom_minimum_size = Vector2(z(100), z(112))
 	pic.mouse_filter = Control.MOUSE_FILTER_PASS
 	pic.gui_input.connect(func(e): if e is InputEventMouseButton and not e.pressed: pic.act("attack"))
 	head.add_child(pic)
@@ -249,10 +250,6 @@ func _build_character(c: CharacterData) -> void:
 	var b := button(texts, Loc.t("ui.team.class_button", {"class": Loc.name_of("classes", c.active_class_id), "level": cl.level}), _pick_class, 21)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size.y = z(38)
-	if cls.has("trait"):
-		label(into, Loc.t("ui.class.trait", {"name": Loc.name_of("class_traits", cls.trait), "desc": Loc.desc_of("class_traits", cls.trait)}), 17, PaperBox.SOFT)
-	if GameState.has_open_changes(c):
-		label(into, Loc.t("ui.team.waiting"), 17, PaperBox.ACCENT)
 	var tabs := row_in(into, 4)
 	for sub in ["gear", "skills", "values"]:
 		var t := button(tabs, Loc.t("ui.team.sub_" + sub), func():
@@ -264,6 +261,11 @@ func _build_character(c: CharacterData) -> void:
 		"gear": _build_gear(into, c)
 		"skills": TeamSkills.new(self, c).build(into)
 		"values": _build_values(into, c)
+	# Texts of different length stand below, so the page looks the same for everybody.
+	if cls.has("trait"):
+		label(into, Loc.t("ui.class.trait", {"name": Loc.name_of("class_traits", cls.trait), "desc": Loc.desc_of("class_traits", cls.trait)}), 17, PaperBox.SOFT)
+	if GameState.has_open_changes(c):
+		label(into, Loc.t("ui.team.waiting"), 17, PaperBox.ACCENT)
 
 
 ## Room left for the page, from the parts above it.
@@ -278,7 +280,7 @@ func _scroll_height() -> float:
 func _tiles(c: CharacterData) -> EquipmentGrid:
 	var tiles := EquipmentGrid.new()
 	tiles.c = c
-	tiles.custom_minimum_size = Vector2(z(496), z(496 * EquipmentGrid.DESIGN.y / EquipmentGrid.DESIGN.x))
+	tiles.custom_minimum_size = Vector2(z(EquipmentGrid.DESIGN.x), z(EquipmentGrid.DESIGN.y))
 	tiles.slot_tapped.connect(_pick_item)
 	return tiles
 
@@ -321,7 +323,7 @@ func _stats(parent: Control, c: CharacterData) -> void:
 	rows.append([Loc.t("ui.team.crit"), "%.0f %%" % (100.0 * StatCalculator.crit_chance(u.stats.dex, u.crit_bonus))])
 	for r: Array in rows:
 		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", _flat(PaperBox.CARD, 4))
+		card.add_theme_stylebox_override("panel", card_box(PaperBox.CARD, 4))
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.mouse_filter = Control.MOUSE_FILTER_PASS
 		grid.add_child(card)
@@ -346,7 +348,7 @@ func _build_values(parent: Control, c: CharacterData) -> void:
 			if Archive.class_stage(GameState.roster, id, GameState.house_stage("library") >= 3) >= Archive.EXACT:
 				_class_needs(parent, c, id)
 			else:
-				label(parent, Loc.name_of("classes", id), 19)
+				label(parent, Archive.UNNAMED, 19)
 				label(parent, "   " + Archive.class_hint(GameState.roster, id), 16, PaperBox.SOFT)
 
 
@@ -354,7 +356,7 @@ func _class_needs(parent: Control, c: CharacterData, id: String) -> void:
 	if ClassRules.is_unlocked(c, id):
 		label(parent, Loc.t("ui.class.open", {"class": Loc.name_of("classes", id)}), 19, OK)
 		return
-	label(parent, Loc.name_of("classes", id), 19)
+	label(parent, Archive.title(GameState.roster, id), 19)
 	for q in ClassRules.requirements(c, id):
 		label(parent, "   " + q.text, 16, OK if q.ok else PaperBox.SOFT)
 
@@ -398,7 +400,7 @@ func _pick_item(slot: String) -> void:
 func _item_row(list: Control, c: CharacterData, slot: String, r: Dictionary) -> void:
 	var card := PanelContainer.new()
 	var on: bool = GameState.worn_in(c, slot) == r.item
-	card.add_theme_stylebox_override("panel", _flat(Color("#f3d98a") if on else PaperBox.CARD, 6))
+	card.add_theme_stylebox_override("panel", card_box(Color("#f3d98a") if on else PaperBox.CARD, 6))
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	list.add_child(card)
 	var line := row_in(card, 8)
@@ -408,7 +410,7 @@ func _item_row(list: Control, c: CharacterData, slot: String, r: Dictionary) -> 
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icon.draw.connect(func():
-		icon.draw_rect(Rect2(Vector2.ZERO, icon.size), InventoryGrid.FIELD)
+		InventoryGrid.draw_field(icon, Rect2(Vector2.ZERO, icon.size))
 		InventoryGrid.draw_item(icon, r.item, Rect2(Vector2.ZERO, icon.size).grow(-z(4))))
 	line.add_child(icon)
 	var texts := VBoxContainer.new()
@@ -511,7 +513,7 @@ func _team_card(i: int) -> void:
 	var active := i == GameState.team_index
 	var card := PanelContainer.new()
 	var sb := _flat(PaperBox.CARD, 8)
-	sb.border_color = PaperBox.ACCENT if active else Color("#d9bd88")
+	sb.border_color = PaperBox.ACCENT if active else PaperBox.RIM
 	sb.set_border_width_all(z(3))
 	card.add_theme_stylebox_override("panel", sb)
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -562,7 +564,7 @@ func _team_stage(i: int, who: Array, new: Array) -> Control:
 		cell.size = Vector2(width, z(156))
 		stage.add_child(cell)
 		if s >= who.size():
-			var open := s < GameState.team_slots()
+			var open := s < GameState.team_slots() and GameState.team_trip(i).is_empty()
 			var sign := PaperBox.label("+" if open else Loc.t("ui.team.later"), z(44 if open else 15), PaperBox.PAPER)
 			sign.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			sign.offset_top = z(76)
@@ -593,15 +595,16 @@ func _team_stage(i: int, who: Array, new: Array) -> Control:
 		cell.add_child(name)
 		var minus := button(stage, "–", func(): GameState.remove_from_team(i, c), 24)
 		PaperBox.style_button(minus, PaperBox.PAPER, z(20), PaperBox.ACCENT)
+		minus.disabled = GameState.is_away(c)
 		minus.position = Vector2(width * s + z(8), z(160))
-		minus.size = Vector2(width - z(16), z(30))
+		minus.set_deferred("size", Vector2(width - z(16), z(36)))  # its smallest size is only known inside the page
 		minus.tooltip_text = Loc.t("ui.team.minus")
 	return stage
 
 
 func _pick_member(team: int) -> void:
 	var list := open_sheet(Loc.t("ui.team.add_title", {"n": team + 1}))
-	var others := GameState.roster.filter(func(c): return GameState.team_of(c) != team)
+	var others := GameState.roster.filter(func(c): return GameState.team_of(c) != team and not GameState.is_away(c))
 	if others.is_empty():
 		label(list, Loc.t("ui.team.nobody"), 20)
 	# Those without a team first, a tap takes them in.

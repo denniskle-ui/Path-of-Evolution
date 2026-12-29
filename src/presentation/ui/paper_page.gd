@@ -16,7 +16,7 @@ var _queued := false
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", PaperBox.make(12))
+	panel.add_theme_stylebox_override("panel", PaperBox.make(12, PaperBox.DESK))
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(panel)
 	_box = VBoxContainer.new()
@@ -71,7 +71,7 @@ func open_sheet(title: String) -> VBoxContainer:
 	shade.gui_input.connect(func(e): if e is InputEventMouseButton and not e.pressed: close_sheet())
 	_sheet.add_child(shade)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", PaperBox.make(12))
+	panel.add_theme_stylebox_override("panel", PaperBox.make(12, PaperBox.DESK))
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel.offset_top = 6 if wide() else size.y * 0.22
 	if wide():
@@ -133,7 +133,7 @@ func button(parent: Control, text: String, cb: Callable, font_size: float, stron
 ## A choice out of [[id, text]]; `picked` gets the id.
 func option(parent: Control, entries: Array, current: Variant, picked: Callable) -> OptionButton:
 	var o := OptionButton.new()
-	PaperBox.style_button(o, PaperBox.PAPER, z(18))
+	PaperBox.style_button(o, PaperBox.CARD, z(18))
 	o.fit_to_longest_item = false
 	o.clip_text = true
 	o.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -155,6 +155,11 @@ func option(parent: Control, entries: Array, current: Variant, picked: Callable)
 	o.item_selected.connect(func(i): picked.call(o.get_item_metadata(i)))
 	parent.add_child(o)
 	return o
+
+
+## The outlined card of all pages.
+func card_box(color: Color, margin: float) -> StyleBoxFlat:
+	return PaperBox.card(color, z(margin), z(2))
 
 
 func _flat(color: Color, margin: float) -> StyleBoxFlat:

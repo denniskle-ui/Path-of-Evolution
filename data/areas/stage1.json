@@ -10,6 +10,11 @@
 			"monsters": [["mushroom", 5], ["slime", 4], ["spider", 3], ["crow", 3], ["wolf", 1]],
 			"chest_chance": 0.005,
 			"chest_items": [2, 4],
+			"_secret": "Geheimer Bereich statt einer Gruppe: Schalter neben dem Weg, dahinter sinkt eine Wand oder ein Busch, dahinter eine Truhe. secret_chance = 1 von 200, secret_chance_keen = 1 von 150 mit einer Klasse mit \"finds_secrets\" (data/classes). secret_items = Gegenstände, secret_doors = was im Weg steht [Bild, Gewicht].",
+			"secret_chance": 0.005,
+			"secret_chance_keen": 0.00667,
+			"secret_items": [4, 6],
+			"secret_doors": [["thicket", 3], ["bramble", 2], ["wall_ruin", 2], ["boulder_ivy", 2]],
 			"engage": 5
 		},
 		"boss": {"_info": "Boss des Gebiets: wartet als letzte Gruppe auf Karte map. first = einmalige Belohnung für den ersten Sieg. Startwerte.", "monster": "tree_spirit", "level": 3, "map": 5, "first": {"gold": 200, "items": {"emerald": 1, "wild_herb": 5}}},

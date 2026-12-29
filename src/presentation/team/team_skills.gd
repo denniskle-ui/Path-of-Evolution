@@ -27,7 +27,7 @@ func build(parent: Control) -> void:
 
 func _card(parent: Control, color: Color) -> VBoxContainer:
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _v._flat(color, 6))
+	card.add_theme_stylebox_override("panel", _v.card_box(color, 6))
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	parent.add_child(card)
 	var list := VBoxContainer.new()
@@ -77,7 +77,7 @@ static func sentence(slot: Dictionary) -> String:
 ## Number, picture, name and sentence; a tap opens the settings. Returns the row.
 func _slot_card(parent: Control, number: String, icon: Control, title: String, text: String, color: Color, tapped: Callable, field := PaperBox.CARD) -> HBoxContainer:
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _v._flat(field, 6))
+	card.add_theme_stylebox_override("panel", _v.card_box(field, 6))
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	parent.add_child(card)
 	var b := Button.new()
@@ -110,7 +110,7 @@ func _item_icon(item: String) -> Control:
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icon.draw.connect(func():
-		icon.draw_rect(Rect2(Vector2.ZERO, icon.size), Color("#8a8074"))
+		icon.draw_rect(Rect2(Vector2.ZERO, icon.size), PaperBox.EDGE)
 		icon.draw_rect(Rect2(Vector2.ZERO, icon.size).grow(-_v.z(3)), Color("#4a443c"))
 		if item != "":
 			InventoryGrid.draw_item(icon, item, Rect2(Vector2.ZERO, icon.size).grow(-_v.z(6))))

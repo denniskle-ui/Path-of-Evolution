@@ -33,7 +33,7 @@ func _ready() -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
-	_panel.add_theme_stylebox_override("panel", PaperBox.make(12))
+	_panel.add_theme_stylebox_override("panel", PaperBox.make(12, PaperBox.DESK))
 	add_child(_panel)
 	_list.add_theme_constant_override("separation", 6)
 	_panel.add_child(_list)
@@ -116,7 +116,7 @@ func _card(content: Control, color := PaperBox.CARD) -> PanelContainer:
 	var card := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = color
-	sb.border_color = Color("#d9bd88")
+	sb.border_color = PaperBox.RIM
 	sb.set_border_width_all(2)
 	sb.set_content_margin_all(8)
 	card.add_theme_stylebox_override("panel", sb)
@@ -204,7 +204,7 @@ func _group(g: Dictionary) -> Control:
 	var card := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = PaperBox.CARD
-	sb.border_color = Color("#d9bd88")
+	sb.border_color = PaperBox.RIM
 	sb.set_border_width_all(2)
 	sb.set_content_margin_all(2)
 	card.add_theme_stylebox_override("panel", sb)

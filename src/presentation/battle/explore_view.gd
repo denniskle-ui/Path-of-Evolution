@@ -11,11 +11,15 @@ const LOOK_AHEAD := 5
 const REACH := Vector2(48, 140)
 ## Scenery within this many columns of a map depends on it and is worked out again when it changes.
 const REDO := 12
+## Seconds a hidden wall takes to disappear in the ground.
+const SINK_TIME := 1.2
 
 ## Active maps, oldest first: { "n", "x0", "x1", "path", "layers" }.
 var segments: Array = []
 var map_number := 1
 var chests := {}  # Vector2i -> true
+var switches := {}  # Vector2i -> 0 (overgrown), 1 (noticed), 2 (used)
+var _sinking := {}  # Vector2i -> [picture, start]: walls and bushes that give way
 ## Changes whenever maps come or go (the minimap redraws its pictures then).
 var revision := 0
 var fighting := false
@@ -31,7 +35,9 @@ var _pick := RandomNumberGenerator.new()
 func setup(start_event: Dictionary) -> void:
 	segments = []
 	chests = {}
-	map_number = 1
+	switches = {}
+	_sinking = {}
+	map_number = int(start_event.get("n", 1))
 	fighting = false
 	for layer in _layers().values():
 		layer.clear()
@@ -65,6 +71,8 @@ func _add_map(map: Dictionary) -> void:
 		units[u.uid]["waiting"] = true  # not fighting yet
 	for c in map.chests:
 		chests[c] = true
+	for c in map.get("switches", []):
+		switches[c] = 0
 	revision += 1
 
 
@@ -73,6 +81,7 @@ func _drop_before(x: int) -> void:
 	for layer in _layers().values():
 		Trail.drop_columns(layer, x)
 	Trail.drop_columns(chests, x)
+	Trail.drop_columns(switches, x)
 	for uid in units.keys():
 		if units[uid].team == "b" and (units[uid].pos.x < x or not units[uid].alive):
 			units.erase(uid)
@@ -141,6 +150,26 @@ func apply_event(e: Dictionary) -> float:
 		"regen":
 			_set_hp(e.hp)
 			return 0.0
+		"secret_seen":
+			switches[e.pos] = 1
+			_float(units[e.uid].pos, "!", Color("#ffd75e"), 2.0)
+			_floaters[-1]["lift"] = 34.0  # above the head, and staying a little
+			_floaters[-1].t0 += 0.4
+			_face(units[e.uid], e.pos - units[e.uid].pos)
+			return 1.2
+		"secret_open":
+			switches[units[e.uid].pos] = 2
+			if not _objects.get(e.pos, []).is_empty():
+				_sinking[e.pos] = [_objects[e.pos], _clock]
+			for c in [e.pos, e.chest]:
+				_obstacles.erase(c)
+				_pictures.erase(c)
+				_objects.erase(c)
+			chests[e.chest] = true
+			_fx.append({"kind": "burst", "def": {"color": "#c9b58a", "color2": "#8a7450", "radius": 20, "particles": 18}, "t0": _clock, "dur": 0.9,
+				"pos": _tile_center(e.pos), "radius_mult": 1.0, "seed": e.uid})
+			_float(e.pos, Loc.t("ui.explore.secret"), Color("#ffd75e"), 1.15)
+			return SINK_TIME
 		"chest":
 			chests.erase(e.pos)
 			_fx.append({"kind": "burst", "def": {"color": "#ffd75e", "color2": "#fff6c8", "radius": 18, "particles": 14}, "t0": _clock, "dur": 0.7,
@@ -233,6 +262,14 @@ func _draw_world(offset: Vector2) -> void:
 			var o: Array = _objects[cell]
 			if not o.is_empty():
 				standing.append(o)
+			if switches.has(cell):
+				_draw_switch(cell)
+			if _sinking.has(cell):
+				var gone: float = (_clock - _sinking[cell][1]) / SINK_TIME
+				if gone >= 1.0:
+					_sinking.erase(cell)
+				else:
+					standing.append(_sunk(_sinking[cell][0], gone))
 			if chests.has(cell):
 				standing.append(_item_picture(_terrain.deco, _terrain.get("chest", "chest"), _top(cell) + Vector2(0, 3)))
 		for c in traps.get(row, []):
@@ -250,6 +287,26 @@ func _draw_world(offset: Vector2) -> void:
 			_ghost = 0.4
 			_draw_unit(uid, u, offset)
 			_ghost = 0.0
+
+
+## A picture that has gone into the ground by a share of its height.
+static func _sunk(pic: Array, gone: float) -> Array:
+	var to: Rect2 = pic[1]
+	var from: Rect2 = pic[2]
+	to.position.y += to.size.y * gone
+	to.size.y *= 1.0 - gone
+	from.size.y *= 1.0 - gone
+	return [pic[0], to, from, pic[3]]
+
+
+## A small stone plate in the ground: hardly to be seen, glowing once somebody has noticed it.
+func _draw_switch(cell: Vector2i) -> void:
+	var c := _tile_center(cell) + Vector2(0, 1 if switches[cell] == 2 else 0)
+	var plate := func(half: float, up: float, color: Color) -> void:
+		draw_colored_polygon(PackedVector2Array([c + Vector2(-half, -up), c + Vector2(0, -half / 2.0 - up), c + Vector2(half, -up), c + Vector2(0, half / 2.0 - up)]), color)
+	plate.call(7.0, 0.0, Color("#2f2a26", 0.8))
+	plate.call(6.0, 1.0 if switches[cell] < 2 else 0.0, Color("#8d8a80"))
+	plate.call(3.0, 1.0 if switches[cell] < 2 else 0.0, Color("#6a675f") if switches[cell] == 0 else Color("#ffd75e", 0.7 + 0.3 * sin(_clock * 8.0)))
 
 
 static func _into(rows: Dictionary, row: int, value: Variant) -> void:
@@ -273,6 +330,8 @@ func _unit_boxes() -> Array:
 func _covers_unit(rect: Rect2, row: int, boxes: Array) -> bool:
 	var pic := rect.abs() if rect.size.x >= 0 else Rect2(rect.position, Vector2(-rect.size.x, rect.size.y))
 	pic = pic.grow_individual(-pic.size.x * 0.15, -4, -pic.size.x * 0.15, -4)
+	if pic.size.y <= 0.0:  # nearly gone into the ground
+		return false
 	for b in boxes:
 		if b[0] < row and pic.intersects(b[1]):
 			return true

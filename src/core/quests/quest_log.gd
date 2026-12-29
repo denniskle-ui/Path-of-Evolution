@@ -65,20 +65,25 @@ func search(area: String, rng: RandomNumberGenerator, away: bool, sure := false)
 	return messages
 
 
-## The team was beaten: who had to be escorted is gone.
-func lose_escorts() -> Array:
+## The team in `area` was beaten ("" = everywhere): who had to be escorted is gone.
+func lose_escorts(area := "") -> Array:
 	var messages := []
 	for id in state:
-		for i in state[id].carried:
+		for i in _carried(id, area):
 			state[id].found[int(i)] = 0
 			messages.append(Loc.msg("msg.quest_lost", {"what": Loc.name_of("quest_finds", DB.get_entry("quests", id).finds[int(i)].id)}))
-		state[id].carried = []
+			state[id].carried.erase(i)
 	return messages
 
 
-func arrive() -> void:
+func _carried(id: String, area: String) -> Array:
+	return state[id].carried.filter(func(i): return area == "" or DB.get_entry("quests", id).finds[int(i)].area == area)
+
+
+func arrive(area := "") -> void:
 	for id in state:
-		state[id].carried = []
+		for i in _carried(id, area):
+			state[id].carried.erase(i)
 
 
 func finish(id: String) -> void:

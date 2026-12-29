@@ -9,6 +9,8 @@ var shadow := false
 var feet := 0.12
 ## Part of the sheet's cell that fills the height.
 var zoom := 1.0
+## The whole figure stays inside the control, whatever its size.
+var fit := false
 var _sheet := {}
 var _layers: Array = []
 var _tex: Texture2D
@@ -17,6 +19,8 @@ var _clock := randf() * 2.0
 var _act := ""
 var _act_at := 0.0
 var _frame_key := ""
+
+static var _tops := {}  # sheet file -> first row of the cell that is painted
 
 
 func setup(c: CharacterData, only_shadow := false) -> void:
@@ -84,6 +88,8 @@ func _draw_sheet(ground: float, tint: Color) -> void:
 	var cell := Vector2(_sheet.cell[0], _sheet.cell[1])
 	var foot := float(_sheet.get("foot", cell.y - 4))
 	var s := size.y * (1.0 - feet) / foot * zoom
+	if fit:
+		s = minf(s, size.y * (0.97 - feet) / maxf(1.0, foot - _top()))
 	var rows: Array = _sheet.get("rows", ["idle", "walk", "attack", "death"])
 	var dest := Rect2(size.x / 2.0 - cell.x * s / 2.0, ground - foot * s, cell.x * s, cell.y * s)
 	var held := []
@@ -98,6 +104,20 @@ func _draw_sheet(ground: float, tint: Color) -> void:
 	for h in held:
 		if String(h[1][3]) != "back":
 			_draw_held(h[0], h[1], dest, s, tint)
+
+
+## Upper edge of the standing figure in its cell.
+func _top() -> float:
+	if not _tops.has(_sheet.file):
+		var img := _tex.get_image()
+		var used := Rect2i()
+		if img != null:
+			if img.is_compressed():
+				img.decompress()
+			var row := maxi(0, _sheet.get("rows", ["idle"]).find("idle"))
+			used = img.get_region(Rect2i(0, row * int(_sheet.cell[1]), int(_sheet.cell[0]), int(_sheet.cell[1]))).get_used_rect()
+		_tops[_sheet.file] = float(used.position.y)
+	return _tops[_sheet.file]
 
 
 ## Grips as in BattleView: [x, y, angle, layer, face, width %, height %].

@@ -4,6 +4,11 @@ extends Node
 
 signal changed
 signal language_changed
+## A team out hunting has moved on by itself; `lines` = what happened (Loc.msg dictionaries). Its own signal,
+## so open pages are not rebuilt all the time.
+signal trip_news(area: String, lines: Array)
+## A team nobody watched was beaten or could not go on and is home again; `text` tells it.
+signal trip_ended(area: String, text: String)
 
 const SAVE_VERSION := 2
 const SAVE_PATH := "user://save.json"
@@ -16,7 +21,6 @@ var gold := 0
 var houses: Dictionary = {}
 ## What the team takes along: house -> { "id" (its "options"), "left" (hunts it still lasts) }.
 var supplies: Dictionary = {}
-var _hunt_supplies := []  # the options that count on the current hunt
 ## Dish the team has eaten, {} = none.
 var meal: Dictionary:
 	get:
@@ -41,16 +45,27 @@ var formation_id: String:
 	set(id):
 		if not teams.is_empty():
 			teams[team_index]["formation"] = id
-## The team out hunting: character id -> plan() it set out with. Changes made meanwhile wait until it is home.
-var _out := {}
+## Teams out hunting, one per area: area id -> { "area", "out" (character id -> plan() it set out with, changes
+## made meanwhile wait until it is home), "formation", "supplies" (options that count on this hunt), "exp"
+## (Expedition of an area with "explore", else null), "watched" (its screen is open and asks for the next
+## piece itself), "wait" (seconds until the next one otherwise), "won", "gold", "items" }. Not saved.
+var trips := {}
+## The trip whose fight is being worked out; {} = the team at home.
+var _now := {}
 var _last_encounter_formation := ""
-## Way home and stay in the house of healing after a lost fight: { "from", "home", "well" } in Unix
-## seconds, {} = the team is fit.
-var recovery: Dictionary = {}
+## Way home and stay in the house of healing of the chosen team after a lost fight: { "from", "home", "well" }
+## in Unix seconds, {} = fit. Every team has its own (teams[i].recovery).
+var recovery: Dictionary:
+	get:
+		return teams[team_index].get("recovery", {}) if not teams.is_empty() else {}
+	set(v):
+		teams[team_index]["recovery"] = v
 ## Side quests, see data/quests.
 var quests := QuestLog.new()
-## Running exploration of an area with "explore" (data/areas); null = the team is at home. Not saved.
-var expedition: Expedition
+## Running exploration of the chosen area; null = nobody is there.
+var expedition: Expedition:
+	get:
+		return trips.get(area_id, {}).get("exp")
 
 
 func _ready() -> void:
@@ -86,16 +101,14 @@ func new_game(seed_value: int = -1) -> void:
 	houses = {}
 	quests.restore({})
 	supplies = {}
-	_hunt_supplies = []
 	forge_fails = {}
 	known_monsters = {}
 	battle_counter = 0
 	base_seed = seed_value if seed_value >= 0 else randi()
 	teams = [{"members": roster.slice(0, team_slots()).map(func(c): return c.id), "formation": "triangle"}]
 	team_index = 0
-	_out = {}
-	expedition = null
-	recovery = {}
+	trips = {}
+	_now = {}
 	save_game()
 	changed.emit()
 
@@ -152,6 +165,8 @@ func team_of(c: CharacterData) -> int:
 
 
 func add_to_team(index: int, c: CharacterData) -> bool:
+	if is_away(c) or not team_trip(index).is_empty():
+		return false  # who is out hunting stays together
 	if teams[index].members.has(c.id) or teams[index].members.size() >= team_slots():
 		return false
 	for t in teams:
@@ -162,6 +177,8 @@ func add_to_team(index: int, c: CharacterData) -> bool:
 
 
 func remove_from_team(index: int, c: CharacterData) -> void:
+	if is_away(c):
+		return
 	teams[index].members.erase(c.id)
 	_after_change()
 
@@ -173,7 +190,7 @@ func add_team() -> void:
 
 
 func remove_team(index: int) -> void:
-	if teams.size() > 1:
+	if teams.size() > 1 and team_trip(index).is_empty():
 		teams.remove_at(index)
 		team_index = clampi(team_index - (1 if index < team_index else 0), 0, teams.size() - 1)
 		_after_change()
@@ -192,44 +209,70 @@ func set_team_formation(index: int, id: String) -> void:
 # --- Away and back -----------------------------------------------------------------
 
 func is_away(c: CharacterData = null) -> bool:
-	return not _out.is_empty() and (c == null or _out.has(c.id))
+	return not trips.is_empty() if c == null else not trip_of(c).is_empty()
+
+
+## The hunt a character is on, {} = at home.
+func trip_of(c: CharacterData) -> Dictionary:
+	for t in trips.values():
+		if t.out.has(c.id):
+			return t
+	return {}
+
+
+func team_trip(index: int) -> Dictionary:
+	for c in members(index):
+		if is_away(c):
+			return trip_of(c)
+	return {}
+
+
+## Number of the team that is in an area, -1 = nobody.
+func team_in(area: String) -> int:
+	return range(teams.size()).filter(func(i): return trips.has(area) and is_same(team_trip(i), trips[area])).reduce(func(_a, i): return i, -1)
 
 
 ## True if something about this character waits for the way home.
 func has_open_changes(c: CharacterData) -> bool:
-	return is_away(c) and (not c.planned_fusions.is_empty() or JSON.stringify(_out[c.id]) != JSON.stringify(c.plan()))
+	return is_away(c) and (not c.planned_fusions.is_empty() or JSON.stringify(trip_of(c).out[c.id]) != JSON.stringify(c.plan()))
 
 
 ## Runs `what` with the character as it set out, afterwards the new plans hold again.
 func _as_out(c: CharacterData, what: Callable) -> Variant:
-	if not _out.has(c.id):
+	var trip := trip_of(c)
+	if trip.is_empty():
 		return what.call()
 	var planned := c.plan()
-	c.follow_plan(_out[c.id])
+	c.follow_plan(trip.out[c.id])
 	var had: Array = c.passives.duplicate()
 	var result: Variant = what.call()
-	_out[c.id] = c.plan()
+	trip.out[c.id] = c.plan()
 	var learned: Array = c.passives.filter(func(p): return not had.has(p))
 	c.follow_plan(planned)
 	c.passives.append_array(learned.filter(func(p): return not c.passives.has(p)))
 	return result
 
 
-## From now on the team fights as it is; changes wait for come_home().
+## From now on the chosen team is in the chosen area and fights as it is; changes wait for come_home().
 func set_out() -> void:
-	_out = {}
+	var trip := {"area": area_id, "out": {}, "formation": formation_id, "supplies": [], "exp": null, "watched": true, "wait": 0.0, "won": 0, "gold": 0, "items": {}}
+	trips.erase(area_id)
 	for c in members():
 		c.active_slots()
-		_out[c.id] = c.plan()
+		trip.out[c.id] = c.plan()
+	trips[area_id] = trip
 
 
-## The team is back in town: from now on all changes count.
-func come_home() -> Array:
-	expedition = null
-	_out = {}
-	quests.arrive()
+## The team of an area is back in town: from now on all its changes count.
+func come_home(area := area_id) -> Array:
+	var who: Array = trips[area].out.keys().map(character) if trips.has(area) else roster
+	trips.erase(area)
+	if trips.is_empty():
+		quests.arrive()
+	else:
+		quests.arrive(area)
 	var messages := []
-	for c in roster:
+	for c in who:
 		for id in c.planned_fusions:
 			var msg := LearningSystem.fuse(c, id)
 			if msg != "":
@@ -427,8 +470,13 @@ func option_hunts(house: String, d: Dictionary) -> int:
 	return int(d.get("hunts", 1)) + (1 if in_team(DataRegistry.get_entry("interiors", house).get("class", "")) else 0)
 
 
+## Who is meant right now: the team of the hunt being worked out, else the chosen one.
+func _crew() -> Array:
+	return members() if _now.is_empty() else _now.out.keys().map(character)
+
+
 func in_team(class_id: String) -> bool:
-	return members().any(func(c): return c.active_class_id == class_id)
+	return _crew().any(func(c): return c.active_class_id == class_id)
 
 
 ## Buys an option for the next hunts; it replaces the one from the same house.
@@ -446,16 +494,17 @@ func cook(id: String) -> bool:
 	return prepare("tavern", id)
 
 
-## A hunt begins: what has been prepared counts for it.
-func _use_supplies() -> void:
-	_hunt_supplies = []
+## A hunt begins: what has been prepared counts for it. Returns the options.
+func _use_supplies() -> Array:
+	var used := []
 	for house in supplies.keys():
 		if supplies[house].is_empty():
 			continue
-		_hunt_supplies.append(option(house, supplies[house].id))
+		used.append(option(house, supplies[house].id))
 		supplies[house].left = int(supplies[house].left) - 1
 		if supplies[house].left <= 0:
 			supplies.erase(house)
+	return used
 
 
 # --- Forge ---------------------------------------------------------------------------
@@ -565,7 +614,7 @@ func _change_copy(item_id: String, who: String, change: Dictionary) -> String:
 ## Every beaten monster is noted, with a scholar in the team it counts twice.
 ## The first victory over a boss brings the area's one-time reward (data/areas "boss").
 func _boss_reward(battle_log: BattleLog) -> Array:
-	var boss: Dictionary = DataRegistry.get_entry("areas", area_id).get("boss", {})
+	var boss: Dictionary = DataRegistry.get_entry("areas", _area()).get("boss", {})
 	if boss.is_empty() or known_monsters.has(boss.monster) or not battle_log.defeated.any(func(d): return d.monster_id == boss.monster):
 		return []
 	var out := [Loc.msg("msg.boss_first", {"boss": Loc.name_of("monsters", boss.monster)})]
@@ -808,10 +857,10 @@ func _after_change() -> void:
 
 ## The beaten team sets out for the house of healing. Called when the fight is worked out and again
 ## when it has been shown, so closing the game in between does not help.
-func send_home() -> void:
+func send_home(team := team_index) -> void:
 	var now := Time.get_unix_time_from_system()
 	var home := now + float(DataRegistry.bal("exploration/way_home", 25))
-	recovery = {"from": now, "home": home, "well": home + float(DataRegistry.bal("exploration/healing", 45)) * _healing_share()}
+	teams[team]["recovery"] = {"from": now, "home": home, "well": home + float(DataRegistry.bal("exploration/healing", 45)) * _healing_share()}
 	save_game()
 
 
@@ -820,38 +869,52 @@ func _healing_share() -> float:
 	return float(shares[mini(house_stage("healer"), shares.size() - 1)])
 
 
-func is_recovering() -> bool:
-	return recovery_left() > 0
+func is_recovering(team := team_index) -> bool:
+	return recovery_left(team) > 0
+
+
+## The team that was beaten last and is not well yet, -1 = nobody.
+func ill_team() -> int:
+	var best := -1
+	for i in teams.size():
+		if is_recovering(i) and (best < 0 or teams[i].recovery.from > teams[best].recovery.from):
+			best = i
+	return best
 
 
 ## Seconds until the team can set out again.
-func recovery_left() -> int:
-	if recovery.is_empty():
+func recovery_left(team := team_index) -> int:
+	var r: Dictionary = teams[team].get("recovery", {}) if team >= 0 else {}
+	if r.is_empty():
 		return 0
 	var now := Time.get_unix_time_from_system()
-	if now < recovery.from:
-		send_home()  # the device clock was set back: start over instead of waiting for the old time
-	return ceili(maxf(0.0, recovery.well - now))
+	if now < r.from:
+		send_home(team)  # the device clock was set back: start over instead of waiting for the old time
+		r = teams[team].recovery
+	return ceili(maxf(0.0, r.well - now))
 
 
 ## Share of the way to the house of healing already walked, 0..1.
-func way_home_done() -> float:
-	if recovery.is_empty():
+func way_home_done(team := team_index) -> float:
+	var r: Dictionary = teams[team].get("recovery", {}) if team >= 0 else {}
+	if r.is_empty():
 		return 1.0
-	return clampf(inverse_lerp(recovery.from, recovery.home, Time.get_unix_time_from_system()), 0.0, 1.0)
+	return clampf(inverse_lerp(r.from, r.home, Time.get_unix_time_from_system()), 0.0, 1.0)
 
 
-## "The team is on its way ..." / "The team recovers ..." with the time left.
-func recovery_text() -> String:
-	var left := recovery_left()
-	return Loc.t("ui.recovery.way" if way_home_done() < 1.0 else "ui.recovery.healing", {"time": "%d:%02d" % [left / 60, left % 60]})
+## "Team 1 is on its way ..." / "Team 1 recovers ..." with the time left.
+func recovery_text(team := team_index) -> String:
+	var left := recovery_left(team)
+	return Loc.t("ui.recovery.way" if way_home_done(team) < 1.0 else "ui.recovery.healing", {"n": team + 1, "time": "%d:%02d" % [left / 60, left % 60]})
 
 
 # --- Hunts -----------------------------------------------------------------------
 
 ## Runs one battle in the current area and applies all results.
 ## Returns { "log": BattleLog, "messages": Array of Loc.msg dictionaries }.
-func run_battle() -> Dictionary:
+## `trip` = the team that is there; {} = the chosen team, straight from home.
+func run_battle(trip: Dictionary = trips.get(area_id, {})) -> Dictionary:
+	_now = trip
 	battle_counter += 1
 	var seed_value := hash([base_seed, battle_counter])
 	var rng := RandomNumberGenerator.new()
@@ -865,21 +928,30 @@ func run_battle() -> Dictionary:
 		team_b.append(CombatantFactory.from_monster(monster_id, rng.randi_range(int(lr[0]), int(lr[1]))))
 	if area.has("explore"):
 		team_b = Expedition.roll_group(area, rng)
-	_use_supplies()
-	var team_a := _team_units()
+	var supplies_used := _use_supplies()
+	if not trip.is_empty():
+		trip.supplies = supplies_used
+	var team_a := _team_units(supplies_used)
 	# Monsters stand in a formation too (no bonuses): the encounter's own or a random one.
 	var monster_formations := Formation.ids_for("monsters")
 	var formation_b: String = encounter_formation if encounter_formation != "" else (monster_formations[rng.randi() % monster_formations.size()] if not monster_formations.is_empty() else "")
 	var battle_log := CombatSimulator.new().simulate(team_a, team_b, seed_value, area_id, formation_id, formation_b)
 	var messages := _apply_results(battle_log, rng)
+	_now = {}
 	save_game()
 	changed.emit()
 	return {"log": battle_log, "messages": messages}
 
 
-func _team_units() -> Array:
-	var units := members().map(CombatantFactory.from_character) if _out.is_empty() else _out.keys().map(character).map(func(c): return _as_out(c, func(): return CombatantFactory.from_character(c)))
-	for d in _hunt_supplies:
+## Area of the hunt being worked out.
+func _area() -> String:
+	return _now.get("area", area_id)
+
+
+func _team_units(options: Array = _hunt().get("supplies", [])) -> Array:
+	var who: Array = members() if _hunt().is_empty() else _hunt().out.keys().map(character)
+	var units := who.map(func(c): return _as_out(c, func(): return CombatantFactory.from_character(c)))
+	for d in options:
 		for i in units.size():
 			var u: Dictionary = units[i]
 			for stat in d.get("bonus", {}):
@@ -893,43 +965,90 @@ func _team_units() -> Array:
 	return units
 
 
-## Sets out into the current area (needs "explore" in data/areas). Returns the first events.
+## The hunt being worked out, or the one in the chosen area.
+func _hunt() -> Dictionary:
+	return _now if not _now.is_empty() else trips.get(area_id, {})
+
+
+## The chosen team sets out into the chosen area (needs "explore" in data/areas). Returns the first events.
 func start_expedition() -> Array:
-	_use_supplies()
+	var used := _use_supplies()
 	set_out()
-	expedition = Expedition.new(area_id, hash([base_seed, battle_counter]), formation_id)
-	return expedition.start(_team_units())
+	var trip: Dictionary = trips[area_id]
+	trip.supplies = used
+	trip.exp = Expedition.new(area_id, hash([base_seed, battle_counter]), formation_id)
+	trip.exp.keen = Expedition.finds_secrets(trip.out.values().map(func(p): return p["class"]))
+	return trip.exp.start(_team_units())
 
 
 ## The next piece of the way with one encounter; its rewards are applied at once and announced in a
 ## "messages" event (Loc.msg dictionaries). `expedition.over` tells whether the team has to go home.
-func next_stretch() -> Array:
+func next_stretch(area := area_id) -> Array:
+	var trip: Dictionary = trips[area]
+	_now = trip
 	battle_counter += 1
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([base_seed, battle_counter])
-	var stretch := expedition.next(_team_units(), rng.seed)
-	var messages := _apply_results(stretch.log, rng) if stretch.log != null else _open_chest(rng)
+	var stretch: Dictionary = trip.exp.next(_team_units(), rng.seed)
+	var messages := _apply_results(stretch.log, rng) if stretch.log != null else _open_chest(rng, stretch.get("secret", false))
 	stretch.events.append({"turn": 0, "type": "messages", "list": messages})
 	if stretch.log != null and stretch.log.winner == "b":
-		send_home()
+		send_home(maxi(0, team_in(area)))
+	_now = {}
 	save_game()
-	changed.emit()
+	if trip.watched:
+		changed.emit()
 	return stretch.events
 
 
+## Teams nobody watches go on by themselves, as long as the game is open.
+func _process(delta: float) -> void:
+	for area in trips.keys():
+		var trip: Dictionary = trips[area]
+		if trip.watched or trip.exp == null:
+			continue
+		trip.wait -= delta
+		if trip.wait > 0.0:
+			continue
+		if trip.exp.over:
+			_end_trip(area)
+			return
+		var events := next_stretch(area)
+		trip.wait = Expedition.seconds(events)
+		trip_news.emit(area, events[-1].list)
+		return  # one fight per frame is enough work
+
+
+func _end_trip(area: String) -> void:
+	var team := team_in(area)
+	var beaten := team >= 0 and is_recovering(team)
+	var place := Loc.name_of("areas", area)
+	come_home(area)
+	trip_ended.emit(area, Loc.t("ui.trip.beaten" if beaten else "ui.trip.ended", {"n": team + 1, "area": place}))
+
+
+## The screen of a hunt opens or closes; closing leaves `rest` = the events not shown yet to the clock.
+func watch(area: String, on: bool, rest: Array = []) -> void:
+	if trips.has(area):
+		trips[area].watched = on
+		trips[area].wait = Expedition.seconds(rest)
+
+
 ## A chest holds several things the area's monsters carry.
-func _open_chest(rng: RandomNumberGenerator) -> Array:
-	var messages := [Loc.msg("msg.chest")]
-	var explore: Dictionary = DataRegistry.get_entry("areas", area_id).explore
+func _open_chest(rng: RandomNumberGenerator, secret := false) -> Array:
+	var messages := [Loc.msg("msg.secret" if secret else "msg.chest")]
+	var explore: Dictionary = DataRegistry.get_entry("areas", _area()).explore
 	var loot := []
 	for m in explore.monsters:
 		loot.append_array(DataRegistry.get_entry("monsters", m[0]).get("loot", []))
-	for i in rng.randi_range(int(explore.chest_items[0]), int(explore.chest_items[1])):
+	var amount: Array = explore.get("secret_items", [4, 6]) if secret else explore.chest_items
+	for i in rng.randi_range(int(amount[0]), int(amount[1])):
 		var item_id := _pick_loot(loot, rng)
 		if item_id != "":
 			var fits := add_item(item_id, 1, false) > 0
+			_note(item_id if fits else "")
 			messages.append(Loc.msg("msg.loot" if fits else "msg.inventory_full", {"item": Loc.name_of("items", item_id)}))
-	messages.append_array(quests.search(area_id, rng, is_away(), true))
+	messages.append_array(quests.search(_area(), rng, not _now.is_empty(), true))
 	return messages
 
 
@@ -954,7 +1073,7 @@ func _apply_results(battle_log: BattleLog, rng: RandomNumberGenerator) -> Array:
 		"a": messages.append(Loc.msg("msg.victory"))
 		"b": messages.append(Loc.msg("msg.defeat"))
 		_: messages.append(Loc.msg("msg.draw"))
-	messages.append_array(quests.search(area_id, rng, is_away()) if battle_log.winner == "a" else quests.lose_escorts() if battle_log.winner == "b" else [])
+	messages.append_array(quests.search(_area(), rng, not _now.is_empty()) if battle_log.winner == "a" else quests.lose_escorts(_area()) if battle_log.winner == "b" else [])
 	if battle_log.winner == "a":
 		messages.append_array(_boss_reward(battle_log))
 	_note_monsters(battle_log)
@@ -969,6 +1088,7 @@ func _apply_results(battle_log: BattleLog, rng: RandomNumberGenerator) -> Array:
 		for drop in m.get("loot", []):
 			if rng.randf() < float(drop.get("chance", 0)):
 				if add_item(drop.item, 1, false) > 0:
+					_note(drop.item)
 					messages.append(Loc.msg("msg.loot", {"item": Loc.name_of("items", drop.item)}))
 				else:
 					messages.append(Loc.msg("msg.inventory_full", {"item": Loc.name_of("items", drop.item)}))
@@ -980,10 +1100,20 @@ func _apply_results(battle_log: BattleLog, rng: RandomNumberGenerator) -> Array:
 		messages.append(Loc.msg("msg.xp", {"xp": xp, "class_xp": class_xp}))
 	if earned > 0:
 		gold += earned
+		if not _now.is_empty():
+			_now.gold += earned
 		messages.append(Loc.msg("msg.gold", {"gold": earned}))
-	for c in (members() if _out.is_empty() else _out.keys().map(character)):
+	if battle_log.winner == "a" and not _now.is_empty():
+		_now.won += 1
+	for c in _crew():
 		messages.append_array(_as_out(c, _reward.bind(c, xp, class_xp, battle_log)))
 	return messages
+
+
+## Remembers what this hunt has brought in.
+func _note(item_id: String) -> void:
+	if item_id != "" and not _now.is_empty():
+		_now["items"][item_id] = int(_now["items"].get(item_id, 0)) + 1
 
 
 func _reward(c: CharacterData, xp: int, class_xp: int, battle_log: BattleLog) -> Array:
@@ -1022,7 +1152,7 @@ func save_game() -> void:
 	for c in roster:
 		chars.append(c.to_dict())
 	var data := {"version": SAVE_VERSION, "roster": chars, "inventory": inventory, "gold": gold, "houses": houses, "supplies": supplies, "forge_fails": forge_fails, "monster_book": known_monsters, "quests": quests.state, "granted": DataRegistry.bal("new_game/inventory", {}).keys(), "area": area_id,
-		"battle_counter": battle_counter, "seed": base_seed, "teams": teams, "team": team_index, "recovery": recovery, "language": Loc.language(),
+		"battle_counter": battle_counter, "seed": base_seed, "teams": teams, "team": team_index, "language": Loc.language(),
 		"settings": {"ai_characters": Appearance.use_ai_sprites, "ai_monsters": CombatantFactory.use_ai_monsters}}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
@@ -1068,7 +1198,6 @@ func load_game() -> bool:
 	for house in supplies.keys():
 		if supplies[house].is_empty() or option(house, supplies[house].id).is_empty():
 			supplies.erase(house)
-	_hunt_supplies = []
 	forge_fails = data.get("forge_fails", {})
 	known_monsters = data.get("monster_book", {})
 	quests.restore(data.get("quests", {}))
@@ -1085,13 +1214,14 @@ func load_game() -> bool:
 		if not DataRegistry.has_entry("formations", t.formation):
 			t.formation = "triangle"
 	team_index = clampi(int(data.get("team", 0)), 0, teams.size() - 1)
-	_out = {}
-	expedition = null
+	trips = {}
+	_now = {}
 	for c in roster:  # the game was closed on the way: the team is home
 		for id in c.planned_fusions:
 			LearningSystem.fuse(c, id)
 		c.planned_fusions = []
-	recovery = data.get("recovery", {})
+	if data.has("recovery"):  # from before every team had its own
+		recovery = data.recovery
 	var settings: Dictionary = data.get("settings", {})
 	Appearance.use_ai_sprites = bool(settings.get("ai_characters", true))
 	CombatantFactory.use_ai_monsters = bool(settings.get("ai_monsters", true))

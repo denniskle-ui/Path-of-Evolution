@@ -8,6 +8,19 @@ extends RefCounted
 
 enum { SHADOW, HINT, EXACT, KNOWN }
 
+const UNNAMED := "???"
+
+
+## Name of a class; it has none until somebody can play it.
+static func title(roster: Array, id: String) -> String:
+	return Loc.name_of("classes", id) if class_stage(roster, id) == KNOWN else UNNAMED
+
+
+## Which step a class belongs to: 1 = grows out of nothing, 2 = out of those, and so on.
+static func step(id: String) -> int:
+	var parents: Array = DB.get_entry("classes", id).get("parents", [])
+	return 1 if parents.is_empty() else 1 + int(parents.map(step).max())
+
 
 ## KNOWN = somebody can play it. EXACT = somebody has met a first condition, or its quest is under way.
 ## HINT = somebody plays a class it grows out of (`library` = the library's top floor knows the exact
@@ -21,6 +34,9 @@ static func class_stage(roster: Array, id: String, library := false) -> int:
 		var quest: String = k.get("requires", {}).get("quest", "")
 		return EXACT if ClassRules.quests != null and quest != "" and ClassRules.quests.status(quest) == "active" else HINT
 	var played := roster.filter(func(c): return parents.any(func(p): return c.class_xp.get(p, 0) > 0 or c.active_class_id == p))
+	# The highest class it grows out of has to be played, or it is more than one step away.
+	if not parents.any(func(p): return step(p) == step(id) - 1 and played.any(func(c): return c.class_xp.get(p, 0) > 0 or c.active_class_id == p)):
+		return SHADOW
 	if played.any(func(c): return ClassRules.requirements(c, id).any(func(q): return q.ok)):
 		return EXACT
 	return SHADOW if played.is_empty() else EXACT if library else HINT
@@ -29,7 +45,7 @@ static func class_stage(roster: Array, id: String, library := false) -> int:
 ## The hint of a class: what it grows out of (only classes known by name) and what kind of thing it asks for.
 static func class_hint(roster: Array, id: String) -> String:
 	var k := DB.get_entry("classes", id)
-	var names: Array = k.get("parents", []).map(func(p): return Loc.name_of("classes", p) if class_stage(roster, p) >= HINT else "???")
+	var names: Array = k.get("parents", []).map(func(p): return title(roster, p))
 	var asks := []
 	var r: Dictionary = k.get("requires", {})
 	for s in r.get("skills", []):
@@ -130,7 +146,7 @@ static func skill_source(id: String, info: Dictionary, roster: Array) -> String:
 	var exact: bool = info.stage >= EXACT
 	if not info.recipe.is_empty():
 		var parts: Array = info.recipe.inputs.map(func(i): return Loc.name_of("skills", i) if exact or roster.any(func(c): return c.knew(i)) else "???")
-		return Loc.t("archive.fusion", {"a": parts[0], "b": parts[1], "class": Loc.name_of("classes", info.recipe["class"])})
+		return Loc.t("archive.fusion", {"a": parts[0], "b": parts[1], "class": title(roster, info.recipe["class"])})
 	var learn: Dictionary = s.get("learn", {})
 	if learn.get("type", "") == "deed":
 		return Loc.t("deed." + learn.deed, {"have": 0, "need": int(learn.count)}).replace(" (0/%d)" % int(learn.count), " (%d×)" % int(learn.count)) if exact else Loc.t("archive.by_deed")

@@ -13,6 +13,9 @@ extends RefCounted
 ## Damage stays from fight to fight. Outside of fights everyone regains a little per beat
 ## (balance.json "exploration").
 ## - "chest": { "uid", "pos" }
+## - "secret_seen": { "uid", "pos" }: somebody notices a hidden switch beside the way, walks to it and
+##   "secret_open": { "uid", "pos", "chest" } makes the wall or bush at pos sink; behind it is a chest
+## A team can be left alone and visited again: snapshot() is a "trail_start" for where it is now.
 ## On map `boss.map` (data/areas "boss") the last group is the boss of the area.
 ## Numbers: data/areas "explore".
 
@@ -20,6 +23,8 @@ var trail: Trail
 var fights_won := 0
 var map_number := 1
 var over := false
+## Somebody in the team has an eye for hidden switches (see finds_secrets).
+var keen := false
 var _area: Dictionary = {}
 var _cfg: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
@@ -32,6 +37,8 @@ var _pos := {}  # uid -> Vector2i
 var _health := {}  # uid -> share of the maximum HP, 0..1
 var _max_hp := {}  # uid -> maximum HP
 var _steps := 0  # walked since the last beat
+var _maps: Array = []  # the active maps as handed out by _roll_map
+var _look := {}  # uid -> how the unit looks (CombatSimulator.describe)
 
 
 func _init(area_id: String, seed_value: int, formation_id: String) -> void:
@@ -40,6 +47,21 @@ func _init(area_id: String, seed_value: int, formation_id: String) -> void:
 	_formation = formation_id
 	_rng.seed = hash([seed_value, "expedition"])
 	trail = Trail.new(area_id, seed_value)
+
+
+## True if one of the classes, or something it grows out of, has an eye for hidden switches (data/classes "finds_secrets").
+static func finds_secrets(class_ids: Array) -> bool:
+	return class_ids.any(func(id): return ClassRules.lineage(id).any(func(l): return DB.get_entry("classes", l).get("finds_secrets", false)))
+
+
+## About how long showing these events takes at normal speed (see BattleView.apply_event).
+static func seconds(events: Array) -> float:
+	const TIMES := {"march": 0.22, "move": 0.25, "leap": 0.25, "action": 0.5, "damage": 0.12, "heal": 0.12, "miss": 0.12, "defeat": 0.3, "windup": 0.4,
+		"turn": 0.05, "beat": 0.05, "wait": 0.05, "battle_end": 0.35, "chest": 0.8, "secret_seen": 1.2, "secret_open": 1.2}
+	var sum := 0.0
+	for e in events:
+		sum += TIMES.get(e.type, 0.0)
+	return sum
 
 
 ## Rolls a monster group of an area with "explore": units from CombatantFactory.
@@ -61,8 +83,36 @@ func start(team: Array) -> Array:
 		var u := _placed(team[i], "a", cells[i])
 		_team.append(u.uid)
 		_health[u.uid] = 1.0
-		units.append(CombatSimulator.describe(u))
+		_look[u.uid] = CombatSimulator.describe(u)
+		units.append(_look[u.uid])
 	return [{"turn": 0, "type": "trail_start", "units": units, "maps": maps}]
+
+
+## The same event for a team that is already on its way: everybody and everything as it is now.
+func snapshot() -> Array:
+	var units := []
+	for uid in _team:
+		var u: Dictionary = _look[uid].duplicate()
+		u.pos = _pos[uid]
+		u.max_hp = _max_hp.get(uid, u.max_hp)
+		u.hp = clampi(roundi(_health[uid] * u.max_hp), 1, u.max_hp)
+		units.append(u)
+	var maps := []
+	for m in _maps:
+		var map: Dictionary = m.duplicate()
+		var here := _encounters.filter(func(e): return e.at >= map.first and e.at <= map.last)
+		map.units = []
+		for e in here:
+			map.units.append_array(e.get("units", []).map(CombatSimulator.describe))
+		map.chests = here.filter(func(e): return e.has("chest") and not e.has("switch")).map(func(e): return e.chest)
+		map.switches = here.filter(func(e): return e.has("switch")).map(func(e): return e.switch)
+		maps.append(map)
+	return [{"turn": 0, "type": "trail_start", "units": units, "maps": maps, "n": map_number}]
+
+
+## How the team is doing: share of the maximum HP of everybody, in team order.
+func health() -> Array:
+	return _team.map(func(uid): return _health[uid])
 
 
 ## The next stretch: { "events", "log" (BattleLog, null for a chest) }. Afterwards `over` is true if
@@ -72,6 +122,8 @@ func next(team: Array, fight_seed: int) -> Dictionary:
 	for i in _team.size():
 		_max_hp[_team[i]] = int(team[i].max_hp)  # may have grown with a new level
 	var e: Dictionary = _encounters.pop_front()
+	if e.has("switch"):
+		return _find(e, events)
 	if e.has("chest"):
 		_march(e.at - 1, events)
 		events.append({"turn": 0, "type": "chest", "uid": _leader(), "pos": e.chest})
@@ -85,6 +137,8 @@ func next(team: Array, fight_seed: int) -> Dictionary:
 			closed[u.pos] = true
 		if other.has("chest"):
 			closed[other.chest] = true
+		if other.has("switch"):
+			closed[other.switch] = true
 	var arena := trail.arena(front - 4, e.at + 5, 6, closed)
 	for i in _team.size():
 		team[i].hp = _hp(_team[i])
@@ -99,6 +153,74 @@ func next(team: Array, fight_seed: int) -> Dictionary:
 	else:
 		over = true
 	return {"events": events, "log": log}
+
+
+# --- Hidden places --------------------------------------------------------------------
+
+## Somebody notices the switch, uses it and fetches what is behind the wall.
+func _find(e: Dictionary, events: Array) -> Dictionary:
+	_march(e.at - 1, events)
+	var uid := _leader()
+	events.append({"turn": 0, "type": "secret_seen", "uid": uid, "pos": e.switch})
+	_go(uid, e.switch, events)
+	events.append({"turn": 0, "type": "secret_open", "uid": uid, "pos": e.door, "chest": e.chest})
+	for c in [e.door, e.chest]:
+		trail.world.obstacles.erase(c)
+		for m in _maps:
+			m.layers.obstacles.erase(c)
+	_go(uid, e.door, events)
+	events.append({"turn": 0, "type": "chest", "uid": uid, "pos": e.chest})
+	return {"events": events, "log": null, "secret": true}
+
+
+func _go(uid: int, to: Vector2i, events: Array) -> void:
+	for cell in trail.route(_pos[uid], func(c): return c == to):
+		events.append({"turn": 0, "type": "march", "moves": {uid: [_pos[uid], cell]}})
+		_pos[uid] = cell
+		_rest(events)
+
+
+## Hides a chest beside the path near number `at`: { "at", "switch", "door", "chest" } or {} if there is no
+## room. The door stands where a wall or bush may stand, the chest right behind it.
+func _hide(map: Dictionary, at: int) -> Dictionary:
+	var world := trail.world
+	var taken := {}
+	for e in _encounters:
+		for u in e.get("units", []):
+			taken[u.pos] = true
+		for key in ["chest", "switch", "door"]:
+			if e.has(key):
+				taken[e[key]] = true
+	var pad: int = int(_area.terrain.get("deploy", [6, 6])[0])
+	var free := func(c: Vector2i) -> bool:
+		return not world.blocked(c) and not taken.has(c) and trail.path_index(c) < 0 and c.x >= map.x0 + pad and c.x <= map.x1 - pad
+	var here := trail.path_at(at)
+	var places := []
+	for y in range(-4, 5):
+		for x in range(-4, 5):
+			var door := here + Vector2i(x, y)
+			if absi(x) + absi(y) < 2 or absi(x) + absi(y) > 5 or not free.call(door):
+				continue
+			for behind: Vector2i in [Vector2i(-1, 0), Vector2i(0, -1)]:
+				var chest := door + behind
+				if free.call(chest) and world.level(chest) == world.level(door) and not trail.route(here, func(c): return c == door).is_empty():
+					places.append([door, chest])
+	var switches := []
+	for i in range(maxi(at - 3, map.first), at + 1):
+		for d: Vector2i in BattleMap.DIRS:
+			var c: Vector2i = trail.path_at(i) + d
+			if free.call(c) and world.can_step(trail.path_at(i), c):
+				switches.append(c)
+	places = places.filter(func(p): return switches.any(func(s): return not p.has(s)))
+	if places.is_empty():
+		return {}
+	var place: Array = places[_rng.randi() % places.size()]
+	switches = switches.filter(func(s): return not place.has(s))
+	var door_look := BattleMap.pick(_rng, _cfg.secret_doors)
+	for layer in [world.obstacles, map.layers.obstacles]:
+		layer[place[0]] = [door_look, false]
+		layer[place[1]] = ["", false]
+	return {"at": at, "switch": switches[_rng.randi() % switches.size()], "door": place[0], "chest": place[1]}
 
 
 # --- Health ---------------------------------------------------------------------------
@@ -148,6 +270,8 @@ func _roll_map() -> Dictionary:
 	var map := trail.grow()
 	map["units"] = []
 	map["chests"] = []
+	map["switches"] = []
+	_maps.append(map)
 	var length: int = map.last - map.first + 1
 	var count := _rng.randi_range(int(_cfg.groups[0]), int(_cfg.groups[1]))
 	var boss: bool = _area.has("boss") and map.n == int(_area.boss.map)
@@ -162,6 +286,12 @@ func _roll_map() -> Dictionary:
 			map.chests.append(trail.path_at(at))
 			_encounters.append({"at": at, "chest": trail.path_at(at)})
 			continue
+		if not (boss and i == count - 1) and _rng.randf() < float(_cfg.get("secret_chance_keen" if keen else "secret_chance", 0.0)):
+			var secret := _hide(map, at)
+			if not secret.is_empty():
+				map.switches.append(secret.switch)
+				_encounters.append(secret)
+				continue
 		var group := roll_group(_area, _rng)
 		if boss and i == count - 1:
 			group = [CombatantFactory.from_monster(_area.boss.monster, int(_area.boss.level))]
@@ -317,6 +447,7 @@ func _open_maps(at: int, events: Array) -> void:
 	var drop_x: int = trail.segments[0].x0
 	if trail.segments.size() > 3:
 		drop_x = trail.shrink()
+		_maps.pop_front()
 	events.append({"turn": 0, "type": "map_enter", "n": map_number, "map": map, "drop_x": drop_x})
 
 

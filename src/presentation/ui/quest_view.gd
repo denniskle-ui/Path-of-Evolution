@@ -38,7 +38,7 @@ func _build() -> void:
 func _card(parent: Control, id: String, active: bool) -> void:
 	var q := DB.get_entry("quests", id)
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _flat(PaperBox.CARD, 10))
+	card.add_theme_stylebox_override("panel", card_box(PaperBox.CARD, 10))
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	parent.add_child(card)
 	var list := VBoxContainer.new()

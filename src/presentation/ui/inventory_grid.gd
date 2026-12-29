@@ -9,6 +9,9 @@ signal slot_selected(index: int)
 ## Side of a cell, set by the page (larger on phones).
 var cell := 56
 const PAD := 1
+## Free cells.
+const EMPTY := Color("#cdb078")
+const EMPTY_LINE := Color("#b8975c")
 ## Marks of items somebody wears, and of items that wait in a set nobody has on right now.
 const WORN := Color("#ffd75e")
 const RESTING := Color("#ff9a5e")
@@ -89,14 +92,14 @@ func _draw() -> void:
 				return
 			var r := Rect2(col * cell + PAD, row * cell + PAD, cell - 2 * PAD, cell - 2 * PAD)
 			if i >= slots.size():
-				draw_rect(r, PaperBox.CARD)
+				draw_rect(r, EMPTY_LINE)
+				draw_rect(r.grow(-maxf(1.0, roundf(cell / 28.0))), EMPTY)
 				continue
 			var s: Dictionary = slots[i]
 			var u := cell / 28.0  # the marks grow with the cell
 			var line := maxf(1.0, roundf(u))
-			draw_rect(r, FIELD)
-			draw_rect(r.grow(-line / 2.0), Color(String(InventoryModel.category_value(s.item, "color", "#888888"))), false, line)
-			draw_item(self, s.item, r.grow(-2.0 * u))
+			draw_field(self, r, Color(String(InventoryModel.category_value(s.item, "color", "#888888"))).lightened(0.25))
+			draw_item(self, s.item, r.grow(-3.0 * u))
 			if int(s.count) > 1:
 				var at := Vector2(r.position.x, r.end.y - 2.0 * u)
 				draw_string_outline(font, at, str(s.count), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 3.0 * u, roundi(10 * u), roundi(3 * u), FIELD)
@@ -121,8 +124,53 @@ static var _icon_cache := {}
 static func _art_icon(item_id: String) -> Texture2D:
 	if not _icon_cache.has(item_id):
 		var path := String(DB.get_entry("items", item_id).get("art", {}).get("icon", ""))
-		_icon_cache[item_id] = load(path) if path != "" and ResourceLoader.exists(path) else null
+		_icon_cache[item_id] = _outlined(load(path)) if path != "" and ResourceLoader.exists(path) else null
 	return _icon_cache[item_id]
+
+
+## The picture with a light line around it, one pixel wide.
+static func _outlined(tex: Texture2D) -> Texture2D:
+	var img := tex.get_image()
+	if img == null:
+		return tex  # headless
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	var out := Image.create_empty(img.get_width() + 2, img.get_height() + 2, false, Image.FORMAT_RGBA8)
+	for y in img.get_height():
+		for x in img.get_width():
+			if img.get_pixel(x, y).a > 0.5:
+				for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					out.set_pixel(x + 1 + d.x, y + 1 + d.y, Color("#e9dcc0"))
+	out.blend_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i.ONE)
+	return ImageTexture.create_from_image(out)
+
+
+static var _shapes := {}
+
+
+## Outline of the first picture of an item type, one colour: the sign of an empty place. null without any.
+static func _shape(type: String) -> Texture2D:
+	if not _shapes.has(type):
+		_shapes[type] = null
+		for item in DB.get_all("items"):
+			var path := String(item.get("art", {}).get("icon", ""))
+			if InventoryModel.type_of(item.id) != type or path == "" or not ResourceLoader.exists(path):
+				continue
+			var img: Image = load(path).get_image()
+			if img == null:
+				break
+			if img.is_compressed():
+				img.decompress()
+			img.convert(Image.FORMAT_RGBA8)
+			for y in img.get_height():
+				for x in img.get_width():
+					var c := img.get_pixel(x, y)
+					# Three tones are left of the picture, so it stays readable.
+					img.set_pixel(x, y, Color.from_hsv(0, 0, 0.55 + 0.15 * floorf(c.get_luminance() * 3.99)) if c.a > 0.5 else Color.TRANSPARENT)
+			_shapes[type] = ImageTexture.create_from_image(img)
+			break
+	return _shapes[type]
 
 
 ## Tiny item glyphs, about 16x16 around c (items without art).
@@ -217,7 +265,24 @@ static func _draw_icon(ci: CanvasItem, icon: String, c: Vector2, col: Color, fon
 
 
 ## Dark field behind items on the light paper windows.
-const FIELD := Color("#4a3322")
+const FIELD := Color("#2c3550")
+const FIELD_LIGHT := Color("#46527a")
+
+
+## Cool field with a lighter middle, so wood, leather and steel all stand out; `rim` = colour of the frame.
+static func draw_field(ci: CanvasItem, rect: Rect2, rim := Color("#c79a55")) -> void:
+	var u := maxf(1.0, roundf(rect.size.y / 40.0))
+	ci.draw_rect(rect, PaperBox.EDGE)
+	ci.draw_rect(rect.grow(-u), rim)
+	ci.draw_rect(rect.grow(-2.0 * u), PaperBox.EDGE)
+	ci.draw_rect(rect.grow(-3.0 * u), FIELD)
+	var room := rect.grow(-3.0 * u)
+	var glow := Rect2(room.get_center(), Vector2.ZERO)
+	for i in 3:  # steps instead of a gradient, like the pixel art
+		var half := room.size * (0.42 - 0.1 * i)
+		var r := Rect2(glow.position - half, half * 2.0)
+		ci.draw_rect(Rect2(r.position + Vector2(u * 2, 0), r.size - Vector2(u * 4, 0)), FIELD.lerp(FIELD_LIGHT, (i + 1) / 3.0))
+		ci.draw_rect(Rect2(r.position + Vector2(0, u * 2), r.size - Vector2(0, u * 4)), FIELD.lerp(FIELD_LIGHT, (i + 1) / 3.0))
 
 
 ## Quality of improved equipment as golden points in the corner, set gems in their own colour.
@@ -257,6 +322,12 @@ static func draw_item(ci: CanvasItem, item_id: String, rect: Rect2, dim := false
 
 ## The glyph of an item type.
 static func draw_type(ci: CanvasItem, type: String, rect: Rect2, dim := false, item_id := "") -> void:
+	var shape := _shape(type) if item_id == "" else null
+	if shape != null:
+		var room := minf(rect.size.x / shape.get_width(), rect.size.y / shape.get_height())
+		var sz := shape.get_size() * (floorf(room * 2.0) / 2.0 if room >= 1.0 else room)
+		ci.draw_texture_rect(shape, Rect2((rect.get_center() - sz / 2).round(), sz), false, Color("#8fa0d0", 0.75) if dim else Color("#d5dcf2"))
+		return
 	var icon := ""
 	var tint := "#888888"
 	for id in InventoryModel.path_of_type(type):

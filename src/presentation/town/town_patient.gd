@@ -1,7 +1,7 @@
 class_name TownPatient
 extends TownWalker
 ## A member of a beaten team: walks from the edge of the town to the house of healing, stays inside
-## until the team is well (GameState.recovery) and strolls off again. The way follows the clock, so
+## until the team is well (GameState.ill_team) and strolls off again. The way follows the clock, so
 ## it is right even if another tab was open meanwhile.
 
 var _way := PackedVector2Array()
@@ -18,14 +18,14 @@ func set_way(way: PackedVector2Array) -> void:
 
 
 func _process(delta: float) -> void:
-	if not GameState.is_recovering():
+	if GameState.ill_team() < 0:
 		if _inside > 0.0:
 			_inside = 0.0
 			_wait = 0.2
 		super._process(delta)
 		return
 	_clock += delta
-	var gone := GameState.way_home_done() * _length - lag
+	var gone := GameState.way_home_done(GameState.ill_team()) * _length - lag
 	_inside = 1.0 if gone >= _length - lag else 0.0
 	_wait = 0.0
 	_path = _way  # shows the walking pictures

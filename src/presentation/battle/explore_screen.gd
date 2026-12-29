@@ -5,6 +5,8 @@ extends BattleScreen
 ## fight ends it with the result card.
 
 signal stretch_requested
+## The screen is closed and the team stays; `rest` = what has not been shown yet.
+signal team_left(rest: Array)
 
 const TOAST_TIME := 3.5
 const TOAST_LINES := 4
@@ -13,6 +15,8 @@ var _mini: MiniMap
 var _toast: RichTextLabel
 var _toasts: Array = []  # [line, seconds left]
 var _ended := false
+## The team is called home: closing ends the exploration.
+var going_home := false
 
 
 func _make_view() -> BattleView:
@@ -23,6 +27,10 @@ func _ready() -> void:
 	next_key = "ui.explore.again"
 	super._ready()
 	_auto.hide()  # exploring always goes on by itself
+	_button(_controls, Loc.t("ui.trip.call"), func():
+		going_home = true
+		close())
+	_close_btn.text = Loc.t("ui.trip.leave")
 	var shade := StyleBoxFlat.new()  # the log lies on the forest here
 	shade.bg_color = Color(0.05, 0.07, 0.13, 0.55)
 	log_label.add_theme_stylebox_override("normal", shade)
@@ -42,6 +50,7 @@ func _ready() -> void:
 
 func play(area_id: String, events: Array, header: String, result_lines: Array) -> void:
 	_ended = false
+	going_home = false
 	_toasts = []
 	super.play(area_id, events, header, result_lines)
 
@@ -52,6 +61,13 @@ func append(events: Array, last: bool, result_lines: Array) -> void:
 	_idx = 0
 	_ended = last
 	_result_lines = result_lines
+
+
+## Closing leaves the team where it is, unless it is beaten or called home.
+func close() -> void:
+	if not going_home and not _ended:
+		team_left.emit(_events.slice(_idx))
+	super.close()
 
 
 ## Between two stretches there is no result card.
@@ -75,6 +91,9 @@ func _layout() -> void:
 	var left := _mini.position.x + MiniMap.SIZE.x + 4
 	_toast.position = Vector2(left, 4)
 	_toast.size = Vector2(_controls.position.x - left - 4, 10)
+	if _toast.size.x < 150:  # upright phones: under the buttons
+		_toast.position.y = _close_btn.position.y + _close_btn.size.y + 4
+		_toast.size.x = _root.size.x - left - 4
 
 
 ## Shows a line for a moment (loot, level-ups).
