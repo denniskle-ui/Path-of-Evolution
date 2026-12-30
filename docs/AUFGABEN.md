@@ -72,16 +72,61 @@ Hier fehlt noch die Zusage oder eine Entscheidung. Wer eine Aufgabe übernehmen 
 | C3 | Gezeichnete Skill-Bewegungen im Spiel abspielen | Zusage, welche Figuren zuerst |
 | C4 | Gebiete ausbalancieren | Zielwerte |
 
+## E. Kampfansicht überarbeiten, vor den neuen Gebieten
+
+Festgelegt von Den am 30.12.2026. E1 bis E3 kommen vor den neuen Kampfgebieten (D1 bis D4), damit diese gleich im neuen Stil entstehen.
+
+| Nr. | Aufgabe | Stand | Wer | Ändert vor allem |
+|---|---|---|---|---|
+| E1 | Kampfkarten ruhiger und plastischer | offen | Stadt-Agent | `src/presentation/battle/battle_view.gd`, `explore_view.gd`, `data/areas/`, `src/core/combat/battle_map.gd` |
+| E2 | Wege mit Kurven und Abzweigungen | offen, nach E1 | Stadt-Agent | `src/core/exploration/`, `src/core/combat/battle_map.gd`, `mini_map.gd` |
+| E3 | Bedienung im Kampf im Stil des Spiels | offen | Stadt-Agent | `src/presentation/battle/battle_screen.gd`, `explore_screen.gd` |
+| E4 | Statvergleiche nur als Differenz | offen | frei | `src/presentation/ui/paper_page.gd`, `src/core/inventory/gear_diff.gd` |
+| E5 | Langsamerer Fortschritt | offen | frei | `data/balance.json`, `src/core/stats/stat_calculator.gd`, `src/core/learning/` |
+
+E4 und E5 hängen von nichts ab und können sofort beginnen.
+
+### E1 Kampfkarten ruhiger und plastischer
+
+- Vorbild ist der Umbau der Stadt: einheitliches Licht, weiche Schatten unter und neben Objekten, sichtbare Tiefe an Kanten und Höhenstufen, bewusst gesetzte statt verstreute Objekte.
+- Viele Objekte sind erlaubt, aber nicht viele Einzelheiten auf der Kampffläche. Dichtes gehört in Gruppen an den Rand. Wo gekämpft wird, bleibt der Boden ruhig, mit wenigen Bodenarten je Karte.
+- Figuren, Lebensbalken und Zielfelder heben sich auf dem Handy immer klar vom Untergrund ab.
+- Zuerst nur Grünwald umbauen und Den ein Vorher-Nachher-Bild zeigen. Nach seiner Zusage folgen Steinhügel, Strand, Vulkan und Einsturzschacht.
+
+### E2 Wege mit Kurven und Abzweigungen
+
+- Bisher hängt `trail.gd` jede Karte in derselben Richtung an die vorige. Künftig darf der Weg auch abknicken, sich winden und über Höhen führen.
+- Bleibt wie gehabt: höchstens drei Karten gleichzeitig, kein Zurücklaufen, nahtloser Übergang, ebene Startflächen für Formationen und ein garantiert freier Weg. Die Minikarte zeigt die Richtung.
+- Nicht jede Karte braucht eine Kurve. Eine Abzweigung ist hier eine Sackgasse am Weg, zum Beispiel mit Truhe. Eine Wahl der Route durch den Spieler wäre eine neue Regel, dafür erst fragen.
+
+### E3 Bedienung im Kampf im Stil des Spiels
+
+- Die Knöpfe am oberen Rand sind auf dem Handy schlecht erreichbar und passen nicht zum übrigen Spiel.
+- Ersatz mit den Formen und Farben der übrigen Oberfläche, im Bereich des Daumens, ohne Figuren, Leisten und Zugfolge zu verdecken. Seltene Funktionen nicht dauerhaft zeigen.
+- Vor dem Einbau einen Entwurf zeigen, da er für Einzelkampf und Erkundung gilt.
+
+### E4 Statvergleiche nur als Differenz
+
+- Überall, wo sich Werte ändern (Ausrüstung, Klassenwechsel, Tasche), steht nur noch der Unterschied, zum Beispiel „Stärke +6“ in Grün oder „Ausweichen −2“ in Rot. Kein Vorher und Nachher, unveränderte Werte weglassen.
+- Fast alle Stellen nutzen `show_diff`. Prüfen, ob Schmiede und Edelsteine eigene Vergleiche zeigen.
+
+### E5 Langsamerer Fortschritt
+
+- Charakterstufen, Klassenstufen und das Lernen und Steigern von Skills sollen langsamer gehen. Ein genauer Wert steht noch aus. Vorschlag zum Ausprobieren: etwa halb so schnell wie jetzt.
+- Vorher messen, wie viele Kämpfe eine Stufe und ein Skill heute brauchen, und beides im PR gegenüberstellen.
+- Stufen werden aus den gesammelten Punkten berechnet. Höhere Schwellen würden bestehende Figuren zurückstufen. Deshalb weniger Punkte vergeben oder alte Spielstände umrechnen.
+- Danach prüfen, ob die späteren Gebiete noch zu schaffen sind (siehe C4).
+
 ## D. Gelieferte Bilder einbaufertig machen
 
 Freigegeben. Alle Bilder liegen unverarbeitet unter `assets/inbox/`, ein Ordner je Paket. Jede Datei beginnt mit ihrem Kürzel, `bilder.json` nennt Titel, Schlüssel, Notizen und Größe. Regeln für den Eingang: [assets/inbox/README.md](../assets/inbox/README.md).
 
 | Nr. | Paket | Ordner | Bilder | Stand | Wer |
 |---|---|---|---|---|---|
-| D1 | Wasserfallgrotte | `assets/inbox/WF/` | 9 | offen | Bilder-Agent |
-| D2 | Berge | `assets/inbox/SH/` | 14 | offen | Bilder-Agent |
-| D3 | Gluthöhlen | `assets/inbox/VU/` | 14 | offen | Bilder-Agent |
-| D4 | Küste | `assets/inbox/ST/` | 14 | offen | Bilder-Agent |
+| D1 | Wasserfallgrotte | `assets/inbox/WF/` | 9 | wartet auf E1 bis E3 | Bilder-Agent |
+| D2 | Berge | `assets/inbox/SH/` | 14 | wartet auf E1 bis E3 | Bilder-Agent |
+| D3 | Gluthöhlen | `assets/inbox/VU/` | 14 | wartet auf E1 bis E3 | Bilder-Agent |
+| D4 | Küste | `assets/inbox/ST/` | 14 | wartet auf E1 bis E3 | Bilder-Agent |
 | D5 | Truhe | `assets/inbox/UE/` | 1 | offen | Bilder-Agent |
 | D6 | Schleime | `assets/inbox/MO-SL/` | 17 | offen | Bilder-Agent |
 | D7 | Panzerkrabben | `assets/inbox/MO-KB/` | 21 | offen | Bilder-Agent |
@@ -90,7 +135,7 @@ Freigegeben. Alle Bilder liegen unverarbeitet unter `assets/inbox/`, ein Ordner 
 | D10 | Pilze | `assets/inbox/MO-PI/` | 3 | offen | Bilder-Agent |
 | D11 | Zonenbosse | `assets/inbox/BO/` | 18 | offen | Bilder-Agent |
 
-- **Zuerst die Gebiete** (D1 bis D5), dann die Monster. Pro Paket ein PR.
+- **Zuerst Truhe, Monster und Zonenbosse** (D5 bis D11). Die Gebiete D1 bis D4 warten auf E1 bis E3. Pro Paket ein PR.
 - **Nach dem Einbau:** das Original mit `git mv` an seinen Platz verschieben und beim Eintrag in `bilder.json` `"moved": "<neuer Pfad>"` und `"imported": true` setzen. Das Prompt-Tool zeigt es dann als eingebaut.
 - **Gebiete:** Originale nach `assets/terrain/source/<gebiet>_<art>.jpg`. Der Name steht in `bilder.json` als Schlüssel, zum Beispiel `waterfall_grotto_plants/0`. Vorlage zum Zuschneiden: `tools/shaft_tiles.py` mit `data/areas/collapsed_shaft.json`.
 - **Monster:** Vorlage ist `tools/monster_import.py`. Jedes Monster hat Referenz, Grundbewegungen und Skills, dazu eigene Bilder als seltene Form und als Sub-Boss. Die Skill-Bogen kann das Spiel noch nicht abspielen (C3), sie werden vorerst nur abgelegt. Bogen mit vier Designs sind Entwürfe und kommen nicht ins Spiel.
