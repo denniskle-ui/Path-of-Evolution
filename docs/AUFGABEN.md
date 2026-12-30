@@ -83,8 +83,9 @@ Festgelegt von Den am 30.12.2026. E1 bis E3 kommen vor den neuen Kampfgebieten (
 | E3 | Bedienung im Kampf im Stil des Spiels | offen | Stadt-Agent | `src/presentation/battle/battle_screen.gd`, `explore_screen.gd` |
 | E4 | Statvergleiche nur als Differenz | offen | frei | `src/presentation/ui/paper_page.gd`, `src/core/inventory/gear_diff.gd` |
 | E5 | Langsamerer Fortschritt | offen | frei | `data/balance.json`, `src/core/stats/stat_calculator.gd`, `src/core/learning/` |
+| E6 | Ausrüstung fällt viel seltener | offen | frei, zusammen mit E5 | `data/monsters/`, `data/balance.json`, `src/meta/game_state.gd` |
 
-E4 und E5 hängen von nichts ab und können sofort beginnen.
+E4 bis E6 hängen von nichts ab und können sofort beginnen.
 
 ### E1 Kampfkarten ruhiger und plastischer
 
@@ -116,6 +117,14 @@ E4 und E5 hängen von nichts ab und können sofort beginnen.
 - Vorher messen, wie viele Kämpfe eine Stufe und ein Skill heute brauchen, und beides im PR gegenüberstellen.
 - Stufen werden aus den gesammelten Punkten berechnet. Höhere Schwellen würden bestehende Figuren zurückstufen. Deshalb weniger Punkte vergeben oder alte Spielstände umrechnen.
 - Danach prüfen, ob die späteren Gebiete noch zu schaffen sind (siehe C4).
+
+### E6 Ausrüstung fällt viel seltener
+
+- Vorgabe von Den: Die Chance auf irgendein Ausrüstungsstück liegt je besiegtem Monster insgesamt bei 2 bis 5 %. Richtwert ist ein neues Stück alle 20 bis 25 Monster, also 4 bis 5 %. Neue Ausrüstung soll nur durch Ausdauer kommen.
+- Bisher würfelt `_apply_results` jeden Eintrag einzeln, zusammen über 0,65 bis 1,7 Stücke je Monster (im Schnitt etwa 0,9). Besser: einmal je Monster auf die Gesamtchance würfeln (Wert in `balance.json`), dann ein Stück nach den Gewichten der Liste ziehen. Neue Einträge erhöhen die Menge dann nicht mehr.
+- Material, Kräuter und Edelsteine sind nicht gemeint, sie bleiben zunächst wie bisher. Bosse und Truhen getrennt behandeln und Den die Werte vorschlagen.
+- Das Buch im Spiel zeigt Chancen aus der Liste, es muss die neue Rechnung zeigen.
+- Achtung: 243 der 329 Gegenstände lehren Skills. Seltenere Ausrüstung bremst also auch das Lernen und die Klassen, die Skills voraussetzen. Bei 4,5 % und den heutigen Gewichten braucht ein bestimmtes Stück im Mittel rund 640 Siege über das passende Monster. E5 und E6 deshalb gemeinsam messen und nicht doppelt bremsen. Laden, Nebenquests und Truhen als sichere Quellen für Grundskills prüfen.
 
 ## D. Gelieferte Bilder einbaufertig machen
 
