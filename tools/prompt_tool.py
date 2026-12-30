@@ -475,15 +475,16 @@ def expand_layout(layout: dict, de: dict) -> list:
                    "like": {"name": "%s (%s-%s)" % (like.get("title"), area["code"], like.get("code")), "en": "a finished sheet of this area", "from": made["from"] + "/0"}}[image]
             if image in ("ground", "like"):
                 ref = with_file(ref, made["file"])
-            text = fmt.map_sheet({**e["prompt"], "items": area.get("items", {}).get(e["id"], e["prompt"]["items"])}, image)
+            text = fmt.map_sheet({**e["prompt"], "items": area.get("items", {}).get(e["id"], e["prompt"]["items"])}, image, "guide" in e)
+            refs = [ref] + ([{"name": "Größenvorlage mit Figur", "en": "size guide with a character", "file": e["guide"]}] if "guide" in e else [])
             for key, value in area.items():
                 if not isinstance(value, str) or key in ("code", "name", "plan", "ref", "style"):
                     continue
                 text = text.replace("{" + key + "}", value)
             out.append({"id": area_id + "_" + e["id"], "code": area.get("code", area_id) + "-" + e.get("code", e["id"]), "kind": e["kind"], "area": area_id, "area_name": name, "area_plan": area.get("plan", ""),
                         "title": e["title"], "state": state, "sources": sources,
-                        "steps": [{"title": "Sheet", "attach": ref["name"], "text": text,
-                                   "refs": [ref]}]})
+                        "steps": [{"title": "Sheet", "attach": " + ".join(r["name"] for r in refs), "text": text,
+                                   "refs": refs}]})
     return out
 
 

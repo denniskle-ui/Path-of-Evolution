@@ -6541,6 +6541,9 @@
      "lift",
      "street",
      "market",
+     "stalls_a",
+     "stalls_b",
+     "market_tents",
      "party",
      "green",
      "seal_pillars",
@@ -7414,6 +7417,57 @@
        "assets/town/town_day.webp"
       ]
      }
+    }
+   },
+   {
+    "id": "stalls_a",
+    "kind": "obstacles",
+    "title": "Hohe Marktstände mit Platz für Verkäufer: Lebensmittel (4)",
+    "only": [
+     "town"
+    ],
+    "code": "MS",
+    "like": "market",
+    "guide": "assets/terrain/source/guide_stall.png",
+    "prompt": {
+     "what": "4 tall MARKET STALLS a seller can stand in",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) vegetables and fruit: green and cream striped cloth roof with two slopes, flat crates with carrots, tomatoes and apples on the counter, a pumpkin and a crate of pears in front.\n- 2) bread and cakes: ochre cloth roof that slopes down to the back, loaves, rolls and a cake on the counter, a hanging pretzel at one post, a basket of long loaves in front.\n- 3) cheese and sausages: roof of red-brown wooden shingles with two slopes, cheese wheels and a cutting board on the counter, a short row of sausages hanging at the right post.\n- 4) candied apples and sweets: red and gold striped cloth roof with a small pennant on each corner, candied apples, gingerbread hearts without letters and jars of colorful sweets on the counter.",
+     "shape": "Every stall is built like the block model in Image 2 and covers 2 ground tiles side by side along the up-right diagonal. The counter stands at the front edge along the up-right diagonal, its front faces down-right, and it reaches only to the HIPS of the character. Behind the counter is an EMPTY standing place, one tile deep, for a seller who is added later: no shelf, no crate, no cloth and no goods there. The roof rests on 4 thin posts at the corners, its lowest front edge is clearly ABOVE THE HEAD of the character, cloth fringes are short. Between the counter top and the roof edge everything is open, on all sides: NO back wall, NO side wall, only the plain background color is visible there. Goods on the counter are low, at most a hand high, higher goods only at its two ends right next to the posts. Goods in front of the counter stand close to it and are lower than the counter. Clearly different roofs in shape and color. No written signs. Every stall stands directly on the plain background: NO ground tile, NO cobbles and NO shadow on the ground."
+    }
+   },
+   {
+    "id": "stalls_b",
+    "kind": "obstacles",
+    "title": "Hohe Marktstände mit Platz für Verkäufer: Waren (4)",
+    "only": [
+     "town"
+    ],
+    "code": "MV",
+    "like": "market",
+    "guide": "assets/terrain/source/guide_stall.png",
+    "prompt": {
+     "what": "4 more tall MARKET STALLS a seller can stand in",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) flowers: rose-colored cloth roof with a flower garland along its edge, flat bowls with blossoms on the counter, two flower pots in front.\n- 2) pottery: brown cloth roof that slopes down to the back, bowls, cups and plates on the counter, two clay jugs in front.\n- 3) fabrics and ribbons: purple cloth roof with a golden edge, flat rolled fabrics in blue, green and red on the counter, colorful ribbons hanging at the left post.\n- 4) toys and festival masks: blue and white striped cloth roof with small golden stars, wooden animals, spinning tops and painted masks on the counter, pinwheels at the right post.",
+     "shape": "Every stall is built like the block model in Image 2 and covers 2 ground tiles side by side along the up-right diagonal. The counter stands at the front edge along the up-right diagonal, its front faces down-right, and it reaches only to the HIPS of the character. Behind the counter is an EMPTY standing place, one tile deep, for a seller who is added later: no shelf, no crate, no cloth and no goods there. The roof rests on 4 thin posts at the corners, its lowest front edge is clearly ABOVE THE HEAD of the character, cloth fringes are short. Between the counter top and the roof edge everything is open, on all sides: NO back wall, NO side wall, only the plain background color is visible there. Goods on the counter are low, at most a hand high, higher goods only at its two ends right next to the posts. Goods in front of the counter stand close to it and are lower than the counter. Clearly different roofs in shape and color. No written signs. Every stall stands directly on the plain background: NO ground tile, NO cobbles and NO shadow on the ground."
+    }
+   },
+   {
+    "id": "market_tents",
+    "kind": "obstacles",
+    "title": "Marktzelte zum Durchlaufen (4)",
+    "only": [
+     "town"
+    ],
+    "code": "MZ",
+    "like": "market",
+    "guide": "assets/terrain/source/guide_market_tent.png",
+    "prompt": {
+     "what": "4 tall open MARKET SHELTERS people can walk through",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- 1) a festive open pavilion: red and golden striped cloth roof with a round tip and a pennant, 4 slim posts wrapped with ribbons, completely EMPTY below.\n- 2) an open market roof: long cream-colored cloth over a wooden frame, one low narrow table with baskets of fruit along the edge farthest from the viewer (up-left), the rest empty.\n- 3) a wooden roofed passage: shingle roof with two slopes on 4 strong carved posts, small lanterns under the roof edge, completely EMPTY below.\n- 4) a carpet dealer's shelter: roof of dark blue cloth with golden stars, rolled carpets along the edge farthest from the viewer (up-left), the rest empty.",
+     "shape": "Every shelter is built like the block model in Image 2, covers 2 x 2 ground tiles and stands on exactly 4 posts at the corners. The lowest edge of the roof is clearly ABOVE THE HEAD of the character on all four sides, cloth fringes are short. NO walls, NO curtains, NO steps, NO wooden floor and NO bars between the posts: people walk in and out on every side, and between the posts only the plain background color is visible. The table and the carpets reach only to the hips of the character. No written signs. Every shelter stands directly on the plain background: NO ground tile, NO cobbles and NO shadow on the ground."
     }
    },
    {
