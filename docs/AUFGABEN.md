@@ -71,8 +71,6 @@ Hier fehlt noch die Zusage oder eine Entscheidung. Wer eine Aufgabe übernehmen 
 | C2 | Zweite Bedingung pro Skill-Platz, freigeschaltet durch Handwerksklassen | Welche Klassen, ab wann |
 | C3 | Gezeichnete Skill-Bewegungen im Spiel abspielen | Zusage, welche Figuren zuerst |
 | C4 | Gebiete ausbalancieren | Zielwerte |
-| C5 | Skills anlegen über Leiste und Vorrat, passiv genauso, eigener Reiter „Lernen“ | Zusage zur [Skizze](entwuerfe/skills_und_klassenbaum.png), A und B |
-| C6 | Klassen als Baum je Familie statt Rad, auffälliger Knopf zum Wechseln | Zusage zur [Skizze](entwuerfe/skills_und_klassenbaum.png), C |
 
 ## E. Kampfansicht überarbeiten, vor den neuen Gebieten
 
@@ -145,6 +143,37 @@ E4 bis E7 warten auf nichts und können sofort beginnen.
 - Viele davon sind einfache Platzhalter mit einem einzigen Bild (Golem, Elementar, Wichtel, Totem, Kristall). 14 leihen sich die Bilder feindlicher Monster (Falke, Phönix, Jungdrache, Schleimling, Schimäre, Leibgarde).
 - Verbündete müssen auf einen Blick von Feinden zu unterscheiden sein: freundlicherer Ausdruck, eigene Farben oder ein gemeinsames Zeichen. Den Vorschlag dafür zuerst Den zeigen.
 - Bewegliche Wesen brauchen Referenz, Grundbewegungen und Angriff wie die Monster, feststehende wie Totem oder Geschütz nur Ruhe und Auslösen. Verwandte Wesen teilen sich einen Bogen.
+
+## G. Skills, Klassenwechsel und neuer Menüstil
+
+G1 und G2 hat Den am 30.12.2026 zugesagt. G3 wartet auf seine Zusage zur Skizze.
+
+| Nr. | Aufgabe | Stand | Wer | Ändert vor allem |
+|---|---|---|---|---|
+| G1 | Skills anlegen über Leiste und Vorrat | offen | frei | `src/presentation/team/team_skills.gd`, `team_view.gd` |
+| G2 | Klassenrad mit Baum | offen | frei, nicht gleichzeitig mit G1 | `src/presentation/team/class_ring.gd`, `team_view.gd` |
+| G3 | Neuer Menüstil für das ganze Spiel | wartet auf Zusage zur Skizze | Stadt-Agent | `src/presentation/town/paper_box.gd`, `src/presentation/main/nav_bar.gd`, `src/presentation/ui/` |
+
+### G1 Skills anlegen über Leiste und Vorrat
+
+- [Skizze](entwuerfe/skills_und_klassenbaum.png), Teile A und B: oben die Leiste mit den belegten Plätzen, darunter der Vorrat. Antippen legt auf den nächsten freien Platz, Ziehen tauscht. Einzelheiten nur zum gewählten Skill.
+- Passive Skills genauso bedienen. Was noch zu lernen oder zu verschmelzen ist, steht im eigenen Reiter „Lernen“.
+- Eigene Symbole je Skill kommen später. Bis dahin Waffensymbole.
+
+### G2 Klassenrad mit Baum
+
+- [Skizze](entwuerfe/klassenrad_mit_baum.png): Oben dreht sich das Rad mit den Basisklassen. Bleibt es auf einer Klasse stehen, erscheint darunter ihr Baum mit Folgeklassen und verbundenen Klassen. Er wechselt mit jeder Drehung. Ersetzt Teil C der älteren Skizze.
+- Ansehen wechselt noch nichts. Antippen eines Baumplatzes wählt die Klasse, der große Knopf unten führt den Wechsel aus oder nennt, was noch fehlt. Dazu nur die Unterschiede der Werte (E4).
+- Der Wechsel in jede freigeschaltete Klasse geht direkt, ohne Umweg über die Basisklasse. Das können die Regeln schon.
+- Es gilt die Regel des Archivs: Nur die nächste Stufe wird mit Hinweisen gezeigt, alles dahinter bleibt schwarz mit Fragezeichen.
+- Klassen mit zwei Eltern stehen in beiden Bäumen.
+
+### G3 Neuer Menüstil für das ganze Spiel
+
+- [Skizze](entwuerfe/menue_stil.png) für Stadt, Team und Jagd. Kacheln mit Rahmen, Abstand und Schatten, Papier, Holz und Stoff mit Struktur, je Bereich eine eigene Hintergrundfarbe.
+- Gezeichnete Pixelsymbole statt Linien, der aktive Bereich in der unteren Leiste steht hervor. Knöpfe, Reiter, Überschriften und Karten haben verschiedene Formen.
+- Die Erfahrungsleiste wird dick, dunkel umrandet und trägt Zahlen.
+- Lesbarkeit geht vor: Text nur auf ruhigem Papier oder dunklem Grund, Strukturen schwach. Zuerst Stadt und Team umbauen, dann die übrigen Seiten. E3 übernimmt denselben Stil.
 
 ## D. Gelieferte Bilder einbaufertig machen
 
