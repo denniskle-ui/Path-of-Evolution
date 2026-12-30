@@ -88,6 +88,8 @@ textarea:focus-visible,input:focus-visible,a.btn:focus-visible{outline:3px solid
 .up .new{color:var(--got)}.up .taken{color:var(--ok)}.up .redo{color:light-dark(#a3261c,#ff9a8c)}.up b{overflow-wrap:anywhere}
 dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:min(420px,92vw)}dialog::backdrop{background:#0009}
 .mons small{opacity:.75}
+.crop{display:block;width:62px;height:62px;overflow:hidden;border-radius:5px;background:var(--bg)}.crop img{display:block;width:400%;max-width:none;height:62px;object-fit:cover}
+.cropb{padding:4px;display:grid;gap:2px;justify-items:center;font-size:13px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -120,7 +122,7 @@ let L;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const STATE = { built: "✓ eingebaut", received: "Bild da, nicht eingebaut", design: "Entwurf da", open: "offen" };
-let st = { tab: "c", view: "race", open: false, cls: "", gender: "m", race: "", status: "", pick: true, group: "", sub: "", type: "", kind: "", area: "", mon: "", one: "", form: "base", need: "" };
+let st = { tab: "c", view: "race", open: false, cls: "", gender: "m", race: "", status: "", pick: true, group: "", sub: "", type: "", kind: "", area: "", mon: "", one: "", form: "base", need: "", alt: "", ds: 0, dn: 1, dt: "" };
 try { st = { ...st, ...JSON.parse(localStorage.getItem("prompts:filter") || "{}") }; } catch (e) {}
 
 const cat = id => CONFIG.cats.find(c => c.id === id);
@@ -229,6 +231,44 @@ function saveRedraw(on) {
 }
 const MON_NEEDS = ["todo", "redo", "part", "wait", "got", "done"];
 const monNeed = (x, f) => needOf(f.id, f.steps.filter(s => !s.skills).length, f.form === "base" && x.game ? "built" : "open");
+// Tab "Designs" of a kind: sheets with four designs each, there is always one more prompt than uploaded sheets, and the
+// single picture of one design. It is the reference of the chosen monster, so its own tab goes on from there.
+let from = {};  // id of the monster -> [sheet, design], where its picture comes from
+try { from = JSON.parse(localStorage.getItem("prompts:from") || "{}"); } catch (e) {}
+const sheetCode = (m, i) => m.sheet.code + (i ? "-" + (i + 1) : "");
+const sheetRef = (m, i) => ({ name: `Bogen ${i + 1} (${sheetCode(m, i)})`, en: "a design sheet of this monster", from: m.sheet.id + "/" + i });
+function sheetsOf(m) { let n = 0; for (const u of uploads) if (u.key.startsWith(m.sheet.id + "/")) n = Math.max(n, +u.key.split("/")[1] + 1); return n; }
+const singleStep = (m, x, [i, n], step) => ({ ...m.sheet.single, code: step?.code || x.forms[0].code + ".1", text: m.sheet.single.text.replaceAll("{n}", n), refs: [sheetRef(m, i)], new: step?.new });
+function saveFrom(id, i, n) {
+  from[id] = [i, n];
+  try { localStorage.setItem("prompts:from", JSON.stringify(from)); } catch (e) {}
+}
+function designPage(m) {
+  const have = sheetsOf(m), count = Math.max(2, have + 1), all = monstersOf(m);
+  const steps = Array.from({ length: count }, (_, i) => i ? { ...m.sheet.more, code: sheetCode(m, i), title: `Bogen ${i + 1}: weitere 4 Designs`,
+    refs: [m.sheet.more.refs[0], ...Array.from({ length: i }, (_, k) => k).filter(k => k > i - 4).map(k => sheetRef(m, k))] } : m.sheet.steps[0]);
+  if (!(st.ds < Math.max(1, have))) st.ds = 0;
+  if (!(st.dn >= 1 && st.dn <= 4)) st.dn = 1;
+  // the monster made from this design, if there is one
+  const plan = x => from[x.id] || (x.forms[0].steps[0].refs.some(r => r.from === m.sheet.id + "/0") && [0, +x.forms[0].steps[0].text.match(/ONLY design number (\d)/)?.[1]]);
+  const made = x => { const p = plan(x); return !!p && p[0] === +st.ds && p[1] === +st.dn; };
+  if (!all.some(x => x.id === st.dt)) st.dt = (m.zone_boss ? all[0] : all.find(made))?.id || "";
+  const x = all.find(y => y.id === st.dt), pic = uploadsOf(m.sheet.id + "/" + st.ds)[0];
+  const on = (k, v, html, cls = "") => `<button data-design="${k}" data-v="${v}" class="${cls}${+st[k] === v ? " on" : ""}" aria-pressed="${+st[k] === v}">${html}</button>`;
+  const crop = n => pic ? `<span class="crop"><img alt="" src="${esc(blobUrl(pic))}" style="margin-left:-${(n - 1) * 100}%"></span>Nr. ${n}` : "Nr. " + n;
+  const wish = `<div class="card" id="picker"><label class="attach" for="free">Eigene Worte zu den Designs (Deutsch geht)</label>
+    <textarea id="free" maxlength="1000" placeholder="z. B. mehr Kristalle, eines mit Flügeln">${esc(myPick().free)}</textarea></div>`;
+  const sheets = card(m.sheet.code, "1. Designs: " + m.name, "open", "Jeder Bogen zeigt vier Entwürfe nebeneinander. Lade ihn hier hoch, dann erscheint darunter der Prompt für den nächsten Bogen.", steps, m.sheet.id);
+  const picker = (have > 1 ? `<div class="row"><span class="lbl">Bogen</span>${Array.from({ length: have }, (_, i) => on("ds", i, String(i + 1))).join("")}</div>` : "")
+    + `<div class="row"><span class="lbl">Design</span>${[1, 2, 3, 4].map(n => on("dn", n, crop(n), "cropb")).join("")}</div>`
+    + (m.zone_boss ? "" : `<div class="row"><span class="lbl">Wird zu</span>${selectHtml("montarget", "Monster für dieses Design", [["", "Monster wählen"], ...all.map(y => [y.id, y.name + (uploadsOf(y.id + "_base/0").length ? " ✓" : "")])], st.dt)}${canUp && m.blank ? `<button data-newmon>+ Neues Monster</button>` : ""}</div>`);
+  const step = singleStep(m, x || m.blank || all[0], [+st.ds, +st.dn]);
+  const note = x ? `Das fertige Bild ist die Referenz von „${x.name}“. Im Reiter „${x.name}“ geht es danach mit den Bewegungen weiter.` : "Wähle, welches Monster daraus wird, oder lege ein neues an. Dann kannst du das Bild hier hochladen.";
+  const single = card(x ? step.code : "", "2. Einzelbild aus einem Design", "open", note, [{ ...step, title: x ? x.name + ", Referenz" : "Referenz", code: x ? step.code : "", traits: "", text: step.text.replace("{traits}", ""), noUp: !x }], (x ? x.id : "none") + "_base");
+  if (x) { stepsByKey[x.id + "_base/0"] = { ...step, title: "Referenz" }; ownerNames[x.id + "_base/0"] = x.name + ", " + x.forms[0].name; }
+  const plain = `<span class="state open">offen</span>`;
+  return wish + sheets.replace(plain, "") + single.replace(plain, "").replace(`<div class="step">`, picker + `<div class="step">`);
+}
 function monsterPage() {
   const formsOf = x => x.forms.filter(f => fits(MON_NEEDS, monNeed(x, f)));
   const hits = m => monstersOf(m).filter(x => formsOf(x).length);
@@ -237,25 +277,27 @@ function monsterPage() {
   if (!list.length) return [stand, nothing()];
   if (!list.some(m => m.id === st.mon)) st.mon = list[0].id;
   const m = monOf(st.mon), all = hits(m);
-  if (st.one === "sheet" ? !m.sheet : !all.some(x => x.id === st.one)) st.one = all[0].id;
+  if (st.one !== "sheet" && !all.some(x => x.id === st.one)) st.one = all[0].id;
   const mark = x => { const n = x.forms.filter(f => !["todo", "part"].includes(monNeed(x, f))).length; return n ? ` <small>${n}/${x.forms.length}</small>` : ""; };
   const button = (key, value, on, html) => `<button data-k="${key}" data-v="${esc(value)}" class="${on ? "on" : ""}" aria-pressed="${on}">${html}</button>`;
   const kinds = (title, x) => x.length ? `<optgroup label="${title}">${x.map(y => `<option value="${y.id}"${y.id === st.mon ? " selected" : ""}>${esc(y.name)}</option>`).join("")}</optgroup>` : "";
   let f = stand + `<div class="row"><span class="lbl">Art</span><select id="monkind" aria-label="Monsterart">${kinds("Monsterarten", list.filter(x => !x.zone_boss)) + kinds("Zonenbosse", list.filter(x => x.zone_boss))}</select></div>`;
-  if (!m.zone_boss) f += `<div class="cols mons">${all.map(x => button("one", x.id, x.id === st.one, esc(x.name) + mark(x))).join("")}</div>
-    <div class="row">${m.sheet ? button("one", "sheet", st.one === "sheet", "Bogen mit 4 Ideen") : ""}${canUp && m.blank ? `<button data-newmon>+ Weiteres Monster</button>` : ""}</div>`;
-  if (st.one === "sheet") {
-    const from = m.monsters.map(x => ({ ...x, n: x.forms[0].steps[0].refs.some(r => r.from === m.sheet.id + "/0") })).filter(x => x.n).map(x => monstersOf(m).find(y => y.id === x.id).name);
-    return [f, card(m.sheet.code, m.name, "open", "Ein Bild mit vier Entwürfen nebeneinander. Daraus entstehen: " + from.join(", ") + ". Lade es hier einmal hoch, danach geht es bei jedem dieser Monster mit „Referenz“ weiter.", m.sheet.steps, m.sheet.id).replace(`<span class="state open">offen</span>`, "")];
-  }
+  f += `<div class="row"><span class="lbl">Reiter</span>${button("one", "sheet", st.one === "sheet", "Designs")}${m.zone_boss ? button("one", m.id, st.one === m.id, "Zonenboss") : ""}${canUp && m.blank ? `<button data-newmon>+ Neues Monster</button>` : ""}</div>`;
+  if (!m.zone_boss) f += `<div class="cols mons">${all.map(x => button("one", x.id, x.id === st.one, esc(x.name) + mark(x))).join("")}</div>`;
+  if (st.one === "sheet") return [f, designPage(m)];
   const x = all.find(y => y.id === st.one);
   if (!formsOf(x).some(y => y.form === st.form)) st.form = formsOf(x)[0].form;
   const form = x.forms.find(y => y.form === st.form), old = x.game && !redrawn(x);
-  const steps = form.steps.map(s => ({ ...s, hidden: !!(old && s.new) || !!(s.skills && !chosenAnims().length), refs: s.refs.map(r => old && r.base ? { ...r, name: x.name + " (im Spiel)", file: x.game, from: "" } : r) }));
+  const src = st.form === "base" && !old && from[x.id], first = form.steps[0], other = st.alt === "1" && !old;
+  const own = uploadsOf(form.id + "/0").length || (st.form === "base" && x.game);
+  const start = other ? { ...first, title: "Referenz, alternatives Design", text: first.alt.text, refs: first.alt.refs.map(r => x.game && r.from === x.id + "_base/0" && !uploadsOf(r.from).length ? { ...r, name: x.name + " (im Spiel)", file: x.game, from: "" } : r) } : src ? singleStep(m, x, src, first) : first;
+  const steps = [start, ...form.steps.slice(1)].map(s => ({ ...s, hidden: !!(old && s.new) || !!(s.skills && !chosenAnims().length), refs: s.refs.map(r => old && r.base ? { ...r, name: x.name + " (im Spiel)", file: x.game, from: "" } : r) }));
   const wish = steps.some(s => s.traits && !s.hidden) ? `<div class="card" id="picker"><label class="attach" for="free">Eigene Worte zum Design (Deutsch geht)</label>
     <textarea id="free" maxlength="1000" placeholder="${x.own ? "z. B. Krabbe mit Koralle auf dem Panzer" : "z. B. lebt im Vulkan, dunkle Farben"}">${esc(myPick().free)}</textarea></div>` : "";
   if (!m.zone_boss) f += chips("Form", formsOf(x).map(y => [y.form, y.name]), st.form, "form");
   if (x.game) f += `<div class="row"><span class="lbl">Bild</span>${[["", "Wie im Spiel"], ["1", "Neu zeichnen"]].map(([v, n]) => `<button data-redraw="${v}" class="${!v === !!old ? "on" : ""}" aria-pressed="${!v === !!old}">${n}</button>`).join("")}</div>`;
+  if (!old) f += `<div class="row"><span class="lbl">Referenz</span>${[["", "Erstes Design"], ["1", "Alternatives Design"]].map(([v, n]) => button("alt", v, (st.alt || "") === v, n)).join("")}</div>`
+    + (other ? `<p class="note">${own ? "Zeichnet aus dem jetzigen Bild ein deutlich anderes Design." : "Dafür brauchst du zuerst ein erstes Referenzbild."} Es gilt immer das neueste Bild. Gefällt dir das alte besser, lösche das neue.</p>` : "");
   if (canUp && !x.game && !m.zone_boss) f += `<div class="row"><button data-rename>Umbenennen</button>${x.own && !uploads.some(u => u.key.startsWith(x.id + "_")) ? `<button data-dropmon>Entfernen</button>` : ""}</div>`;
   const about = { base: old ? "Die Grundbilder von " + x.name + " sind im Spiel." + (chosenAnims().length ? " Es fehlt nur noch das Skill-Sheet." : " Mehr braucht es hier nicht.") : "", rare: "Seltene Form: gleiche Bewegungen, andere Farben und Schmuck. Besondere Beute legst du im Klassenbaum fest.", boss: "Stärkere Form mit denselben Bewegungen. Im Spiel wird sie größer gezeigt." }[st.form];
   return [f, wish + skillPanel() + card(form.code, x.name + ", " + form.name, "open", about, steps, form.id).replace(`<span class="state open">offen</span>`, "")];
@@ -278,7 +320,8 @@ function askName(isNew) {
       if (isNew) await canUp.db.doc("monsters/" + id).set({ kind: m.id, n, name, at: Date.now() });
       else await canUp.db.doc("monsters/" + id).set({ ...(({ id: _, ...rest }) => rest)(named.find(y => y.id === id) || {}), name, at: Date.now() });
       box.close();
-      if (isNew) { st.one = id; st.form = "base"; st.need = ""; }
+      if (isNew && st.one === "sheet") { st.dt = id; saveFrom(id, +st.ds, +st.dn); }
+      else if (isNew) { st.one = id; st.form = "base"; st.need = ""; }
       drawUploads();
     } catch (err) { box.querySelector(".err").textContent = "Nicht gespeichert. Bitte noch einmal versuchen."; }
   };
@@ -332,7 +375,7 @@ function stepHtml(s, i, key, code = "") {
     ${s.after ? `<p class="note">${esc(s.after)}</p>` : ""}<div class="live">${liveHtml(key)}</div></div>`;
   return `<div class="step"><h3><span>${s.code && s.code !== code ? `<span class="code">${esc(s.code)}</span>` : ""}${esc(s.title)}</span><button data-copy="${i}">Kopieren</button></h3>
     ${attachHtml(s)}<pre tabindex="0" data-i="${i}" title="Tippen zum Aufklappen">${esc(fill(s))}</pre>
-    ${s.after ? `<p class="note">${esc(s.after)}</p>` : ""}${uploadBox(key)}</div>`;
+    ${s.after ? `<p class="note">${esc(s.after)}</p>` : ""}${s.noUp ? "" : uploadBox(key)}</div>`;
 }
 let copyTexts = [], shown = [];  // same index: finished prompt and its step
 function card(code, title, state, note, steps, owner, extra = "") {
@@ -535,6 +578,7 @@ document.addEventListener("click", async e => {
   if (b.dataset.anim) { toggleAnim(b.dataset.anim); return; }
   if ("redraw" in b.dataset) { saveRedraw(!!b.dataset.redraw); return; }
   if ("newmon" in b.dataset || "rename" in b.dataset) { askName("newmon" in b.dataset); return; }
+  if (b.dataset.design) { st[b.dataset.design] = +b.dataset.v; st.dt = ""; render(); return; }
   if ("dropmon" in b.dataset) { dropMonster(b); return; }
   if (b.dataset.trait) { toggleTrait(b.dataset.trait); return; }
   if ("clear" in b.dataset) { $("free").value = ""; savePick({ on: [], free: "" }); return; }
@@ -563,7 +607,7 @@ document.addEventListener("click", async e => {
 });
 document.addEventListener("toggle", e => { if (e.target.id === "racePicker") st.pick = e.target.open; }, true);
 document.addEventListener("input", e => { if (e.target.id === "free") savePick({ ...myPick(), free: e.target.value }); });
-document.addEventListener("change", e => { if (e.target.id === "cls") { st.cls = e.target.value; render(); } if (e.target.id === "monkind") { st.mon = e.target.value; st.one = ""; render(); } });
+document.addEventListener("change", e => { if (e.target.id === "cls") { st.cls = e.target.value; render(); } if (e.target.id === "montarget") { st.dt = e.target.value; if (st.dt) saveFrom(st.dt, +st.ds, +st.dn); render(); } if (e.target.id === "monkind") { st.mon = e.target.value; st.one = ""; render(); } });
 // ---- Uploads: finished images go to the page's own storage, one row per image in the collection "images" ----
 // Claude reads the rows with status "new", imports them and sets "taken" or "redo" with an answer.
 const ownerNames = {};

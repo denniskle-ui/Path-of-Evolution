@@ -319,14 +319,25 @@ def monster_text(m: dict) -> str:
     return lines(m["kind"] + ": " + m["look"] + "." if m["kind"] else m["look"] + ".", "Expression: " + m["mood"] + ".", NO_FX)
 
 
-def monster_designs(m: dict) -> str:
+SEEN = " and all further images (design sheets of this monster that exist already): look at them ONLY to see what has been drawn. The four new designs repeat NONE of them: other silhouettes, other body details, other main colors."
+
+
+def monster_designs(m: dict, more: bool = False) -> str:
+    """Four ideas side by side. more: a further sheet that must not repeat the earlier ones. A zone boss has no list of
+    ideas ("vary"): the four are different looks for this one boss."""
+    boss = "vary" not in m
+    if boss:
+        content = lines("four different looks for this ONE boss. Every one fits the description under MONSTER, but has its own silhouette, its own main color and its own most striking feature. Number them in your mind from left to right.")
+    elif more:
+        content = lines("four ordinary monsters that you invent yourself. Every one has its own silhouette, its own main color and one feature that is recognized at once, so that they can be told apart at small size.")
+    else:
+        content = lines("four ordinary monsters. Every one has its own silhouette and its own main color, so that they can be told apart at small size. From left to right:") + "".join("\n%d) %s" % (n, v) for n, v in enumerate(m["vary"], 1))
     return build({
-        "TASK": "Design FOUR clearly different NEW monsters of the same kind" + (": " + m["kind"] if m["kind"] else "") + ".",
+        "TASK": ("Design FOUR clearly different looks for one new boss monster" if boss else "Design FOUR clearly different NEW monsters of the same kind") + (": " + m["kind"] if m["kind"] else "") + ".",
         "IMAGES": images(" (a finished %s from the same game): use it ONLY for pixel size, outline, shading and viewing angle. Do NOT copy its colors or details." % ("monster of this kind" if m.get("in_game") else "monster"),
-                         *([m["twin"]["text"]] if "twin" in m else [])),
+                         *([SEEN] if more else [m["twin"]["text"]] if "twin" in m else [])),
         "MONSTER": monster_text(m),
-        "CONTENT": lines("four ordinary monsters. Every one has its own silhouette and its own main color, so that they can be told apart at small size. From left to right:")
-                   + "".join("\n%d) %s" % (n, v) for n, v in enumerate(m["vary"], 1)),
+        "CONTENT": content,
         "MY OWN CHOICES": TRAITS,
         "VIEWS": "all four side by side in one row with wide gaps, each one complete, in a calm standing pose (flying monsters in the air), facing down-right.",
         "SIZE": m["size"] + ".", "STYLE": STYLE, "BACKGROUND": BACKGROUND})
@@ -346,11 +357,22 @@ def monster_views() -> str:
                  "What is on the LEFT side of the image in the front view is on the RIGHT side of the image in the back view.")
 
 
-def monster_reference(m: dict, design: int) -> str:
+def monster_reference(m: dict, design: int | str) -> str:
+    """design: number of the design, or "{n}", which the page fills in."""
     return finish({
         "TASK": "Redraw ONE of the four attached monster designs in two views.",
-        "IMAGES": images(" (four designs side by side): use ONLY design number %d, counted from the left. Keep its shape, colors, details and pixel size exactly. Ignore the other three." % design),
-        "MONSTER": monster_text(m), "MY OWN CHOICES": TRAITS, "VIEWS": monster_views()}, "same size and proportions as design number %d in Image 1." % design)
+        "IMAGES": images(" (four designs side by side): use ONLY design number %s, counted from the left. Keep its shape, colors, details and pixel size exactly. Ignore the other three." % design),
+        "MONSTER": monster_text(m), "MY OWN CHOICES": TRAITS, "VIEWS": monster_views()}, "same size and proportions as design number %s in Image 1." % design)
+
+
+def monster_alternative(m: dict) -> str:
+    """Another design in place of the reference picture that is there already."""
+    return finish({
+        "TASK": "Design an ALTERNATIVE look of the attached monster, shown in two views.",
+        "IMAGES": images(" (its present design): use it for pixel size, outline, shading, viewing angles and the arrangement of the two views. The new design is the same kind of monster, but clearly another one."),
+        "MONSTER": monster_text(m),
+        "CHANGES": lines("not just new colors: another silhouette, another head and face, other details on the body and another main color or pattern.", "It must be told apart from Image 1 at small size."),
+        "MY OWN CHOICES": TRAITS, "VIEWS": monster_views()}, "same total height as the monster in Image 1.")
 
 
 def monster_refresh(m: dict, look: str) -> str:
@@ -413,6 +435,18 @@ def monster_form(m: dict, form: str) -> str:
         "IMAGES": images(" (the basic form, as reference or as finished animation sheet): the starting point for body, pixel size and viewing angles. Draw only the two views, no sheet."),
         "MONSTER": monster_text(m if form == "rare" else {**m, "mood": "grim and threatening"}),
         "CHANGES": lines(idea, "Add: " + m[form] + ".", colors.replace(" Grim, threatening expression.", ""), "Number and position of legs, arms, wings and eyes stay the same, so that it can move like the basic form."),
+        "MY OWN CHOICES": TRAITS, "VIEWS": monster_views()}, size)
+
+
+def monster_form_alternative(m: dict, form: str) -> str:
+    """Another design in place of the rare or sub-boss picture that is there already."""
+    title, idea, colors, size = FORMS[form]
+    return finish({
+        "TASK": "Design an ALTERNATIVE %s of the attached monster, shown in two views." % title,
+        "IMAGES": images(" (the basic form, as reference or as finished animation sheet): the starting point for body, pixel size and viewing angles. Draw only the two views, no sheet.",
+                         " (the present %s): do NOT repeat it. Other colors, other added parts, other pattern." % title),
+        "MONSTER": monster_text(m if form == "rare" else {**m, "mood": "grim and threatening"}),
+        "CHANGES": lines(idea, "Choose yourself what is added, clearly different from Image 2.", colors.replace(" Grim, threatening expression.", ""), "Number and position of legs, arms, wings and eyes stay the same, so that it can move like the basic form."),
         "MY OWN CHOICES": TRAITS, "VIEWS": monster_views()}, size)
 
 
