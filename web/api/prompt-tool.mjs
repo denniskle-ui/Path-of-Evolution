@@ -1,14 +1,14 @@
 // Server side of the prompt tool (/prompts/): checks the password, serves prompts and reference images,
 // and sends a prompt plus its references to Gemini.
 //
-// Environment variables (Vercel project settings, never in the repository):
+// Server environment variables (never in the repository):
 //   GEMINI_API_KEY        key from Google AI Studio, project with billing
-//   PROMPT_TOOL_PASSWORD  at least 12 characters; the game's site is public, so without it anyone could spend the credit
+//   PROMPT_TOOL_PASSWORD  at least 12 characters to protect the generation budget
 //
 // POST JSON { action, password, ... }:
 //   config                                   -> prompt library (JSON)
 //   ref       { file }                       -> one reference image from the repository
-//   generate  { prompt, refs, aspect, size } -> the generated image (streamed, so the 4.5 MB response limit does not apply)
+//   generate  { prompt, refs, aspect, size } -> the generated image (streamed)
 //             refs: [{ file, label }] from the repository or [{ data, mime, label }] sent by the page (base64)
 //
 // api/_data/ is written by tools/prompt_tool.py --site.
@@ -16,7 +16,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-const DATA_DIR = path.join(process.cwd(), "api", "_data");
+const DATA_DIR = path.join(import.meta.dirname, "_data");
 const API_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
 const MODEL = "gemini-nano-banana-3";
 const MIN_PASSWORD = 12;
@@ -39,7 +39,7 @@ const digest = s => createHash("sha256").update(String(s)).digest();
 
 async function checkPassword(given) {
   const wanted = process.env.PROMPT_TOOL_PASSWORD || "";
-  if (!wanted) throw new ToolError(503, "no_password_set", "In Vercel fehlt PROMPT_TOOL_PASSWORD (danach neu deployen).");
+  if (!wanted) throw new ToolError(503, "no_password_set", "Auf dem Server fehlt PROMPT_TOOL_PASSWORD.");
   if (wanted.length < MIN_PASSWORD) throw new ToolError(503, "weak_password", `PROMPT_TOOL_PASSWORD braucht mindestens ${MIN_PASSWORD} Zeichen.`);
   if (typeof given !== "string" || !timingSafeEqual(digest(given), digest(wanted))) {
     await new Promise(r => setTimeout(r, 700));
@@ -99,7 +99,7 @@ function readImage(result) {
 
 async function generate(config, body) {
   const key = process.env.GEMINI_API_KEY;
-  if (!key) throw new ToolError(503, "no_key", "In Vercel fehlt GEMINI_API_KEY (danach neu deployen).");
+  if (!key) throw new ToolError(503, "no_key", "Auf dem Server fehlt GEMINI_API_KEY.");
   if (!SIZES.includes(body.size) || !ASPECTS.includes(body.aspect)) throw new ToolError(400, "bad_format", "Größe oder Seitenverhältnis wird nicht unterstützt.");
   const input = await buildInput(config, body);
   let res;

@@ -21,7 +21,7 @@
 			{"id": "stable", "icon": 10, "marker": [2784, 818], "door": [35.86, 4.09]},
 			{"id": "hole", "icon": 11, "opens": "hole", "marker": [1690, 1030], "door": [25, 29.2]}
 		],
-		"walkers": ["ai_warrior_aron_bare", "ai_mage_edrin_bare", "ai_archer_fenn_bare", "ai_warrior_aron_f", "ai_mage_edrin_f", "ai_archer_fenn_f", "ai_fluffling_herbalist_m", "ai_lanternling_spirit_seer_m", "standin_healer", "standin_herbalist", "standin_brawler", "standin_thief", "standin_fencer", "standin_trapper", "standin_spearman", "standin_shieldbearer", "standin_axeman"],
+		"walkers": ["ai_warrior_aron_bare", "ai_mage_edrin_bare", "ai_archer_fenn_bare", "ai_warrior_aron_f", "ai_mage_edrin_f", "ai_archer_fenn_f", "ai_fluffling_herbalist_m", "ai_lanternling_spirit_seer_m", "ai_healer_m", "ai_herbalist_m", "ai_brawler_m", "ai_thief_m", "ai_fencer_m", "ai_trapper_m", "ai_spearman_m", "ai_shieldbearer_m", "ai_axeman_m"],
 		"square": [25, 25, 10],
 		"animals": ["wolf", "wolf", "slime", "slime_blue", "slime_teal", "mushroom"],
 		"vendors": [

@@ -3,11 +3,9 @@
 
 Usage: python3 tools/prompt_tool.py <out dir>         page in use (Claude artifact): copy the prompt, download its
                                                       reference images. Writes index.html and refs/*.jpg
-       python3 tools/prompt_tool.py --site <web dir>  switched off for now: page with "Generieren" button that calls
-                                                      Gemini. Writes <web dir>/prompts/index.html (asks for the
-                                                      password) and <web dir>/api/ (function + prompts + references).
-                                                      The workflow runs it only if the repository variable
-                                                      PROMPT_TOOL_GEMINI is "on"
+       python3 tools/prompt_tool.py --site <web dir>  optional Gemini version for a separate Node.js server.
+                                                      Serve prompts/index.html and mount api/prompt-tool.mjs
+                                                      at POST /api/prompt-tool. Keep api/_data/ private.
 
 The data for the prompts lives in tools/prompt_library.json, the wording and the order of the sections in
 tools/prompt_format.py: every prompt has the same structure. The state of each entry is read from the repository, so the
@@ -131,7 +129,7 @@ def build_config() -> dict:
     }
 
 
-SHEETS = ("reference", "walk", "combat_front", "combat_back")
+FIGURE_SHEETS = ("reference", "walk", "combat_front", "combat_back")
 SHEET_TITLES = ("Laufen", "Kampf von vorn", "Kampf von hinten")
 SHEET_NAMES = ("Lauf-Sheet", "Kampf-Sheet von vorn", "Kampf-Sheet von hinten")
 RACE_SOURCE = "assets/sprites/custom/source/ai_%s_%s_%s.jpg"  # race, class entry id, sheet
@@ -259,7 +257,7 @@ def male_steps(c: dict, cls: dict, race: dict | None, delivered: dict, sources: 
 def race_figure(race: dict, man: dict, names: dict) -> dict:
     c = {"id": race["id"] + "_" + man["id"], "race": race["id"], "class": man["class"], "gender": "m", "code": race["code"] + "-" + man["code"], "name": race["name"] + ", " + names[man["id"]]}
     c["check"] = {"layers": ["ai_" + c["id"]]}
-    c["sources"] = [RACE_SOURCE % (race["id"], man["id"], s) for s in SHEETS]
+    c["sources"] = [RACE_SOURCE % (race["id"], man["id"], s) for s in FIGURE_SHEETS]
     delivered = race.get("designs", {}).get(man["id"], {})
     design_image = c["sources"][0].replace("_reference.jpg", "_design.jpg")
     first = race.get("reference", man["id"])
@@ -567,10 +565,6 @@ def write_site(web: str, config: dict) -> None:
     with open(os.path.join(api, "_data", "config.json"), "w", encoding="utf-8") as f:
         json.dump(config, f, ensure_ascii=False)
     write_page(os.path.join(web, "prompts", "index.html"), None)
-    vercel = load("web/vercel.json")
-    vercel["functions"] = {"api/prompt-tool.mjs": {"maxDuration": 300, "includeFiles": "api/_data/**"}}
-    with open(os.path.join(web, "vercel.json"), "w", encoding="utf-8") as f:
-        json.dump(vercel, f, indent=2)
 
 
 def main() -> None:

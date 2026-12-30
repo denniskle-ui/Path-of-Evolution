@@ -98,7 +98,7 @@ dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);c
 <h1>Bild-Prompts</h1>
 <p class="lead"><span id="lead">Bilder laden, Prompt kopieren, in Gemini einfügen, Ergebnis hier hochladen.</span> <a href="https://claude.ai/artifact/XSpgMrd96ZwCbuKKMV4Nsr" target="_blank" rel="noopener">Klassenbaum</a></p>
 <form class="card" id="login" hidden>
-<label for="pw">Passwort (das aus Vercel, <code>PROMPT_TOOL_PASSWORD</code>)</label>
+<label for="pw">Passwort für das Prompt-Tool (<code>PROMPT_TOOL_PASSWORD</code>)</label>
 <div class="row"><input type="password" id="pw" autocomplete="current-password" required><button class="go">Öffnen</button></div>
 <p class="err" id="loginErr" role="alert"></p>
 </form>
@@ -803,7 +803,7 @@ function loadThumbs() {
 }
 setInterval(() => document.querySelectorAll("[data-since]").forEach(el => el.textContent = Math.round((Date.now() - el.dataset.since) / 1000)), 1000);
 
-// Own images are sent as JPG, shrunk until all of them fit into one request (Vercel allows 4.5 MB).
+// Shrink uploaded images as JPEGs so they fit into one request.
 async function encode(blob, maxChars) {
   const bmp = await createImageBitmap(blob);
   let side = Math.min(1, 2752 / Math.max(bmp.width, bmp.height)), q = 0.92;

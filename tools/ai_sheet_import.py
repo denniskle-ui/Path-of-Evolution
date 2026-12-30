@@ -4,7 +4,7 @@ frames left to right, facing right) into a clean battle sheet for BattleView's s
 
 Usage:
   python3 tools/ai_sheet_import.py <out.png> <ai_sheet.png> <rows> [<ai_sheet2.png> <rows2> ...]
-                                   [--height 51] [--cell 96x64] [--sample smooth|crisp] [--colors 32] [--bg magenta|flat]
+                                   [--height 51] [--cell 96x64] [--sample smooth|crisp] [--colors 32] [--bg magenta|magenta-edge|flat]
                                    [--debug <dir>]
   e.g. ... out.png side.png idle:2,walk:4,attack:5 iso.jpg walk_front:4,walk_back:4:2.3.4
 
@@ -21,8 +21,8 @@ Usage:
   --sample  smooth (default): area average, clean but slightly soft. crisp: median colour per pixel,
             harder edges but noisier on detailed AI art.
   --colors  shared palette size (default 32).
-  --bg      magenta (default) or flat: a plain grey/light background, keyed by the corner colour
-            (needs scipy).
+  --bg      magenta (default), magenta-edge for purple clothing on bright magenta, or flat for a
+            plain grey/light background keyed by the corner colour (needs scipy).
   --cell    output cell size; the figure is anchored at the cell's horizontal centre, feet on the
             bottom pixel row.
 
@@ -41,17 +41,23 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 PALETTE_COLORS = 32
-FLAT_BG = False  # --bg flat: plain grey/light background instead of magenta
 
 
-def magenta_mask(rgb: np.ndarray) -> np.ndarray:
+def magenta_mask(rgb: np.ndarray, edge_only: bool = False) -> np.ndarray:
     """Magenta and magenta blends (JPEG noise, dark-outline-to-magenta edges): red and blue both well
-    above green and close to each other. No figure colour (skin, cloth, metal, hair) looks like that."""
+    above green and close to each other."""
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    return (r - g > 55) & (b - g > 55) & (np.abs(r - b) < 70)
+    magenta = (r - g > 55) & (b - g > 55) & (np.abs(r - b) < 70)
+    if edge_only:
+        # A violet scarf can pass the blend test too. Only remove blends within two source
+        # pixels of strong magenta, including in the gaps between arms and torso.
+        bright = magenta & (r - g > 160) & (b - g > 160)
+        nearby = Image.fromarray(bright.astype(np.uint8)).filter(ImageFilter.MaxFilter(5))
+        magenta &= np.asarray(nearby) > 0
+    return magenta
 
 
 def flat_background_mask(rgb: np.ndarray, tol: int = 22) -> np.ndarray:
@@ -157,11 +163,11 @@ def shared_palette(frames: list) -> list:
     return out
 
 
-def cut_frames(src_path: str, rows_spec: list) -> tuple:
+def cut_frames(src_path: str, rows_spec: list, bg: str = "magenta") -> tuple:
     """Returns ([(row name, [(rgb, mask), ...]), ...], height of the first frame) at source
     resolution, frames tight to their content."""
     rgb = np.array(Image.open(src_path).convert("RGB")).astype(np.int16)
-    fg = ~(flat_background_mask(rgb) if FLAT_BG else magenta_mask(rgb))
+    fg = ~(flat_background_mask(rgb) if bg == "flat" else magenta_mask(rgb, edge_only=bg == "magenta-edge"))
     row_bands = runs(fg.sum(1) > 2, 20)
     if len(row_bands) != len(rows_spec):
         sys.exit(f"{src_path}: expected {len(rows_spec)} rows, found {len(row_bands)}: {row_bands}")
@@ -194,8 +200,8 @@ def parse_rows(spec: str) -> list:
     return rows
 
 
-def main() -> None:
-    args = sys.argv[1:]
+def main(argv=None) -> None:
+    args = sys.argv[1:] if argv is None else list(argv)
     opts = {"--height": "51", "--cell": "96x64", "--debug": None, "--sample": "smooth", "--colors": "32", "--bg": "magenta"}
     for k in list(opts):
         if k in args:
@@ -207,14 +213,13 @@ def main() -> None:
         sys.exit(__doc__)
     target_h = int(opts["--height"])
     scaler = downscale_crisp if opts["--sample"] == "crisp" else downscale
-    global PALETTE_COLORS, FLAT_BG
+    global PALETTE_COLORS
     PALETTE_COLORS = int(opts["--colors"])
-    FLAT_BG = opts["--bg"] == "flat"
     cell_w, cell_h = (int(v) for v in opts["--cell"].split("x"))
 
     rows = []  # (name, [small RGBA frames])
     for src_path, spec in zip(pairs[0::2], pairs[1::2]):
-        cut, first_h = cut_frames(src_path, parse_rows(spec))
+        cut, first_h = cut_frames(src_path, parse_rows(spec), opts["--bg"])
         factor = first_h / target_h
         print(f"{src_path}: scale 1/{factor:.2f}")
         for name, frames in cut:

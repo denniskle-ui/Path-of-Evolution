@@ -4,8 +4,6 @@
 /android/
 # Exporte
 /build/
-# Vercel CLI
-.vercel/
 # Schlüssel niemals einchecken
 *.keystore
 *.jks

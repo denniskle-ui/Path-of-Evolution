@@ -9,9 +9,8 @@ import { after, beforeEach, test } from "node:test";
 const root = path.resolve(import.meta.dirname, "../..");
 const site = mkdtempSync(path.join(tmpdir(), "prompt-tool-"));
 execFileSync("python3", [path.join(root, "tools/prompt_tool.py"), "--site", site]);
-process.chdir(site);
 const { POST } = await import(path.join(site, "api/prompt-tool.mjs"));
-after(() => { process.chdir(root); rmSync(site, { recursive: true }); });
+after(() => rmSync(site, { recursive: true }));
 
 const PW = "a-long-test-password";
 const ARON = "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg";
@@ -78,6 +77,23 @@ test("every race offers every class, and every new design has a stand-alone alte
     const alt = c.steps.find(s => s.wish);
     assert.equal(alt.code, c.code + ".1B");
     assert.ok(alt.text.includes("{wish}") && alt.text.includes("#FF00FF") && / hand/.test(alt.text) && alt.text.includes("- Image 1 (Aron"), c.id);
+  }
+});
+
+test("race figures use their four character sheets and offer them as pose references", async () => {
+  const { lib } = await (await post({ action: "config", password: PW })).json();
+  for (const race of ["fluffling", "lanternling"]) {
+    for (const cls of ["warrior", "mage", "archer"]) {
+      const id = race + "_" + cls;
+      const male = lib.characters.find(c => c.id === id + "_m");
+      const female = lib.characters.find(c => c.id === id + "_f");
+      const sources = ["reference", "walk", "combat_front", "combat_back"].map(sheet =>
+        "assets/sprites/custom/source/ai_" + male.id + "_" + sheet + ".jpg");
+      assert.deepEqual(male.sources, sources);
+      assert.equal(male.have, 4, id);
+      assert.equal(male.state, "built", id);
+      assert.deepEqual(female.steps.slice(0, 4).map(s => s.refs[0].file), sources);
+    }
   }
 });
 

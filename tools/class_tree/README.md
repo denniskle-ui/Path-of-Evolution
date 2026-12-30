@@ -6,7 +6,8 @@ Den sortiert dort Klassen, legt Skills, Fusionen, Waffen und Bedingungen fest. D
 (Sammlungen `classes`, `skills`, `weapons`, `monsters`, `mskills`, `elements`, ein Dokument je Eintrag). IDs aus `data/` sind dieselben wie im Spiel,
 neu angelegte Einträge haben zufällige IDs (`n…`) und brauchen beim Übernehmen ins Spiel eine sprechende.
 
-- Bauen: `python3 tools/class_tree/build.py <Ordner>`, dann `index.html` und `figures.png` veröffentlichen.
+- Für neue Figuren mit `python3 tools/class_tree/build.py <Ordner> --figures-only` die Seite und den Bildstreifen aus den Spieldaten bauen. Dann `index.html` und `figures.png` zusammen veröffentlichen.
+- Ohne `--figures-only` baut das Skript zusätzlich die Startdaten.
 - `seed/` ist nur für eine leere Datenbank. Nie über Dens Stand schreiben.
 - Das Tool ändert das Spiel nicht. Übernehmen heißt: Sammlungen auslesen und `data/` anpassen.
 
