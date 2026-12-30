@@ -1340,6 +1340,13 @@ func _check_expedition() -> void:
 	var events: Array = gs.start_expedition()
 	var trip: Expedition = gs.expedition
 	view.setup(events[0])
+	var pins := {}
+	for segment in view.segments:
+		pins.merge(segment.groups)
+	_check(pins.size() == trip._encounters.filter(func(e): return e.has("units")).size(), "one trail marker per group, regardless of formation size")
+	for e in trip._encounters:
+		if e.has("units"):
+			_check(pins.get(e.units[0].uid) == trip.trail.path_at(e.at), "a waiting group marks its encounter on the path")
 	var steps_ok := true
 	var starts_ok := true
 	var sizes := {}
@@ -1671,6 +1678,11 @@ func _check_trips() -> void:
 	view.area_id = "green_forest"
 	view.skip_fx = true
 	view.setup(trip.exp.snapshot()[0])
+	var groups := {}
+	for segment in view.segments:
+		groups.merge(segment.groups)
+	var waiting: Array = trip.exp._encounters.filter(func(e): return e.has("units"))
+	_check(groups.keys() == waiting.map(func(e): return e.units[0].uid), "returning to a hunt shows only the remaining groups")
 	_check(view.map_number == trip.exp.map_number and trip.exp._team.all(func(u): return view.units[u].pos == trip.exp._pos[u]), "the picture starts where the team is")
 	_check(view._cells.size() == trip.exp.trail.world.cells.size(), "with the whole world around it")
 	gs.watch("green_forest", true)
@@ -1733,11 +1745,15 @@ func _check_secrets() -> void:
 					_check(view.switches.has(e.pos), "the switch lies there")
 				if e.type == "secret_open":
 					_check(view._obstacles.has(e.pos) and view._obstacles.has(e.chest) and BattleRules.distance(e.pos, e.chest) == 1, "the wall hides the chest")
+					_check(not view.chests.has(e.chest), "no treasure marker before the passage opens")
 					seen = e
 				if e.type == "chest" and not seen.is_empty():
 					found += 1
 					_check(e.pos == seen.chest and gs.expedition._pos[e.uid] == seen.pos and not view._obstacles.has(e.pos), "somebody stands where the wall was")
+				var revision: int = view.revision
 				view.apply_event(e)
+				if e.type == "secret_open":
+					_check(view.revision > revision and view.chests.has(e.chest), "the opened passage refreshes the map and reveals the chest")
 			if gs.expedition.over:
 				break
 		_check(found >= 2 * mini(gs.expedition.map_number, 4), "hidden places in %s (%d on %d maps)" % [area_id, found, gs.expedition.map_number])

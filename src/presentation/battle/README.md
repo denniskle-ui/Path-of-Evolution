@@ -2,6 +2,8 @@
 
 Spielt ein `BattleLog` auf der Tile-Map ab (Reichweiten/AoE als Kachel-Markierungen). Enthält keine Kampfregeln.
 
+- `mini_map.gd` folgt der Gruppe (blauer Kristall). Antippen wechselt zur Übersicht aller geladenen Wegabschnitte und zurück. Ein Totenkopf steht für eine wartende Gruppe, eine Krone für den Boss. Im Kampf zeigen rote Punkte die einzelnen Gegner. Versteckte Truhen erscheinen erst beim Öffnen des Durchgangs.
+- `mini_map_art.gd` setzt Gelände und Weg aus den Bildern von `ExploreView` zusammen. Wenn sich das Gelände ändert, muss die Ansicht `revision` erhöhen. Bewegung, Truhen und Zoom verwenden dasselbe Kartenbild weiter.
 - `battle_view.gd`: Karte, Figuren, Effekte. Die Kamera zeigt immer alle lebenden Figuren und wählt den Zoom selbst (ganze Bildschirmpixel).
 - `battle_screen.gd`: Vollbild-Kampf mit Icons, Reihenfolge, Tempo, Auto und Ergebniskarte. `hunt_panel.gd`: Tab Jagd mit den Gebieten im Umland und im Loch, Wahl des Teams und Textprotokoll. Beim Erkunden bleibt ein Team im Gebiet, wenn man das Bild verlässt (`GameState.trips`, ein Team je Gebiet), und zieht allein weiter; `Zuschauen` öffnet es wieder (`Expedition.snapshot`).
 - `unit_column.gd`: Icons einer Seite mit LP, Status und Element. `turn_bar.gd`: Reihenfolge der nächsten Züge mit Takten. `unit_icon.gd`: Porträts dafür.

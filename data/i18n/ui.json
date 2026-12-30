@@ -89,6 +89,8 @@
 	{"id": "ui.explore.start", "en": "Explore", "de": "Erkunden"},
 	{"id": "ui.explore.again", "en": "Set out again", "de": "Erneut aufbrechen"},
 	{"id": "ui.explore.map", "en": "Map {n}", "de": "Karte {n}"},
+	{"id": "ui.explore.overview", "en": "Show trail overview", "de": "Wegübersicht anzeigen"},
+	{"id": "ui.explore.follow", "en": "Follow party", "de": "Gruppe folgen"},
 	{"id": "ui.explore.summary", "en": "Reached map {n}, fights won: {wins}", "de": "Bis Karte {n} gekommen, gewonnene Kämpfe: {wins}"},
 	{"id": "ui.recovery.go", "en": "To the house of healing", "de": "Zum Heilerhaus"},
 	{"id": "ui.recovery.home", "en": "The team sets out for home, to the house of healing.", "de": "Das Team tritt die Heimreise an und geht zum Heilerhaus."},

@@ -51,6 +51,7 @@ func _ready() -> void:
 func play(area_id: String, events: Array, header: String, result_lines: Array) -> void:
 	_ended = false
 	going_home = false
+	_mini.overview = false
 	_toasts = []
 	super.play(area_id, events, header, result_lines)
 
@@ -81,14 +82,16 @@ func _layout() -> void:
 	super._layout()
 	if not visible or _mini == null:
 		return
-	_mini.position = Vector2(3, 3)
-	var below := _mini.position.y + MiniMap.SIZE.y + 4
+	_close_btn.position = Vector2(_root.size.x - _close_btn.size.x - 3, 2)
+	_controls.position.x = _close_btn.position.x - _controls.size.x - 4
+	var room := _controls.position.x - 6
+	_mini.position = Vector2(3, 3 if room >= 96 else _close_btn.position.y + _close_btn.size.y + 4)
+	_mini.size = (MiniMap.SIZE * clampf(room, 96, MiniMap.SIZE.x) / MiniMap.SIZE.x).floor()
+	var below := _mini.position.y + _mini.size.y + 4
 	_columns[0].size.y -= below - _columns[0].position.y
 	_columns[0].position.y = below
 	_info.position.y = below
-	_close_btn.position = Vector2(_root.size.x - _close_btn.size.x - 3, 2)
-	_controls.position.x = _close_btn.position.x - _controls.size.x - 4
-	var left := _mini.position.x + MiniMap.SIZE.x + 4
+	var left := _mini.position.x + _mini.size.x + 4
 	_toast.position = Vector2(left, 4)
 	_toast.size = Vector2(_controls.position.x - left - 4, 10)
 	if _toast.size.x < 150:  # upright phones: under the buttons
