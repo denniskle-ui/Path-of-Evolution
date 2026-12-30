@@ -71,6 +71,8 @@ Hier fehlt noch die Zusage oder eine Entscheidung. Wer eine Aufgabe übernehmen 
 | C2 | Zweite Bedingung pro Skill-Platz, freigeschaltet durch Handwerksklassen | Welche Klassen, ab wann |
 | C3 | Gezeichnete Skill-Bewegungen im Spiel abspielen | Zusage, welche Figuren zuerst |
 | C4 | Gebiete ausbalancieren | Zielwerte |
+| C5 | Skills anlegen über Leiste und Vorrat, passiv genauso, eigener Reiter „Lernen“ | Zusage zur [Skizze](entwuerfe/skills_und_klassenbaum.png), A und B |
+| C6 | Klassen als Baum je Familie statt Rad, auffälliger Knopf zum Wechseln | Zusage zur [Skizze](entwuerfe/skills_und_klassenbaum.png), C |
 
 ## E. Kampfansicht überarbeiten, vor den neuen Gebieten
 
@@ -84,8 +86,9 @@ Festgelegt von Den am 30.12.2026. E1 bis E3 kommen vor den neuen Kampfgebieten (
 | E4 | Statvergleiche nur als Differenz | offen | frei | `src/presentation/ui/paper_page.gd`, `src/core/inventory/gear_diff.gd` |
 | E5 | Langsamerer Fortschritt | offen | frei | `data/balance.json`, `src/core/stats/stat_calculator.gd`, `src/core/learning/` |
 | E6 | Ausrüstung fällt viel seltener | offen | frei, zusammen mit E5 | `data/monsters/`, `data/balance.json`, `src/meta/game_state.gd` |
+| E7 | Laden führt immer eine Waffe je Basisklasse | offen | frei, zusammen mit E6 | `src/core/economy/shop_model.gd`, `data/items/`, `tests/` |
 
-E4 bis E6 hängen von nichts ab und können sofort beginnen.
+E4 bis E7 warten auf nichts und können sofort beginnen.
 
 ### E1 Kampfkarten ruhiger und plastischer
 
@@ -113,7 +116,8 @@ E4 bis E6 hängen von nichts ab und können sofort beginnen.
 
 ### E5 Langsamerer Fortschritt
 
-- Charakterstufen, Klassenstufen und das Lernen und Steigern von Skills sollen langsamer gehen. Ein genauer Wert steht noch aus. Vorschlag zum Ausprobieren: etwa halb so schnell wie jetzt.
+- Charakterstufen, Klassenstufen und das Lernen und Steigern von Skills sollen langsamer gehen. Von Den bestätigt: Die Klassenstufe wird stärker gebremst als die Charakterstufe, denn heute läuft sie voraus (Charakterstufe 10 entspricht etwa Klassenstufe 13) und öffnet Folgeklassen sehr früh. Startwert zum Ausprobieren, noch nicht bestätigt: Charakterstufe etwa halb so schnell wie jetzt.
+- Neue Skills sollen eine Belohnung sein und nichts Selbstverständliches, Vorbild ist Final Fantasy Tactics Advance.
 - Vorher messen, wie viele Kämpfe eine Stufe und ein Skill heute brauchen, und beides im PR gegenüberstellen.
 - Stufen werden aus den gesammelten Punkten berechnet. Höhere Schwellen würden bestehende Figuren zurückstufen. Deshalb weniger Punkte vergeben oder alte Spielstände umrechnen.
 - Danach prüfen, ob die späteren Gebiete noch zu schaffen sind (siehe C4).
@@ -124,7 +128,23 @@ E4 bis E6 hängen von nichts ab und können sofort beginnen.
 - Bisher würfelt `_apply_results` jeden Eintrag einzeln, zusammen über 0,65 bis 1,7 Stücke je Monster (im Schnitt etwa 0,9). Besser: einmal je Monster auf die Gesamtchance würfeln (Wert in `balance.json`), dann ein Stück nach den Gewichten der Liste ziehen. Neue Einträge erhöhen die Menge dann nicht mehr.
 - Material, Kräuter und Edelsteine sind nicht gemeint, sie bleiben zunächst wie bisher. Bosse und Truhen getrennt behandeln und Den die Werte vorschlagen.
 - Das Buch im Spiel zeigt Chancen aus der Liste, es muss die neue Rechnung zeigen.
-- Achtung: 243 der 329 Gegenstände lehren Skills. Seltenere Ausrüstung bremst also auch das Lernen und die Klassen, die Skills voraussetzen. Bei 4,5 % und den heutigen Gewichten braucht ein bestimmtes Stück im Mittel rund 640 Siege über das passende Monster. E5 und E6 deshalb gemeinsam messen und nicht doppelt bremsen. Laden, Nebenquests und Truhen als sichere Quellen für Grundskills prüfen.
+- Achtung: 243 der 329 Gegenstände lehren Skills. Seltenere Ausrüstung bremst also auch das Lernen und die Klassen, die Skills voraussetzen. Bei 4,5 % und den heutigen Gewichten braucht ein bestimmtes Stück im Mittel rund 640 Siege über das passende Monster. E5 und E6 deshalb gemeinsam messen und nicht doppelt bremsen. Monster sind nur einer von vielen Wegen zu Ausrüstung, neben Laden, Nebenquests, Truhen und Bossen.
+
+### E7 Laden führt immer eine Waffe je Basisklasse
+
+- Vom Spielbeginn an steht für jede der 23 Basisklassen mindestens eine passende Waffe im Laden. So ist ein Wechsel jederzeit möglich, wenn das Geld reicht.
+- Stand heute: In der ersten Ausbaustufe (Preisgrenze 150) gilt das für alle außer dem Axtkämpfer, die Holzfälleraxt kostet 165. Die Regel ausdrücklich im Laden festhalten, statt sie vom Preis abhängen zu lassen, und mit einem Test absichern.
+
+## F. Bilder für beschworene und gezähmte Wesen, ab Samstag, 2. Januar 2027
+
+| Nr. | Aufgabe | Stand | Wer | Ändert vor allem |
+|---|---|---|---|---|
+| F1 | Bild-Prompts für verbündete Wesen, zum Beispiel den Prismaschleim | offen | Stadt-Agent | Prompt-Tool, danach `data/minions/` |
+
+- Gemeint sind die Helfer aller Klassen, die beschwören, zähmen, erwecken oder bauen: Beschwörer, Bestienzähmer, Schleimhirte, Golembeschwörer, Totenbeschwörer, Falkner und weitere. Heute gibt es dafür 36 Einträge in `data/minions/minions.json`.
+- Viele davon sind einfache Platzhalter mit einem einzigen Bild (Golem, Elementar, Wichtel, Totem, Kristall). 14 leihen sich die Bilder feindlicher Monster (Falke, Phönix, Jungdrache, Schleimling, Schimäre, Leibgarde).
+- Verbündete müssen auf einen Blick von Feinden zu unterscheiden sein: freundlicherer Ausdruck, eigene Farben oder ein gemeinsames Zeichen. Den Vorschlag dafür zuerst Den zeigen.
+- Bewegliche Wesen brauchen Referenz, Grundbewegungen und Angriff wie die Monster, feststehende wie Totem oder Geschütz nur Ruhe und Auslösen. Verwandte Wesen teilen sich einen Bogen.
 
 ## D. Gelieferte Bilder einbaufertig machen
 
