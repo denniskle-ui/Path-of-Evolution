@@ -221,7 +221,7 @@
     "assets/sprites/custom/source/ai_healer_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_healer_m_combat_back.jpg"
    ],
-   "note": "Im Spiel steht bis dahin eine umgefärbte Kopie einer vorhandenen Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt. Die weibliche Figur folgt, wenn die männliche fertig ist.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "HE-M",
    "prompt": {
     "title": "HEALER",
@@ -254,7 +254,7 @@
     "assets/sprites/custom/source/ai_spearman_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_spearman_m_combat_back.jpg"
    ],
-   "note": "Im Spiel steht bis dahin eine umgefärbte Kopie einer vorhandenen Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt. Die weibliche Figur folgt, wenn die männliche fertig ist.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "SP-M",
    "prompt": {
     "title": "SPEARMAN",
@@ -289,7 +289,7 @@
     "assets/sprites/custom/source/ai_brawler_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_brawler_m_combat_back.jpg"
    ],
-   "note": "Im Spiel steht bis dahin eine umgefärbte Kopie einer vorhandenen Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt. Die weibliche Figur folgt, wenn die männliche fertig ist.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "FA-M",
    "prompt": {
     "title": "BRAWLER",
@@ -325,7 +325,7 @@
     "assets/sprites/custom/source/ai_thief_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_thief_m_combat_back.jpg"
    ],
-   "note": "Im Spiel steht bis dahin eine umgefärbte Kopie einer vorhandenen Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt. Die weibliche Figur folgt, wenn die männliche fertig ist.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "DI-M",
    "prompt": {
     "title": "THIEF",
@@ -359,7 +359,7 @@
     "assets/sprites/custom/source/ai_herbalist_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_herbalist_m_combat_back.jpg"
    ],
-   "note": "Im Spiel steht bis dahin eine umgefärbte Kopie einer vorhandenen Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt. Die weibliche Figur folgt, wenn die männliche fertig ist.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "KK-M",
    "prompt": {
     "title": "HERBALIST (apprentice alchemist)",
@@ -395,7 +395,7 @@
     "assets/sprites/custom/source/ai_fencer_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_fencer_m_combat_back.jpg"
    ],
-   "note": "Im Spiel steht bis dahin eine umgefärbte Kopie einer vorhandenen Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt. Die weibliche Figur folgt, wenn die männliche fertig ist.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "FE-M",
    "prompt": {
     "title": "FENCER",
@@ -429,7 +429,7 @@
     "assets/sprites/custom/source/ai_shieldbearer_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_shieldbearer_m_combat_back.jpg"
    ],
-   "note": "Im Spiel steht bis dahin eine umgefärbte Kopie einer vorhandenen Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt. Die weibliche Figur folgt, wenn die männliche fertig ist.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "SC-M",
    "prompt": {
     "title": "SHIELDBEARER",
@@ -463,7 +463,7 @@
     "assets/sprites/custom/source/ai_axeman_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_axeman_m_combat_back.jpg"
    ],
-   "note": "Im Spiel steht bis dahin eine umgefärbte Kopie einer vorhandenen Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt. Die weibliche Figur folgt, wenn die männliche fertig ist.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "AX-M",
    "prompt": {
     "title": "AXEMAN",
@@ -497,7 +497,7 @@
     "assets/sprites/custom/source/ai_trapper_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_trapper_m_combat_back.jpg"
    ],
-   "note": "Im Spiel steht bis dahin eine umgefärbte Kopie einer vorhandenen Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt. Die weibliche Figur folgt, wenn die männliche fertig ist.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "FS-M",
    "prompt": {
     "title": "TRAPPER",
@@ -532,7 +532,7 @@
     "assets/sprites/custom/source/ai_greatswordsman_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_greatswordsman_m_combat_back.jpg"
    ],
-   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte Kopie einer vorhandenen Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "GK-M",
    "prompt": {
     "title": "GREATSWORDSMAN",
@@ -566,7 +566,7 @@
     "assets/sprites/custom/source/ai_knight_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_knight_m_combat_back.jpg"
    ],
-   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte Kopie einer vorhandenen Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "RI-M",
    "prompt": {
     "title": "KNIGHT",
@@ -601,7 +601,7 @@
     "assets/sprites/custom/source/ai_arcane_archer_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_arcane_archer_m_combat_back.jpg"
    ],
-   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte Kopie einer vorhandenen Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "AB-M",
    "prompt": {
     "title": "ARCANE ARCHER",
@@ -635,7 +635,7 @@
     "assets/sprites/custom/source/ai_elementalist_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_elementalist_m_combat_back.jpg"
    ],
-   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte Kopie einer vorhandenen Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "EM-M",
    "prompt": {
     "title": "ELEMENTALIST",
@@ -668,7 +668,7 @@
     "assets/sprites/custom/source/ai_blood_mage_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_blood_mage_m_combat_back.jpg"
    ],
-   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte Kopie einer vorhandenen Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "BM-M",
    "prompt": {
     "title": "BLOOD MAGE",
@@ -701,7 +701,7 @@
     "assets/sprites/custom/source/ai_spellblade_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_spellblade_m_combat_back.jpg"
    ],
-   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte Kopie einer vorhandenen Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "ZK-M",
    "prompt": {
     "title": "SPELLBLADE",
@@ -736,7 +736,7 @@
     "assets/sprites/custom/source/ai_duelist_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_duelist_m_combat_back.jpg"
    ],
-   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte Kopie einer vorhandenen Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "DU-M",
    "prompt": {
     "title": "DUELIST",
@@ -770,7 +770,7 @@
     "assets/sprites/custom/source/ai_dragoon_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_dragoon_m_combat_back.jpg"
    ],
-   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte Kopie einer vorhandenen Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "DG-M",
    "prompt": {
     "title": "DRAGOON",
@@ -805,7 +805,7 @@
     "assets/sprites/custom/source/ai_monk_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_monk_m_combat_back.jpg"
    ],
-   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte Kopie einer vorhandenen Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "MC-M",
    "prompt": {
     "title": "MONK",
@@ -839,7 +839,7 @@
     "assets/sprites/custom/source/ai_poisoner_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_poisoner_m_combat_back.jpg"
    ],
-   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte Kopie einer vorhandenen Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "GM-M",
    "prompt": {
     "title": "POISONER",
@@ -873,7 +873,7 @@
     "assets/sprites/custom/source/ai_guardian_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_guardian_m_combat_back.jpg"
    ],
-   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte Kopie einer vorhandenen Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "WA-M",
    "prompt": {
     "title": "GUARDIAN",
@@ -908,7 +908,7 @@
     "assets/sprites/custom/source/ai_shadow_runner_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_shadow_runner_m_combat_back.jpg"
    ],
-   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte Kopie einer vorhandenen Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "SL-M",
    "prompt": {
     "title": "SHADOW RUNNER",

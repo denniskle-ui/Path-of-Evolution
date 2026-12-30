@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Class tree editor: page + starting data from data/.
 
-  python3 tools/class_tree/build.py <out dir>
+  python3 tools/class_tree/build.py <out dir> [--figures-only]
 
 Writes index.html + figures.png (publish both) and seed/<collection>.json.
+Use --figures-only to update the page and its sprites from game data without generating a seed.
 The seed is only for an EMPTY database of the page. Den edits the live data there,
 so never write the seed over it; read the live data with db_list instead.
 """
@@ -226,11 +227,17 @@ def seed():
     return {"classes": classes, "skills": skills, "weapons": weapons, "monsters": beasts, "mskills": beast_skills, "elements": elements()}
 
 
-def figures(out, class_ids):
+def figures(out, class_ids=None):
     names = []
     cells = []
+    layers = {c["id"]: c["figure"] for f in sorted((DATA / "classes").glob("*.json"))
+              for c in load(f) if "figure" in c}
+    if class_ids is None:
+        monsters = [m["id"] for f in sorted((DATA / "monsters").glob("*.json")) for m in load(f)]
+        class_ids = [*layers, *monsters]
     for cid in class_ids:
-        sheet = SPRITES / f"{FIGURES.get(cid, 'standin_' + cid)}_battle.png"
+        layer = FIGURES.get(cid, layers.get(cid, "standin_" + cid))
+        sheet = SPRITES / f"{layer}_battle.png"
         if not sheet.exists():
             sheet = MONSTERS / f"ai_{cid}.png"
         if not sheet.exists():
@@ -257,9 +264,14 @@ def figures(out, class_ids):
 
 def main():
     out = Path(sys.argv[1])
-    (out / "seed").mkdir(parents=True, exist_ok=True)
-    data = seed()
-    names = figures(out, [*data["classes"], *data["monsters"]])
+    out.mkdir(parents=True, exist_ok=True)
+    if "--figures-only" in sys.argv[2:]:
+        data = {}
+        names = figures(out)
+    else:
+        (out / "seed").mkdir(exist_ok=True)
+        data = seed()
+        names = figures(out, [*data["classes"], *data["monsters"]])
     html = (HERE / "index.html").read_text(encoding="utf-8")
     (out / "index.html").write_text(html.replace("/*FIGURES*/[]", json.dumps(names)), encoding="utf-8")
     for name, docs in data.items():

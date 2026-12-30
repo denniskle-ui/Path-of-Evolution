@@ -80,6 +80,23 @@ test("every race offers every class, and every new design has a stand-alone alte
   }
 });
 
+test("race figures use their four character sheets and offer them as pose references", async () => {
+  const { lib } = await (await post({ action: "config", password: PW })).json();
+  for (const race of ["fluffling", "lanternling"]) {
+    for (const cls of ["warrior", "mage", "archer"]) {
+      const id = race + "_" + cls;
+      const male = lib.characters.find(c => c.id === id + "_m");
+      const female = lib.characters.find(c => c.id === id + "_f");
+      const sources = ["reference", "walk", "combat_front", "combat_back"].map(sheet =>
+        "assets/sprites/custom/source/ai_" + male.id + "_" + sheet + ".jpg");
+      assert.deepEqual(male.sources, sources);
+      assert.equal(male.have, 4, id);
+      assert.equal(male.state, "built", id);
+      assert.deepEqual(female.steps.slice(0, 4).map(s => s.refs[0].file), sources);
+    }
+  }
+});
+
 test("race prompts: delivered design with errors gets a correction, notes fit the attached images", async () => {
   const { lib } = await (await post({ action: "config", password: PW })).json();
   for (const c of lib.characters.filter(c => c.race)) {
