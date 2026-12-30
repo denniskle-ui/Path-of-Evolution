@@ -24,7 +24,6 @@ CELL = (40, 56)
 
 FIGURES = {
     "warrior": "ai_warrior_aron_bare", "mage": "ai_mage_edrin_bare", "archer": "ai_archer_fenn_bare",
-    "spirit_seer": "ai_lanternling_spirit_seer_m",
 }
 # class -> skills (basic skill and fusions are read from data/)
 SKILLS = {
