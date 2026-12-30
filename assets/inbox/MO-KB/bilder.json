@@ -1,0 +1,233 @@
+[
+ {
+  "file": "MO-KB_crab_designs_0.jpg",
+  "code": "MO-KB",
+  "key": "crab_designs/0",
+  "title": "1. Designs: Panzerkrabben, Bogen 1: 4 Designs",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "de9bf29b2119266e449d60629f1a81883359eab5b7589f25b33862e27d9bbe5c",
+  "size": 616335
+ },
+ {
+  "file": "MO-KB1-B.1_rock_crab_boss_0.jpg",
+  "code": "MO-KB1-B.1",
+  "key": "rock_crab_boss/0",
+  "title": "Felskrabbe, Sub-Boss, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "e488e5f6c054c466236a48096dbc0d9a398f46beb3a474cfd6ee4a978c67735c",
+  "size": 831689
+ },
+ {
+  "file": "MO-KB1-B.2_rock_crab_boss_1.jpg",
+  "code": "MO-KB1-B.2",
+  "key": "rock_crab_boss/1",
+  "title": "Felskrabbe, Sub-Boss, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "6c99a4e84ce107a6c8237ae3fbcaa3aae02cf74a4c82763ee032f2024841e724",
+  "size": 1306983
+ },
+ {
+  "file": "MO-KB1-B.3_rock_crab_boss_2.jpg",
+  "code": "MO-KB1-B.3",
+  "key": "rock_crab_boss/2",
+  "title": "Felskrabbe, Sub-Boss, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "33fc14ef0a702f151957cd8c9353fb65f7822e74f390e748209add7aa8b6d8b4",
+  "size": 1429319
+ },
+ {
+  "file": "MO-KB1-S.1_rock_crab_rare_0.jpg",
+  "code": "MO-KB1-S.1",
+  "key": "rock_crab_rare/0",
+  "title": "Felskrabbe, Selten, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "f3f8a015654d63b462bcb268fd5c8d1502ae15e4e679f8fc5801eb7b808d4ea8",
+  "size": 906482
+ },
+ {
+  "file": "MO-KB1-S.2_rock_crab_rare_1.jpg",
+  "code": "MO-KB1-S.2",
+  "key": "rock_crab_rare/1",
+  "title": "Felskrabbe, Selten, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "15f67a830eaff001fe53c5be44a0c0583b64e649d9704a9c7d03e480b893cac3",
+  "size": 1372455
+ },
+ {
+  "file": "MO-KB1-S.3_rock_crab_rare_2.jpg",
+  "code": "MO-KB1-S.3",
+  "key": "rock_crab_rare/2",
+  "title": "Felskrabbe, Selten, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "2e984f280d864de25bef004d4391c0f592b7b14739b66518ccf02b0596f220f3",
+  "size": 1487541
+ },
+ {
+  "file": "MO-KB1.1_rock_crab_base_0.jpg",
+  "code": "MO-KB1.1",
+  "key": "rock_crab_base/0",
+  "title": "Felskrabbe, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "e22da9bdb74fc4e647f7a5198142198bfb14dcb2ee36d1b16a125f9eea71a9f1",
+  "size": 686073
+ },
+ {
+  "file": "MO-KB1.2_rock_crab_base_1.jpg",
+  "code": "MO-KB1.2",
+  "key": "rock_crab_base/1",
+  "title": "Felskrabbe, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "98148250ea99e4e689d973bd36cd43e1d780b4299afb70d44cbb85e3e564ff42",
+  "size": 1084978
+ },
+ {
+  "file": "MO-KB1.3_rock_crab_base_2.jpg",
+  "code": "MO-KB1.3",
+  "key": "rock_crab_base/2",
+  "title": "Felskrabbe, Normal, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "5e5643d6adeeab72b05ce861ba227124b880b29542eed660fb8227bf70a78c28",
+  "size": 1193977
+ },
+ {
+  "file": "MO-KB2.1_pond_crab_base_0.jpg",
+  "code": "MO-KB2.1",
+  "key": "pond_crab_base/0",
+  "title": "Teichkrabbe, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "adb05a415c3dc2a67832d003876a802298de2a9a6dbe8d9f1bd4717b21c3e99d",
+  "size": 671944
+ },
+ {
+  "file": "MO-KB3.1_shell_crab_base_0.jpg",
+  "code": "MO-KB3.1",
+  "key": "shell_crab_base/0",
+  "title": "Muschelkrabbe, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "0e4b401696f38340a5d3f5e7c97b76e9f88db56479c938162ed8c91b942807d7",
+  "size": 837696
+ },
+ {
+  "file": "MO-KB4-B.1_sand_crab_boss_0.jpg",
+  "code": "MO-KB4-B.1",
+  "key": "sand_crab_boss/0",
+  "title": "Sandkrabbe, Sub-Boss, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "60b2855e7905972e87461127ec6e820622e88510921653aa1dbc11798f332ea5",
+  "size": 871423
+ },
+ {
+  "file": "MO-KB4-B.2_sand_crab_boss_1.jpg",
+  "code": "MO-KB4-B.2",
+  "key": "sand_crab_boss/1",
+  "title": "Sandkrabbe, Sub-Boss, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "6de3a6d837b9baa4a55959351935c53593d6bd225639ee0ac7bba75c8bf51793",
+  "size": 1295160
+ },
+ {
+  "file": "MO-KB4-B.3_sand_crab_boss_2.jpg",
+  "code": "MO-KB4-B.3",
+  "key": "sand_crab_boss/2",
+  "title": "Sandkrabbe, Sub-Boss, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "2187e8790c7d2349819d5e6fc72e9aca52574b987abeb2d27c043ed3e7e58fe7",
+  "size": 1437699
+ },
+ {
+  "file": "MO-KB4-S.1_sand_crab_rare_0.jpg",
+  "code": "MO-KB4-S.1",
+  "key": "sand_crab_rare/0",
+  "title": "Sandkrabbe, Selten, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "b9302673afdb3a571ac1b6deecb6961b4d3065d05eafffd11abd7506e1bcb90a",
+  "size": 880600
+ },
+ {
+  "file": "MO-KB4-S.2_sand_crab_rare_1.jpg",
+  "code": "MO-KB4-S.2",
+  "key": "sand_crab_rare/1",
+  "title": "Sandkrabbe, Selten, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "529f710a496d52b1d27ffbc1639f3f2c850e63ee1cf9e08085b30e480be832ca",
+  "size": 1293344
+ },
+ {
+  "file": "MO-KB4-S.3_sand_crab_rare_2.jpg",
+  "code": "MO-KB4-S.3",
+  "key": "sand_crab_rare/2",
+  "title": "Sandkrabbe, Selten, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "d7a0c0f121d91b53c23c18344e1eec6288a565c4e6ab4f8c86fba7134513c02c",
+  "size": 1454847
+ },
+ {
+  "file": "MO-KB4.1_sand_crab_base_0.jpg",
+  "code": "MO-KB4.1",
+  "key": "sand_crab_base/0",
+  "title": "Sandkrabbe, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "320b2888950049d517d35d5d2a14b36c0d658bb0a19cdf74666c769685d185b7",
+  "size": 717772
+ },
+ {
+  "file": "MO-KB4.2_sand_crab_base_1.jpg",
+  "code": "MO-KB4.2",
+  "key": "sand_crab_base/1",
+  "title": "Sandkrabbe, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "984962d2e8cb6f38cf52c2214c611eeaa8d5d4758f8fa749a78adb55cd9c97ce",
+  "size": 1087823
+ },
+ {
+  "file": "MO-KB4.3_sand_crab_base_2.jpg",
+  "code": "MO-KB4.3",
+  "key": "sand_crab_base/2",
+  "title": "Sandkrabbe, Normal, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "c1e1d09ef332d61dbf9eaf3239972d5cfbb9b3d5deab561e707f5e3953c59c86",
+  "size": 1225726
+ }
+]

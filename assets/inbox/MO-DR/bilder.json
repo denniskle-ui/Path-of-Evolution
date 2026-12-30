@@ -1,0 +1,211 @@
+[
+ {
+  "file": "MO-DR_dragon_designs_0.jpg",
+  "code": "MO-DR",
+  "key": "dragon_designs/0",
+  "title": "Drachenartige, Bogen mit 4 Ideen",
+  "note": "",
+  "width": 2986,
+  "height": 1280,
+  "sha256": "d3a586f2e360c4b19d3eb869ab64a3d78862ce4d2d8c23c02b93096b641029b1",
+  "size": 570472
+ },
+ {
+  "file": "MO-DR1-B.1_ember_lizard_boss_0.jpg",
+  "code": "MO-DR1-B.1",
+  "key": "ember_lizard_boss/0",
+  "title": "Glutechse, Sub-Boss, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "676de30431a02b85bc968e92a7f74ffc948b83e1d04388c82e3a041d184299eb",
+  "size": 1074581
+ },
+ {
+  "file": "MO-DR1-B.2_ember_lizard_boss_1.jpg",
+  "code": "MO-DR1-B.2",
+  "key": "ember_lizard_boss/1",
+  "title": "Glutechse, Sub-Boss, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "689fab7e6010a5c096dcfc48ded446775796ab2e1c9b6b6a4d93e6bb03f9ca15",
+  "size": 1475586
+ },
+ {
+  "file": "MO-DR1-B.3_ember_lizard_boss_2.jpg",
+  "code": "MO-DR1-B.3",
+  "key": "ember_lizard_boss/2",
+  "title": "Glutechse, Sub-Boss, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "3be8392fac10d157d815548ab265486d648cdc6334e3aa15df1f87af0714e61c",
+  "size": 1603214
+ },
+ {
+  "file": "MO-DR1-S.1_ember_lizard_rare_0.jpg",
+  "code": "MO-DR1-S.1",
+  "key": "ember_lizard_rare/0",
+  "title": "Glutechse, Selten, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "57d6abe8bf57c821dc9a90af47c0b5dfb02309ac883c556ae11b1dcdcf24d4c4",
+  "size": 1115511
+ },
+ {
+  "file": "MO-DR1-S.2_ember_lizard_rare_1.jpg",
+  "code": "MO-DR1-S.2",
+  "key": "ember_lizard_rare/1",
+  "title": "Glutechse, Selten, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "da2986d1fe12c5c35443b0af9a1592a73675bc3ddf2773e74c9847f9ef433b01",
+  "size": 1522846
+ },
+ {
+  "file": "MO-DR1-S.3_ember_lizard_rare_2.jpg",
+  "code": "MO-DR1-S.3",
+  "key": "ember_lizard_rare/2",
+  "title": "Glutechse, Selten, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "8e710feea1f2464775e78ca84c68dc6ab4914e625db105f55765402a76775864",
+  "size": 1653270
+ },
+ {
+  "file": "MO-DR1.1_ember_lizard_base_0.jpg",
+  "code": "MO-DR1.1",
+  "key": "ember_lizard_base/0",
+  "title": "Glutechse, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "c036fd4504fe1b4df1ddb4fbbd6e9d0a908969e1ebc0652119ed766d1dae8b8e",
+  "size": 953845
+ },
+ {
+  "file": "MO-DR1.2_ember_lizard_base_1.jpg",
+  "code": "MO-DR1.2",
+  "key": "ember_lizard_base/1",
+  "title": "Glutechse, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "f211d82d8a566e3d5abf3ee359ac3f03dd81803221c63502d03a3fd891272aac",
+  "size": 1246772
+ },
+ {
+  "file": "MO-DR1.3_ember_lizard_base_2.jpg",
+  "code": "MO-DR1.3",
+  "key": "ember_lizard_base/2",
+  "title": "Glutechse, Normal, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "94cbf475ae09f813a59fa6205e3037d3dc9d3b8e79119e8d2e16430d421eb95e",
+  "size": 1360110
+ },
+ {
+  "file": "MO-DR4-B.1_spiny_drake_boss_0.jpg",
+  "code": "MO-DR4-B.1",
+  "key": "spiny_drake_boss/0",
+  "title": "Stacheldrache, Sub-Boss, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "4f80e97897197850ce8e1abe8332324d555800a7e94d72d8082b9ec5b3eae95b",
+  "size": 775198
+ },
+ {
+  "file": "MO-DR4-B.2_spiny_drake_boss_1.jpg",
+  "code": "MO-DR4-B.2",
+  "key": "spiny_drake_boss/1",
+  "title": "Stacheldrache, Sub-Boss, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "5fd70a6cbc29a3a15cf0e1195dd4d91443b62b973f3f642b23cf74c7d5825995",
+  "size": 1167115
+ },
+ {
+  "file": "MO-DR4-B.3_spiny_drake_boss_2.jpg",
+  "code": "MO-DR4-B.3",
+  "key": "spiny_drake_boss/2",
+  "title": "Stacheldrache, Sub-Boss, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "49b60512a46c4f1e703248b90a6b2d8e0693032701bab69fb5ec3f02a2f940d9",
+  "size": 1267585
+ },
+ {
+  "file": "MO-DR4-S.1_spiny_drake_rare_0.jpg",
+  "code": "MO-DR4-S.1",
+  "key": "spiny_drake_rare/0",
+  "title": "Stacheldrache, Selten, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "d01acddc0762aae4ac4b28d0b06efd24494cc1648667914395b486fd24b02cda",
+  "size": 789991
+ },
+ {
+  "file": "MO-DR4-S.2_spiny_drake_rare_1.jpg",
+  "code": "MO-DR4-S.2",
+  "key": "spiny_drake_rare/1",
+  "title": "Stacheldrache, Selten, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "5d5ca85d4b0e5e2f8a45db54df6e9bfa173ab64f731408cec1e34bbd7d48e26f",
+  "size": 1194434
+ },
+ {
+  "file": "MO-DR4-S.3_spiny_drake_rare_2.jpg",
+  "code": "MO-DR4-S.3",
+  "key": "spiny_drake_rare/2",
+  "title": "Stacheldrache, Selten, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "eb76ebd7b7f787bdf33393bdfbea771865b74224259ef1e81ac489bce4734313",
+  "size": 1294105
+ },
+ {
+  "file": "MO-DR4.1_spiny_drake_base_0.jpg",
+  "code": "MO-DR4.1",
+  "key": "spiny_drake_base/0",
+  "title": "Stacheldrache, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "f4bff53556cdd45ffbc09fa727b68a5c565954a3cea991c0971ebc5067e626f5",
+  "size": 674076
+ },
+ {
+  "file": "MO-DR4.2_spiny_drake_base_1.jpg",
+  "code": "MO-DR4.2",
+  "key": "spiny_drake_base/1",
+  "title": "Stacheldrache, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "d05e27f85a85a88d8792c0968c968740eb714124af9d06857b45ccdc42a4d451",
+  "size": 1000152
+ },
+ {
+  "file": "MO-DR4.3_spiny_drake_base_2.jpg",
+  "code": "MO-DR4.3",
+  "key": "spiny_drake_base/2",
+  "title": "Stacheldrache, Normal, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "81d2400b31541a39317721bc0bee699ae1397cf9a9c15e2c92f38edc5c1259aa",
+  "size": 1099235
+ }
+]

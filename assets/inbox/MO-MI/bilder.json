@@ -1,0 +1,79 @@
+[
+ {
+  "file": "MO-MI_mimic_designs_0.jpg",
+  "code": "MO-MI",
+  "key": "mimic_designs/0",
+  "title": "Mimics, Bogen mit 4 Ideen",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "806aa44f5be1b7a5cb9ce3ec627194c2a13eab54a162597a360989361df56e3f",
+  "size": 846367
+ },
+ {
+  "file": "MO-MI1-B.1_mimic_boss_0.jpg",
+  "code": "MO-MI1-B.1",
+  "key": "mimic_boss/0",
+  "title": "Truhen-Mimic, Sub-Boss, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "22f9a39aa081c1188e26cca2a74ce994837b2a5cead6bd464c82f5338c3d6431",
+  "size": 980322
+ },
+ {
+  "file": "MO-MI1-B.2_mimic_boss_1.jpg",
+  "code": "MO-MI1-B.2",
+  "key": "mimic_boss/1",
+  "title": "Truhen-Mimic, Sub-Boss, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "5572516231aebeac36bdc6d49b2e419beaa8d6ab9340595c197999e56855b462",
+  "size": 1369836
+ },
+ {
+  "file": "MO-MI1-B.3_mimic_boss_2.jpg",
+  "code": "MO-MI1-B.3",
+  "key": "mimic_boss/2",
+  "title": "Truhen-Mimic, Sub-Boss, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "ad5083ef459805a4e9b07d9d6c1db681e3c9703b7cca17da5ea7d6ce53396307",
+  "size": 1491850
+ },
+ {
+  "file": "MO-MI1.1_mimic_base_0.jpg",
+  "code": "MO-MI1.1",
+  "key": "mimic_base/0",
+  "title": "Truhen-Mimic, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "ef96c6b82380a42264aa35dfb788327d7492f98206992525ebe67425173c7189",
+  "size": 833495
+ },
+ {
+  "file": "MO-MI1.2_mimic_base_1.jpg",
+  "code": "MO-MI1.2",
+  "key": "mimic_base/1",
+  "title": "Truhen-Mimic, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "c6cbe822499b16de743b62cafc2c727a8049a21b231efe94ac297f964538a55c",
+  "size": 1152859
+ },
+ {
+  "file": "MO-MI1.3_mimic_base_2.jpg",
+  "code": "MO-MI1.3",
+  "key": "mimic_base/2",
+  "title": "Truhen-Mimic, Normal, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "29acfe1520a8a3e49b086c2d41fda1906b343f081edb57b952826abd9c3134ab",
+  "size": 1264849
+ }
+]

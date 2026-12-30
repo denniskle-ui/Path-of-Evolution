@@ -1,0 +1,156 @@
+[
+ {
+  "file": "VU-BA_volcano_trees_0.jpg",
+  "code": "VU-BA",
+  "key": "volcano_trees/0",
+  "title": "Bäume (10), Sheet",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "99d34b84748ad4627b6db42de2447e2c76053cde247ff7e602b8f427309506e9",
+  "size": 776328
+ },
+ {
+  "file": "VU-BB_volcano_ground_blocks_0.jpg",
+  "code": "VU-BB",
+  "key": "volcano_ground_blocks/0",
+  "title": "Bodenblöcke (16), Sheet",
+  "note": "",
+  "width": 2048,
+  "height": 2048,
+  "sha256": "f43318b165f89654afddb17abd49a2c57d587359fd94799d858fea774fdaf1da",
+  "size": 751068
+ },
+ {
+  "file": "VU-GL_volcano_props_0.jpg",
+  "code": "VU-GL",
+  "key": "volcano_props/0",
+  "title": "Gegenstände und Lagerplätze (12), Sheet",
+  "note": "",
+  "width": 2304,
+  "height": 1728,
+  "sha256": "32deddd9b56f6a66ca61dd7305156dd7126fe3ff709d4d01eb55dcdef7825f81",
+  "size": 619738
+ },
+ {
+  "file": "VU-GT_volcano_special_0.jpg",
+  "code": "VU-GT",
+  "key": "volcano_special/0",
+  "title": "Gebietstypisches (10), Sheet",
+  "note": "",
+  "width": 2986,
+  "height": 1280,
+  "sha256": "494699fe66e9d18ab69bf27b5884eb8325ae0603e3c75d92999f1409afd87cb3",
+  "size": 672474
+ },
+ {
+  "file": "VU-PF_volcano_plants_0.jpg",
+  "code": "VU-PF",
+  "key": "volcano_plants/0",
+  "title": "Pflanzen und Blumen (16), Sheet",
+  "note": "",
+  "width": 2048,
+  "height": 2048,
+  "sha256": "e9049573c7108191b41b38c6a9e4230942ed2c747022514ab55f79fddfc7f774",
+  "size": 659738
+ },
+ {
+  "file": "VU-PL_volcano_floor_0.jpg",
+  "code": "VU-PL",
+  "key": "volcano_floor/0",
+  "title": "Bodenplatten und Pflaster (8), Sheet",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "3a15ce2ff41752af376c68724160c68542de9ad538fa59e5cf1eebd3af0f519a",
+  "size": 627813
+ },
+ {
+  "file": "VU-RU_volcano_ruins_0.jpg",
+  "code": "VU-RU",
+  "key": "volcano_ruins/0",
+  "title": "Ruinen und Bauwerke (10), Sheet",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "4ac2e08c1db0d823918a44ef918c9b09e73da8e955290f65eb7852dd85ec1ea9",
+  "size": 639741
+ },
+ {
+  "file": "VU-SM_volcano_logs_0.jpg",
+  "code": "VU-SM",
+  "key": "volcano_logs/0",
+  "title": "Stämme, Stümpfe und große Hindernisse (8), Sheet",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "cb7f45d5cf99a8d800d6bbc0d65a0b9748cbadf7d9df6560753bc8d0d6c3d82f",
+  "size": 624699
+ },
+ {
+  "file": "VU-SN_volcano_stones_0.jpg",
+  "code": "VU-SN",
+  "key": "volcano_stones/0",
+  "title": "Steine (16, klein bis groß), Sheet",
+  "note": "",
+  "width": 2048,
+  "height": 2048,
+  "sha256": "f4db48cc4e0ae1050376e7db46d2321ac5cc6a674329ee5b46364360de5da5f1",
+  "size": 585709
+ },
+ {
+  "file": "VU-SR_volcano_steps_0.jpg",
+  "code": "VU-SR",
+  "key": "volcano_steps/0",
+  "title": "Stufen und Rampen (8), Sheet",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "47a85e754ae988ad560a0e1f28fb0f1b5ade7e339ff3fca29e8b025a73817e37",
+  "size": 599239
+ },
+ {
+  "file": "VU-UE_volcano_transitions_0.jpg",
+  "code": "VU-UE",
+  "key": "volcano_transitions/0",
+  "title": "Übergänge (16), Sheet",
+  "note": "",
+  "width": 2048,
+  "height": 2048,
+  "sha256": "521abcef54fcbeb2656a7ed8bcdc7f0d12f3c566a5e420500568b468042b5b24",
+  "size": 654559
+ },
+ {
+  "file": "VU-WA_volcano_water_0.jpg",
+  "code": "VU-WA",
+  "key": "volcano_water/0",
+  "title": "Wasser, Ufer und Brücken (12), Sheet",
+  "note": "",
+  "width": 2304,
+  "height": 1728,
+  "sha256": "4b153f49e7c37d1dfb871d1dd3d8a0712532102ea0d621ff2cd9750994b4f99b",
+  "size": 748670
+ },
+ {
+  "file": "VU-WD_volcano_walls_0.jpg",
+  "code": "VU-WD",
+  "key": "volcano_walls/0",
+  "title": "Randwände und Klippen (8), Sheet",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "99c4508f286ae6b4010e1af33fcfe0d7a362191653198bf81130b84ba8321b8c",
+  "size": 713326
+ },
+ {
+  "file": "VU-WG_volcano_path_tiles_0.jpg",
+  "code": "VU-WG",
+  "key": "volcano_path_tiles/0",
+  "title": "Wegstücke nach Richtung (12), Sheet",
+  "note": "",
+  "width": 2304,
+  "height": 1728,
+  "sha256": "3627aa0349430fdbe100d23ebbd709a463e0111fe375512a811a5d11266b5e0c",
+  "size": 699201
+ }
+]

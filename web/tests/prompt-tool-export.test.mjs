@@ -119,3 +119,19 @@ test("completed male figures supply four pose templates for a separate female en
     if (!other.have) assert.equal(other.state, "open", other.id);
   }
 });
+
+test("Every image in assets/inbox is where its list says, and the page knows it", () => {
+  const inbox = path.join(root, "assets/inbox");
+  const listed = readdirSync(inbox).filter(d => existsSync(path.join(inbox, d, "bilder.json")));
+  assert.ok(listed.length);
+  for (const pack of listed) {
+    const entries = JSON.parse(readFileSync(path.join(inbox, pack, "bilder.json"), "utf8"));
+    for (const e of entries) {
+      const file = e.moved || `assets/inbox/${pack}/${e.file}`;
+      assert.equal(readFileSync(path.join(root, file)).length, e.size, file);
+      assert.deepEqual(lib.inbox[`${e.key}|${e.size}`], { path: file, done: !!e.imported });
+    }
+    const waiting = entries.filter(e => !e.moved).map(e => e.file).sort();
+    assert.deepEqual(readdirSync(path.join(inbox, pack)).filter(f => f !== "bilder.json").sort(), waiting, pack);
+  }
+});

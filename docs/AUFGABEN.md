@@ -74,23 +74,24 @@ Hier fehlt noch die Zusage oder eine Entscheidung. Wer eine Aufgabe übernehmen 
 
 ## D. Gelieferte Bilder einbaufertig machen
 
-Freigegeben. Die Bilder liegen im privaten Prompt-Tool. Dort gibt es im Reiter „Bilder“ unter „Als ZIP weitergeben“ ein Paket je Zeile. Jede Datei beginnt mit ihrem Kürzel, `bilder.json` nennt Titel, Schlüssel und Notizen.
+Freigegeben. Alle Bilder liegen unverarbeitet unter `assets/inbox/`, ein Ordner je Paket. Jede Datei beginnt mit ihrem Kürzel, `bilder.json` nennt Titel, Schlüssel, Notizen und Größe. Regeln für den Eingang: [assets/inbox/README.md](../assets/inbox/README.md).
 
-| Nr. | Paket | Datei | Bilder | Stand | Wer |
+| Nr. | Paket | Ordner | Bilder | Stand | Wer |
 |---|---|---|---|---|---|
-| D1 | Wasserfallgrotte | `bilder_WF.zip` | 9 | offen | Bilder-Agent |
-| D2 | Berge | `bilder_SH.zip` | 14 | offen | Bilder-Agent |
-| D3 | Gluthöhlen | `bilder_VU.zip` | 14 | offen | Bilder-Agent |
-| D4 | Küste | `bilder_ST.zip` | 14 | offen | Bilder-Agent |
-| D5 | Truhe | `bilder_UE.zip` | 1 | offen | Bilder-Agent |
-| D6 | Schleime | `bilder_MO-SL.zip` | 17 | offen | Bilder-Agent |
-| D7 | Panzerkrabben | `bilder_MO-KB.zip` | 21 | offen | Bilder-Agent |
-| D8 | Drachenartige | `bilder_MO-DR.zip` | 19 | offen | Bilder-Agent |
-| D9 | Mimics | `bilder_MO-MI.zip` | 7 | offen | Bilder-Agent |
-| D10 | Pilze | `bilder_MO-PI.zip` | 3 | offen | Bilder-Agent |
-| D11 | Zonenbosse | `bilder_BO.zip` | 18 | offen | Bilder-Agent |
+| D1 | Wasserfallgrotte | `assets/inbox/WF/` | 9 | offen | Bilder-Agent |
+| D2 | Berge | `assets/inbox/SH/` | 14 | offen | Bilder-Agent |
+| D3 | Gluthöhlen | `assets/inbox/VU/` | 14 | offen | Bilder-Agent |
+| D4 | Küste | `assets/inbox/ST/` | 14 | offen | Bilder-Agent |
+| D5 | Truhe | `assets/inbox/UE/` | 1 | offen | Bilder-Agent |
+| D6 | Schleime | `assets/inbox/MO-SL/` | 17 | offen | Bilder-Agent |
+| D7 | Panzerkrabben | `assets/inbox/MO-KB/` | 21 | offen | Bilder-Agent |
+| D8 | Drachenartige | `assets/inbox/MO-DR/` | 19 | offen | Bilder-Agent |
+| D9 | Mimics | `assets/inbox/MO-MI/` | 7 | offen | Bilder-Agent |
+| D10 | Pilze | `assets/inbox/MO-PI/` | 3 | offen | Bilder-Agent |
+| D11 | Zonenbosse | `assets/inbox/BO/` | 18 | offen | Bilder-Agent |
 
 - **Zuerst die Gebiete** (D1 bis D5), dann die Monster. Pro Paket ein PR.
+- **Nach dem Einbau:** das Original mit `git mv` an seinen Platz verschieben und beim Eintrag in `bilder.json` `"moved": "<neuer Pfad>"` und `"imported": true` setzen. Das Prompt-Tool zeigt es dann als eingebaut.
 - **Gebiete:** Originale nach `assets/terrain/source/<gebiet>_<art>.jpg`. Der Name steht in `bilder.json` als Schlüssel, zum Beispiel `waterfall_grotto_plants/0`. Vorlage zum Zuschneiden: `tools/shaft_tiles.py` mit `data/areas/collapsed_shaft.json`.
 - **Monster:** Vorlage ist `tools/monster_import.py`. Jedes Monster hat Referenz, Grundbewegungen und Skills, dazu eigene Bilder als seltene Form und als Sub-Boss. Die Skill-Bogen kann das Spiel noch nicht abspielen (C3), sie werden vorerst nur abgelegt. Bogen mit vier Designs sind Entwürfe und kommen nicht ins Spiel.
 - **Prompt-Tool nachführen:** gelieferte Bogen in `tools/prompt_library.json` unter `sources` eintragen.

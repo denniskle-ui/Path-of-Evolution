@@ -433,7 +433,7 @@ function card(code, title, state, note, steps, owner, extra = "", pictures = "")
 }
 
 // ---- What is still needed: one status per prompt entry, from the repository and from the uploads ----
-const NEED = { todo: "Fehlt noch", redo: "Bitte neu erzeugen", part: "Angefangen", wait: "Liegt bei Claude", got: "Bild da", done: "Eingebaut" };
+const NEED = { todo: "Fehlt noch", redo: "Bitte neu erzeugen", part: "Angefangen", wait: "Wartet auf Einbau", got: "Bild da", done: "Eingebaut" };
 function needOf(id, steps, state) {
   const last = Array.from({ length: steps }, (_, i) => uploadsOf(id + "/" + i)[0]).filter(Boolean).map(u => u.status);
   if (last.includes("redo")) return "redo";
@@ -706,8 +706,13 @@ let canUp = null, uploads = [];
 const busy = {};  // step key: text while uploading or after an error
 const blobUrl = u => "/_blob/" + encodeURIComponent(u.asset);
 const uploadsOf = key => uploads.filter(u => u.key === key).sort((a, b) => b.at - a.at);
+// The repository keeps every image unprocessed (assets/inbox). Same key and size = the same file.
+const REPO = "https://github.com/denniskle-ui/Path-of-Evolution/blob/main/";
+const withRepo = u => { const r = (L.inbox || {})[u.key + "|" + u.size]; return r ? { ...u, repo: r.path, status: u.status === "new" && r.done ? "taken" : u.status } : u; };
+const isOld = u => u.status === "new" && !u.repo && u.key !== "free" && uploadsOf(u.key)[0] !== u;  // a newer image for the same prompt replaced it
+const isLocal = u => u.status === "new" && !u.repo && !isOld(u);
 const uploadRow = (u, where) => `<div class="up" data-id="${esc(u.id)}"><a href="${esc(blobUrl(u))}" target="_blank" rel="noopener"><img loading="lazy" alt="${esc(u.name)}" src="${esc(blobUrl(u))}"></a>
-  <div>${where ? `${u.code ? `<span class="code">${esc(u.code)}</span>` : ""}<b>${esc(u.title)}</b><br>` : ""}<span class="${UP[u.status] ? u.status : "new"}">${UP[u.status] || UP.new}</span>${u.answer ? `<br>${esc(u.answer)}` : ""}</div>
+  <div>${where ? `${u.code ? `<span class="code">${esc(u.code)}</span>` : ""}<b>${esc(u.title)}</b><br>` : ""}<span class="${UP[u.status] ? u.status : "new"}">${u.repo && u.status === "new" ? "Im Repository" : UP[u.status] || UP.new}</span>${u.repo ? ` <a href="${esc(REPO + u.repo)}" target="_blank" rel="noopener">GitHub</a>` : ""}${u.answer ? `<br>${esc(u.answer)}` : ""}</div>
   <textarea data-upnote maxlength="500" aria-label="Notiz für Claude" placeholder="Notiz für Claude, z. B. nur Reihe 2 nehmen">${esc(u.note || "")}</textarea>
   <div class="row"><span>${u.w ? u.w + " × " + u.h : ""}</span><button data-updel="${esc(u.id)}">Löschen</button></div></div>`;
 const upInner = key => `<div class="row"><button data-up="${esc(key)}"${busy[key] === true ? " disabled" : ""}>${busy[key] === true ? "Lädt hoch …" : key === "free" ? "Anderes Bild hochladen" : "Fertiges Bild hochladen"}</button></div>`
@@ -725,10 +730,10 @@ function packName(id, list) {
 // Only new images, and of several for one prompt the newest.
 function packages() {
   const out = {};
-  for (const u of uploads) if (u.status === "new" && (u.key === "free" || uploadsOf(u.key)[0] === u)) (out[packId(u)] ||= []).push(u);
+  for (const u of uploads) if (isLocal(u)) (out[packId(u)] ||= []).push(u);
   return Object.entries(out).map(([id, list]) => ({ id, list: list.sort((a, b) => (a.code || "").localeCompare(b.code || "") || a.at - b.at), name: packName(id, list) })).sort((a, b) => a.name.localeCompare(b.name, "de"));
 }
-const packHtml = () => !canSave ? "" : `<div class="card"><h2>Als ZIP weitergeben</h2><p class="note">Neue Bilder zum Weitergeben. Jede Datei beginnt mit ihrem Kürzel, die Liste <code>bilder.json</code> liegt dabei.</p><div class="packs">${packages().map(p =>
+const packHtml = () => !canSave ? "" : `<div class="card"><h2>Als ZIP weitergeben</h2><p class="note">Diese Bilder liegen noch nicht im Repository. Jede Datei beginnt mit ihrem Kürzel, die Liste <code>bilder.json</code> liegt dabei.</p><div class="packs">${packages().map(p =>
   `<button data-pack="${esc(p.id)}"${packs[p.id] && packs[p.id].busy ? " disabled" : ""}><b>${esc(p.name)}</b><span class="num">${packs[p.id] ? esc(packs[p.id].text) : `${p.list.length} ${p.list.length === 1 ? "Bild" : "Bilder"} · ${Math.max(1, Math.round(p.list.reduce((n, u) => n + (u.size || 0), 0) / 1e6))} MB`}</span></button>`).join("")}</div></div>`;
 const CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
 function crc32(bytes) { let c = 0xffffffff; for (let i = 0; i < bytes.length; i++) c = CRC[(c ^ bytes[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
@@ -772,15 +777,15 @@ async function savePack(id) {
   }
 }
 function uploadPage() {
-  const list = [...uploads].sort((a, b) => b.at - a.at), n = list.filter(u => u.status === "new").length;
+  const list = [...uploads].sort((a, b) => b.at - a.at), n = list.filter(isLocal).length;
   const group = (title, x) => x.length ? `<h2 class="group">${title} <span>${x.length}</span></h2><div class="ups">${x.map(u => uploadRow(u, true)).join("")}</div>` : "";
-  return [`<div class="card"><p class="note">Bilder zu einem Prompt lädst du am besten direkt dort hoch, dann ist die Zuordnung klar. Alles andere geht hier, bitte mit Notiz. Schreib danach im Chat „Bilder sind da“.</p>${uploadBox("free")}</div>`
-    + (n ? packHtml() : "") + group("Neu", list.filter(u => u.status === "new")) + group("Bitte neu erzeugen", list.filter(u => u.status === "redo")) + group("Übernommen", list.filter(u => u.status === "taken")),
-    list.length ? `${n} von ${list.length} Bildern warten auf Claude` : "Noch keine Bilder hochgeladen"];
+  return [`<div class="card"><p class="note">Bilder zu einem Prompt lädst du am besten direkt dort hoch, dann ist die Zuordnung klar. Alles andere geht hier, bitte mit Notiz. Schreib danach im Chat „Bilder sind da“, dann legt Claude sie unverändert ins öffentliche Repository.</p>${uploadBox("free")}</div>`
+    + (n ? packHtml() : "") + group("Neu, noch nicht im Repository", list.filter(isLocal)) + group("Bitte neu erzeugen", list.filter(u => u.status === "redo")) + group("Im Repository, noch nicht eingebaut", list.filter(u => u.status === "new" && u.repo)) + group("Durch neueres Bild ersetzt", list.filter(isOld)) + group("Eingebaut", list.filter(u => u.status === "taken")),
+    list.length ? `${n} von ${list.length} Bildern noch nicht im Repository` : "Noch keine Bilder hochgeladen"];
 }
 // Redraws the upload parts only; a note being typed keeps its cursor.
 function drawUploads() {
-  const n = uploads.filter(u => u.status === "new").length;
+  const n = uploads.filter(isLocal).length;
   $("tu").hidden = !canUp;
   $("tu").textContent = n ? `Bilder (${n})` : "Bilder";
   if (document.activeElement?.matches("[data-upnote], [data-find], #free")) { drawUploads.late = true; return; }
@@ -833,7 +838,7 @@ async function startUploads() {
   drawUploads();
   store.collection("images").onSnapshot(snap => {
     if (!snap.docs.length && snap.metadata?.fromCache) return;
-    uploads = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+    uploads = snap.docs.map(d => withRepo({ ...d.data(), id: d.id }));
     drawUploads();
   }, lost);
   store.collection("monsters").onSnapshot(snap => {
