@@ -377,6 +377,18 @@ function stepHtml(s, i, key, code = "") {
     ${attachHtml(s)}<pre tabindex="0" data-i="${i}" title="Tippen zum Aufklappen">${esc(fill(s))}</pre>
     ${s.after ? `<p class="note">${esc(s.after)}</p>` : ""}${s.noUp ? "" : uploadBox(key)}</div>`;
 }
+// Second way for phones and frames that refuse the clipboard, for example after choosing a file.
+async function copyText(t) {
+  if (!t) return false;
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  const x = document.createElement("textarea");
+  x.value = t; x.readOnly = true; x.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+  document.body.append(x); x.select(); x.setSelectionRange(0, t.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) {}
+  x.remove();
+  return ok;
+}
 let copyTexts = [], shown = [];  // same index: finished prompt and its step
 function card(code, title, state, note, steps, owner, extra = "") {
   const base = copyTexts.length;
@@ -598,11 +610,15 @@ document.addEventListener("click", async e => {
     return;
   }
   if (b.dataset.copy) {
-    const box = b.closest(".step").querySelector("textarea");
+    const box = b.closest(".step").querySelector("textarea[data-prompt]");  // not the note field of an uploaded image
     const t = box ? box.value : copyTexts[+b.dataset.copy];
-    try { await navigator.clipboard.writeText(t); b.textContent = "Kopiert ✓"; }
-    catch (err) { if (box) box.select(); else { const r = document.createRange(); r.selectNodeContents(b.closest(".step").querySelector("pre")); getSelection().removeAllRanges(); getSelection().addRange(r); } b.textContent = "Markiert"; }
-    setTimeout(() => b.textContent = "Kopieren", 1500);
+    const ok = await copyText(t);
+    if (!ok) { if (box) box.select(); else { const pre = b.closest(".step").querySelector("pre"), r = document.createRange(); pre.classList.add("open"); r.selectNodeContents(pre); getSelection().removeAllRanges(); getSelection().addRange(r); } }
+    // the page may have been drawn again in the meantime, so the answer goes to the button that is there now
+    const now = b.isConnected ? b : document.querySelector(`[data-copy="${b.dataset.copy}"]`);
+    if (!now) return;
+    now.textContent = ok ? "Kopiert ✓" : "Bitte von Hand kopieren";
+    setTimeout(() => now.textContent = "Kopieren", ok ? 1500 : 4000);
   }
 });
 document.addEventListener("toggle", e => { if (e.target.id === "racePicker") st.pick = e.target.open; }, true);
