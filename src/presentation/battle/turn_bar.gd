@@ -7,6 +7,9 @@ signal tapped(uid: int)
 
 const HEIGHT := 39.0
 const SLOT_MIN := 25.0
+const HANDOFF := 0.26
+const ACTION_CUE := 0.18
+const LAND := 0.78  # portion of the handoff spent travelling
 const INK := Color("#090f21")
 const GOLD := Color("#ffda79")
 const ICE := Color("#97eaff")
@@ -29,6 +32,11 @@ var _since := {}
 var _rescheduled := {}  # old cast / fallen unit no longer has a valid place until the next snapshot
 var _targets := {}  # drawn Rect2 -> uid (a counter can also have a scheduled turn)
 var _numbers := {}
+# Last drawn positions are the starting point even when a new event interrupts a slide.
+var _shown := {}  # UID -> portrait, negative beat number -> marker, plus the active slot and panel
+var _from := {}
+var _phase := 1.0
+var _cue := 1.0
 
 
 func _ready() -> void:
@@ -47,11 +55,16 @@ func reset() -> void:
 	_since.clear()
 	_rescheduled.clear()
 	_targets.clear()
+	_shown.clear()
+	_from.clear()
+	_phase = 1.0
+	_cue = 1.0
 	queue_redraw()
 
 
 ## BattleScreen emits this just before BattleView applies the event. Read live units at draw time.
 func on_event(e: Dictionary) -> void:
+	var previous := _action
 	match e.type:
 		"fight_start", "battle_end":
 			reset()
@@ -84,6 +97,21 @@ func on_event(e: Dictionary) -> void:
 			if e.type == "interrupt" and e.uid == _actor:
 				_action = Loc.t("battle.interrupted")
 				_state = "interrupt"
+	if _beat > 0 and e.type in ["turn", "beat", "defeat", "interrupt", "rise"]:
+		_from = _shown
+		_phase = 0.0 if not _from.is_empty() else 1.0
+	if _beat > 0 and _action != previous:
+		_cue = 0.0
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if (_phase >= 1.0 and _cue >= 1.0) or not is_visible_in_tree() or not view.can_process():
+		return
+	# Leave a few frames to follow the handoff even at 4x. Never delay the replay.
+	var step := delta * (1.0 + view.time_scale) * 0.5
+	_phase = minf(1.0, _phase + step / HANDOFF)
+	_cue = minf(1.0, _cue + step / ACTION_CUE)
 	queue_redraw()
 
 
@@ -128,16 +156,38 @@ func _has_point(point: Vector2) -> bool:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		# Last drawn wins where two portraits cross.
+		var hit := -1
 		for rect in _targets:
 			if rect.has_point(event.position):
-				tapped.emit(_targets[rect])
-				return
+				hit = _targets[rect]
+		if hit >= 0:
+			tapped.emit(hit)
 
 
 # --- Layout -----------------------------------------------------------------------
 
+## The front two portraits get a small lift and a single soft landing. The queue stays level.
+func _slide(key: Variant, goal: Rect2, lead := false) -> Rect2:
+	if _phase >= 1.0 or not _from.has(key):
+		return goal
+	var start: Rect2 = _from[key]
+	var t := minf(1.0, _phase / LAND)
+	var travel := t * (2.0 - t)  # quadratic ease-out
+	var r := Rect2(start.position.lerp(goal.position, travel), start.size.lerp(goal.size, t))
+	if lead and absf(start.position.x - goal.position.x) > 4:
+		r.position.y += -1.7 * sin(t * PI) if t < 1 else sin(PI * (1.0 - _phase) / (1.0 - LAND))
+	return r
+
+
+## Let neighbours make room before a new entry rises into the queue.
+func _arrival(key: int) -> float:
+	return 1.0 if _from.has(key) else smoothstep(0.44, 0.74, _phase)
+
+
 func _draw() -> void:
 	_targets.clear()
+	_shown = {}
 	if _beat == 0:
 		return
 	var allies := view.column_uids("a")
@@ -166,13 +216,12 @@ func _draw() -> void:
 	var w := now_w + next_w + fit * slot
 	var x := floorf((size.x - w) / 2.0)
 	_panel(x, w, now_w)
-	_current(x, now_w, title)
+	var current_x := x
 	x += now_w
 	# If a beat comes first, name it above the next unit instead of shifting the whole queue.
 	if next >= 0:
 		next_w += maxi(0, fit - tail.size()) * slot
 		fit = mini(fit, tail.size())
-		_upcoming(x, next_w, pending[next], pending[next - 1].beat if next > 0 else 0)
 		x += next_w
 	for i in fit:
 		var e: Dictionary = tail[i]
@@ -182,58 +231,105 @@ func _draw() -> void:
 				_text("+%d" % hidden, x, 25, slot, 16, SILVER, true)
 				break
 		if e.has("beat"):
-			_marker(x, slot, e.beat)
+			var key := -int(e.beat)
+			if _arrival(key) > 0.0:
+				var box := _slide(key, Rect2(x, 0, slot, HEIGHT))
+				_shown[key] = box
+				_marker(box.position.x, slot, e.beat, _arrival(key))
 		else:
 			var r := Rect2(x + floorf((slot - 20) / 2), 7, 20, 20)
 			var team: Color = BattleView.TEAM_COLORS[view.units[e.uid].team]
-			_queued(e, r, team.lerp(INK, 0.36))
-			_targets[Rect2(x, 2, slot, HEIGHT - 4)] = e.uid
+			var icon := _queued(e, r, team.lerp(INK, 0.36))
+			if icon.has_area():
+				_targets[Rect2(icon.get_center().x - slot / 2, 2, slot, HEIGHT - 4)] = e.uid
 		x += slot
+	# Paint the promoted portraits last, in front of their former neighbours.
+	var divider := current_x + now_w
+	if next >= 0:
+		divider = _upcoming(divider, next_w, pending[next], pending[next - 1].beat if next > 0 else 0)
+	draw_rect(Rect2(divider, 7, 1, HEIGHT - 15), Color("#536889"))
+	_current(current_x, now_w, title, divider)
 
 
 func _panel(x: float, w: float, now_w: float) -> void:
-	var r := Rect2(x - 4, 1, w + 8, HEIGHT - 3)
+	var goal := Vector3(x, w, now_w)
+	var old: Vector3 = _from.get("panel", goal)
+	var panel := old.lerp(goal, smoothstep(0, LAND, _phase))
+	_shown["panel"] = panel
+	var r := Rect2(panel.x - 4, 1, panel.y + 8, HEIGHT - 3)
 	draw_rect(r.grow_individual(-2, 0, -2, 0), INK)
 	draw_rect(r.grow_individual(0, -2, 0, -2), INK)
 	draw_rect(r.grow(-1), Color("#536889"))
-	var inner := r.grow(-2)
-	var top := Color("#233555")
-	var bottom := Color("#10172d")
-	draw_polygon([inner.position, Vector2(inner.end.x, inner.position.y), inner.end, Vector2(inner.position.x, inner.end.y)],
+	_surface(r.grow(-2))
+	draw_rect(Rect2(panel.x - 2, 2, panel.z + 1, 1), GOLD)
+
+
+## Blend a departing portrait back into the same gradient as the panel.
+func _surface(r: Rect2, opacity := 1.0) -> void:
+	var top := Color("#233555", opacity)
+	var bottom := Color("#10172d", opacity)
+	draw_polygon([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)],
 		[top, top, bottom, bottom])
-	draw_rect(Rect2(x - 2, 2, now_w + 1, 1), GOLD)
-	draw_rect(Rect2(x + now_w, 7, 1, HEIGHT - 15), Color("#536889"))
 
 
-func _current(x: float, w: float, title: String) -> void:
-	var r := Rect2(x + 3, 6, 26, 26)
+func _current(x: float, w: float, title: String, divider: float) -> void:
+	var goal := Rect2(x + 3, 6, 26, 26)
 	var actor_name := ""
+	var last: int = _from.get("actor", -1)
+	if last != _actor and _actor >= 0 and _alive(last) and _phase < 0.32:
+		var t := _phase / 0.32
+		var out: Rect2 = _from["current"]
+		out.position += Vector2(-1, 1) * t
+		_portrait(last, out, GOLD)
+		_surface(out.grow(1), t)
 	if view.units.has(_actor):
-		_portrait(_actor, r, GOLD)
-		_targets[Rect2(x, 1, w, HEIGHT - 2)] = _actor
+		# A counter has its own pending turn. Leave that portrait in the queue.
+		var r := goal
+		if last == _actor:
+			r = _slide("current", goal)
+		elif _actor == _turn_uid:
+			r = _slide(_actor, goal, true)
+		_shown["actor"] = _actor
+		_shown["current"] = r
+		var pulse := sin(_cue * PI)
+		r.position.y -= pulse
+		_portrait(_actor, r, GOLD.lerp(WHITE, pulse))
+		x = r.position.x - 3
+		_targets[Rect2(x, 1, maxf(31, divider - x), HEIGHT - 2)] = _actor
 		actor_name = UnitIcon.short_name(view.units[_actor])
 		if _state == "windup":
 			_hourglass(r.position + Vector2(4, 5))
 	else:
 		actor_name = Loc.t("ui.order.beat") + " " + str(_beat)
-		_hourglass(r.get_center())
+		x = _shown.panel.x
+		_hourglass(Vector2(x + 16, goal.get_center().y))
 	var label_w := _width(title, 13)
-	_text(title, x + 36, 16, label_w, 13, GOLD)
-	_text(actor_name, x + 40 + label_w, 16, w - 45 - label_w, 17, WHITE)
-	_text(_action, x + 36, 31, w - 41, 16, GOLD if _state == "windup" else SILVER)
+	var fade := smoothstep(0.45, 0.83, (divider - x) / w)
+	if _actor < 0:
+		fade *= smoothstep(0, 0.34, _phase)
+	_text(title, x + 36, 16, label_w, 13, Color(GOLD, fade), false, divider)
+	_text(actor_name, x + 40 + label_w, 16, w - 45 - label_w, 17, Color(WHITE, fade), false, divider)
+	var tone := GOLD if _state == "windup" else SILVER
+	_text(_action, x + 36, 31 + 2 * (1.0 - _cue), w - 41, 16, Color(tone, fade * lerpf(0.65, 1, _cue)), false, divider)
 
 
-func _upcoming(x: float, w: float, e: Dictionary, after_beat: int) -> void:
-	_queued(e, Rect2(x + 7, 6, 22, 22), ICE)
-	_targets[Rect2(x, 1, w, HEIGHT - 2)] = e.uid
+func _upcoming(x: float, w: float, e: Dictionary, after_beat: int) -> float:
+	var edge := x + w
+	var goal := Rect2(x + 7, 6, 22, 22)
+	var r := _queued(e, goal, ICE, true)
+	var offset := r.position.x - goal.position.x
+	x += offset
+	var fade := 1.0 - smoothstep(0.06, 0.42, offset / w)
+	_targets[Rect2(x, 1, maxf(31, edge - x), HEIGHT - 2)] = e.uid
 	if after_beat > 0:
 		var after := Loc.t("ui.order.after", {"n": after_beat})
 		if _width(after, 13) > w - 39:
 			after = Loc.t("ui.order.beat") + " " + str(after_beat)
-		_text(after, x + 35, 16, w - 39, 13, SILVER)
+		_text(after, x + 35, 16, w - 39, 13, Color(SILVER, fade), false, edge)
 	else:
-		_text(Loc.t("ui.order.next").to_upper(), x + 35, 16, w - 39, 13, ICE)
-	_text(UnitIcon.short_name(view.units[e.uid]), x + 35, 31, w - 39, 16, WHITE)
+		_text(Loc.t("ui.order.next").to_upper(), x + 35, 16, w - 39, 13, Color(ICE, fade), false, edge)
+	_text(UnitIcon.short_name(view.units[e.uid]), x + 35, 31, w - 39, 16, Color(WHITE, fade), false, edge)
+	return x
 
 
 func _portrait(uid: int, r: Rect2, color: Color) -> void:
@@ -244,20 +340,33 @@ func _portrait(uid: int, r: Rect2, color: Color) -> void:
 		UnitIcon.badge(self, r, _numbers[uid])
 
 
-func _queued(e: Dictionary, r: Rect2, frame: Color) -> void:
+func _queued(e: Dictionary, goal: Rect2, frame: Color, lead := false) -> Rect2:
+	var r := _slide(e.uid, goal, lead)
+	var arrival := 1.0 if lead else _arrival(e.uid)
+	if arrival <= 0.0:
+		return Rect2()
+	r.position.y += (1.0 - arrival) * 2
+	_shown[e.uid] = r
 	var casting := _casting(e)
 	_portrait(e.uid, r, GOLD if casting else frame)
 	if casting:
 		_hourglass(r.position + Vector2(4, 5))
 	var track := Rect2(r.position.x, 30, r.size.x, 2)
 	draw_rect(track, Color("#405170"))
-	track.size.x = roundf(track.size.x * _progress(e))
+	var progress := _progress(e)
+	var key := "fill%d" % e.uid
+	var fill := lerpf(_from.get(key, progress), progress, smoothstep(0, LAND, _phase))
+	_shown[key] = fill
+	track.size.x = roundf(track.size.x * fill)
 	draw_rect(track, GOLD if casting else ICE)
+	if arrival < 1.0:
+		_surface(Rect2(r.position, Vector2(r.size.x, 32 - r.position.y)).grow(1), 1.0 - arrival)
+	return r
 
 
-func _marker(x: float, w: float, n: int) -> void:
-	_text(Loc.t("ui.order.beat"), x, 16, w, 13, SILVER, true)
-	_text(str(n), x, 30, w, 16, WHITE, true)
+func _marker(x: float, w: float, n: int, fade: float) -> void:
+	_text(Loc.t("ui.order.beat"), x, 16, w, 13, Color(SILVER, fade), true)
+	_text(str(n), x, 30, w, 16, Color(WHITE, fade), true)
 
 
 func _hourglass(p: Vector2) -> void:
@@ -272,7 +381,7 @@ func _width(s: String, pixels: int) -> float:
 	return ceilf(PaperBox.font().get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x)
 
 
-func _text(s: String, x: float, y: float, w: float, pixels: int, tint: Color, center := false) -> void:
+func _text(s: String, x: float, y: float, w: float, pixels: int, tint: Color, center := false, edge := INF) -> void:
 	if w <= 0:
 		return
 	if _width(s, pixels) > w:
@@ -282,5 +391,8 @@ func _text(s: String, x: float, y: float, w: float, pixels: int, tint: Color, ce
 			while s.length() > 0 and _width(s + "..", pixels) > w:
 				s = s.left(-1)
 			s += ".."
+	# Measure at the final width. A passing portrait must never make its name reflow.
+	if edge < INF:
+		tint.a *= smoothstep(0, 4, edge - x - _width(s, pixels))
 	var align := HORIZONTAL_ALIGNMENT_CENTER if center else HORIZONTAL_ALIGNMENT_LEFT
 	draw_string(PaperBox.font(), Vector2(x, y), s, align, w, pixels, tint)

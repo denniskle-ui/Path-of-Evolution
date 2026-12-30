@@ -21,11 +21,27 @@
     {"wait": 2},
     {"assert": "battle._info_uid == 4 and battle._info.text.contains(battle.view.units[4].name) and battle._info.text.contains('%')"},
     {"capture": "third_shroomling"},
+    {"eval": "bar._shown[19].position.x", "as": "next_x"},
+    {"eval": "bar._shown.current.position.x", "as": "now_x"},
+    {"wait_until": "bar._actor == 19 and bar._phase > 0.15", "timeout": 180},
+    {"capture": "handoff"},
+    {"assert": "bar._shown.current.position.x > now_x and bar._shown.current.position.x < next_x"},
+    {"click": "bar.get_global_transform_with_canvas() * bar._shown.current.get_center()"},
+    {"wait": 1},
+    {"assert": "battle._info_uid == 19"},
+    {"eval": "battle._open_team()"},
+    {"eval": "bar._phase", "as": "paused"},
+    {"wait": 5},
+    {"assert": "bar._phase == paused"},
+    {"eval": "battle._close_team()"},
+    {"wait_until": "bar._phase >= 1.0", "timeout": 30},
+    {"capture": "landed"},
+    {"assert": "bar._shown.actor == 19 and bar._shown.current.position.x == now_x and bar._shown[0].position.x == next_x"},
     {"wait_until": "not battle.view.units[2].alive", "timeout": 480},
     {"capture": "crow_defeated"},
     {"assert": "not bar._targets.values().has(2)"},
     {"wait_until": "not battle.view.fighting", "timeout": 1200},
     {"capture": "between_fights"},
-    {"assert": "bar._targets.is_empty() and not battle._info.visible and bar.selected == -1"}
+    {"assert": "bar._targets.is_empty() and bar._shown.is_empty() and bar._from.is_empty() and not battle._info.visible and bar.selected == -1"}
   ]
 }
