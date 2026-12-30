@@ -9,9 +9,8 @@ import { after, beforeEach, test } from "node:test";
 const root = path.resolve(import.meta.dirname, "../..");
 const site = mkdtempSync(path.join(tmpdir(), "prompt-tool-"));
 execFileSync("python3", [path.join(root, "tools/prompt_tool.py"), "--site", site]);
-process.chdir(site);
 const { POST } = await import(path.join(site, "api/prompt-tool.mjs"));
-after(() => { process.chdir(root); rmSync(site, { recursive: true }); });
+after(() => rmSync(site, { recursive: true }));
 
 const PW = "a-long-test-password";
 const ARON = "assets/sprites/custom/source/ai_warrior_aron_bare_reference.jpg";

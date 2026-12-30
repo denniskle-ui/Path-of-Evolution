@@ -1,7 +1,7 @@
 # Path of Evolution
 
 Fantasy-Autobattler-RPG (Pixel-Art im FFTA-Stil) mit Klassenwechsel, Skill-Lernen über Items, Skill-Fusion, Vererbung und Missionen.
-Engine: **Godot 4.8** (2D, Renderer „Compatibility“), Ziele: **Web** (Vercel) und **Android**.
+Engine: **Godot 4.8** (2D, Renderer „Compatibility“), Ziele: **[Web](https://denniskle-ui.github.io/Path-of-Evolution/)** (GitHub Pages) und **Android**.
 
 ## Projekt öffnen
 
@@ -26,7 +26,7 @@ Engine: **Godot 4.8** (2D, Renderer „Compatibility“), Ziele: **Web** (Vercel
 ## Zahlen ändern ohne Code
 
 Alle Werte liegen in `data/` (Details: [data/README.md](data/README.md)). Datei auf GitHub öffnen → Stift-Symbol → Zahl ändern → „Commit changes“.
-Nach dem Merge auf `main` baut die Pipeline automatisch die Web-Version neu.
+Nach dem Merge auf `main` testet die Pipeline das Spiel und veröffentlicht die neue Web-Version automatisch auf GitHub Pages.
 
 Tests lokal: `godot --headless --path . -s res://tests/run_tests.gd`
 
@@ -44,7 +44,7 @@ src/presentation/     Szenen und UI (spielt BattleLogs nur ab)
 src/meta/             GameState, Missionen, Weltkarte, Speichern
 assets/               Sprites, Tilesets, Fonts, Audio
 tests/                Headless-Tests für CI
-web/                  Vercel-Konfiguration, abgeschaltete Gemini-Funktion des Prompt-Tools
+web/                  optionaler Server-Code für das Prompt-Tool und zugehörige Tests
 ```
 
 Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
@@ -55,20 +55,21 @@ Workflow `.github/workflows/build.yml` läuft bei jedem Push auf `main`, jedem P
 
 | Job | Ergebnis |
 |---|---|
-| Headless tests | prüft Daten-Verweise, Determinismus der Kampfsimulation, Formeln |
-| Web export | HTML5-Build und Deployment zu Vercel: `main` → Produktion, Pull Requests → Vorschau-URL (in der Job-Zusammenfassung) |
+| Headless tests | prüft Daten-Verweise, Determinismus der Kampfsimulation, Formeln und das Prompt-Tool |
+| Web export | erstellt den HTML5-Build und prüft die Startdateien. Nur bei einem Push auf `main` lädt der Job den Build für Pages hoch. |
+| Deploy to GitHub Pages | veröffentlicht das Spiel bei jedem Push auf `main` (auch nach einem Merge), sobald die Tests und der Web-Export erfolgreich sind. Pull Requests und manuelle Läufe ändern die Website nicht. |
 | Android export | Debug-APK (auf dem Handy installierbar), Release-APK sobald ein Keystore hinterlegt ist. Bei `main` liegt der neueste Build im Release `latest-apk`, ältere werden ersetzt; Pull Requests prüfen nur den Export |
 
 Das neueste APK liegt unter [Releases, latest-apk](https://github.com/denniskle-ui/Path-of-Evolution/releases/tag/latest-apk).
 
 ### Einmalige manuelle Schritte
 
-**1. Vercel-Token (für automatisches Deployment)**
-1. Auf <https://vercel.com/account/settings/tokens> einen Token erstellen (Scope: dein Team „denniskahlmeyer-9959's projects“).
-2. Im Repo unter *Settings → Secrets and variables → Actions → New repository secret* anlegen: Name `VERCEL_TOKEN`, Wert = Token.
-3. Fertig. Der Workflow legt das Vercel-Projekt `path-of-evolution` beim ersten Lauf selbst an. Ohne Token wird der Deploy-Schritt einfach übersprungen.
+**1. GitHub Pages einrichten**
 
-Die `vercel.json` im Hauptordner schaltet nur Vercels eigenes Git-Deployment ab. Es würde bei jedem Push zusätzlich das rohe Repo hochladen und Speicher verbrauchen. Das Spiel kommt allein aus dem Workflow.
+Im öffentlichen Repository unter *Settings → Pages → Build and deployment → Source* die Option **GitHub Actions** wählen. Der Workflow ist bereits enthalten und benötigt für Pages keine zusätzlichen Secrets.
+Nach dem nächsten Push auf `main` zeigt die Umgebung `github-pages` den Link zum [Spiel](https://denniskle-ui.github.io/Path-of-Evolution/).
+
+Pages liefert nur den Inhalt von `build/web/` aus. Im Godot-Exportprofil „Web“ bleibt die Thread-Unterstützung ausgeschaltet, damit der Browser das Spiel ohne spezielle HTTP-Header starten kann.
 
 **2. Android-Release-Keystore (erst nötig für Play Store / signierte Releases)**
 Debug-APKs funktionieren ohne diesen Schritt.
@@ -79,11 +80,11 @@ base64 -w0 release.keystore   # Ausgabe kopieren
 Secrets anlegen: `ANDROID_KEYSTORE_BASE64` (die base64-Ausgabe), `ANDROID_KEYSTORE_ALIAS` (`pathofevolution`), `ANDROID_KEYSTORE_PASSWORD`.
 Den Keystore sicher aufbewahren und **nie** ins Repo legen. Geht er verloren, kann die App im Play Store nicht mehr aktualisiert werden.
 
-**3. Gemini für das Prompt-Tool (aus, optional)**
-In Gebrauch ist das Prompt-Tool zum Kopieren mit Referenzbildern zum Herunterladen (Claude-Artifact, gebaut mit `python3 tools/prompt_tool.py <ordner>`).
-Die Variante mit „Generieren“ ist fertig, wird aber nicht ausgeliefert. Zum Einschalten:
-1. In Vercel (*Settings → Environment Variables*, Production) `GEMINI_API_KEY` (Google AI Studio, kostenpflichtig) und `PROMPT_TOOL_PASSWORD` (mindestens 12 Zeichen) anlegen. Beides nie ins Repo.
-2. In GitHub die Repository-Variable `PROMPT_TOOL_GEMINI` auf `on` setzen und neu deployen. Die Seite liegt dann unter `/prompts/`.
+### Optionales Prompt-Tool
+
+`python3 tools/prompt_tool.py <ordner>` erstellt eine lokale Seite zum Kopieren der Prompts und Herunterladen der Referenzbilder. Das Tool wird getrennt vom Spiel verwendet.
+
+Die Variante mit „Generieren“ benötigt einen eigenen Node.js-Server. `python3 tools/prompt_tool.py --site <ordner>` erzeugt dafür die Seite `prompts/index.html` und den Handler `api/prompt-tool.mjs` für `POST /api/prompt-tool`. Nur die Seite statisch ausliefern und `api/_data/` auf dem Server geschützt halten. `GEMINI_API_KEY` (Google AI Studio, kostenpflichtig) und `PROMPT_TOOL_PASSWORD` (mindestens 12 Zeichen) ausschließlich als Umgebungsvariablen auf dem Server setzen.
 
 Tests ohne echten Gemini-Aufruf: `node --test web/tests/*.test.mjs`
 

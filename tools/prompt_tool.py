@@ -3,11 +3,9 @@
 
 Usage: python3 tools/prompt_tool.py <out dir>         page in use (Claude artifact): copy the prompt, download its
                                                       reference images. Writes index.html and refs/*.jpg
-       python3 tools/prompt_tool.py --site <web dir>  switched off for now: page with "Generieren" button that calls
-                                                      Gemini. Writes <web dir>/prompts/index.html (asks for the
-                                                      password) and <web dir>/api/ (function + prompts + references).
-                                                      The workflow runs it only if the repository variable
-                                                      PROMPT_TOOL_GEMINI is "on"
+       python3 tools/prompt_tool.py --site <web dir>  optional Gemini version for a separate Node.js server.
+                                                      Serve prompts/index.html and mount api/prompt-tool.mjs
+                                                      at POST /api/prompt-tool. Keep api/_data/ private.
 
 The data for the prompts lives in tools/prompt_library.json, the wording and the order of the sections in
 tools/prompt_format.py: every prompt has the same structure. The state of each entry is read from the repository, so the
@@ -567,10 +565,6 @@ def write_site(web: str, config: dict) -> None:
     with open(os.path.join(api, "_data", "config.json"), "w", encoding="utf-8") as f:
         json.dump(config, f, ensure_ascii=False)
     write_page(os.path.join(web, "prompts", "index.html"), None)
-    vercel = load("web/vercel.json")
-    vercel["functions"] = {"api/prompt-tool.mjs": {"maxDuration": 300, "includeFiles": "api/_data/**"}}
-    with open(os.path.join(web, "vercel.json"), "w", encoding="utf-8") as f:
-        json.dump(vercel, f, indent=2)
 
 
 def main() -> None:
