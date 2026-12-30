@@ -51,22 +51,30 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## Build & Deployment (GitHub Actions)
 
-Workflow `.github/workflows/build.yml` läuft bei jedem Push auf `main`, jedem Pull Request und manuell:
+Der Workflow [Build & Deploy](.github/workflows/build.yml) läuft bei jedem Push auf `main`, bei Pull Requests und auf manuellen Aufruf. Pull Requests und Pushes bauen das Spiel ohne Vercel-Zugriff. Beiträge brauchen daher keinen eigenen Vercel-Zugang.
 
 | Job | Ergebnis |
 |---|---|
 | Headless tests | prüft Daten-Verweise, Determinismus der Kampfsimulation, Formeln |
-| Web export | HTML5-Build und Deployment zu Vercel: `main` → Produktion, Pull Requests → Vorschau-URL (in der Job-Zusammenfassung) |
+| Web export | Baut die HTML5-Version und prüft die WebAssembly-Datei. Nur ein ausdrücklich angeforderter manueller Lauf veröffentlicht das Spiel auf Vercel. |
 | Android export | Debug-APK (auf dem Handy installierbar), Release-APK sobald ein Keystore hinterlegt ist. Bei `main` liegt der neueste Build im Release `latest-apk`, ältere werden ersetzt; Pull Requests prüfen nur den Export |
 
 Das neueste APK liegt unter [Releases, latest-apk](https://github.com/denniskle-ui/Path-of-Evolution/releases/tag/latest-apk).
 
+### Webversion veröffentlichen
+
+1. Als Inhaber des Repos auf GitHub **Actions → Build & Deploy → Run workflow** öffnen.
+2. Den Branch `main` wählen und **Deploy to Vercel production** aktivieren. Das Häkchen ist standardmäßig aus.
+3. **Run workflow** starten. Nach den Tests und dem Web-Export steht die Produktions-URL in der Zusammenfassung. Dieser Lauf lässt das Android-Release unverändert.
+
+Bei privaten Repos prüft [Vercel Hobby](https://vercel.com/docs/git#using-hobby-teams) auch den Autor des zu veröffentlichenden Commits. Dafür muss der Inhaber des Vercel-Teams den Commit mit seinem verknüpften GitHub-Konto erstellt haben. Bei Beiträgen anderer kann der Inhaber den Pull Request mit **Create a merge commit** zusammenführen und anschließend diesen Merge-Commit veröffentlichen.
+
 ### Einmalige manuelle Schritte
 
-**1. Vercel-Token (für automatisches Deployment)**
+**1. Vercel-Token (nur für die manuelle Veröffentlichung)**
 1. Auf <https://vercel.com/account/settings/tokens> einen Token erstellen (Scope: dein Team „denniskahlmeyer-9959's projects“).
 2. Im Repo unter *Settings → Secrets and variables → Actions → New repository secret* anlegen: Name `VERCEL_TOKEN`, Wert = Token.
-3. Fertig. Der Workflow legt das Vercel-Projekt `path-of-evolution` beim ersten Lauf selbst an. Ohne Token wird der Deploy-Schritt einfach übersprungen.
+3. Bei der ersten Veröffentlichung legt der Workflow das Vercel-Projekt `path-of-evolution` bei Bedarf an. Fehlt der Token, schlägt nur die angeforderte Veröffentlichung fehl.
 
 Die `vercel.json` im Hauptordner schaltet nur Vercels eigenes Git-Deployment ab. Es würde bei jedem Push zusätzlich das rohe Repo hochladen und Speicher verbrauchen. Das Spiel kommt allein aus dem Workflow.
 
