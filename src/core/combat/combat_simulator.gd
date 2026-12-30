@@ -309,13 +309,13 @@ func _start_windup(u: Dictionary, slot: Dictionary) -> void:
 	_log.add(_round, "windup", {"uid": u.uid, "skill_name": slot.skill.name})
 	if slot.skill.get("area", "") == "wilds":
 		u.casting["tiles"] = _tiles(u, slot.skill, u.pos)
-		_log.add(_round, "zone", {"tiles": u.casting.tiles.duplicate(), "kind": "warning"})
+		_log.add(_round, "zone", {"uid": u.uid, "tiles": u.casting.tiles.duplicate(), "kind": "warning"})
 
 
 ## The marked ground of an announced skill is free again.
 func _end_warning(u: Dictionary) -> void:
 	if u.get("casting", {}).has("tiles"):
-		_log.add(_round, "zone_end", {"tiles": u.casting.tiles, "kind": "warning"})
+		_log.add(_round, "zone_end", {"uid": u.uid, "tiles": u.casting.tiles, "kind": "warning"})
 
 
 ## Whoever has not walked yet leaves the ground an enemy is about to strike, if cover is near.

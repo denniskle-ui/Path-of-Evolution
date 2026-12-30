@@ -57,11 +57,15 @@ var _clock := 0.0
 var _highlight: Array = []
 var _highlight_color := Color(1, 1, 0.6, 0.4)
 var _highlight_until := 0.0
+var _hostile_area := false
+var _impact_at := 0.0
+var cast := EnemyCast.new()
+var cast_bounds := Rect2()
 var _traps := {}  # Vector2i -> true
 var _shadows := {}  # Vector2i -> true
 var _zones := {}  # Vector2i -> { kind: true }
 const ZONE_COLORS := {
-	"warning": Color("#ff5030"), "burn": Color("#ff8020"), "ash": Color("#807070"), "poison": Color("#80c030"), "miasma": Color("#609020"),
+	"warning": Color("#a388ff"), "burn": Color("#ff8020"), "ash": Color("#807070"), "poison": Color("#80c030"), "miasma": Color("#609020"),
 	"green": Color("#50d050"), "holy": Color("#ffe890"), "rune": Color("#b080ff"), "ice": Color("#a0e0ff"), "water": Color("#4090e0"),
 	"seal": Color("#e0c060"), "acid": Color("#c0e020"), "smoke": Color("#a0a0a8"), "spores": Color("#c0a050"), "crack": Color("#805030"),
 	"star": Color("#f0f0ff"), "gravity": Color("#7050c0"), "dark": Color("#603080"), "storm": Color("#f0f060"), "web": Color("#d8d8e0"), "pitch": Color("#403028"),
@@ -119,6 +123,7 @@ func setup(start_event: Dictionary) -> void:
 	_fx.clear()
 	_floaters.clear()
 	_highlight = []
+	cast = EnemyCast.new()
 	_traps.clear()
 	_shadows.clear()
 	_zones.clear()
@@ -284,9 +289,7 @@ func _draw_cell(cell: Vector2i, tile: String) -> int:
 		_draw_item(_terrain.deco, d[0], _top(cell) + Vector2(0, -3), 0, d[1])
 	if _traps.has(cell) or _shadows.has(cell):
 		_draw_trap(cell)
-	for kind in _zones.get(cell, {}):
-		var glow: Color = ZONE_COLORS.get(kind, Color.WHITE)
-		draw_colored_polygon(_diamond(Vector2(cell)), Color(glow, 0.3 + 0.08 * sin(_clock * 4.0 + cell.x + cell.y)))
+	_draw_zone(cell)
 	if _clock < _highlight_until and _highlight.has(cell):
 		_draw_highlight(cell)
 	return lift
@@ -316,7 +319,41 @@ func _cell_pictures(cell: Vector2i, tile: String) -> Array:
 	return out.filter(func(p): return not p.is_empty())
 
 
+## Draw after the terrain cache, before anything standing on the tile.
+func _draw_zone(cell: Vector2i) -> void:
+	if _zones.has(cell):
+		for kind in _zones[cell]:
+			var glow: Color = ZONE_COLORS.get(kind, Color.WHITE)
+			draw_colored_polygon(_diamond(Vector2(cell)), Color(glow, 0.3 + 0.08 * sin(_clock * 4.0 + cell.x + cell.y)))
+	if cast.tiles.has(cell):
+		_draw_danger(cell, cast.tiles, false)
+
+
+## A single border around adjoining tiles. Gaps near cover stay unpainted.
+func _draw_danger(cell: Vector2i, tiles: Variant, impact: bool) -> void:
+	const NEIGHBORS := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+	var poly := _diamond(cell)
+	var fill := Color("#eb5129", 0.34 + 0.05 * sin(_clock * 5.0))
+	if impact:
+		fill = Color(EnemyCast.GOLD, 0.56 * (_highlight_until - _clock) / (_highlight_until - _impact_at))
+	draw_colored_polygon(poly, fill)
+	for i in 4:
+		var next: Vector2i = cell + NEIGHBORS[i]
+		if not tiles.has(next) or _level(next) != _level(cell):
+			var end := poly[(i + 1) % 4]
+			draw_line(poly[i], end, Color("#572023"), 1.65)
+			draw_line(poly[i], end, EnemyCast.GOLD, 0.85)
+	if not impact:
+		var c := _tile_center(cell)
+		draw_polyline(PackedVector2Array([c + Vector2(-2, 1), c + Vector2(0, -1), c + Vector2(2, 1)]), Color(EnemyCast.GOLD, 0.8), 0.8)
+
+
 func _draw_highlight(cell: Vector2i) -> void:
+	if _hostile_area:
+		_draw_danger(cell, _highlight, _clock >= _impact_at)
+		return
+	if not cast.tiles.is_empty():
+		return  # keep friendly area flashes off the escape route
 	var col := _highlight_color
 	col.a *= 0.75 + 0.25 * sin(_clock * 20.0)
 	var poly := _diamond(Vector2(cell))
@@ -403,11 +440,26 @@ func _draw_world(offset: Vector2) -> void:
 				_draw_obstacle(o[2])
 			3:
 				_draw_unit(o[2], units[o[2]], offset)
-	# Units hidden behind higher ground show through as a faint silhouette.
+
+
+## The same see-through pass for higher ground and for heroes hidden by a large boss.
+func _draw_obscured(offset: Vector2) -> void:
+	var bosses := []
+	for u in units.values():
+		if u.alive and u.boss and not u.has("waiting"):
+			bosses.append(_unit_tile_pos(u))
 	for uid in units:
 		var u: Dictionary = units[uid]
-		if u.alive and _hidden_by_ground(u.pos):
-			_ghost = 0.4
+		if not u.alive:
+			continue
+		_ghost = 0.4 if _hidden_by_ground(u.pos) else 0.0
+		if u.team == "a" and not bosses.is_empty():
+			var p := _unit_tile_pos(u)
+			for boss in bosses:
+				var diff := _tile_center(p) - _tile_center(boss)
+				if p.x + p.y < boss.x + boss.y and absf(diff.x) < TILE_W and absf(diff.y) < TILE_H * 4:
+					_ghost = 0.68
+		if _ghost > 0.0:
 			_draw_unit(uid, u, offset)
 			_ghost = 0.0
 
@@ -431,18 +483,23 @@ func apply_event(e: Dictionary) -> float:
 		"turn":
 			timeline = e.timeline
 			actor_uid = e.uid
+			cast.advance(timeline)
 			return 0.05
 		"beat":
 			timeline = e.timeline
 			return 0.05
 		"windup":
 			units[e.uid].casting = e.skill_name
-			if not skip_fx:
+			if units[e.uid].team == "b" and not skip_fx:
+				cast.start(e.uid, e.skill_name, timeline)
+			elif not skip_fx:
 				_float(units[e.uid].pos, e.skill_name + " …", CAST_COLOR)
 			return 0.4
 		"interrupt":
 			units[e.uid].casting = ""
-			if not skip_fx:
+			if units[e.uid].team == "b" and not skip_fx:
+				cast.finish(Loc.t("battle.interrupted"))
+			elif not skip_fx:
 				_float(units[e.uid].pos, Loc.t("battle.interrupted"), CAST_COLOR)
 			return 0.3
 		"move", "leap":
@@ -465,6 +522,7 @@ func apply_event(e: Dictionary) -> float:
 			return _apply_action(e)
 		"damage":
 			var u: Dictionary = units[e.uid]
+			u.before_hit = u.hp
 			u.hp = e.hp
 			if not u.msprite.is_empty() and _sheet_has(u.msprite, "hit") and u.alive:
 				u.anim = "hit"
@@ -474,7 +532,7 @@ func apply_event(e: Dictionary) -> float:
 				u.flash_until = _clock + 0.12
 				u.shake_until = _clock + 0.2
 				var tint: Color = STATUS_COLORS.get(e.get("status", ""), Color(1, 0.45, 0.45))
-				_float(u.pos, str(e.amount) + ("!" if e.crit else ""), Color(1, 0.9, 0.2) if e.crit else tint, 1.15 if e.crit else 1.0)
+				_float(u.pos, str(e.amount) + ("!" if e.crit else ""), Color(1, 0.9, 0.2) if e.crit else tint, 1.35 if e.crit else 1.15)
 				if e.crit:
 					_screen_shake_until = _clock + 0.25
 					_screen_shake_amp = 2.5
@@ -496,12 +554,26 @@ func apply_event(e: Dictionary) -> float:
 				_shadows[c] = true
 			return 0.0
 		"zone":
+			# Only a caster's locked area threatens the party. Delayed player skills
+			# also emit "warning" zones and can overlap these exact same cells.
+			if e.has("uid") and e.uid == cast.uid and e.kind == "warning":
+				for c in e.tiles:
+					cast.tiles[c] = true
+				return 0.05
 			for c in e.tiles:
 				_zones.get_or_add(c, {})[e.kind] = true
 			return 0.05
 		"zone_end":
+			if e.has("uid") and e.uid == cast.uid and e.kind == "warning":
+				# If everyone got out, there is no subsequent action event.
+				units[e.uid].casting = ""
+				cast.finish(Loc.t("battle.evaded") if _exposed() == 0 else "")
+				return 0.0
 			for c in e.tiles:
-				_zones.get(c, {}).erase(e.kind)
+				if _zones.has(c):
+					_zones[c].erase(e.kind)
+					if _zones[c].is_empty():
+						_zones.erase(c)
 			return 0.0
 		"arm":  # another weapon in the hands
 			var ms: Dictionary = units[e.uid].msprite.duplicate()
@@ -565,13 +637,27 @@ func apply_event(e: Dictionary) -> float:
 			var u: Dictionary = units[e.uid]
 			u.alive = false
 			u.casting = ""
+			if e.uid == cast.uid:
+				cast.finish()
 			u.anim = "hurt"
 			u.anim_t0 = _clock
 			u.anim_hold = true
 			return 0.3
+		"battle_end":
+			_clear_fields()
 		"wait":
 			return 0.05
 	return 0.1
+
+
+func _clear_fields() -> void:
+	_traps.clear()
+	_shadows.clear()
+	_zones.clear()
+	_highlight = []
+	cast.finish()
+	for u in units.values():
+		u.casting = ""
 
 
 func _burst(at: Vector2i, id: String) -> void:
@@ -584,6 +670,8 @@ func _burst(at: Vector2i, id: String) -> void:
 func _apply_action(e: Dictionary) -> float:
 	var u: Dictionary = units[e.uid]
 	u.casting = ""
+	if e.uid == cast.uid:
+		cast.finish()
 	var target: Vector2i = e.target
 	if target != u.pos:
 		_face(u, target - u.pos)
@@ -614,7 +702,9 @@ func _apply_action(e: Dictionary) -> float:
 	if skip_fx:
 		return 0.0
 	_highlight = e.tiles
-	_highlight_until = impact_t + 0.1
+	_hostile_area = u.team == "b" and e.tiles.size() > 1 and DB.get_entry("skills", e.skill).get("targets", "enemies") == "enemies"
+	_impact_at = impact_t
+	_highlight_until = impact_t + (0.22 if _hostile_area else 0.1)
 	_highlight_color = Color(1, 0.5, 0.15, 0.55) if e.get("element", "") == "fire" else Color(1, 1, 0.6, 0.35)
 	if not proj.is_empty():
 		# "per_tile": one projectile for every tile of the area (arrow rain).
@@ -685,6 +775,7 @@ func clear_fx() -> void:
 
 
 func _process(delta: float) -> void:
+	cast.tick(delta)
 	_clock += delta * time_scale
 	_update_zoom_target()
 	_z = lerpf(_z, _z_target, 1.0 - exp(-delta * 4.0 * time_scale))
@@ -818,6 +909,32 @@ func _unit_tile_pos(u: Dictionary) -> Vector2:
 	return u.from.lerp(Vector2(u.pos), t)
 
 
+## Match the position in the replay. The logical destination is set before walking starts.
+func in_danger(u: Dictionary) -> bool:
+	return cast.tiles.has(Vector2i(_unit_tile_pos(u).round()))
+
+
+func _exposed() -> int:
+	var count := 0
+	for u in units.values():
+		if u.alive and u.team == "a" and in_danger(u):
+			count += 1
+	return count
+
+
+func _draw_cast(offset: Vector2) -> void:
+	if not cast.tiles.is_empty():
+		for u in units.values():
+			if u.alive and u.team == "a":
+				var foot := (_tile_center(_unit_tile_pos(u)) + offset) * _z
+				var at := foot - Vector2(0, (UNIT_BOX if u.minion else 52) * _z + 12)
+				if at.y < cast_bounds.end.y + 8:
+					at = foot + Vector2(0, 8 * _z + 10)
+				EnemyCast.badge(self, at.round(), in_danger(u), 1.1)
+	if cast_bounds.size.x > 0:
+		cast.draw_bar(self, cast_bounds, _exposed())
+
+
 func _draw() -> void:
 	var step := _z * _pixel_scale()
 	var offset := -(_cam_pos() * step).round() / step
@@ -828,14 +945,10 @@ func _draw() -> void:
 	if _terrain.is_empty():
 		_draw_plain_ground()
 		if _clock < _highlight_until:
-			var col := _highlight_color
-			col.a *= 0.75 + 0.25 * sin(_clock * 20.0)
 			for t in _highlight:
-				var poly := _diamond(Vector2(t))
-				draw_colored_polygon(poly, col)
-				poly.append(poly[0])
-				draw_polyline(poly, Color(col, 0.9), 1.0)
+				_draw_highlight(t)
 	_draw_world(offset)
+	_draw_obscured(offset)
 	for f in _fx:
 		if _clock >= f.t0:
 			if f.kind == "projectile":
@@ -853,7 +966,8 @@ func _draw() -> void:
 		col.a = clampf(1.6 - age * 2.0, 0, 1)
 		draw_string_outline(font, p, f.text, HORIZONTAL_ALIGNMENT_CENTER, 120, size, 3, Color(0, 0, 0, 0.8 * col.a))
 		draw_string(font, p, f.text, HORIZONTAL_ALIGNMENT_CENTER, 120, size, col)
-	draw_set_transform(Vector2.ZERO)
+	if cast.visible():
+		_draw_cast(offset)
 
 
 ## Ground without terrain data: a plain green slab with a checker pattern.
@@ -868,6 +982,7 @@ func _draw_plain_ground() -> void:
 		for x in grid_w:
 			var c := Color("#3d6b3a") if (x + y) % 2 == 0 else Color("#447541")
 			draw_colored_polygon(_diamond(Vector2(x, y)), c)
+			_draw_zone(Vector2i(x, y))
 
 
 func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
@@ -891,7 +1006,7 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 	if _clock < u.shake_until:
 		shake.x = sin(_clock * 120.0) * 1.5
 	var flash: bool = _clock < u.flash_until
-	var modulate := Color(4, 4, 4, 1) if flash else Color.WHITE
+	var modulate := Color(2, 2, 2, 1) if flash else Color.WHITE
 	if u.tint != "" and not flash:
 		modulate = Color(u.tint)
 	if _ghost > 0.0:
@@ -926,14 +1041,27 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 				LayeredSprite.draw_layers(self, u.sprite, Rect2(dest.position + o, dest.size), u.dir, walk_frame, Rect2(0, 0, 64, 64), _outline_color(modulate))
 			LayeredSprite.draw_layers(self, u.sprite, dest, u.dir, walk_frame, Rect2(0, 0, 64, 64), modulate)
 	if u.alive:
-		var frac := clampf(float(u.hp) / u.max_hp, 0, 1)
-		draw_rect(Rect2(tile.position.x + 3, tile.end.y + 1, UNIT_BOX - 6, 2), Color(0.15, 0.15, 0.15))
-		draw_rect(Rect2(tile.position.x + 3, tile.end.y + 1, (UNIT_BOX - 6) * frac, 2), TEAM_COLORS[u.team])
+		var bar := Rect2(tile.position.x + 3, tile.end.y + 1, UNIT_BOX - 6, 2)
+		draw_rect(bar, Color(0.15, 0.15, 0.15))
+		draw_hp(self, u, bar, TEAM_COLORS[u.team])
 		# One coloured dot per active status below the HP bar.
 		for i in u.statuses.size():
 			var dot := Rect2(tile.position.x + 3 + i * 5, tile.end.y + 4, 4, 3)
 			draw_rect(dot.grow(1), Color(0, 0, 0, 0.7))
 			draw_rect(dot, STATUS_COLORS.get(u.statuses[i], Color.WHITE))
+
+
+## Briefly leave the lost HP behind the new fill, also visible on the portrait.
+func draw_hp(canvas: CanvasItem, u: Dictionary, bar: Rect2, color: Color) -> void:
+	var frac := clampf(float(u.hp) / u.max_hp, 0.0, 1.0)
+	var left := clampf((u.flash_until + 0.48 - _clock) / 0.48, 0.0, 1.0)
+	if left > 0 and u.has("before_hit") and u.before_hit > u.hp:
+		var loss := bar
+		loss.size.x *= lerpf(frac, float(u.before_hit) / u.max_hp, left)
+		canvas.draw_rect(loss, Color("#ffe4aa"))
+	bar.size.x *= frac
+	if frac > 0.0:
+		canvas.draw_rect(bar, color)
 
 
 ## Single-sheet units (data/monsters "sprite", or a character's "battle_sheet"): one row per animation,

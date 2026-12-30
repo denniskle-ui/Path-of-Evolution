@@ -202,6 +202,9 @@ func _layout() -> void:
 	var log_height := s.y * PORTRAIT_LOG if portrait else 0.0
 	var bar_top := s.y - TurnBar.HEIGHT
 	_controls.position = Vector2(s.x - _controls.size.x - 3, 2)
+	view.cast_bounds = Rect2(36, 4, _controls.position.x - 40, EnemyCast.HEIGHT)
+	if view.cast_bounds.size.x < EnemyCast.MIN_WIDTH:
+		view.cast_bounds = Rect2(36, TOP, s.x - 72, EnemyCast.HEIGHT)
 	_order_bar.position = Vector2(0, bar_top)
 	_order_bar.size = Vector2(s.x, TurnBar.HEIGHT)
 	log_label.visible = portrait
@@ -344,6 +347,8 @@ func _update_info() -> void:
 	if u.casting != "":
 		lines.append(Loc.t("ui.hunt.info_casting", {"skill": u.casting}))
 	if u.alive:
+		if u.team == "a" and not view.cast.tiles.is_empty():
+			lines.append(Loc.t("battle.seeks_cover") if view.in_danger(u) else Loc.t("battle.outside"))
 		for s in u.statuses:
 			lines.append(Loc.name_of("status", s))
 	_info.text = "\n".join(lines)
