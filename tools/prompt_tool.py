@@ -75,7 +75,7 @@ def load_all(folder: str) -> list:
 
 def build_config() -> dict:
     lib = load("tools/prompt_library.json")
-    de = {e["id"]: e.get("de", e.get("en", "")) for f in ("content.json", "ui.json") for e in load("data/i18n/" + f)}
+    de = {e["id"]: e.get("de", e.get("en", "")) for f in sorted(os.listdir(os.path.join(ROOT, "data/i18n")), key=lambda f: f in ("content.json", "ui.json")) if f.endswith(".json") for e in load("data/i18n/" + f) if "id" in e}
     layers = {l["id"] for l in load_all("sprite_layers")}
     items = load_all("items")
     cats = [c for c in load_all("item_categories") if "id" in c]
@@ -121,11 +121,25 @@ def build_config() -> dict:
     lib["idea_figures"] = [c for c in lib["characters"] if c.get("race") == IDEA["id"]]
     lib["characters"] = [c for c in lib["characters"] if c.get("race") != IDEA["id"]]
     add_idea_fixes(lib, prompts)
+    tree = {c["id"]: [p for p in c.get("parents", [])] for c in classes}
+    base = {c["id"] for c in classes if c.get("tier", "base") == "base"} | {c["id"] for c in planned_classes}
+
+    def groups(cid):
+        """Groups of the overview: the base class at the end of the first line; a class with two parents stands in both."""
+        def root(x):
+            return x if not tree.get(x) else root(tree[x][0])
+        roots = [root(p) for p in tree.get(cid) or [cid]]
+        return list(dict.fromkeys(r if r in base else "craft" for r in roots))
+
+    def step(cid):
+        return 1 + max(map(step, tree[cid])) if tree.get(cid) else 0
+
     return {
         "lib": lib,
+        "class_groups": [{"id": c["id"], "name": de.get("classes." + c["id"], c.get("name", c["id"]))} for c in classes + planned_classes if c["id"] in base] + [{"id": "craft", "name": "Handwerk"}],
         "cats": [{"id": c["id"], "parent": c.get("parent", ""), "name": de.get("item_categories." + c["id"], c["id"])} for c in cats] + planned_cats,
-        "classes": [{"id": c["id"], "branch": c.get("branch", c["id"]), "name": de.get("classes." + c["id"], c["id"])} for c in classes]
-                   + [{"id": c["id"], "branch": c.get("branch", c["id"]), "name": c["name"] + " (geplant)"} for c in planned_classes],
+        "classes": [{"id": c["id"], "branch": c.get("branch", c["id"]), "name": de.get("classes." + c["id"], c["id"]), "groups": groups(c["id"]), "step": step(c["id"])} for c in classes]
+                   + [{"id": c["id"], "branch": c.get("branch", c["id"]), "name": c["name"] + " (geplant)", "groups": [c["id"]], "step": 0} for c in planned_classes],
     }
 
 
