@@ -71,4 +71,30 @@ Hier fehlt noch die Zusage oder eine Entscheidung. Wer eine Aufgabe übernehmen 
 | C2 | Zweite Bedingung pro Skill-Platz, freigeschaltet durch Handwerksklassen | Welche Klassen, ab wann |
 | C3 | Gezeichnete Skill-Bewegungen im Spiel abspielen | Zusage, welche Figuren zuerst |
 | C4 | Gebiete ausbalancieren | Zielwerte |
-| C5 | Hochgeladene Bilder einbauen (Schleime, Krabben, Drachen, Bosse, weitere Gebiete) | Zusage. Die Bilder liegen im Prompt-Tool und noch nicht im Repository |
+
+## D. Gelieferte Bilder einbaufertig machen
+
+Freigegeben. Die Bilder liegen im privaten Prompt-Tool. Dort gibt es im Reiter „Bilder“ unter „Als ZIP weitergeben“ ein Paket je Zeile. Jede Datei beginnt mit ihrem Kürzel, `bilder.json` nennt Titel, Schlüssel und Notizen.
+
+| Nr. | Paket | Datei | Bilder | Stand | Wer |
+|---|---|---|---|---|---|
+| D1 | Wasserfallgrotte | `bilder_WF.zip` | 9 | offen | Bilder-Agent |
+| D2 | Berge | `bilder_SH.zip` | 14 | offen | Bilder-Agent |
+| D3 | Gluthöhlen | `bilder_VU.zip` | 14 | offen | Bilder-Agent |
+| D4 | Küste | `bilder_ST.zip` | 14 | offen | Bilder-Agent |
+| D5 | Truhe | `bilder_UE.zip` | 1 | offen | Bilder-Agent |
+| D6 | Schleime | `bilder_MO-SL.zip` | 17 | offen | Bilder-Agent |
+| D7 | Panzerkrabben | `bilder_MO-KB.zip` | 21 | offen | Bilder-Agent |
+| D8 | Drachenartige | `bilder_MO-DR.zip` | 19 | offen | Bilder-Agent |
+| D9 | Mimics | `bilder_MO-MI.zip` | 7 | offen | Bilder-Agent |
+| D10 | Pilze | `bilder_MO-PI.zip` | 3 | offen | Bilder-Agent |
+| D11 | Zonenbosse | `bilder_BO.zip` | 18 | offen | Bilder-Agent |
+
+- **Zuerst die Gebiete** (D1 bis D5), dann die Monster. Pro Paket ein PR.
+- **Gebiete:** Originale nach `assets/terrain/source/<gebiet>_<art>.jpg`. Der Name steht in `bilder.json` als Schlüssel, zum Beispiel `waterfall_grotto_plants/0`. Vorlage zum Zuschneiden: `tools/shaft_tiles.py` mit `data/areas/collapsed_shaft.json`.
+- **Monster:** Vorlage ist `tools/monster_import.py`. Jedes Monster hat Referenz, Grundbewegungen und Skills, dazu eigene Bilder als seltene Form und als Sub-Boss. Die Skill-Bogen kann das Spiel noch nicht abspielen (C3), sie werden vorerst nur abgelegt. Bogen mit vier Designs sind Entwürfe und kommen nicht ins Spiel.
+- **Prompt-Tool nachführen:** gelieferte Bogen in `tools/prompt_library.json` unter `sources` eintragen.
+- **Umfang:** zuschneiden, ablegen und testen. Neue Gebiete, Werte und Beute erst nach Rückfrage freischalten.
+- Ist ein Bild unbrauchbar, im PR das Kürzel und den Grund nennen. Dann wird es neu erzeugt.
+
+„Bilder-Agent“ ist der zweite Agent, der auch die Klassenfiguren eingebaut hat.

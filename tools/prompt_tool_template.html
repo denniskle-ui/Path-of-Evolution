@@ -65,6 +65,7 @@ input[type=search]:focus-visible{outline:3px solid var(--acc);outline-offset:1px
 .num{color:var(--mute);font-weight:400;font-size:12px}.num i{font-style:normal;color:var(--ok)}.on .num,.on .num i{color:inherit}
 .roots{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
 .roots button{display:grid;gap:1px;text-align:left;padding:6px 8px;min-height:46px;align-content:center}.roots b{font-size:13px;overflow-wrap:anywhere;hyphens:auto}.pop .roots{gap:4px}.pop .roots button{padding:5px 6px}
+.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}.packs button{display:grid;gap:1px;text-align:left;padding:6px 8px;min-height:48px;align-content:center}
 .stage{font:700 17px/1.2 "Pixelify Sans",Inter,sans-serif;margin:14px 0 6px}
 .faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
 .faces button{display:grid;gap:4px;padding:6px;font-size:13px;align-content:start;text-align:center;overflow-wrap:anywhere;hyphens:auto}
@@ -662,6 +663,7 @@ document.addEventListener("click", async e => {
   if (b.dataset.trait) { toggleTrait(b.dataset.trait); return; }
   if ("clear" in b.dataset) { $("free").value = ""; savePick({ on: [], free: "" }); return; }
   if (b.dataset.up) { pickFiles(b.dataset.up); return; }
+  if (b.dataset.pack) { savePack(b.dataset.pack); return; }
   if (b.dataset.updel) { removeUpload(b); return; }
   if (b.dataset.k) { if (b.dataset.k === "view") { st.pop = ""; find = { race: "", cls: "" }; } st[b.dataset.k] = b.dataset.v; if (b.dataset.k === "group") { st.sub = ""; st.type = ""; } if (b.dataset.k === "sub") st.type = ""; if (b.dataset.k === "need") st.area = st.kind = st.group = st.sub = st.type = ""; render(); return; }
   if (b.dataset.save) {
@@ -711,11 +713,69 @@ const uploadRow = (u, where) => `<div class="up" data-id="${esc(u.id)}"><a href=
 const upInner = key => `<div class="row"><button data-up="${esc(key)}"${busy[key] === true ? " disabled" : ""}>${busy[key] === true ? "Lädt hoch …" : key === "free" ? "Anderes Bild hochladen" : "Fertiges Bild hochladen"}</button></div>`
   + (typeof busy[key] === "string" ? `<p class="err" role="alert">${esc(busy[key])}</p>` : "") + (key === "free" ? "" : uploadsOf(key).map(u => uploadRow(u)).join(""));
 const uploadBox = key => LIVE ? "" : `<div class="ups" data-ups="${esc(key)}">${canUp ? upInner(key) : ""}</div>`;
+// ---- Uploads as ZIP: one package per area, kind of monster or all zone bosses, for somebody who cannot open this page ----
+const packs = {};  // package id: text while it is being packed or after an error
+const packId = u => { const c = (u.code || "").split(".")[0].split("-"); return !c[0] ? "frei" : c[0] === "MO" && c[1] ? "MO-" + c[1].replace(/\d+$/, "") : c[0]; };
+function packName(id, list) {
+  if (id === "BO") return "Zonenbosse";
+  if (id === "frei") return "Ohne Prompt";
+  if (id.startsWith("MO-")) return (L.monsters.find(m => m.sheet && m.sheet.code === id) || {}).name || id;
+  return (L.layout_items.find(e => list.some(u => u.key.startsWith(e.id + "/"))) || {}).area_name || id;
+}
+// Only new images, and of several for one prompt the newest.
+function packages() {
+  const out = {};
+  for (const u of uploads) if (u.status === "new" && (u.key === "free" || uploadsOf(u.key)[0] === u)) (out[packId(u)] ||= []).push(u);
+  return Object.entries(out).map(([id, list]) => ({ id, list: list.sort((a, b) => (a.code || "").localeCompare(b.code || "") || a.at - b.at), name: packName(id, list) })).sort((a, b) => a.name.localeCompare(b.name, "de"));
+}
+const packHtml = () => !canSave ? "" : `<div class="card"><h2>Als ZIP weitergeben</h2><p class="note">Neue Bilder zum Weitergeben. Jede Datei beginnt mit ihrem Kürzel, die Liste <code>bilder.json</code> liegt dabei.</p><div class="packs">${packages().map(p =>
+  `<button data-pack="${esc(p.id)}"${packs[p.id] && packs[p.id].busy ? " disabled" : ""}><b>${esc(p.name)}</b><span class="num">${packs[p.id] ? esc(packs[p.id].text) : `${p.list.length} ${p.list.length === 1 ? "Bild" : "Bilder"} · ${Math.max(1, Math.round(p.list.reduce((n, u) => n + (u.size || 0), 0) / 1e6))} MB`}</span></button>`).join("")}</div></div>`;
+const CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+function crc32(bytes) { let c = 0xffffffff; for (let i = 0; i < bytes.length; i++) c = CRC[(c ^ bytes[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+// Plain ZIP without compression: JPG and PNG would not get smaller. files: [name (ASCII), bytes]
+function zipBlob(files) {
+  const body = [], index = [];
+  let at = 0;
+  for (const [name, bytes] of files) {
+    const n = new TextEncoder().encode(name), crc = crc32(bytes);
+    const head = (sig, extra, tail) => { const d = new DataView(new ArrayBuffer(sig === 0x04034b50 ? 30 : 46)); let o = 0;
+      const u16 = v => { d.setUint16(o, v, true); o += 2; }, u32 = v => { d.setUint32(o, v, true); o += 4; };
+      u32(sig); extra.forEach(u16); u16(20); u16(0); u16(0); u16(0); u16(0x21); u32(crc); u32(bytes.length); u32(bytes.length); u16(n.length); u16(0); tail(u16, u32); return d.buffer; };
+    body.push(head(0x04034b50, [], () => {}), n, bytes);
+    index.push(head(0x02014b50, [20], (u16, u32) => { u16(0); u16(0); u16(0); u32(0); u32(at); }), n);
+    at += 30 + n.length + bytes.length;
+  }
+  const size = index.reduce((a, x) => a + x.byteLength, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, size, true); end.setUint32(16, at, true);
+  return new Blob([...body, ...index, end.buffer], { type: "application/zip" });
+}
+async function savePack(id) {
+  const p = packages().find(x => x.id === id);
+  if (!p) return;
+  const say = (text, busy) => { packs[id] = { text, busy }; const s = document.querySelector(`[data-pack="${id}"]`); if (s) { s.disabled = !!busy; s.querySelector(".num").textContent = text; } };
+  try {
+    const files = [], list = [];
+    for (const u of p.list) {
+      say(`${files.length + 1} von ${p.list.length} …`, true);
+      const res = await fetch(blobUrl(u));
+      if (!res.ok) throw new Error("Bild fehlt");
+      const ext = { "image/png": "png", "image/webp": "webp" }[u.type] || "jpg";
+      const file = [u.code || "frei", u.key === "free" ? u.id : u.key].join("_").replace(/[^\w.-]+/g, "_") + "." + ext;
+      files.push([file, new Uint8Array(await res.arrayBuffer())]);
+      list.push({ file, code: u.code || "", key: u.key, title: u.title, note: u.note || "", width: u.w, height: u.h });
+    }
+    files.push(["bilder.json", new TextEncoder().encode(JSON.stringify(list, null, 1))]);
+    await canSave.save({ filename: `bilder_${id}.zip`, data: zipBlob(files) });
+    say("Gespeichert ✓");
+  } catch (e) {
+    say(e && e.code === "declined" ? "Nicht gespeichert" : e && e.code === "host_unavailable" ? "Bitte im Browser öffnen" : "Hat nicht geklappt, noch einmal tippen");
+  }
+}
 function uploadPage() {
   const list = [...uploads].sort((a, b) => b.at - a.at), n = list.filter(u => u.status === "new").length;
   const group = (title, x) => x.length ? `<h2 class="group">${title} <span>${x.length}</span></h2><div class="ups">${x.map(u => uploadRow(u, true)).join("")}</div>` : "";
   return [`<div class="card"><p class="note">Bilder zu einem Prompt lädst du am besten direkt dort hoch, dann ist die Zuordnung klar. Alles andere geht hier, bitte mit Notiz. Schreib danach im Chat „Bilder sind da“.</p>${uploadBox("free")}</div>`
-    + group("Neu", list.filter(u => u.status === "new")) + group("Bitte neu erzeugen", list.filter(u => u.status === "redo")) + group("Übernommen", list.filter(u => u.status === "taken")),
+    + (n ? packHtml() : "") + group("Neu", list.filter(u => u.status === "new")) + group("Bitte neu erzeugen", list.filter(u => u.status === "redo")) + group("Übernommen", list.filter(u => u.status === "taken")),
     list.length ? `${n} von ${list.length} Bildern warten auf Claude` : "Noch keine Bilder hochgeladen"];
 }
 // Redraws the upload parts only; a note being typed keeps its cursor.
