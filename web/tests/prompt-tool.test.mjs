@@ -107,7 +107,8 @@ const ORDER = ["TASK", "IMAGES", "RACE", "CLASS", "MONSTER", "CHANGES", "HER LOO
 test("every prompt has the same structure: fixed sections in one order, each once, no contradictions", async () => {
   const { lib } = await (await post({ action: "config", password: PW })).json();
   const entries = [...lib.characters, ...lib.items, ...lib.layout_items, ...lib.idea_figures, ...monsterEntries(lib)];
-  const steps = [...entries.flatMap(e => e.steps ?? []), ...lib.races.flatMap(r => r.fix?.steps ?? []), lib.design];
+  const steps = [...entries.flatMap(e => e.steps ?? []), ...lib.races.flatMap(r => r.fix?.steps ?? []), lib.design,
+    ...lib.monsters.flatMap(k => [k.sheet.more, k.sheet.single]), ...monsterEntries(lib).flatMap(e => e.steps.filter(s => s.alt).map(s => ({ ...s.alt, code: s.code + " alt" })))];
   assert.ok(steps.length > 1000);
   for (const s of steps) {
     const at = s.code ?? "design";
@@ -156,8 +157,11 @@ test("monsters: every monster has prompts and uploads of its own, stars name its
     for (const r of m.forms.flatMap(f => f.steps).flatMap(s => s.refs)) assert.ok(!r.from || r.from.startsWith(m.id + "_") || r.from.endsWith("_designs/0"), m.id + ": " + r.from);
   }
   for (const k of lib.monsters) {
+    // tab "Designs": first sheet, further sheets, one design as single picture, and another design for every reference
+    for (const s of [k.sheet.steps[0], k.sheet.more]) assert.ok(s.text.startsWith("TASK: Design FOUR"), k.id);
+    assert.ok(k.sheet.single.text.includes("ONLY design number {n}") && k.sheet.id === k.id + "_designs", k.id);
+    for (const m of k.monsters) assert.ok(m.forms.every(f => /^TASK: Design an ALTERNATIVE/.test(f.steps[0].alt.text)), m.id);
     if (k.zone_boss) { assert.ok(k.monsters[0].forms.length === 1 && k.monsters[0].forms[0].steps.length === 3 && lib.skills.anims[k.id], k.id); continue; }
-    assert.ok(!k.sheet || k.sheet.steps[0].text.startsWith("TASK: Design FOUR"), k.id);
     for (const m of [...k.monsters, k.blank]) assert.deepEqual(m.forms.map(f => f.form), ["base", "rare", "boss"], m.id);
     assert.ok(k.blank.forms[0].steps[0].text.includes("{name}") && k.blank.forms[0].code.endsWith("0"), k.id);
   }

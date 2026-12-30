@@ -26,8 +26,8 @@ model what the image is.
 Layout (map building): tools/prompt_library.json "layout" has one prompt per kind (tiles / objects /
 obstacles) that is filled in for every area; state per area from check.files / sources there.
 Monsters: "monsters" in tools/prompt_library.json, one entry per kind, inside it the monsters (expand_monsters).
-Every monster has its own prompts, codes and uploads for basic form, rare form and sub-boss; only the sheet with four
-ideas belongs to the kind. Den adds and renames monsters on the page (collection "monsters" of its database).
+Every monster has its own prompts, codes and uploads for basic form, rare form and sub-boss; only the sheets
+with four designs each belong to the kind (tab "Designs"). Den adds and renames monsters on the page (collection "monsters" of its database).
 Skill animations (figures and monsters): tools/skill_anims.json says which animation types the skills of a class or
 monster need ("stars" of a monster = the most important ones), "covers" of a class which ones its combat sheets already show. The page writes the rows of the other
 ones into {skill_rows}; they can be switched there. The file changes only when Den asks for a sync with the class tree.
@@ -346,14 +346,25 @@ def female_steps(f: dict, male: dict, cls: dict, race: dict | None, look: str, d
 
 
 def expand_monsters(kinds: list, de: dict, skills: dict) -> list:
-    """Kinds with their monsters. Every monster has its own three forms, so nothing is shared but the sheet with four
-    ideas of the kind ("sheet"). "game" = finished sheet of a monster in the game: it is attached wherever "base" says
+    """Kinds with their monsters. Every monster has its own three forms, so nothing is shared but the design sheets of
+    the kind ("sheet", design_tab). "alt" of a reference step = prompt for another design in place of that picture. "game" = finished sheet of a monster in the game: it is attached wherever "base" says
     so, until Den draws the monster anew ("new" steps). "blank" = pattern for monsters that Den adds on the page."""
     in_game = {g["id"] for g in load_all("monsters") if "boss" not in g}  # zone bosses have their own entry
     return [zone_boss(m, skills) if m.get("zone_boss") else monster_kind(m, in_game, de, skills) for m in kinds]
 
 
 SHEETS = "assets/sprites/monsters/source/ai_%s.jpg"
+
+
+def design_tab(m: dict, code: str, example: dict) -> dict:
+    """Tab "Designs" of a kind or zone boss: the first sheet with four ideas, "more" = pattern for every further sheet
+    (upload keys <id>_designs/1, /2 ...), "single" = pattern that draws design {n} of a sheet as the reference picture."""
+    sheet = {"name": "Bogen 1 (" + code + ")", "en": "a design sheet of this monster", "from": m["id"] + "_designs/0"}
+    return {"id": m["id"] + "_designs", "code": code, "name": "Designs", "steps": [
+                {"title": "Bogen 1: 4 Designs", "text": fmt.monster_designs(m), "traits": "wish",
+                 "refs": [example] + ([{k: v for k, v in m["twin"].items() if k != "text"}] if "twin" in m else [])}],
+            "more": {"title": "Weitere 4 Designs", "text": fmt.monster_designs(m, True), "refs": [example, sheet], "traits": "wish"},
+            "single": {"title": "Referenz", "text": fmt.monster_reference(m, "{n}"), "refs": [sheet], "traits": "wish"}}
 
 
 def stars(m: dict, one: dict, skills: dict) -> list:
@@ -369,9 +380,9 @@ def zone_boss(m: dict, skills: dict) -> dict:
     base, code = m["id"] + "_base", m["code"]
     own = {"name": "Referenz (" + code + ".1)", "en": "the boss", "from": base + "/0"}
     like = {"name": "Stil-Vorlage aus dem Spiel", "en": "a finished monster (style only)", "file": SHEETS % m["like"]}
-    return {"id": m["id"], "name": m["name"], "zone_boss": True, "monsters": [{"id": m["id"], "name": m["name"], "covers": m.get("covers", ["strike"]), "stars": stars(m, m, skills), "forms": [
+    return {"id": m["id"], "name": m["name"], "zone_boss": True, "sheet": design_tab(m, code + "-D", like), "monsters": [{"id": m["id"], "name": m["name"], "covers": m.get("covers", ["strike"]), "stars": stars(m, m, skills), "forms": [
         {"id": base, "form": "base", "code": code, "name": "Zonenboss", "steps": [
-            {"title": "Referenz", "text": fmt.monster_boss(m), "refs": [like], "traits": "wish"},
+            {"title": "Referenz", "text": fmt.monster_boss(m), "refs": [like], "traits": "wish", "alt": {"text": fmt.monster_alternative(m), "refs": [own]}},
             {"title": "Grundbewegungen", "text": fmt.monster_sheet(m), "refs": [own]},
             {"title": "Skills", "skills": True, "text": fmt.monster_skills(m), "refs": [own]}]}]}]}
 
@@ -380,10 +391,7 @@ def monster_kind(m: dict, in_game: set, de: dict, skills: dict) -> dict:
     game = [x["id"] for x in m["monsters"] if x["id"] in in_game]
     m = {**m, "in_game": bool(game)}
     example = {"name": "Stil-Vorlage aus dem Spiel", "en": "a finished monster (style only)", "file": SHEETS % (game or ["slime"])[0]}
-    out = {"id": m["id"], "name": m["name"], "monsters": []}
-    if any(x["id"] not in in_game for x in m["monsters"] if "design" in x):
-        out["sheet"] = {"id": m["id"] + "_designs", "code": m["code"], "name": "4 Ideen", "steps": [
-            {"title": "Bogen mit 4 Ideen", "text": fmt.monster_designs(m), "refs": [example] + ([{k: v for k, v in m["twin"].items() if k != "text"}] if "twin" in m else [])}]}
+    out = {"id": m["id"], "name": m["name"], "sheet": design_tab(m, m["code"], example), "monsters": []}
     for n, one in enumerate(m["monsters"], 1):
         name = one.get("name") or skills["monster_names"].get(one["id"]) or de["monsters." + one["id"]]
         out["monsters"].append(monster(m, one, name, m["code"] + str(n), one["id"] in in_game, example, skills))
@@ -400,17 +408,17 @@ def monster(m: dict, one: dict, name: str, code: str, finished: bool, example: d
     if finished:
         look = {"text": fmt.monster_refresh(m, m["vary"][one["design"] - 1] if "design" in one else ""), "refs": [{"name": name + " (im Spiel)", "en": "the monster as it is now", "file": SHEETS % one["id"]}]}
     elif "design" in one:
-        look = {"text": fmt.monster_reference(m, one["design"]), "refs": [{"name": "Bogen mit 4 Ideen (" + m["code"] + ")", "en": "the four designs", "from": m["id"] + "_designs/0"}]}
+        look = {"text": fmt.monster_reference(m, one["design"]), "refs": [{"name": "Bogen 1 (" + m["code"] + ")", "en": "the four designs", "from": m["id"] + "_designs/0"}]}
     else:
         look = {"text": fmt.monster_single(m), "refs": [example]}
     forms = [{"id": base, "form": "base", "code": code, "name": "Normal", "steps": [
-        {"title": "Referenz", **look, "traits": "wish", "new": True},
+        {"title": "Referenz", **look, "traits": "wish", "new": True, "alt": {"text": fmt.monster_alternative(m), "refs": [reference]}},
         {"title": "Grundbewegungen", "text": fmt.monster_sheet(m), "refs": [{k: v for k, v in reference.items() if k != "base"}], "new": True},
         {"title": "Skills", "skills": True, "text": fmt.monster_skills(m), "refs": [reference]}]}]
     for form, title, letter in (("rare", "Selten", "S"), ("boss", "Sub-Boss", "B")):
         own = {"name": title + " (" + code + "-" + letter + ".1)", "en": "the " + form + " form", "from": one["id"] + "_" + form + "/0"}
         forms.append({"id": one["id"] + "_" + form, "form": form, "code": code + "-" + letter, "name": title, "steps": [
-            {"title": "Referenz", "text": fmt.monster_form(m, form), "refs": [reference], "traits": "wish"},
+            {"title": "Referenz", "text": fmt.monster_form(m, form), "refs": [reference], "traits": "wish", "alt": {"text": fmt.monster_form_alternative(m, form), "refs": [reference, own]}},
             {"title": "Grundbewegungen", "text": fmt.monster_redraw(m, form), "refs": [sheets[0], own]},
             {"title": "Skills", "skills": True, "text": fmt.monster_redraw(m, form), "refs": [sheets[1], own]}]})
     return {"id": one["id"], "name": name, "covers": one.get("covers", m.get("covers", ["strike"])), "stars": stars(m, one, skills), "forms": forms,
