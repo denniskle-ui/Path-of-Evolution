@@ -841,10 +841,7 @@ func _check_new_classes() -> void:
 			var unit := CombatantFactory.from_character(wearer)
 			_check(unit.slots.size() > 0 or item.weapon_type == "one_hand_sword" or not item.get("teaches", []).any(func(t): return LearningSystem.fits_class(LearningSystem.skill_data(t), cls.id) and not LearningSystem.skill_data(t).has("requires_offhand")), "class '%s' can use a start skill with %s" % [cls.id, item.id])
 		if cls.has("figure"):
-			var sheet := Appearance.resolved_sheet(cls.figure)
-			_check(ResourceLoader.exists(sheet.get("file", "")) and sheet.rows.size() == 12, "class '%s': figure '%s' exists" % [cls.id, cls.figure])
-			for row in sheet.get("grips", {}):
-				_check(sheet.grips[row].size() == int(sheet.frames[row]), "%s: one grip per frame in %s" % [cls.figure, row])
+			_check_figure(cls.figure)
 	var dummy := func() -> Dictionary:
 		var m := CombatantFactory.from_monster("goblin", 1)
 		m.max_hp = 9999
@@ -1445,12 +1442,28 @@ func _check_explore_areas() -> void:
 
 ## A race sets the figure (its own per class, else its general one) and is saved; it has no rules yet.
 func _check_races(gs: Node) -> void:
-	var c: CharacterData = gs.roster[0]
-	_check(c.race_id == "human", "characters are human by default")
-	c.id = "test_race"
-	c.race_id = "lanternling"
-	_check(Appearance.alt_sprite(c) == "ai_lanternling_spirit_seer_m", "a lanternling keeps its race's figure in every class")
-	_check(CharacterData.from_dict(c.to_dict()).race_id == "lanternling", "the race is saved")
+	_check(gs.roster[0].race_id == "human", "characters are human by default")
+	var c := _make_char("warrior", "old_sword")
+	var defaults := {"fluffling": "ai_fluffling_herbalist_m", "lanternling": "ai_lanternling_spirit_seer_m"}
+	for race in defaults:
+		c.race_id = race
+		for cls in ["warrior", "mage", "archer"]:
+			c.active_class_id = cls
+			var figure := "ai_%s_%s_m" % [race, cls]
+			_check(Appearance.alt_sprite(c) == figure, "%s has its own %s figure" % [race, cls])
+			_check_figure(figure)
+		c.active_class_id = "brawler"
+		_check(Appearance.alt_sprite(c) == defaults[race], "%s keeps its race's figure in other classes" % race)
+		_check(CharacterData.from_dict(c.to_dict()).race_id == race, "the race is saved")
+
+
+func _check_figure(figure: String) -> void:
+	var sheet := Appearance.resolved_sheet(figure)
+	_check(ResourceLoader.exists(DB.get_entry("sprite_layers", figure).get("file", "")), "%s has a portrait" % figure)
+	_check(ResourceLoader.exists(sheet.get("file", "")) and sheet.get("rows", []).size() == 12, "%s has a battle sheet" % figure)
+	for slot in ["grips", "offgrips"]:
+		for row in sheet.get(slot, {}):
+			_check(sheet[slot][row].size() == int(sheet.frames[row]), "%s: one %s entry per frame in %s" % [figure, slot, row])
 
 
 ## Body armour: class armor_types, equip slot, stat bonus, armour colour on the AI sheet.

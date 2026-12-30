@@ -129,7 +129,7 @@ def build_config() -> dict:
     }
 
 
-SHEETS = ("reference", "walk", "combat_front", "combat_back")
+FIGURE_SHEETS = ("reference", "walk", "combat_front", "combat_back")
 SHEET_TITLES = ("Laufen", "Kampf von vorn", "Kampf von hinten")
 SHEET_NAMES = ("Lauf-Sheet", "Kampf-Sheet von vorn", "Kampf-Sheet von hinten")
 RACE_SOURCE = "assets/sprites/custom/source/ai_%s_%s_%s.jpg"  # race, class entry id, sheet
@@ -257,7 +257,7 @@ def male_steps(c: dict, cls: dict, race: dict | None, delivered: dict, sources: 
 def race_figure(race: dict, man: dict, names: dict) -> dict:
     c = {"id": race["id"] + "_" + man["id"], "race": race["id"], "class": man["class"], "gender": "m", "code": race["code"] + "-" + man["code"], "name": race["name"] + ", " + names[man["id"]]}
     c["check"] = {"layers": ["ai_" + c["id"]]}
-    c["sources"] = [RACE_SOURCE % (race["id"], man["id"], s) for s in SHEETS]
+    c["sources"] = [RACE_SOURCE % (race["id"], man["id"], s) for s in FIGURE_SHEETS]
     delivered = race.get("designs", {}).get(man["id"], {})
     design_image = c["sources"][0].replace("_reference.jpg", "_design.jpg")
     first = race.get("reference", man["id"])
