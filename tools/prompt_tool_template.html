@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bild-Prompts</title>
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <meta name="claude:search" content="Sammlung der KI-Bild-Prompts für Pixel-Art-Figuren und Gegenstände eines Rollenspiels. Figuren stehen als Übersicht aller Klassen einer Rasse oder aller Rassen einer Klasse mit Bildfortschritt, Gegenstände wie im Inventar nach Gruppe, Untergruppe und Typ. Jeder Prompt lässt sich kopieren, seine Referenzbilder lassen sich herunterladen, und ein Haken zeigt, ob die Bilder schon im Spiel eingebaut sind.">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -15,6 +16,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 .wrap{max-width:900px;margin:auto;padding:14px 16px 40px}
 h1{font:700 32px/1.05 "Pixelify Sans",Inter,sans-serif;margin:0}
 .lead{margin:4px 0 8px;color:var(--mute);font-size:14px}
+#publication{font-size:13px;color:var(--mute);margin:0 0 10px}
+#publication a{color:inherit}#publication summary{font-size:13px}
+#setup p{margin:0 0 8px}#setupText{white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
 .tabs{display:flex;gap:6px;margin-bottom:8px}
 .row{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:0 0 6px}
 .lbl{font-size:13px;color:var(--mute);min-width:4.5em}
@@ -80,7 +84,7 @@ input[type=search]:focus-visible{outline:3px solid var(--acc);outline-offset:1px
 .ref button{width:100%;margin-top:4px;font-size:13px;padding:0 6px}
 .card>h3{font-size:15px;margin:12px 0 6px}
 .sheets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.sheets .ref{width:auto}.sheets a{color:inherit}.sheets img,.sheets .ph{margin-bottom:4px}
+.sheets .ref{width:auto}a.ref{color:inherit}.sheets img,.sheets .ph{margin-bottom:4px}
 @media(max-width:620px){.sheets{grid-template-columns:repeat(2,1fr)}}
 .result{flex:1 1 320px;max-width:560px}
 .result img{display:block;width:100%;border:1px solid var(--line);border-radius:8px;background:repeating-conic-gradient(#8883 0 25%,#0000 0 50%) 0 0/16px 16px}
@@ -108,7 +112,16 @@ dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);c
 <body>
 <div class="wrap">
 <h1>Bild-Prompts</h1>
-<p class="lead"><span id="lead">Bilder laden, Prompt kopieren, in Gemini einfügen, Ergebnis hier hochladen.</span> <a href="https://claude.ai/artifact/XSpgMrd96ZwCbuKKMV4Nsr" target="_blank" rel="noopener">Klassenbaum</a></p>
+<p class="lead"><span id="lead">Prompts kopieren und Referenzbilder herunterladen.</span> <a id="tree" href="https://claude.ai/artifact/XSpgMrd96ZwCbuKKMV4Nsr" target="_blank" rel="noopener">Klassenbaum</a></p>
+<div id="publication" hidden>
+  <div class="row"><span id="stamp" role="status"></span> <a id="online" target="_blank" rel="noopener" hidden>Webversion öffnen</a></div>
+  <details id="setup" hidden>
+    <summary>Mit eigenen Bildern in Claude arbeiten</summary>
+    <p>Hier siehst du die Bilder aus dem Spielprojekt. Deine Uploads und Notizen bleiben in Claude. Für automatische Updates die Nachricht einmal im Chat deines bestehenden Artefakts senden.</p>
+    <div class="row"><button id="copySetup">Nachricht für Claude kopieren</button> <a href="bild-prompts.zip" download>ZIP herunterladen</a></div>
+    <p id="setupText" hidden></p>
+  </details>
+</div>
 <form class="card" id="login" hidden>
 <label for="pw">Passwort für das Prompt-Tool (<code>PROMPT_TOOL_PASSWORD</code>)</label>
 <div class="row"><input type="password" id="pw" autocomplete="current-password" required><button class="go">Öffnen</button></div>
@@ -129,7 +142,11 @@ dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);c
 // Two builds of this page (tools/prompt_tool.py): with the prompts inside it can only copy them; without them
 // it is the web version, which loads them with the password and can send them to Gemini.
 let CONFIG = /*CONFIG*/null;
+const PUBLISHED = /*PUBLISHED*/null;
+const PAGES = "https://denniskle-ui.github.io/Path-of-Evolution/prompts/";
 const LIVE = !CONFIG;
+let remoteVersion = "";
+const refUrl = name => remoteVersion ? PAGES + "refs/" + encodeURIComponent(name) + "?v=" + remoteVersion : "refs/" + name;
 let L;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -154,9 +171,11 @@ function attachHtml(s) {
     const name = CONFIG.refs[r.file];
     const mine = !name && r.from && uploadsOf(r.from)[0];
     if (mine) return `<div class="ref"><img loading="lazy" alt="${esc(r.name)}" src="${blobUrl(mine)}">${esc(r.name)} (dein Upload)${canSave ? `<button data-save="${esc(blobUrl(mine))}" data-name="${esc(mine.name)}">Herunterladen</button>` : ""}</div>`;
-    return `<div class="ref">${name ? `<img loading="lazy" alt="${esc(r.name)}" src="refs/${esc(name)}">` : `<div class="ph">Dein Bild: ${esc(r.name)}</div>`}
-      ${esc(r.name)}${r.optional ? " (wenn vorhanden)" : ""}${name && canSave ? `<button data-save="${esc(name)}">Herunterladen</button>` : ""}</div>`;
-  }).join("") + `</div>` + (canSave ? "" : `<div class="attach">Zum Speichern lange auf ein Bild drücken.</div>`);
+    const pic = name ? `<img loading="lazy" alt="${esc(r.name)}" src="${esc(refUrl(name))}">` : `<div class="ph">Dein Bild: ${esc(r.name)}</div>`;
+    const label = esc(r.name) + (r.optional ? " (wenn vorhanden)" : "");
+    if (name && !canSave) return `<a class="ref" href="${esc(refUrl(name))}" target="_blank" rel="noopener" download>${pic}${label}</a>`;
+    return `<div class="ref">${pic}${label}${name ? `<button data-save="${esc(name)}">Herunterladen</button>` : ""}</div>`;
+  }).join("") + `</div>`;
 }
 let canSave = null;
 
@@ -270,12 +289,12 @@ function designPage(m) {
   const crop = n => pic ? `<span class="crop"><img alt="" src="${esc(blobUrl(pic))}" style="margin-left:-${(n - 1) * 100}%"></span>Nr. ${n}` : "Nr. " + n;
   const wish = `<div class="card" id="picker"><label class="attach" for="free">Eigene Worte zu den Designs (Deutsch geht)</label>
     <textarea id="free" maxlength="1000" placeholder="z. B. mehr Kristalle, eines mit Flügeln">${esc(myPick().free)}</textarea></div>`;
-  const sheets = card(m.sheet.code, "1. Designs: " + m.name, "open", "Jeder Bogen zeigt vier Entwürfe nebeneinander. Lade ihn hier hoch, dann erscheint darunter der Prompt für den nächsten Bogen.", steps, m.sheet.id);
+  const sheets = card(m.sheet.code, "1. Designs: " + m.name, "open", "Jeder Bogen zeigt vier Entwürfe nebeneinander." + (canUp ? " Lade ihn hier hoch, dann erscheint darunter der Prompt für den nächsten Bogen." : ""), steps, m.sheet.id);
   const picker = (have > 1 ? `<div class="row"><span class="lbl">Bogen</span>${Array.from({ length: have }, (_, i) => on("ds", i, String(i + 1))).join("")}</div>` : "")
     + `<div class="row"><span class="lbl">Design</span>${[1, 2, 3, 4].map(n => on("dn", n, crop(n), "cropb")).join("")}</div>`
     + (m.zone_boss ? "" : `<div class="row"><span class="lbl">Wird zu</span>${selectHtml("montarget", "Monster für dieses Design", [["", "Monster wählen"], ...all.map(y => [y.id, y.name + (uploadsOf(y.id + "_base/0").length ? " ✓" : "")])], st.dt)}${canUp && m.blank ? `<button data-newmon>+ Neues Monster</button>` : ""}</div>`);
   const step = singleStep(m, x || m.blank || all[0], [+st.ds, +st.dn]);
-  const note = x ? `Das fertige Bild ist die Referenz von „${x.name}“. Im Reiter „${x.name}“ geht es danach mit den Bewegungen weiter.` : "Wähle, welches Monster daraus wird, oder lege ein neues an. Dann kannst du das Bild hier hochladen.";
+  const note = x ? `Das fertige Bild ist die Referenz von „${x.name}“. Im Reiter „${x.name}“ geht es danach mit den Bewegungen weiter.` : canUp ? "Wähle, welches Monster daraus wird, oder lege ein neues an. Dann kannst du das Bild hier hochladen." : "Wähle, welches Monster daraus wird.";
   const single = card(x ? step.code : "", "2. Einzelbild aus einem Design", "open", note, [{ ...step, title: x ? x.name + ", Referenz" : "Referenz", code: x ? step.code : "", traits: "", text: step.text.replace("{traits}", ""), noUp: !x }], (x ? x.id : "none") + "_base");
   if (x) { stepsByKey[x.id + "_base/0"] = { ...step, title: "Referenz" }; ownerNames[x.id + "_base/0"] = x.name + ", " + x.forms[0].name; }
   const plain = `<span class="state open">offen</span>`;
@@ -507,12 +526,12 @@ function tile(race, cls, name) {
   // no image of this class yet: in the list of races the race is shown with its first design
   const pic = own || (st.view === "class" && r.pics[0] ? r.pics[0].file : "");
   return `<button class="tile" data-race="${esc(race)}" data-cls="${esc(cls)}">
-    ${pic ? `<span class="pic"><img alt="" loading="lazy" ${LIVE ? `data-file="${esc(pic)}"` : `src="refs/${esc(CONFIG.refs[pic])}"`}></span>` : ""}
+    ${pic ? `<span class="pic">${picHtml(pic)}</span>` : ""}
     <span class="tname">${esc(name)}</span>${r.info && st.view === "class" ? `<span class="from">${esc(r.info)}</span>` : ""}${pic && !own ? `<span class="from">Bild: ${esc(r.pics[0].name)}</span>` : ""}${progress(m, "♂", "männlich")}${progress(w, "♀", "weiblich")}</button>`;
 }
 // ---- Gallery: all delivered designs with Den's rating, finished figures apart from the ideas ----
 const RATING = { "": "Noch ohne Wertung", top: "Favoriten", good: "Gefällt", rework: "Überarbeiten", reserve: "Reserve", out: "Abgelehnt" };
-const picHtml = file => `<img alt="" loading="lazy" ${LIVE ? `data-file="${esc(file)}"` : `src="refs/${esc(CONFIG.refs[file])}"`}>`;
+const picHtml = file => `<img alt="" loading="lazy" ${LIVE ? `data-file="${esc(file)}"` : `src="${esc(refUrl(CONFIG.refs[file]))}"`}>`;
 function gallery() {
   const all = L.races.flatMap(r => r.pics.map(p => ({ ...p, race: r })));
   const show = (title, list) => list.length ? `<h2 class="group">${title} <span>${list.length}</span></h2><div class="tiles gal">${list.map(p =>
@@ -556,7 +575,7 @@ function figureSheets(c) {
     if (!name) return `<div class="ref"><div class="ph">offen</div>${label}</div>`;
     const pic = picHtml(file) + label;
     if (canSave) return `<div class="ref">${pic}<button data-save="${esc(name)}">Herunterladen</button></div>`;
-    return LIVE ? `<div class="ref">${pic}</div>` : `<a class="ref" href="refs/${esc(name)}" target="_blank" rel="noopener" download>${pic}</a>`;
+    return LIVE ? `<div class="ref">${pic}</div>` : `<a class="ref" href="${esc(refUrl(name))}" target="_blank" rel="noopener" download>${pic}</a>`;
   }).join("") + "</div>";
 }
 function figurePage() {
@@ -649,7 +668,9 @@ document.addEventListener("click", async e => {
     b.disabled = true;
     try {
       const own = b.dataset.name;
-      const data = await (await fetch(own ? b.dataset.save : "refs/" + b.dataset.save)).blob();
+      const response = await fetch(own ? b.dataset.save : refUrl(b.dataset.save));
+      if (!response.ok) throw new Error("Bild nicht verfügbar");
+      const data = await response.blob();
       await canSave.save({ filename: own || b.dataset.save, data });
       b.textContent = "Gespeichert ✓";
     } catch (err) { b.textContent = "Nicht gespeichert"; }
@@ -748,6 +769,7 @@ async function startUploads() {
   const [assets, store] = await Promise.all([window.claude?.use?.("assets"), window.claude?.use?.("db")]);
   if (!assets || !store) return;
   canUp = { assets, db: store };
+  $("lead").textContent = "Bilder laden, Prompt kopieren, in Gemini einfügen, Ergebnis hier hochladen.";
   drawUploads();
   store.collection("images").onSnapshot(snap => {
     if (!snap.docs.length && snap.metadata?.fromCache) return;
@@ -906,6 +928,70 @@ async function login() {
   }
 }
 
+async function unpackCatalog(data) {
+  const packed = Uint8Array.from(atob(data), c => c.charCodeAt(0));
+  const config = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+  if (!config.lib?.characters?.length || !config.classes?.length || !config.class_groups?.length || !config.lines?.length || !config.refs) {
+    throw new Error("Unvollständiger Katalog");
+  }
+  // Prompt texts come as the numbers of their lines and are put together when they are read.
+  (function unpack(v) {
+    if (typeof v.text === "string" && v.refs) { const lines = v.text; Object.defineProperty(v, "text", { enumerable: true, get: () => lines.split(" ").map(n => config.lines[n]).join("\n") }); }
+    for (const k in v) if (k !== "text" && k !== "lines" && v[k] && typeof v[k] === "object") unpack(v[k]);
+  })(config);
+  return config;
+}
+
+// Only the installed artifact reads across origins. The feed carries data, never the page's code or private uploads.
+async function openCopyPage() {
+  const bundled = CONFIG;
+  if (!PUBLISHED) return start(await unpackCatalog(bundled));
+  const date = value => new Date(value).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" });
+  $("publication").hidden = false;
+  $("online").href = PAGES;
+  if (window.claude?.use) {
+    $("stamp").textContent = "Suche nach neuen Bildern …";
+    try {
+      const response = await fetch(PAGES + "catalog-v1.json", {
+        cache: "no-store", credentials: "omit", redirect: "error", signal: AbortSignal.timeout(6000)
+      });
+      if (!response.ok) throw new Error("Katalog nicht erreichbar");
+      const { published, data } = await response.json();
+      const version = Date.parse(published);
+      if (!Number.isFinite(version) || typeof data !== "string") throw new Error("Unbekannter Katalog");
+      if (version > Date.parse(PUBLISHED)) {
+        const config = await unpackCatalog(data);
+        remoteVersion = String(version);
+        start(config);
+        $("stamp").textContent = "Aktualisiert · Stand " + date(published);
+        return;
+      }
+      $("stamp").textContent = "Stand " + date(PUBLISHED);
+    } catch {
+      remoteVersion = "";
+      $("stamp").textContent = "Kein Abgleich möglich · Gespeicherte Version vom " + date(PUBLISHED);
+      $("online").hidden = false;
+    }
+  } else if (location.protocol === "file:") {
+    $("stamp").textContent = "Offline-Kopie vom " + date(PUBLISHED);
+    $("online").hidden = false;
+  } else {
+    $("tree").hidden = true;
+    $("stamp").textContent = "Stand " + date(PUBLISHED);
+    $("setup").hidden = false;
+    $("setupText").textContent = "Bitte aktualisiere mein bestehendes Artefakt „Bild-Prompts“ einmalig mit " + PAGES +
+      "bild-prompts.zip. Falls der Download scheitert, kannst du das Paket auf main in denniskle-ui/Path-of-Evolution mit python3 tools/prompt_tool.py --pages build/prompts erstellen. " +
+      "Übernimm index.html und refs/ zusammen. Behalte alle Uploads, die Sammlungen images und monsters und die Funktionen assets, db und downloads. " +
+      "Erlaube der Seite, beim Öffnen den öffentlichen Katalog und Bilder von " + PAGES + " zu lesen. Behalte die bisherigen Freigaben bei. Prüfe, dass meine Bilder noch da sind.";
+    $("copySetup").onclick = async () => {
+      const ok = await copyText($("setupText").textContent);
+      $("setupText").hidden = ok;
+      $("copySetup").textContent = ok ? "Nachricht kopiert ✓" : "Text unten kopieren";
+    };
+  }
+  start(await unpackCatalog(bundled));
+}
+
 if (LIVE) {
   $("login").addEventListener("submit", e => { e.preventDefault(); password = $("pw").value; login(); });
   $("logout").addEventListener("click", () => { try { localStorage.removeItem("prompts:password"); } catch (e) {} location.reload(); });
@@ -937,18 +1023,10 @@ if (LIVE) {
   addEventListener("beforeunload", e => { if (Object.keys(running).length) e.preventDefault(); });
   if (password) login(); else $("login").hidden = false;
 } else {
-  (async () => {
-    const packed = Uint8Array.from(atob(CONFIG), c => c.charCodeAt(0));
-    const config = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
-    // Prompt texts come as the numbers of their lines and are put together when they are read.
-    (function unpack(v) {
-      if (typeof v.text === "string" && v.refs) { const lines = v.text; Object.defineProperty(v, "text", { enumerable: true, get: () => lines.split(" ").map(n => config.lines[n]).join("\n") }); }
-      for (const k in v) if (k !== "text" && k !== "lines" && v[k] && typeof v[k] === "object") unpack(v[k]);
-    })(config);
-    start(config);
+  openCopyPage().then(() => {
     window.claude?.use?.("downloads").then(d => { if (d) { canSave = d; render(); } });
     startUploads();
-  })().catch(e => { $("list").textContent = "Die Prompts konnten nicht geladen werden: " + e.message; });
+  }).catch(e => { $("lead").textContent = "Die Prompts konnten nicht geladen werden: " + e.message; });
 }
 </script>
 </body>

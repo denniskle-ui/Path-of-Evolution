@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Builds the prompt page: all AI image prompts for characters and items, with their state in the game.
 
-Usage: python3 tools/prompt_tool.py <out dir>         page in use (Claude artifact): copy the prompt, download its
-                                                      reference images. Writes index.html and refs/*.jpg
+Usage: python3 tools/prompt_tool.py --pages <out dir> GitHub Pages copy page, data feed and Claude package.
+       python3 tools/prompt_tool.py <out dir>         standalone copy page with local reference images.
        python3 tools/prompt_tool.py --site <web dir>  optional Gemini version for a separate Node.js server.
                                                       Serve prompts/index.html and mount api/prompt-tool.mjs
                                                       at POST /api/prompt-tool. Keep api/_data/ private.
@@ -46,7 +46,8 @@ row {key: "<entry id>/<step index>", code, title, design, asset, name, w, h, not
 must declare the capabilities assets, db (images: admin) and downloads.
 Characters: a tile opens the delivered sheets and prompts of that figure with a male / female switch.
 When all four male sheets are present, human classes without a custom female entry get one automatically.
-Rebuild and publish index.html and refs/ together after an import (see AGENTS.md).
+The Pages job rebuilds the public catalog from the repository. Only the installed Claude artifact uses its
+own uploads and database. Keep the v1 data format compatible with installed copies (see AGENTS.md).
 """
 import base64
 import gzip
@@ -55,6 +56,8 @@ import os
 import re
 import shutil
 import sys
+import zipfile
+from datetime import datetime, timezone
 
 import prompt_format as fmt
 
@@ -535,11 +538,9 @@ def share_lines(config: dict) -> dict:
     return {**pack(config), "lines": lines}
 
 
-def write_page(out: str, config) -> None:
+def write_page(out: str, packed: str | None, published: str | None = None) -> None:
     page = open(os.path.join(ROOT, "tools", "prompt_tool_template.html"), encoding="utf-8").read()
-    if config is not None:  # packed (gzip, base64): the texts repeat for every race and class, 16 MB become 1 MB
-        packed = base64.b64encode(gzip.compress(json.dumps(share_lines(config), ensure_ascii=False).encode(), 9, mtime=0)).decode()
-        page = page.replace("/*CONFIG*/null", json.dumps(packed))
+    page = page.replace("/*CONFIG*/null", json.dumps(packed)).replace("/*PUBLISHED*/null", json.dumps(published))
     open(out, "w", encoding="utf-8").write(page)
     print("wrote", out, "(%d KB)" % (len(page) // 1024))
 
@@ -572,9 +573,21 @@ def copy_refs(config: dict, folder: str) -> dict:
     return refs
 
 
-def write_copy_page(out: str, config: dict) -> None:
+def write_copy_page(out: str, config: dict, pages: bool = False) -> None:
     config["refs"] = copy_refs(config, os.path.join(out, "refs"))
-    write_page(os.path.join(out, "index.html"), config)
+    # The texts repeat for every race and class. Ship the same compressed catalog on the page and in the feed.
+    data = json.dumps(share_lines(config), ensure_ascii=False).encode()
+    packed = base64.b64encode(gzip.compress(data, 9, mtime=0)).decode()
+    published = datetime.now(timezone.utc).isoformat(timespec="seconds") if pages else None
+    write_page(os.path.join(out, "index.html"), packed, published)
+    if pages:
+        with open(os.path.join(out, "catalog-v1.json"), "w", encoding="utf-8") as f:
+            json.dump({"published": published, "data": packed}, f)
+        # Only the page and its referenced images belong in the installable/offline copy.
+        with zipfile.ZipFile(os.path.join(out, "bild-prompts.zip"), "w", zipfile.ZIP_DEFLATED) as package:
+            package.write(os.path.join(out, "index.html"), "index.html")
+            for name in sorted(config["refs"].values()):
+                package.write(os.path.join(out, "refs", name), "refs/" + name)
 
 
 def write_site(web: str, config: dict) -> None:
@@ -591,6 +604,8 @@ def main() -> None:
     args = sys.argv[1:]
     if len(args) == 2 and args[0] == "--site":
         write_site(args[1], build_config())
+    elif len(args) == 2 and args[0] == "--pages":
+        write_copy_page(args[1], build_config(), pages=True)
     elif len(args) == 1 and not args[0].startswith("-"):
         write_copy_page(args[0], build_config())
     else:

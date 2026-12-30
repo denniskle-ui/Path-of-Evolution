@@ -51,12 +51,14 @@ jobs:
           mkdir -p build/web
           godot --headless --import --path .
           godot --headless --path . --export-release "Web" build/web/index.html
+      - name: Build Bild-Prompts and the Claude package
+        run: python3 tools/prompt_tool.py --pages build/web/prompts
       - name: Validate Pages build
         working-directory: build/web
         run: |
-          for file in index.html index.js index.pck index.wasm; do
+          for file in index.html index.js index.pck index.wasm prompts/index.html prompts/catalog-v1.json prompts/bild-prompts.zip; do
             if [ ! -s "$file" ]; then
-              echo "::error::Missing or empty Web export file: $file"
+              echo "::error::Missing or empty Pages file: $file"
               exit 1
             fi
           done
@@ -86,6 +88,10 @@ jobs:
       - name: Deploy Pages artifact
         id: deployment
         uses: actions/deploy-pages@v5
+      - name: Link Bild-Prompts
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: echo "[Bild-Prompts öffnen](${PAGE_URL%/}/prompts/)" >> "$GITHUB_STEP_SUMMARY"
 
   android:
     name: Android export
