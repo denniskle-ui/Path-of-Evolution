@@ -59,6 +59,7 @@ var _highlight_color := Color(1, 1, 0.6, 0.4)
 var _highlight_until := 0.0
 var _hostile_area := false
 var _impact_at := 0.0
+var _warning_field := preload("res://src/presentation/battle/warning_field.gd").new()
 var cast := EnemyCast.new()
 var cast_bounds := Rect2()
 var _traps := {}  # Vector2i -> true
@@ -326,31 +327,16 @@ func _draw_zone(cell: Vector2i) -> void:
 			var glow: Color = ZONE_COLORS.get(kind, Color.WHITE)
 			draw_colored_polygon(_diamond(Vector2(cell)), Color(glow, 0.3 + 0.08 * sin(_clock * 4.0 + cell.x + cell.y)))
 	if cast.tiles.has(cell):
-		_draw_danger(cell, cast.tiles, false)
-
-
-## A single border around adjoining tiles. Gaps near cover stay unpainted.
-func _draw_danger(cell: Vector2i, tiles: Variant, impact: bool) -> void:
-	const NEIGHBORS := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
-	var poly := _diamond(cell)
-	var fill := Color("#eb5129", 0.34 + 0.05 * sin(_clock * 5.0))
-	if impact:
-		fill = Color(EnemyCast.GOLD, 0.56 * (_highlight_until - _clock) / (_highlight_until - _impact_at))
-	draw_colored_polygon(poly, fill)
-	for i in 4:
-		var next: Vector2i = cell + NEIGHBORS[i]
-		if not tiles.has(next) or _level(next) != _level(cell):
-			var end := poly[(i + 1) % 4]
-			draw_line(poly[i], end, Color("#572023"), 1.65)
-			draw_line(poly[i], end, EnemyCast.GOLD, 0.85)
-	if not impact:
-		var c := _tile_center(cell)
-		draw_polyline(PackedVector2Array([c + Vector2(-2, 1), c + Vector2(0, -1), c + Vector2(2, 1)]), Color(EnemyCast.GOLD, 0.8), 0.8)
+		var tint := Color(1.0, 0.79, 0.60, 0.78 + 0.13 * cast.progress)
+		_warning_field.draw(self, _diamond(cell), cell, cast.tiles, _heights, tint, true)
 
 
 func _draw_highlight(cell: Vector2i) -> void:
 	if _hostile_area:
-		_draw_danger(cell, _highlight, _clock >= _impact_at)
+		var tint := Color(1.0, 0.90, 0.76, 0.94)
+		if _clock >= _impact_at:
+			tint = Color(Color.WHITE, (_highlight_until - _clock) / (_highlight_until - _impact_at))
+		_warning_field.draw(self, _diamond(cell), cell, _highlight, _heights, tint)
 		return
 	if not cast.tiles.is_empty():
 		return  # keep friendly area flashes off the escape route
@@ -557,6 +543,8 @@ func apply_event(e: Dictionary) -> float:
 			# Only a caster's locked area threatens the party. Delayed player skills
 			# also emit "warning" zones and can overlap these exact same cells.
 			if e.has("uid") and e.uid == cast.uid and e.kind == "warning":
+				_warning_field.origin = _tile_center(units[e.uid].pos)
+				_warning_field.age = 0.0
 				for c in e.tiles:
 					cast.tiles[c] = true
 				return 0.05
@@ -776,6 +764,8 @@ func clear_fx() -> void:
 
 func _process(delta: float) -> void:
 	cast.tick(delta)
+	if not cast.tiles.is_empty():
+		_warning_field.age += delta  # Keep the light slow even at 4x playback.
 	_clock += delta * time_scale
 	_update_zoom_target()
 	_z = lerpf(_z, _z_target, 1.0 - exp(-delta * 4.0 * time_scale))
@@ -1015,11 +1005,15 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 		modulate.a = clampf(1.0 - (anim_age - frames * FRAME_TIME) * 0.8, 0.35, 1.0)
 
 	if u.alive and _ghost == 0.0:
-		var shadow := Color(1, 1, 0.5, 0.8) if uid == actor_uid else Color(0, 0, 0, 0.35)
-		if u.casting != "":
-			shadow = Color(CAST_COLOR, 0.7 + 0.3 * sin(_clock * 10.0))
 		_xf(offset + Vector2(center.x, tile.end.y - 4), Vector2(1, 0.45))
-		draw_circle(Vector2.ZERO, 14 if u.boss else 8, shadow)
+		var radius := 14 if u.boss else 8
+		if uid == cast.uid and not cast.tiles.is_empty():
+			_warning_field.draw_source(self, radius)
+		else:
+			var shadow := Color(1, 1, 0.5, 0.8) if uid == actor_uid else Color(0, 0, 0, 0.35)
+			if u.casting != "":
+				shadow = Color(CAST_COLOR, 0.7 + 0.3 * sin(_clock * 10.0))
+			draw_circle(Vector2.ZERO, radius, shadow)
 		_xf(offset)
 
 	if not u.msprite.is_empty():

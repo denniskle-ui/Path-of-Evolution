@@ -12,4 +12,6 @@ Der Balken in `enemy_cast.gd` folgt den Zugzeiten des Gegners. Bei „Zorn des W
 
 Zeichne die Felder in beiden Ansichten über dem Boden und unter den Figuren. Bei der Jagd bleiben die Bodenbilder im Cache, die Warnung muss sich bei jedem Bild ändern können. Beende sie bei `zone_end`, auch wenn alle ausgewichen sind und kein `action` folgt. Eigene verzögerte Angriffe können gleichzeitig dieselben Felder markieren.
 
+`warning_field.gd` erzeugt die Lichtverläufe einmal für beide Ansichten. Benachbarte Felder gleicher Höhe bilden eine Fläche. Der Rand leuchtet nur an der Außenseite, an Lücken und an Höhenstufen. Die Lichtwelle läuft auch bei vierfachem Spieltempo in Echtzeit. Nur die Warntextur wird weich gefiltert, damit die Pixelgrafik scharf bleibt.
+
 Mit Godot 4.8 und dem optionalen Godot Agent lässt sich die Szene mit Deckung und Unterbrechung über `godot-agent scenario . --renderer gl_compatibility` nachspielen. Die regulären Tests prüfen die Ereignisse auch ohne das Zusatzwerkzeug.

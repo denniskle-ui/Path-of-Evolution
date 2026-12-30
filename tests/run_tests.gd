@@ -1594,6 +1594,14 @@ func _check_hunt_warnings() -> void:
 	var view: Control = load("res://src/presentation/battle/explore_view.gd").new()
 	var here := Vector2i(3, 4)
 	var cover := Vector2i(3, 5)
+	var field = view._warning_field
+	var east := here + Vector2i.RIGHT
+	var corner := east + Vector2i.DOWN
+	var area := [here, east, cover]
+	_check(field.corners(here, area, {})[2] == field.Patch.INNER, "the warning curves around a safe diagonal")
+	area.append(corner)
+	_check(field.corners(here, area, {})[2] == field.Patch.FILL, "adjacent danger tiles share one uninterrupted surface")
+	_check(field.corners(here, area, {east: 1, cover: 1})[2] == field.Patch.OUTER, "a cliff breaks the warning surface")
 	var start := {"maps": [], "units": [
 		{"uid": 1, "team": "a", "pos": here, "name": "Hero", "label": "H", "color": "#fff", "hp": 10, "max_hp": 10},
 		{"uid": 8, "team": "b", "pos": Vector2i(4, 4), "name": "Boss", "label": "B", "color": "#fff", "hp": 30, "max_hp": 30}]}
