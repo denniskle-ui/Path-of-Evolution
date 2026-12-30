@@ -1,0 +1,200 @@
+[
+ {
+  "file": "BO-BG.1_tree_spirit_base_0.jpg",
+  "code": "BO-BG.1",
+  "key": "tree_spirit_base/0",
+  "title": "Uralter Baumgeist, Zonenboss, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "94a86a2620339172d82731adb47129d996e4578a5ddf58aebb19c505c38fb4d2",
+  "size": 805858
+ },
+ {
+  "file": "BO-BG.2_tree_spirit_base_1.jpg",
+  "code": "BO-BG.2",
+  "key": "tree_spirit_base/1",
+  "title": "Uralter Baumgeist, Zonenboss, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "b76ffc746e867f0636de2b7f773deef8cf3a8c90e1f11841c9b6e8c0f932fae0",
+  "size": 1152416
+ },
+ {
+  "file": "BO-BG.3_tree_spirit_base_2.jpg",
+  "code": "BO-BG.3",
+  "key": "tree_spirit_base/2",
+  "title": "Uralter Baumgeist, Zonenboss, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "b0bbb240f55217554416279b19f1fe242c0c796987e78f879752860d5855da9d",
+  "size": 1234086
+ },
+ {
+  "file": "BO-GK.1_goblin_king_base_0.jpg",
+  "code": "BO-GK.1",
+  "key": "goblin_king_base/0",
+  "title": "Goblinkönig, Zonenboss, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "6122c2aeecb1543704034779bdbc7f47b2f2ce3ba304f43f88e6349bccb35ae1",
+  "size": 985484
+ },
+ {
+  "file": "BO-GK.2_goblin_king_base_1.jpg",
+  "code": "BO-GK.2",
+  "key": "goblin_king_base/1",
+  "title": "Goblinkönig, Zonenboss, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "31258be6ecfbdd7a30628e5b9c4f265e69f821b826fd5abc44d2850df0df3d2d",
+  "size": 1280886
+ },
+ {
+  "file": "BO-GK.3_goblin_king_base_2.jpg",
+  "code": "BO-GK.3",
+  "key": "goblin_king_base/2",
+  "title": "Goblinkönig, Zonenboss, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "59d3163779acfb2b8d380dd197654a727518b915127b82ba4e3fd9d1d19b8314",
+  "size": 1361618
+ },
+ {
+  "file": "BO-KO.1_stone_colossus_base_0.jpg",
+  "code": "BO-KO.1",
+  "key": "stone_colossus_base/0",
+  "title": "Steinkoloss, Zonenboss, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "d160a2673be21bbf242c6923c3df97f7c1bcdf7d9a0c21995f155714ccda3490",
+  "size": 935108
+ },
+ {
+  "file": "BO-KO.2_stone_colossus_base_1.jpg",
+  "code": "BO-KO.2",
+  "key": "stone_colossus_base/1",
+  "title": "Steinkoloss, Zonenboss, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "04a7c55b54bec9d780fc89b28cd09d30be210e74e326342b93f8ee5715bb6933",
+  "size": 1275914
+ },
+ {
+  "file": "BO-KO.3_stone_colossus_base_2.jpg",
+  "code": "BO-KO.3",
+  "key": "stone_colossus_base/2",
+  "title": "Steinkoloss, Zonenboss, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "558b702875e2a52448b7ade10123a23358e99a883405de05a5845bccd6d44297",
+  "size": 1298571
+ },
+ {
+  "file": "BO-RA.1_pack_alpha_base_0.jpg",
+  "code": "BO-RA.1",
+  "key": "pack_alpha_base/0",
+  "title": "Rudelalpha, Zonenboss, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "9870b5b5f720a3fc7b3708beb478814a384823441668905cdb481a7c839de4fc",
+  "size": 579753
+ },
+ {
+  "file": "BO-RA.2_pack_alpha_base_1.jpg",
+  "code": "BO-RA.2",
+  "key": "pack_alpha_base/1",
+  "title": "Rudelalpha, Zonenboss, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "9fb19d9fe027d306d6e66a862b82cb32504ecc06fa4b99b69973ccb8ba838095",
+  "size": 900262
+ },
+ {
+  "file": "BO-RA.3_pack_alpha_base_2.jpg",
+  "code": "BO-RA.3",
+  "key": "pack_alpha_base/2",
+  "title": "Rudelalpha, Zonenboss, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "8d6582d6c27f436c7cea0db8b75605f2d7cbc8314636d579e8381fc247dd3680",
+  "size": 971123
+ },
+ {
+  "file": "BO-SK.1_slime_emperor_base_0.jpg",
+  "code": "BO-SK.1",
+  "key": "slime_emperor_base/0",
+  "title": "Schleimkaiser, Zonenboss, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "d859c240c263e7b59c4fa2313611c580cc34c6c1cd80f6787007fc85414cf07d",
+  "size": 681801
+ },
+ {
+  "file": "BO-SK.2_slime_emperor_base_1.jpg",
+  "code": "BO-SK.2",
+  "key": "slime_emperor_base/1",
+  "title": "Schleimkaiser, Zonenboss, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "8f573f27cd9e4ce83de0c873b0c18ffef0841600cacd61883f2b563a7cb093c3",
+  "size": 1042753
+ },
+ {
+  "file": "BO-SK.3_slime_emperor_base_2.jpg",
+  "code": "BO-SK.3",
+  "key": "slime_emperor_base/2",
+  "title": "Schleimkaiser, Zonenboss, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "b42f60b45bdd46e92927ef5558f26002ae8c83e90b58204e73d638aa9c7c24b3",
+  "size": 1180404
+ },
+ {
+  "file": "BO-SQ.1_spider_queen_base_0.jpg",
+  "code": "BO-SQ.1",
+  "key": "spider_queen_base/0",
+  "title": "Spinnenkönigin, Zonenboss, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "713ec368b544a82caa26eab2fec36eed7c681aa33e7a1e5cc6b11715ec661bfb",
+  "size": 669736
+ },
+ {
+  "file": "BO-SQ.2_spider_queen_base_1.jpg",
+  "code": "BO-SQ.2",
+  "key": "spider_queen_base/1",
+  "title": "Spinnenkönigin, Zonenboss, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "156e0dcb189163696908e84ac65d672d2cbcf39fb85ca064c2c7907a05dfab2c",
+  "size": 997941
+ },
+ {
+  "file": "BO-SQ.3_spider_queen_base_2.jpg",
+  "code": "BO-SQ.3",
+  "key": "spider_queen_base/2",
+  "title": "Spinnenkönigin, Zonenboss, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "0ceb63775f3fe02955dffbef01f7dc4bd72a1f4dffa968839aedcbe41b8f0b78",
+  "size": 1096061
+ }
+]

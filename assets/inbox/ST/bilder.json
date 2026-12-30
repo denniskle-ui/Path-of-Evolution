@@ -1,0 +1,156 @@
+[
+ {
+  "file": "ST-BA_beach_trees_0.jpg",
+  "code": "ST-BA",
+  "key": "beach_trees/0",
+  "title": "Bäume (10), Sheet",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "3885823499a5ec086e24e2adade818f70bd3713a7311d7b57db41e99ddca03fd",
+  "size": 628043
+ },
+ {
+  "file": "ST-BB_beach_ground_blocks_0.jpg",
+  "code": "ST-BB",
+  "key": "beach_ground_blocks/0",
+  "title": "Bodenblöcke (16), Sheet",
+  "note": "",
+  "width": 2048,
+  "height": 2048,
+  "sha256": "73129b740ff651a57d788c1c11113203558288200a12523a09e26c83506bc0c2",
+  "size": 723787
+ },
+ {
+  "file": "ST-GL_beach_props_0.jpg",
+  "code": "ST-GL",
+  "key": "beach_props/0",
+  "title": "Gegenstände und Lagerplätze (12), Sheet",
+  "note": "",
+  "width": 2304,
+  "height": 1728,
+  "sha256": "3f5de49e362129b9737f80dfb87c3769d59b70ef7fad0fda4978b91feb356629",
+  "size": 760885
+ },
+ {
+  "file": "ST-GT_beach_special_0.jpg",
+  "code": "ST-GT",
+  "key": "beach_special/0",
+  "title": "Gebietstypisches (10), Sheet",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "c719644e28b9d37d56a79a3e94f917fbe57f4b75cc3ca3177369d9bab03a502d",
+  "size": 679492
+ },
+ {
+  "file": "ST-PF_beach_plants_0.jpg",
+  "code": "ST-PF",
+  "key": "beach_plants/0",
+  "title": "Pflanzen und Blumen (16), Sheet",
+  "note": "",
+  "width": 2048,
+  "height": 2048,
+  "sha256": "2ada6a1636f7e189003d3578da35e7f3b59351c3acbdecae6c0ccbe482c7268b",
+  "size": 653300
+ },
+ {
+  "file": "ST-PL_beach_floor_0.jpg",
+  "code": "ST-PL",
+  "key": "beach_floor/0",
+  "title": "Bodenplatten und Pflaster (8), Sheet",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "1316b77cb6bddf2a78feeae3dd03a0eb0b57565c60cc8d256195b210821da7ea",
+  "size": 726476
+ },
+ {
+  "file": "ST-RU_beach_ruins_0.jpg",
+  "code": "ST-RU",
+  "key": "beach_ruins/0",
+  "title": "Ruinen und Bauwerke (10), Sheet",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "cc9744f8db80b042553650884531f88e6f1b69830b4dcec5f53a5b324a38d3c3",
+  "size": 585599
+ },
+ {
+  "file": "ST-SM_beach_logs_0.jpg",
+  "code": "ST-SM",
+  "key": "beach_logs/0",
+  "title": "Stämme, Stümpfe und große Hindernisse (8), Sheet",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "0a042964aeae12164ab1dee92542774d41795e88c2487a558a5fd6726cea707a",
+  "size": 568042
+ },
+ {
+  "file": "ST-SN_beach_stones_0.jpg",
+  "code": "ST-SN",
+  "key": "beach_stones/0",
+  "title": "Steine (16, klein bis groß), Sheet",
+  "note": "",
+  "width": 2048,
+  "height": 2048,
+  "sha256": "26d361163bb4648c6cf6e2b7db661da060d27c6c6d1a487a08019ba72760e24d",
+  "size": 622369
+ },
+ {
+  "file": "ST-SR_beach_steps_0.jpg",
+  "code": "ST-SR",
+  "key": "beach_steps/0",
+  "title": "Stufen und Rampen (8), Sheet",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "d8b201f5cbc9fdd9ee216d75c5aa9c2c49efd5e542779e765cf13042e4de6532",
+  "size": 614485
+ },
+ {
+  "file": "ST-UE_beach_transitions_0.jpg",
+  "code": "ST-UE",
+  "key": "beach_transitions/0",
+  "title": "Übergänge (16), Sheet",
+  "note": "",
+  "width": 2048,
+  "height": 2048,
+  "sha256": "9207f9fa8f7ef4b325ee3f21a49c8120943d28cbc511b499b30cafab882ea480",
+  "size": 728160
+ },
+ {
+  "file": "ST-WA_beach_water_0.jpg",
+  "code": "ST-WA",
+  "key": "beach_water/0",
+  "title": "Wasser, Ufer und Brücken (12), Sheet",
+  "note": "",
+  "width": 2304,
+  "height": 1728,
+  "sha256": "b34aa5e8c3b2685b31935870951683c065582c4e85358ad72cfd08e09d677815",
+  "size": 676304
+ },
+ {
+  "file": "ST-WD_beach_walls_0.jpg",
+  "code": "ST-WD",
+  "key": "beach_walls/0",
+  "title": "Randwände und Klippen (8), Sheet",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "23979ffb7f56e0812c85e529ffd91d473ad8a77377410da027eb8bf741a623df",
+  "size": 773255
+ },
+ {
+  "file": "ST-WG_beach_path_tiles_0.jpg",
+  "code": "ST-WG",
+  "key": "beach_path_tiles/0",
+  "title": "Wegstücke nach Richtung (12), Sheet",
+  "note": "",
+  "width": 2304,
+  "height": 1728,
+  "sha256": "19722409e2768b410cf61beb5f0910164e5abc7cbbf7cb546322d526801ac5ec",
+  "size": 573464
+ }
+]

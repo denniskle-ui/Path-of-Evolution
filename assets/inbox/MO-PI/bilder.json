@@ -1,0 +1,35 @@
+[
+ {
+  "file": "MO-PI_mushroom_designs_0.jpg",
+  "code": "MO-PI",
+  "key": "mushroom_designs/0",
+  "title": "1. Designs: Pilze, Bogen 1: 4 Designs",
+  "note": "",
+  "width": 2986,
+  "height": 1280,
+  "sha256": "d3e93453177c740b84d5a809911ea63526f5569a541b284ac615f3e370a65d7b",
+  "size": 546560
+ },
+ {
+  "file": "MO-PI1-S.1_mushroom_rare_0.jpg",
+  "code": "MO-PI1-S.1",
+  "key": "mushroom_rare/0",
+  "title": "Pilzling, Selten, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "2fb99d1477d14bf31efce042395e6bd5be0d45242c87cfa37600c1784b85bffc",
+  "size": 498219
+ },
+ {
+  "file": "MO-PI1.3_mushroom_base_2.jpg",
+  "code": "MO-PI1.3",
+  "key": "mushroom_base/2",
+  "title": "Pilzling, Normal, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "9202fcfe168b583b6615de13dd9a44b78c605d90fd21eb5d5cc5af8dd7226988",
+  "size": 800168
+ }
+]

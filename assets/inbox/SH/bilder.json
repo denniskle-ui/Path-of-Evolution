@@ -1,0 +1,156 @@
+[
+ {
+  "file": "SH-BA_stone_hills_trees_0.jpg",
+  "code": "SH-BA",
+  "key": "stone_hills_trees/0",
+  "title": "Bäume (10), Sheet",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "a8799242871b1edb30c5f9334a4b63998711b10d3040bd4209c10475e636f6e0",
+  "size": 609126
+ },
+ {
+  "file": "SH-BB_stone_hills_ground_blocks_0.jpg",
+  "code": "SH-BB",
+  "key": "stone_hills_ground_blocks/0",
+  "title": "Bodenblöcke (16), Sheet",
+  "note": "",
+  "width": 2048,
+  "height": 2048,
+  "sha256": "8710172194062e1dfbd5821ef94c62886a0800f8dcfe87274633ac0007318c6c",
+  "size": 690552
+ },
+ {
+  "file": "SH-GL_stone_hills_props_0.jpg",
+  "code": "SH-GL",
+  "key": "stone_hills_props/0",
+  "title": "Gegenstände und Lagerplätze (12), Sheet",
+  "note": "",
+  "width": 2304,
+  "height": 1728,
+  "sha256": "9cbbeb10f45230742c4c3cb0585d72e361e28e48e2254f02ff04084568d7681f",
+  "size": 610714
+ },
+ {
+  "file": "SH-GT_stone_hills_special_0.jpg",
+  "code": "SH-GT",
+  "key": "stone_hills_special/0",
+  "title": "Gebietstypisches (10), Sheet",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "2ed8a2b712bab68c13f7b3e2d6897df6dabeb2c1763a0fbd2193eaf04ef86461",
+  "size": 560846
+ },
+ {
+  "file": "SH-PF_stone_hills_plants_0.jpg",
+  "code": "SH-PF",
+  "key": "stone_hills_plants/0",
+  "title": "Pflanzen und Blumen (16), Sheet",
+  "note": "",
+  "width": 2048,
+  "height": 2048,
+  "sha256": "ad4881ee1f1cfc243830972ba20f3f2f3e53917a356c886c68bdffeaa18f0a03",
+  "size": 725318
+ },
+ {
+  "file": "SH-PL_stone_hills_floor_0.jpg",
+  "code": "SH-PL",
+  "key": "stone_hills_floor/0",
+  "title": "Bodenplatten und Pflaster (8), Sheet",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "5639a7f7b1db555f247d5eaeb513697363be6a666ebd54cd0e39812498ba7c83",
+  "size": 586448
+ },
+ {
+  "file": "SH-RU_stone_hills_ruins_0.jpg",
+  "code": "SH-RU",
+  "key": "stone_hills_ruins/0",
+  "title": "Ruinen und Bauwerke (10), Sheet",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "c6d0b03a4935f459aadebe17ae20d05baf38b8880b7b2de1e03e6f63fea8ca74",
+  "size": 583570
+ },
+ {
+  "file": "SH-SM_stone_hills_logs_0.jpg",
+  "code": "SH-SM",
+  "key": "stone_hills_logs/0",
+  "title": "Stämme, Stümpfe und große Hindernisse (8), Sheet",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "99a49e580485200f21b3d874c7a2ff877ed6edd1cf3e5bb8dd589895cc0290e5",
+  "size": 538503
+ },
+ {
+  "file": "SH-SN_stone_hills_stones_0.jpg",
+  "code": "SH-SN",
+  "key": "stone_hills_stones/0",
+  "title": "Steine (16, klein bis groß), Sheet",
+  "note": "",
+  "width": 2048,
+  "height": 2048,
+  "sha256": "0056a4aa19dbb24eba29cac2b888ddec3e973ccc917c1167d2a7c9a530d1e6dc",
+  "size": 548965
+ },
+ {
+  "file": "SH-SR_stone_hills_steps_0.jpg",
+  "code": "SH-SR",
+  "key": "stone_hills_steps/0",
+  "title": "Stufen und Rampen (8), Sheet",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "57a6f89a4ac44c395cc7187d3c9fb823e7b26642d079f6a98af47c5415be8a45",
+  "size": 557947
+ },
+ {
+  "file": "SH-UE_stone_hills_transitions_0.jpg",
+  "code": "SH-UE",
+  "key": "stone_hills_transitions/0",
+  "title": "Übergänge (16), Sheet",
+  "note": "",
+  "width": 2048,
+  "height": 2048,
+  "sha256": "97bc4dd48ed36918f742f2bbcaca4081af2f6338a18c66d96d283aedd00c4286",
+  "size": 694394
+ },
+ {
+  "file": "SH-WA_stone_hills_water_0.jpg",
+  "code": "SH-WA",
+  "key": "stone_hills_water/0",
+  "title": "Wasser, Ufer und Brücken (12), Sheet",
+  "note": "",
+  "width": 2304,
+  "height": 1728,
+  "sha256": "919dc88a43acbed35daeed09786fb99ecae330b9141dff6a8c68bcbadfd81c1b",
+  "size": 728100
+ },
+ {
+  "file": "SH-WD_stone_hills_walls_0.jpg",
+  "code": "SH-WD",
+  "key": "stone_hills_walls/0",
+  "title": "Randwände und Klippen (8), Sheet",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "f302e5566c932b5d98763ffd71793717cabb8ce13ceb10872ef9e65f136531e0",
+  "size": 731413
+ },
+ {
+  "file": "SH-WG_stone_hills_path_tiles_0.jpg",
+  "code": "SH-WG",
+  "key": "stone_hills_path_tiles/0",
+  "title": "Wegstücke nach Richtung (12), Sheet",
+  "note": "",
+  "width": 2304,
+  "height": 1728,
+  "sha256": "194f37a1fa04c35196862e3e994682b473b2e808531bb29e9bd20303f20a4ecb",
+  "size": 811023
+ }
+]

@@ -44,6 +44,8 @@ Uploads (copy page only): Den uploads finished images at the step of their promp
 row {key: "<entry id>/<step index>", code, title, design, asset, name, w, h, note, status, at} is in its database, collection
 "images". Status "new" = to be imported; after the import set "taken", or "redo" with a short German "answer". The page
 must declare the capabilities assets, db (images: admin) and downloads.
+Delivered images are kept unprocessed in assets/inbox/<package>/ with a list bilder.json. The page finds them by key and
+size ("inbox" in the catalog) and shows which uploads are in the repository ("done" once "imported" is set there).
 Characters: a tile opens the delivered sheets and prompts of that figure with a male / female switch.
 When all four male sheets are present, human classes without a custom female entry get one automatically.
 The Pages job rebuilds the public catalog from the repository. Only the installed Claude artifact uses its
@@ -122,6 +124,7 @@ def build_config() -> dict:
     lib["design"]["text"] = fmt.class_ideas(lib["design"].pop("prompt"))
     lib["layout_items"] = expand_layout(lib.get("layout", {}), de)
     add_codes(lib)
+    lib["inbox"] = inbox()
     lib["idea_figures"] = [c for c in lib["characters"] if c.get("race") == IDEA["id"]]
     lib["characters"] = [c for c in lib["characters"] if c.get("race") != IDEA["id"]]
     add_idea_fixes(lib, prompts)
@@ -598,6 +601,19 @@ def write_site(web: str, config: dict) -> None:
     with open(os.path.join(api, "_data", "config.json"), "w", encoding="utf-8") as f:
         json.dump(config, f, ensure_ascii=False)
     write_page(os.path.join(web, "prompts", "index.html"), None)
+
+
+def inbox() -> dict:
+    """Images waiting in assets/inbox: "<key>|<size>" -> path in the repository and whether the game uses it already."""
+    out = {}
+    base = os.path.join(ROOT, "assets/inbox")
+    for pack in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+        listed = os.path.join(base, pack, "bilder.json")
+        if os.path.isfile(listed):
+            with open(listed, encoding="utf-8") as f:
+                for e in json.load(f):
+                    out[f"{e['key']}|{e['size']}"] = {"path": e.get("moved") or f"assets/inbox/{pack}/{e['file']}", "done": bool(e.get("imported"))}
+    return out
 
 
 def main() -> None:

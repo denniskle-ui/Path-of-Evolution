@@ -1,0 +1,189 @@
+[
+ {
+  "file": "MO-SL_slime_designs_0.jpg",
+  "code": "MO-SL",
+  "key": "slime_designs/0",
+  "title": "Schleime, Bogen mit 4 Ideen",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "befa6dbd8c5f75d117ff9efb1fcec0815bd9b7ee40119e5ccfc6237313da1dd1",
+  "size": 281929
+ },
+ {
+  "file": "MO-SL2-B.1_slime_teal_boss_0.jpg",
+  "code": "MO-SL2-B.1",
+  "key": "slime_teal_boss/0",
+  "title": "Sumpfschleim, Sub-Boss, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "f686615a9af7bb90723b19dd2ef4abbf494779f61caf6c9d3a217779fa9d35fc",
+  "size": 573024
+ },
+ {
+  "file": "MO-SL2-B.2_slime_teal_boss_1.jpg",
+  "code": "MO-SL2-B.2",
+  "key": "slime_teal_boss/1",
+  "title": "Sumpfschleim, Sub-Boss, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "deedc13852e27f732a66c0ef5bbe2e17cb4baaaadb49cb5e8e70b045191b74b7",
+  "size": 897270
+ },
+ {
+  "file": "MO-SL2-B.3_slime_teal_boss_2.jpg",
+  "code": "MO-SL2-B.3",
+  "key": "slime_teal_boss/2",
+  "title": "Sumpfschleim, Sub-Boss, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "89be29d981350323204c67e36239635be596e2206e7972348e43c5e3f8ebaa58",
+  "size": 1063790
+ },
+ {
+  "file": "MO-SL2-S.1_slime_teal_rare_0.jpg",
+  "code": "MO-SL2-S.1",
+  "key": "slime_teal_rare/0",
+  "title": "Sumpfschleim, Selten, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "895329e45dec708b0e9e5c31dbb7d4f3ae003bf8379297ec471cbce7804fbabf",
+  "size": 461744
+ },
+ {
+  "file": "MO-SL2-S.2_slime_teal_rare_1.jpg",
+  "code": "MO-SL2-S.2",
+  "key": "slime_teal_rare/1",
+  "title": "Sumpfschleim, Selten, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "ccc3f1795295a023816cc8d80cf1017da11bee86e11dfdf4c0f83481575ef6a2",
+  "size": 778920
+ },
+ {
+  "file": "MO-SL2-S.3_slime_teal_rare_2.jpg",
+  "code": "MO-SL2-S.3",
+  "key": "slime_teal_rare/2",
+  "title": "Sumpfschleim, Selten, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "96054ecf766137fe5af699a5b2309abe2e29f719e0c3a0702d930178f3781520",
+  "size": 904282
+ },
+ {
+  "file": "MO-SL2.3_slime_teal_base_2.jpg",
+  "code": "MO-SL2.3",
+  "key": "slime_teal_base/2",
+  "title": "Sumpfschleim, Normal, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "6f7ab9f116387e7890134eebe18d13969f9c577aa177cf7c1d27c0deedc75d72",
+  "size": 738186
+ },
+ {
+  "file": "MO-SL5-B.1_puddle_slime_boss_0.jpg",
+  "code": "MO-SL5-B.1",
+  "key": "puddle_slime_boss/0",
+  "title": "Pfützenschleim, Sub-Boss, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "76958d71d916ce38fa93f720ab3f395b4b7b28bab0124ce6992136554bebe720",
+  "size": 413941
+ },
+ {
+  "file": "MO-SL5-B.2_puddle_slime_boss_1.jpg",
+  "code": "MO-SL5-B.2",
+  "key": "puddle_slime_boss/1",
+  "title": "Pfützenschleim, Sub-Boss, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "0818335a4632820f6c3f1a044bda2382294642d8588e1aaf46404db953ffbb26",
+  "size": 800282
+ },
+ {
+  "file": "MO-SL5-B.3_puddle_slime_boss_2.jpg",
+  "code": "MO-SL5-B.3",
+  "key": "puddle_slime_boss/2",
+  "title": "Pfützenschleim, Sub-Boss, Skills",
+  "note": "",
+  "width": 895,
+  "height": 1120,
+  "sha256": "701433d31ae3f67f08f115cd8252ab8b6b84cb60aa005ff48d636c52302c2217",
+  "size": 459386
+ },
+ {
+  "file": "MO-SL5-S.1_puddle_slime_rare_0.jpg",
+  "code": "MO-SL5-S.1",
+  "key": "puddle_slime_rare/0",
+  "title": "Pfützenschleim, Selten, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "2e89846ea7cf218bc21c0b866ffbd731a1cc8656614070347907914d5264780f",
+  "size": 416699
+ },
+ {
+  "file": "MO-SL5-S.2_puddle_slime_rare_1.jpg",
+  "code": "MO-SL5-S.2",
+  "key": "puddle_slime_rare/1",
+  "title": "Pfützenschleim, Selten, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "71b6a544ce9e78c7074552002a3fd9bb49013b61c15b7ea8d674b3ad3ad80c13",
+  "size": 755689
+ },
+ {
+  "file": "MO-SL5-S.3_puddle_slime_rare_2.jpg",
+  "code": "MO-SL5-S.3",
+  "key": "puddle_slime_rare/2",
+  "title": "Pfützenschleim, Selten, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "0def65a9a06de11c57f475eeb5532c5cfd97811b0e163575ac4f3a9f27370e95",
+  "size": 857127
+ },
+ {
+  "file": "MO-SL5.1_puddle_slime_base_0.jpg",
+  "code": "MO-SL5.1",
+  "key": "puddle_slime_base/0",
+  "title": "Pfützenschleim, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "3acccdde337a1ce86e1ce917e28913dee5edf3ae41652602e7c19a874a57fce6",
+  "size": 303517
+ },
+ {
+  "file": "MO-SL5.2_puddle_slime_base_1.jpg",
+  "code": "MO-SL5.2",
+  "key": "puddle_slime_base/1",
+  "title": "Pfützenschleim, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "8a8b3b622134f3433040ddcff3a4aca831c56da9049235e47820d6864d287051",
+  "size": 561508
+ },
+ {
+  "file": "MO-SL5.3_puddle_slime_base_2.jpg",
+  "code": "MO-SL5.3",
+  "key": "puddle_slime_base/2",
+  "title": "Pfützenschleim, Normal, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "e0f8474f4297994e1a342a5dcb0e0ce3d6d63bba7f600c5b47139fd0a65a49cc",
+  "size": 629314
+ }
+]
