@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/town_day.webp-2c107ca6786dff41d08458b14e24c61
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.9

@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/town_evening.webp-7330b9077a138c83cf421d0021a
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.9

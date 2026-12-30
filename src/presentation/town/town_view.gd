@@ -70,9 +70,13 @@ func _ready() -> void:
 	town = DB.get_entry("town", "home")
 	_icons = load("res://assets/town/town_icons.png")
 	add_child(_world)
+	var picture_material := ShaderMaterial.new()
+	picture_material.shader = preload("res://src/presentation/town/town_picture.gdshader")
 	for picture in ["day", "evening"]:
 		var s := _evening_picture if picture == "evening" else Sprite2D.new()
 		s.centered = false
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		s.material = picture_material
 		s.texture = load("res://assets/town/town_%s.webp" % picture)
 		_world.add_child(s)
 	var depth: Texture2D = load("res://assets/town/town_depth.png")
