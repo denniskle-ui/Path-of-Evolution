@@ -6552,6 +6552,10 @@
      "arches",
      "paddock",
      "border",
+     "inn",
+     "library_garden",
+     "market_hall",
+     "craft_yard",
      "houses",
      "homes",
      "homes_more",
@@ -7720,6 +7724,122 @@
      "town": [
       "assets/terrain/source/town_border.jpg"
      ]
+    }
+   },
+   {
+    "id": "inn",
+    "kind": "obstacles",
+    "title": "Gasthaus: Taverne, Gilde und Heilhaus in einem (3 Zustände)",
+    "only": [
+     "town"
+    ],
+    "code": "IH",
+    "like": "houses",
+    "guide": "assets/terrain/source/guide_inn.png",
+    "prompt": {
+     "what": "ONE BIG BUILDING in 3 states: an INN with tavern, guild room and healing wing",
+     "grid": "3 columns x 1 row",
+     "items": "From left to right, always the SAME building with the same outline, position and size, only its condition and equipment change. It must be recognizable as a welcoming inn by its shape alone: a two-floor main house with a warm red tiled roof, a long open porch on posts along its front, and a lower healing wing on the left with light plaster, blue curtains and herb bundles under the eaves.\n- 1) SIMPLE: patched roof, plain porch, one hanging wooden mug at a post, a few barrels at the wall, small windows with warm light.\n- 2) IMPROVED: flower boxes at the bedroom windows of the upper floor, a wide chimney, a plain red guild banner without a symbol next to the main door, a small water basin at the healing wing.\n- 3) EXTENDED: dormers and a small balcony on the upper floor, carved porch posts with lanterns, a round ring of eight carved wooden shields without symbols above the main door, a rounded little tower roof on the healing wing.",
+     "shape": "The building is built like the block model in Image 2: it covers 6 ground tiles along the up-right diagonal and 4 ground tiles in depth, the long front with the entrance faces DOWN-RIGHT. Same parts at the same places as in the model, but richly detailed timber framing, plaster, stone and roofs as in Image 1. Under the porch there are only narrow benches and barrels close to the house wall, the rest is EMPTY so that people can walk there. Every door is a bit taller than the character, every open roof edge is clearly ABOVE THE HEAD of the character. In front of the doors the ground stays free. NO garlands, NO balloons and NO festival decoration, the game hangs them up itself. No written signs, no letters. The building stands directly on the plain background: NO ground tile, NO grass, NO street, NO wooden floor and NO shadow on the ground, also under the open roofs only the plain background color is visible."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_inn.jpg"
+     ]
+    },
+    "check": {
+     "files": {
+      "town": [
+       "assets/town/town_day.webp"
+      ]
+     }
+    }
+   },
+   {
+    "id": "library_garden",
+    "kind": "obstacles",
+    "title": "Bücherei mit Wintergarten (3 Zustände)",
+    "only": [
+     "town"
+    ],
+    "code": "BW",
+    "like": "houses",
+    "guide": "assets/terrain/source/guide_library.png",
+    "prompt": {
+     "what": "ONE BIG BUILDING in 3 states: a LIBRARY with a glass winter garden for herbs",
+     "grid": "3 columns x 1 row",
+     "items": "From left to right, always the SAME building with the same outline, position and size, only its condition and equipment change. It must be recognizable by its shape alone: a tall reading house with high narrow windows, a round tower behind it, and on the left a large winter garden of glass and dark wood on a low stone base.\n- 1) RUN-DOWN and closed: boarded-up door and windows, holes in the roof, broken panes, wild plants growing out of the winter garden, wet books in a crate, no light.\n- 2) OPEN: repaired and simple, book shelves visible behind the high windows, clean glass with rows of herb pots and a small tree behind it, warm light.\n- 3) EXTENDED: a glass dome and a brass telescope on the tower, colored glass in the windows, the winter garden full of flowering and faintly shining herbs with a copper kettle inside, climbing plants at the house wall.",
+     "shape": "The building is built like the block model in Image 2: it covers 6 ground tiles along the up-right diagonal and 4 ground tiles in depth, the long front with the entrance faces DOWN-RIGHT. Same parts at the same places as in the model, but richly detailed timber framing, plaster, stone and roofs as in Image 1. The glass is drawn with solid pixels in pale green and pale blue, with the plants readable behind it. The front of the winter garden has a wide glass double door on its down-right side. Every door is a bit taller than the character, every open roof edge is clearly ABOVE THE HEAD of the character. In front of the doors the ground stays free. NO garlands, NO balloons and NO festival decoration, the game hangs them up itself. No written signs, no letters. The building stands directly on the plain background: NO ground tile, NO grass, NO street, NO wooden floor and NO shadow on the ground, also under the open roofs only the plain background color is visible."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_library_garden.jpg"
+     ]
+    },
+    "check": {
+     "files": {
+      "town": [
+       "assets/town/town_day.webp"
+      ]
+     }
+    }
+   },
+   {
+    "id": "market_hall",
+    "kind": "obstacles",
+    "title": "Markthalle: Laden, Nähstube und Gerberei (3 Zustände)",
+    "only": [
+     "town"
+    ],
+    "code": "MH",
+    "like": "houses",
+    "guide": "assets/terrain/source/guide_market_hall.png",
+    "prompt": {
+     "what": "ONE BIG BUILDING in 3 states: an open MARKET HALL with three trading places",
+     "grid": "3 columns x 1 row",
+     "items": "From left to right, always the SAME building with the same outline, position and size, only its condition and equipment change. It must be recognizable as a market hall by its shape alone: one huge tiled roof with two slopes on strong timber posts, only the back wall is closed, three separate counters stand in a row in front of the back wall, from right to left: general goods, tailor, leather.\n- 1) JUST OPENED: old patched roof, only the right counter is in use with baskets, jars and tools, the middle and the left counter are covered with grey canvas and tied with rope.\n- 2) ALL OPEN: repaired roof, the middle counter with bolts of cloth and a dress stand, the left counter with hides, belts and boots, shelves at the back wall, a lantern above each counter.\n- 3) EXTENDED: a small ridge tower with a bell on the roof, carved posts, a colorful cloth canopy at the back wall above each counter, full shelves, fine goods.",
+     "shape": "The building is built like the block model in Image 2: it covers 6 ground tiles along the up-right diagonal and 4 ground tiles in depth, the long front with the entrance faces DOWN-RIGHT. Same parts at the same places as in the model, but richly detailed timber framing, plaster, stone and roofs as in Image 1. The front roof edge is high enough that the three counters stay visible below it. Counters reach only to the HIPS of the character. Between each counter and the back wall is an EMPTY standing place, one tile deep, for a seller who is added later. The two front rows of tiles are completely EMPTY: customers walk in from the front and from both short sides, no walls, no fences and no bars between the posts. Every door is a bit taller than the character, every open roof edge is clearly ABOVE THE HEAD of the character. In front of the doors the ground stays free. NO garlands, NO balloons and NO festival decoration, the game hangs them up itself. No written signs, no letters. The building stands directly on the plain background: NO ground tile, NO grass, NO street, NO wooden floor and NO shadow on the ground, also under the open roofs only the plain background color is visible."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_market_hall.jpg"
+     ]
+    },
+    "check": {
+     "files": {
+      "town": [
+       "assets/town/town_day.webp"
+      ]
+     }
+    }
+   },
+   {
+    "id": "craft_yard",
+    "kind": "obstacles",
+    "title": "Handwerkerhof: Schmiede und Werkstatt (3 Zustände)",
+    "only": [
+     "town"
+    ],
+    "code": "HH",
+    "like": "houses",
+    "guide": "assets/terrain/source/guide_craft_yard.png",
+    "prompt": {
+     "what": "ONE BIG BUILDING in 3 states: a CRAFT YARD with smithy and workshop around a shared fire",
+     "grid": "3 columns x 1 row",
+     "items": "From left to right, always the SAME building with the same outline, position and size, only its condition and equipment change. It must be recognizable as a craft yard by its shape alone: a long house at the back, two floors high on the right (workshop with a store above), one floor on the left, in front of the left half an open shingle roof on posts with a big stone forge and a tall chimney, in front of the right half an open yard.\n- 1) RUN-DOWN and closed: cold forge, broken chimney, boarded-up doors, holes in the roofs, a rusty wheel at the wall, weeds at the walls, no light.\n- 2) OPEN: a burning forge under the roof with an anvil in front of it, a workbench with a vise at the workshop wall, a hoist beam at the store window, warm light.\n- 3) EXTENDED: a double forge with a high twin chimney, racks with finished swords and shields at the wall, a turning lathe and gear wheels at the workshop, a loading balcony at the store, stronger posts with iron fittings.",
+     "shape": "The building is built like the block model in Image 2: it covers 6 ground tiles along the up-right diagonal and 4 ground tiles in depth, the long front with the entrance faces DOWN-RIGHT. Same parts at the same places as in the model, but richly detailed timber framing, plaster, stone and roofs as in Image 1. All tools, racks and benches stand close to the house wall, only the anvil stands free. The rest of the space under the open roof and the whole yard on the right are EMPTY so that people can walk there, no fence and no gate. Every door is a bit taller than the character, every open roof edge is clearly ABOVE THE HEAD of the character. In front of the doors the ground stays free. NO garlands, NO balloons and NO festival decoration, the game hangs them up itself. No written signs, no letters. The building stands directly on the plain background: NO ground tile, NO grass, NO street, NO wooden floor and NO shadow on the ground, also under the open roofs only the plain background color is visible."
+    },
+    "sources": {
+     "town": [
+      "assets/terrain/source/town_craft_yard.jpg"
+     ]
+    },
+    "check": {
+     "files": {
+      "town": [
+       "assets/town/town_day.webp"
+      ]
+     }
     }
    },
    {
