@@ -49,6 +49,8 @@ web/                  optionaler Server-Code für das Prompt-Tool und zugehörig
 
 Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
+Offene Aufgaben und wer woran arbeitet: [docs/AUFGABEN.md](docs/AUFGABEN.md)
+
 ## Build & Deployment (GitHub Actions)
 
 Workflow `.github/workflows/build.yml` läuft bei jedem Push auf `main`, jedem Pull Request und manuell:
