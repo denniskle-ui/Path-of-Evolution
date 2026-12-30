@@ -360,6 +360,16 @@ func _check_town(registry: Node) -> void:
 			_check(registry.get_entry("sprite_layers", id).has("battle_sheet"), "town: unknown figure '%s'" % id)
 		for id in town.animals:
 			_check(registry.has_entry("monsters", id), "town: unknown animal '%s'" % id)
+		for v in town.vendors:
+			_check(registry.get_entry("sprite_layers", v.sheet).has("battle_sheet"), "town: unknown seller '%s'" % v.sheet)
+			_check(walk.nearest(Vector2(v.at[0], v.at[1])).distance_to(Vector2(v.at[0], v.at[1])) < 2.0, "town: seller '%s' stands far from every way" % v.sheet)
+		var meadow := TownWalk.new(town.paddock)
+		for r in town.paddock.rooms:
+			var middle := Vector2(r[0] + r[1], r[2] + r[3]) / 2.0
+			_check(meadow.nearest(middle).distance_to(middle) < 0.4, "paddock: nobody fits into the shed")
+			_check(not meadow.path(meadow.random_point(), middle).is_empty(), "paddock: no way into the shed")
+		for g in town.paddock.gates:
+			_check(meadow.nearest(Vector2(g[0], g[1])).distance_to(Vector2(g[0], g[1])) < 0.6, "paddock: a gate is blocked")
 		_check(int(town.flames.campfire) < town.flames.kinds.size(), "town: unknown kind of campfire")
 		for f in town.flames.at:
 			_check(int(f[0]) < town.flames.kinds.size(), "town: unknown kind of flame")

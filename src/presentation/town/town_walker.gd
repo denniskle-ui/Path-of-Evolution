@@ -12,8 +12,9 @@ var walk: TownWalk
 var sheet: Dictionary
 ## Tiles per second.
 var speed := 1.0
-## Set for animals: the area (tiles) they stay in.
-var paddock := Rect2()
+## Set for animals: data/town "paddock"; `walk` is its own grid then. They rest in its "rooms" (sheds
+## open to one side) and vanish for a while through its "gates" [in front x, y, inside x, y].
+var paddock := {}
 ## Position in tiles.
 var tile := Vector2.ZERO
 ## 0 = day, 1 = evening.
@@ -24,6 +25,7 @@ var _shadow := Sprite2D.new()
 var _materials: Array[ShaderMaterial] = []
 var _path := PackedVector2Array()
 var _to_door := false
+var _gate_front := Vector2.ZERO
 var _wait := 0.0
 var _inside := 0.0
 var _alpha := 1.0
@@ -85,12 +87,35 @@ func _process(delta: float) -> void:
 
 
 func _choose_target() -> void:
-	if paddock.has_area():
-		_path = PackedVector2Array([paddock.position + Vector2(randf(), randf()) * paddock.size])
+	if not paddock.is_empty():
+		_choose_in_paddock()
 		return
 	_to_door = randf() < 0.35
 	var door: Array = town.doors.pick_random()
 	_path = walk.path(tile, Vector2(door[0], door[1]) if _to_door else stroll_target())
+
+
+func _choose_in_paddock() -> void:
+	var from := tile
+	var out := PackedVector2Array()
+	if _to_door:  # comes out of the dark first
+		from = _gate_front
+		out.append(from)
+	_to_door = false
+	var luck := randf()
+	if luck < 0.2:
+		var g: Array = paddock.gates.pick_random()
+		_gate_front = Vector2(g[0], g[1])
+		out.append_array(walk.path(from, _gate_front))
+		out.append(_gate_front)
+		out.append(Vector2(g[2], g[3]))
+		_to_door = true
+	elif luck < 0.5:
+		var r: Array = paddock.rooms.pick_random()
+		out.append_array(walk.path(from, Vector2(lerpf(r[0], r[1], randf()), lerpf(r[2], r[3], randf()))))
+	else:
+		out.append_array(walk.path(from, walk.random_point()))
+	_path = out
 
 
 ## Half of the time a spot on the festival square, so there is always something going on.
