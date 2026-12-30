@@ -3,6 +3,8 @@
 Fantasy-Autobattler-RPG (Pixel-Art im FFTA-Stil) mit Klassenwechsel, Skill-Lernen über Items, Skill-Fusion, Vererbung und Missionen.
 Engine: **Godot 4.8** (2D, Renderer „Compatibility“), Ziele: **[Web](https://denniskle-ui.github.io/Path-of-Evolution/)** (GitHub Pages) und **Android**.
 
+**[Bild-Prompts öffnen](https://denniskle-ui.github.io/Path-of-Evolution/prompts/)** · Aktuelle Bilder ansehen, offene Varianten finden und Prompts kopieren.
+
 ## Projekt öffnen
 
 1. [Godot 4.8](https://godotengine.org/download) installieren (Standard-Version, nicht .NET).
@@ -58,8 +60,8 @@ Workflow `.github/workflows/build.yml` läuft bei jedem Push auf `main`, jedem P
 | Job | Ergebnis |
 |---|---|
 | Headless tests | prüft Daten-Verweise, Determinismus der Kampfsimulation, Formeln und das Prompt-Tool |
-| Web export | erstellt den HTML5-Build und prüft die Startdateien. Nur bei einem Push auf `main` lädt der Job den Build für Pages hoch. |
-| Deploy to GitHub Pages | veröffentlicht das Spiel bei jedem Push auf `main` (auch nach einem Merge), sobald die Tests und der Web-Export erfolgreich sind. Pull Requests und manuelle Läufe ändern die Website nicht. |
+| Web export | erstellt und prüft Spiel, Bild-Prompts und das ZIP für Claude. Nur bei einem Push auf `main` lädt der Job den Build für Pages hoch. |
+| Deploy to GitHub Pages | veröffentlicht Spiel und Bild-Prompts zusammen nach einem erfolgreichen Build auf `main`. Pull Requests und manuelle Läufe ändern die Website nicht. |
 | Android export | Debug-APK (auf dem Handy installierbar), Release-APK sobald ein Keystore hinterlegt ist. Bei `main` liegt der neueste Build im Release `latest-apk`, ältere werden ersetzt; Pull Requests prüfen nur den Export |
 
 Das neueste APK liegt unter [Releases, latest-apk](https://github.com/denniskle-ui/Path-of-Evolution/releases/tag/latest-apk).
@@ -84,7 +86,17 @@ Den Keystore sicher aufbewahren und **nie** ins Repo legen. Geht er verloren, ka
 
 ### Optionales Prompt-Tool
 
-`python3 tools/prompt_tool.py <ordner>` erstellt eine lokale Seite zum Kopieren der Prompts und Herunterladen der Referenzbilder. Das Tool wird getrennt vom Spiel verwendet.
+**Im Alltag reicht ein Lesezeichen für [Bild-Prompts](https://denniskle-ui.github.io/Path-of-Evolution/prompts/).** Nach einem Merge aktualisiert GitHub die Seite zusammen mit dem Spiel. Unter dem Titel steht der Zeitpunkt des Builds. Die öffentliche Seite zeigt die Bilder aus dem Repository. Eigene Uploads, Notizen und selbst angelegte Monster bleiben in Claude.
+
+**Einmalig für das bestehende Claude-Artefakt**
+
+1. In der Webversion „Mit eigenen Bildern in Claude arbeiten“ aufklappen.
+2. „Nachricht für Claude kopieren“ antippen und die Nachricht im bisherigen Chat von Bild-Prompts senden.
+3. Nach dem Update das Artefakt öffnen und prüfen, ob die bisherigen Uploads noch da sind.
+
+Beim Öffnen lädt das aktualisierte Artefakt neue Prompts, Status und Referenzbilder, sofern Claude den Zugriff auf die Projektseite erlaubt. Bei fehlender Verbindung zeigt es die mitgelieferte Version und einen Link zur Webversion. Änderungen an der Oberfläche im Artefakt brauchen ein erneutes Update. Das [ZIP](https://denniskle-ui.github.io/Path-of-Evolution/prompts/bild-prompts.zip) enthält auch eine Offline-Kopie.
+
+**Für die Entwicklung** baut `python3 tools/prompt_tool.py --pages build/web/prompts` die öffentliche Seite mit Katalog und ZIP. `python3 tools/prompt_tool.py build/prompt-tool` baut eine lokale Kopie ohne Abgleich. Siehe [Checkliste für Figuren](AGENTS.md#wenn-du-figuren-oder-animationen-änderst).
 
 Die Variante mit „Generieren“ benötigt einen eigenen Node.js-Server. `python3 tools/prompt_tool.py --site <ordner>` erzeugt dafür die Seite `prompts/index.html` und den Handler `api/prompt-tool.mjs` für `POST /api/prompt-tool`. Nur die Seite statisch ausliefern und `api/_data/` auf dem Server geschützt halten. `GEMINI_API_KEY` (Google AI Studio, kostenpflichtig) und `PROMPT_TOOL_PASSWORD` (mindestens 12 Zeichen) ausschließlich als Umgebungsvariablen auf dem Server setzen.
 
