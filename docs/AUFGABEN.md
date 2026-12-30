@@ -146,13 +146,13 @@ E4 bis E7 warten auf nichts und können sofort beginnen.
 
 ## G. Skills, Klassenwechsel und neuer Menüstil
 
-G1 und G2 hat Den am 30.12.2026 zugesagt. G3 wartet auf seine Zusage zur Skizze.
+G1 und G2 hat Den am 30.12.2026 zugesagt. G3 wartet auf die Wahl des Stils.
 
 | Nr. | Aufgabe | Stand | Wer | Ändert vor allem |
 |---|---|---|---|---|
 | G1 | Skills anlegen über Leiste und Vorrat | offen | frei | `src/presentation/team/team_skills.gd`, `team_view.gd` |
 | G2 | Klassenrad mit Baum | offen | frei, nicht gleichzeitig mit G1 | `src/presentation/team/class_ring.gd`, `team_view.gd` |
-| G3 | Neuer Menüstil für das ganze Spiel | wartet auf Zusage zur Skizze | Stadt-Agent | `src/presentation/town/paper_box.gd`, `src/presentation/main/nav_bar.gd`, `src/presentation/ui/` |
+| G3 | Neuer Menüstil für das ganze Spiel | wartet auf Wahl des Stils | Stadt-Agent | `src/presentation/town/paper_box.gd`, `src/presentation/main/nav_bar.gd`, `src/presentation/ui/` |
 
 ### G1 Skills anlegen über Leiste und Vorrat
 
@@ -170,10 +170,11 @@ G1 und G2 hat Den am 30.12.2026 zugesagt. G3 wartet auf seine Zusage zur Skizze.
 
 ### G3 Neuer Menüstil für das ganze Spiel
 
-- [Skizze](entwuerfe/menue_stil.png) für Stadt, Team und Jagd. Kacheln mit Rahmen, Abstand und Schatten, Papier, Holz und Stoff mit Struktur, je Bereich eine eigene Hintergrundfarbe.
-- Gezeichnete Pixelsymbole statt Linien, der aktive Bereich in der unteren Leiste steht hervor. Knöpfe, Reiter, Überschriften und Karten haben verschiedene Formen.
+- Die [erste Skizze](entwuerfe/menue_stil.png) war Den zu kindlich. Zur Wahl stehen drei [erwachsenere Stile](entwuerfe/menue_stile_auswahl.jpg). Die gelben Gebäudesymbole in der Stadt bleiben, wie sie sind.
+- In jedem Stil gilt: Kacheln mit Rahmen, Abstand und Schatten, Hintergründe mit schwacher Struktur statt einer Farbe.
+- Die untere Leiste behält ihre klaren einfarbigen Symbole, der aktive Bereich ist deutlich markiert.
 - Die Erfahrungsleiste wird dick, dunkel umrandet und trägt Zahlen.
-- Lesbarkeit geht vor: Text nur auf ruhigem Papier oder dunklem Grund, Strukturen schwach. Zuerst Stadt und Team umbauen, dann die übrigen Seiten. E3 übernimmt denselben Stil.
+- Lesbarkeit geht vor: Text nur auf ruhigem Grund mit starkem Kontrast. Zuerst Stadt und Team umbauen, dann die übrigen Seiten. E3 übernimmt denselben Stil.
 
 ## D. Gelieferte Bilder einbaufertig machen
 
