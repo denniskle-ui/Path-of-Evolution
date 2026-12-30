@@ -5,6 +5,8 @@ extends Node2D
 
 const WALK_FRAME := 0.15
 const FADE_TIME := 0.35
+## Map pixels from the ground to the middle of a bridge.
+const BRIDGE_ARCH := 11.0
 
 ## "home" entry of data/town and its paths; set before the node enters the tree.
 var town: Dictionary
@@ -148,7 +150,7 @@ func _update() -> void:
 	var time := WALK_FRAME if walking else float(sheet.get("idle_time", 0.3))
 	var cell := Vector2(float(sheet.cell[0]), float(sheet.cell[1]))
 	_sprite.region_rect = Rect2(Vector2(int(_clock / time) % n, maxi(sheet.rows.find(row), 0)) * cell, cell)
-	position = TownView.to_map(town, tile).round()
+	position = (TownView.to_map(town, tile) - Vector2(0, _bridge_height())).round()
 	for m in _materials:
 		m.set_shader_parameter("map_pos", position)
 		m.set_shader_parameter("depth", tile.x + tile.y)
@@ -158,6 +160,16 @@ func _update() -> void:
 		_light = _light_here()
 	_sprite.modulate = Color(Color.WHITE.lerp(_light, evening), _alpha)
 	_shadow.modulate.a = 0.3 * _alpha
+
+
+## Arched bridges carry people higher: data/town "bridges" [x, y, half size along x, along y].
+func _bridge_height() -> float:
+	for b in town.get("bridges", []):
+		var d := Vector2((tile.x - b[0]) / b[2], (tile.y - b[1]) / b[3]).abs()
+		if d.x < 1.0 and d.y < 1.0:
+			var along := d.y if b[3] > b[2] else d.x
+			return BRIDGE_ARCH * (1.0 - along * along)
+	return 0.0
 
 
 ## The same light as in the baked evening picture: blue night plus the warm light of nearby lamps.

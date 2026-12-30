@@ -446,14 +446,19 @@ MAP_IMAGE = {
 }
 
 
-def map_sheet(p: dict, image: str = "area") -> str:
+MAP_GUIDE = (" (size guide, plain blocks with a character of the game): use it ONLY for viewing angle, proportions and free space. "
+             "The objects have to be this high and this open, so that the character fits in. Do NOT draw the character, the grid lines, the grey ground or the flat block look.")
+
+
+def map_sheet(p: dict, image: str = "area", guide: bool = False) -> str:
+    """guide: a second image shows the size with a figure standing in a plain block model."""
     return build({
         "TASK": "Create a sheet of " + p["what"] + " for {desc}.",
-        "IMAGES": images(MAP_IMAGE[image]),
+        "IMAGES": images(MAP_IMAGE[image].replace("palette, pixel size and scale", "palette and pixel size, NOT for height and shape") if guide else MAP_IMAGE[image], *([MAP_GUIDE] if guide else [])),
         "CONTENT": p["items"],
         "SHEET": p["grid"] + ". One object per cell in clean rows, lots of empty space between them, objects never touch. If CONTENT names fewer objects than there are cells, fill the rest with clear variations of them.",
         "SHAPE": p["shape"] + " No characters, no frame. Light is drawn with solid pixels only, thin details (spider webs, twigs) thick and bold.",
-        "SIZE": "same scale as Image 1, the same viewing angle for all objects.", "STYLE": STYLE, "BACKGROUND": BACKGROUND})
+        "SIZE": ("height, width and free space as in Image 2" if guide else "same scale as Image 1") + ", the same viewing angle for all objects.", "STYLE": STYLE, "BACKGROUND": BACKGROUND})
 
 
 def class_ideas(p: dict) -> str:
