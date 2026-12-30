@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: true
+  group: build-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 permissions:
   contents: read
@@ -16,9 +16,6 @@ permissions:
 env:
   GODOT_VERSION: "4.8"
   GODOT_RELEASE: "stable"
-  # Vercel team ("denniskahlmeyer-9959's projects"); can be overridden with a repo variable.
-  VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID || 'team_geunY65BbOzzFD6KnYWFoIyu' }}
-  VERCEL_PROJECT_NAME: ${{ vars.VERCEL_PROJECT_NAME || 'path-of-evolution' }}
 
 jobs:
   test:
@@ -42,9 +39,6 @@ jobs:
     name: Web export
     needs: test
     runs-on: ubuntu-latest
-    env:
-      # Empty on forks, the deploy steps are skipped then.
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-godot
@@ -57,47 +51,41 @@ jobs:
           mkdir -p build/web
           godot --headless --import --path .
           godot --headless --path . --export-release "Web" build/web/index.html
-          test -f build/web/index.wasm
-          cp web/vercel.json build/web/vercel.json
-      # Off by default: Gemini image generation, see README. Set the repository variable to switch it on.
-      - name: Add prompt tool with Gemini (page + function)
-        if: vars.PROMPT_TOOL_GEMINI == 'on'
-        run: python3 tools/prompt_tool.py --site build/web
-      # Deployed from this job on purpose: handing the build over as an artifact used up the storage quota.
-      - name: Check token
-        id: token
+      - name: Validate Pages build
+        working-directory: build/web
         run: |
-          if [ -z "$VERCEL_TOKEN" ]; then
-            echo "::notice::VERCEL_TOKEN secret is not set, skipping deploy. See README."
-            echo "present=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "present=true" >> "$GITHUB_OUTPUT"
+          for file in index.html index.js index.pck index.wasm; do
+            if [ ! -s "$file" ]; then
+              echo "::error::Missing or empty Web export file: $file"
+              exit 1
+            fi
+          done
+          if ! grep -Eq 'GODOT_THREADS_ENABLED[[:space:]]*=[[:space:]]*false' index.html; then
+            echo "::error::GitHub Pages requires a single-threaded Godot export."
+            exit 1
           fi
-      - name: Ensure Vercel project exists
-        if: steps.token.outputs.present == 'true'
-        run: |
-          api="https://api.vercel.com"
-          auth="Authorization: Bearer $VERCEL_TOKEN"
-          status=$(curl -s -o project.json -w '%{http_code}' -H "$auth" "$api/v9/projects/$VERCEL_PROJECT_NAME?teamId=$VERCEL_ORG_ID")
-          if [ "$status" = "404" ]; then
-            echo "Creating Vercel project $VERCEL_PROJECT_NAME"
-            curl -sf -o project.json -H "$auth" -H "Content-Type: application/json" \
-              -d "{\"name\":\"$VERCEL_PROJECT_NAME\",\"framework\":null}" \
-              "$api/v11/projects?teamId=$VERCEL_ORG_ID"
-          elif [ "$status" != "200" ]; then
-            echo "::error::Vercel API returned $status"; cat project.json; exit 1
-          fi
-          echo "VERCEL_PROJECT_ID=$(jq -r .id project.json)" >> "$GITHUB_ENV"
-      - name: Deploy
-        if: steps.token.outputs.present == 'true'
-        run: |
-          args="--yes --token=$VERCEL_TOKEN"
-          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
-            args="$args --prod"
-          fi
-          url=$(npx --yes vercel@latest deploy build/web $args)
-          echo "Deployed: $url"
-          echo "### Web build: $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload Pages artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/web
+          retention-days: 1
+
+  pages:
+    name: Deploy to GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: web
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@v5
 
   android:
     name: Android export
