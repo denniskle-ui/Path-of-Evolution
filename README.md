@@ -82,7 +82,14 @@ Den Keystore sicher aufbewahren und **nie** ins Repo legen. Geht er verloren, ka
 
 ### Optionales Prompt-Tool
 
-`python3 tools/prompt_tool.py <ordner>` erstellt eine lokale Seite zum Kopieren der Prompts und Herunterladen der Referenzbilder. Das Tool wird getrennt vom Spiel verwendet.
+Auf der Seite „Bild-Prompts“ kannst du Prompts kopieren und Bilder herunterladen. Sie zeigt den Stand beim Erstellen. GitHub Pages aktualisiert nur das Spiel. Nach einem Figurenimport die Kopierseite in einem frischen Ordner bauen und als Paket weitergeben.
+
+```sh
+python3 tools/prompt_tool.py build/prompt-tool
+python3 -m zipfile -c build/bild-prompts.zip build/prompt-tool/index.html build/prompt-tool/refs
+```
+
+Zum Prüfen das ZIP entpacken und `index.html` öffnen. Im bestehenden Claude-Artefakt die Seite und den Ordner `refs/` zusammen aktualisieren. Dabei die gespeicherten Uploads und die Datenbank beibehalten. Siehe [Checkliste für Figuren](AGENTS.md#wenn-du-figuren-oder-animationen-änderst).
 
 Die Variante mit „Generieren“ benötigt einen eigenen Node.js-Server. `python3 tools/prompt_tool.py --site <ordner>` erzeugt dafür die Seite `prompts/index.html` und den Handler `api/prompt-tool.mjs` für `POST /api/prompt-tool`. Nur die Seite statisch ausliefern und `api/_data/` auf dem Server geschützt halten. `GEMINI_API_KEY` (Google AI Studio, kostenpflichtig) und `PROMPT_TOOL_PASSWORD` (mindestens 12 Zeichen) ausschließlich als Umgebungsvariablen auf dem Server setzen.
 

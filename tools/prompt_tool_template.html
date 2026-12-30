@@ -70,6 +70,10 @@ summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}summary sp
 .ref .ph{display:grid;place-items:center;text-align:center;color:var(--mute);padding:6px}
 .ref.off img{opacity:.3}
 .ref button{width:100%;margin-top:4px;font-size:13px;padding:0 6px}
+.card>h3{font-size:15px;margin:12px 0 6px}
+.sheets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sheets .ref{width:auto}.sheets a{color:inherit}.sheets img,.sheets .ph{margin-bottom:4px}
+@media(max-width:620px){.sheets{grid-template-columns:repeat(2,1fr)}}
 .result{flex:1 1 320px;max-width:560px}
 .result img{display:block;width:100%;border:1px solid var(--line);border-radius:8px;background:repeating-conic-gradient(#8883 0 25%,#0000 0 50%) 0 0/16px 16px}
 .result .row{margin:6px 0 0}
@@ -378,13 +382,14 @@ function stepHtml(s, i, key, code = "") {
     ${s.after ? `<p class="note">${esc(s.after)}</p>` : ""}${s.noUp ? "" : uploadBox(key)}</div>`;
 }
 let copyTexts = [], shown = [];  // same index: finished prompt and its step
-function card(code, title, state, note, steps, owner, extra = "") {
+function card(code, title, state, note, steps, owner, extra = "", pictures = "") {
   const base = copyTexts.length;
   shown.push(...steps);
   copyTexts.push(...steps.map(fill));
   steps.forEach((s, i) => { stepsByKey[owner + "/" + i] = s; ownerNames[owner + "/" + i] = title; });
   return `<div class="card"><h2>${code ? `<span class="code">${esc(code)}</span>` : ""}${esc(title)} <span class="state ${state}">${STATE[state]}</span>${extra}</h2>
-    ${note ? `<p class="note">${esc(note)}</p>` : ""}${steps.map((s, i) => [s.place ?? i, s.hidden ? "" : stepHtml(s, base + i, owner + "/" + i, code)]).sort((a, b) => a[0] - b[0]).map(x => x[1]).join("")}</div>`;
+    ${note ? `<p class="note">${esc(note)}</p>` : ""}${pictures}
+    ${steps.map((s, i) => [s.place ?? i, s.hidden ? "" : stepHtml(s, base + i, owner + "/" + i, code)]).sort((a, b) => a[0] - b[0]).map(x => x[1]).join("")}</div>`;
 }
 
 // ---- What is still needed: one status per prompt entry, from the repository and from the uploads ----
@@ -502,13 +507,25 @@ function figureOverview() {
     + card(L.design.code, "Design-Ideen (für neue Klassen)", "open", "Erzeugt 4 Entwürfe nebeneinander. Die Zeile mit 1) bis 4) an die Klasse anpassen.", [L.design], "design").replace(`<span class="state open">offen</span>`, "");
   return [f, out, figures.filter(c => c.state === "built").length, figures.length];
 }
+// Delivered artwork is separate from the images to attach to a generation prompt.
+function figureSheets(c) {
+  if (!c.have) return "";
+  const labels = ["Referenz", "Laufen", "Kampf von vorn", "Kampf von hinten"];
+  return `<h3>Bilder im Projekt (${c.have} von ${c.sources.length})</h3><div class="sheets">` + c.sources.map((file, i) => {
+    const name = CONFIG.refs[file], label = labels[i];
+    if (!name) return `<div class="ref"><div class="ph">offen</div>${label}</div>`;
+    const pic = picHtml(file) + label;
+    if (canSave) return `<div class="ref">${pic}<button data-save="${esc(name)}">Herunterladen</button></div>`;
+    return LIVE ? `<div class="ref">${pic}</div>` : `<a class="ref" href="refs/${esc(name)}" target="_blank" rel="noopener" download>${pic}</a>`;
+  }).join("") + "</div>";
+}
 function figurePage() {
   const f = `<div class="row"><button data-back>← Übersicht</button>${classSelect()}</div>${racePicker()}` + chips("Figur", [["m", "Männlich"], ["f", "Weiblich"]], st.gender, "gender");
   const c = figureOf(st.race, st.cls, st.gender);
   if (!c) return [f, `<p class="empty">${st.gender === "f" ? (st.race ? "Die weibliche Figur kommt dazu, sobald der männliche Entwurf dieser Rasse feststeht." : "Die weibliche Figur folgt, wenn die männliche fertig ist.") : "Für diese Klasse gibt es noch keinen Prompt."}</p>`, 0, 0];
   const steps = c.steps.map(s => ({ ...s, hidden: !!s.skills && !chosenAnims().length }));
   const extra = c.background ? ` <span class="state received">nur im Hintergrund</span>` : "";
-  return [f, (LIVE || !steps.some(s => s.traits) ? `<div class="card">${aboutHtml()}</div>` : pickPanel()) + (steps.some(s => s.skills) ? skillPanel() : "") + card(c.code, c.name, c.state, c.note, steps, c.id, extra), 0, 0];
+  return [f, (LIVE || !steps.some(s => s.traits) ? `<div class="card">${aboutHtml()}</div>` : pickPanel()) + (steps.some(s => s.skills) ? skillPanel() : "") + card(c.code, c.name, c.state, c.note, steps, c.id, extra, figureSheets(c)), 0, 0];
 }
 
 function render() {

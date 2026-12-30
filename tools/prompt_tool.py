@@ -44,8 +44,9 @@ Uploads (copy page only): Den uploads finished images at the step of their promp
 row {key: "<entry id>/<step index>", code, title, design, asset, name, w, h, note, status, at} is in its database, collection
 "images". Status "new" = to be imported; after the import set "taken", or "redo" with a short German "answer". The page
 must declare the capabilities assets, db (images: admin) and downloads.
-Characters: overview of all classes of one race or all races of one class, each tile shows how many sheets
-are there; a tile opens the prompts of that figure with a male / female switch.
+Characters: a tile opens the delivered sheets and prompts of that figure with a male / female switch.
+When all four male sheets are present, human classes without a custom female entry get one automatically.
+Rebuild and publish index.html and refs/ together after an import (see AGENTS.md).
 """
 import base64
 import gzip
@@ -141,12 +142,16 @@ def expand_figures(lib: dict) -> None:
     the races for the page. A delivered design (its reference image is in the repository) is attached automatically."""
     races = lib.pop("races", {})
     men = {c["id"]: c for c in lib["characters"] if c["gender"] == "m"}
+    women = {c["class"] for c in lib["characters"] if c["gender"] == "f"}
     for c in lib["characters"]:
         if c["gender"] == "m":
             c["steps"] = male_steps(c, c["prompt"], None, {}, c["sources"])
         else:
             man = men[c["id"][:-1] + "m"]
             c["steps"] = female_steps(c, man, man["prompt"], None, c.pop("female"), "")
+    for man in men.values():
+        if man["class"] not in women and len(man["sources"]) == len(FIGURE_SHEETS) and all(map(exists, man["sources"])):
+            lib["characters"].append(female_figure(man, None, man["prompt"]))
     names = {i: c["prompt"].get("class_name", c["name"]) for i, c in men.items()}
     for race in races.get("list", []) + [IDEA]:
         for man in men.values():
@@ -315,13 +320,13 @@ def correction_step(cls: dict, race: dict, fixes: list, image: str, keep: str, t
     return step
 
 
-def female_figure(male: dict, race: dict, cls: dict) -> dict:
-    f = {k: male[k] for k in ("race", "class")}
+def female_figure(male: dict, race: dict | None, cls: dict) -> dict:
+    f = {k: male[k] for k in ("race", "branch", "class") if k in male}
     f.update({"gender": "f", "id": male["id"][:-1] + "f", "code": male["code"][:-1] + "W", "name": male["name"] + " (weiblich)"})
     f["check"] = {"layers": ["ai_" + f["id"]]}
-    f["sources"] = [s.replace("ai_" + male["id"], "ai_" + f["id"]) for s in male["sources"]]
+    f["sources"] = [f"assets/sprites/custom/source/ai_{f['id']}_{sheet}.jpg" for sheet in FIGURE_SHEETS]
     f["note"] = "Zeichnet die fertigen männlichen Bilder Pose für Pose nach. Schritt 1 braucht nur den männlichen Entwurf, die Schritte 2 bis 4 das jeweilige männliche Sheet."
-    f["steps"] = female_steps(f, male, cls, race, race.get("female", fmt.FEMALE_LOOK), male["frames"])
+    f["steps"] = female_steps(f, male, cls, race, (race or {}).get("female", fmt.FEMALE_LOOK), male.get("frames", ""))
     return f
 
 
@@ -526,11 +531,12 @@ def write_page(out: str, config) -> None:
 
 
 def copy_refs(config: dict, folder: str) -> dict:
-    """Copies the reference images of all steps to folder; returns {repository path: file name}."""
+    """Copies prompt inputs and delivered character sheets. Returns {repository path: file name}."""
     os.makedirs(folder, exist_ok=True)
     lib = config["lib"]
     entries = lib["characters"] + lib["idea_figures"] + lib["items"] + lib.get("layout_items", []) + monster_forms(lib)
-    refs = {}
+    # A finished sheet belongs on the figure card even when no later prompt needs it as input.
+    refs = {p: os.path.basename(p) for c in lib["characters"] if c["have"] for p in c["sources"] if exists(p)}
     for step in [s for e in entries for s in e.get("steps", [])] + [s for r in lib["races"] if "fix" in r for s in r["fix"]["steps"]] + [lib["design"]]:
         for ref in step.get("refs", []):
             path = ref.get("file")
