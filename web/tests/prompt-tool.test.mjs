@@ -328,3 +328,13 @@ test("every weapon W1-W283 and off-hand item O1-O15 has exactly one picture on a
     assert.ok(Number(cell) >= 1 && Number(cell) <= (count[code] ?? 8), `${w.nr}: cell ${w.pic}`);
   }
 });
+
+test("overview: every class has a German name and stands in a group", async () => {
+  const { classes, class_groups: groups } = await (await post({ action: "config", password: PW })).json();
+  const ids = groups.map(g => g.id);
+  for (const c of classes) {
+    assert.notEqual(c.name, c.id, c.id);
+    assert.ok(c.groups.length && c.groups.every(g => ids.includes(g)) && c.step >= 0, c.id);
+  }
+  for (const g of groups) assert.ok(classes.some(c => c.groups.includes(g.id)), g.id);
+});

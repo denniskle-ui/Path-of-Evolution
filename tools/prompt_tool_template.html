@@ -43,7 +43,6 @@ pre.open{white-space:pre-wrap;word-break:break-word}
 .tname{grid-column:1/-1;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .said{grid-column:1/-1;font-size:12.5px;line-height:1.35;color:var(--got)}.about .said{margin:0 0 6px;font-size:14px}
 .gal .pic,.gal .pic img{height:118px}.gal .pic img{object-fit:cover}.big img{display:block;width:100%;border-radius:6px;margin-bottom:8px}
-.col .colhead:not(:first-child){margin-top:10px}
 .from{grid-column:1/-1;font-size:12px;color:var(--mute)}
 .prog b{font-size:16px}.prog{font-size:12px;color:var(--mute);white-space:nowrap}.prog.built{color:var(--ok)}.prog.received,.prog.design{color:var(--got)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -56,12 +55,21 @@ summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}summary sp
 #picker [data-trait]{min-height:30px;font-size:13px;padding:0 8px}
 .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:start}
 .mons{gap:4px;margin-bottom:6px}.mons button{min-height:34px;padding:3px 6px;font-size:13px}
-.colhead{display:block;width:100%;padding:0 4px 4px;font:700 15px/1.3 "Pixelify Sans",Inter,sans-serif;text-align:left}.colhead span{color:var(--mute);font:600 13px Inter,sans-serif}button.colhead{padding:0 6px;margin-bottom:4px}
-.collist{display:grid;gap:3px}
-.collist button{width:100%;min-height:32px;padding:3px 6px;font-size:13px;text-align:left;overflow-wrap:anywhere;hyphens:auto}
-.line{display:flex;justify-content:space-between;align-items:center;gap:3px}.line span{font-size:11px;color:var(--got);white-space:nowrap}.line .built{color:var(--ok)}
-.picker{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 8px;margin:0 0 6px}.picker .cols{padding-bottom:8px}
-.picker .collist{max-height:none}.picker .col{max-height:min(46vh,380px);overflow:auto}#picker label{display:block;margin-top:10px}#free{min-height:5em;font:15px/1.45 Inter,system-ui,sans-serif}
+#picker label{display:block;margin-top:10px}#free{min-height:5em;font:15px/1.45 Inter,system-ui,sans-serif}
+input[type=search]{width:100%;font:16px/1.3 Inter,system-ui,sans-serif;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 10px;margin:2px 0 8px}
+input[type=search]:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.num{color:var(--mute);font-weight:400;font-size:12px}.num i{font-style:normal;color:var(--ok)}.on .num,.on .num i{color:inherit}
+.roots{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
+.roots button{display:grid;gap:1px;text-align:left;padding:6px 8px;min-height:46px;align-content:center}.roots b{font-size:13px;overflow-wrap:anywhere;hyphens:auto}.pop .roots{gap:4px}.pop .roots button{padding:5px 6px}
+.stage{font:700 17px/1.2 "Pixelify Sans",Inter,sans-serif;margin:14px 0 6px}
+.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.faces button{display:grid;gap:4px;padding:6px;font-size:13px;align-content:start;text-align:center;overflow-wrap:anywhere;hyphens:auto}
+.face{display:block;height:64px;border-radius:6px;background:var(--bg);overflow:hidden}.face img{display:block;width:100%;height:100%;object-fit:contain}
+.face.half{height:78px}.face.half img{width:200%;max-width:none;object-fit:cover;object-position:left}.faces button{align-content:center}
+.chosen{display:flex;gap:6px;margin:0 0 8px}.chosen button{flex:1 1 0;display:flex;align-items:center;gap:8px;padding:5px 8px;text-align:left;font-weight:600}
+.chosen .face{flex:0 0 40px;height:40px}.chosen span:not(.face){flex:1;overflow-wrap:anywhere}.chosen small{display:block;font-weight:400;font-size:12px;opacity:.75}.chosen i{font-style:normal}
+.pop{margin:0 0 10px;padding:10px;max-height:70vh;overflow:auto}.pickcls{min-height:40px;font-size:13.5px;padding:4px 8px;text-align:left}
+.ideas{margin-top:20px}
 .empty{color:var(--mute);padding:16px 0}
 .live{margin-top:8px;display:grid;gap:8px}
 .refs,.results{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
@@ -126,7 +134,7 @@ let L;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const STATE = { built: "✓ eingebaut", received: "Bild da, nicht eingebaut", design: "Entwurf da", open: "offen" };
-let st = { tab: "c", view: "race", open: false, cls: "", gender: "m", race: "", status: "", pick: true, group: "", sub: "", type: "", kind: "", area: "", mon: "", one: "", form: "base", need: "", alt: "", ds: 0, dn: 1, dt: "" };
+let st = { tab: "c", view: "race", open: false, cls: "", gender: "m", race: "", status: "", pop: "", rs: "game", cg: "", group: "", sub: "", type: "", kind: "", area: "", mon: "", one: "", form: "base", need: "", alt: "", ds: 0, dn: 1, dt: "" };
 try { st = { ...st, ...JSON.parse(localStorage.getItem("prompts:filter") || "{}") }; } catch (e) {}
 
 const cat = id => CONFIG.cats.find(c => c.id === id);
@@ -381,6 +389,18 @@ function stepHtml(s, i, key, code = "") {
     ${attachHtml(s)}<pre tabindex="0" data-i="${i}" title="Tippen zum Aufklappen">${esc(fill(s))}</pre>
     ${s.after ? `<p class="note">${esc(s.after)}</p>` : ""}${s.noUp ? "" : uploadBox(key)}</div>`;
 }
+// Second way for phones and frames that refuse the clipboard, for example after choosing a file.
+async function copyText(t) {
+  if (!t) return false;
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  const x = document.createElement("textarea");
+  x.value = t; x.readOnly = true; x.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+  document.body.append(x); x.select(); x.setSelectionRange(0, t.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) {}
+  x.remove();
+  return ok;
+}
 let copyTexts = [], shown = [];  // same index: finished prompt and its step
 function card(code, title, state, note, steps, owner, extra = "", pictures = "") {
   const base = copyTexts.length;
@@ -428,24 +448,55 @@ function figureOf(race, cls, gender) {
 }
 const selectHtml = (id, label, opts, value) => `<select id="${id}" aria-label="${label}">${opts.map(([v, n]) =>
   `<option value="${esc(v)}"${v === value ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
-const classSelect = () => selectHtml("cls", "Klasse", CONFIG.classes.map(c => [c.id, c.name]), st.cls);
-const STATUS = { game: "Im Spiel", fav: "Favoriten", proto: "Prototyp", reserve: "Reserve", out: "Abgelehnt", missing: "Bild fehlt" };
-const inStatus = (r, s) => !s || r.status === s;
-const statusChips = () => chips("Rassen", Object.entries(STATUS).map(([k, n]) => [k, `${n} (${L.races.filter(r => inStatus(r, k)).length})`]), st.status, "status", "Alle");
-// All races as three lists side by side; a heading shows its status alone with pictures (view "Nach Klasse").
+const STATUS = { game: "Im Spiel", fav: "Favoriten", proto: "Prototyp", reserve: "Reserve", out: "Abgelehnt", missing: "Bild fehlt", all: "Alle" };
+const inStatus = (r, s) => s === "all" || r.status === s || (s === "missing" && r.status === "own");
 const byName = (a, b) => (b.id === "") - (a.id === "") || (b.id === "custom") - (a.id === "custom") || a.name.localeCompare(b.name, "de");
-function raceLists(rowHtml, heads) {
-  const part = k => {
-    const n = STATUS[k];
-    const list = L.races.filter(r => r.status === k || (k === "missing" && r.status === "own")).sort(byName);
-    const title = `${n} <span>${L.races.filter(r => r.status === k).length}</span>`;
-    return `${heads ? `<button class="colhead" data-k="status" data-v="${k}" aria-label="Nur ${n} zeigen">${title}</button>` : `<div class="colhead">${title}</div>`}
-      <div class="collist">${list.map(rowHtml).join("")}</div>`;
-  };
-  return `<div class="cols">${[["game", "fav"], ["proto", "reserve", "out"], ["missing"]].map(col => `<div class="col">${col.map(part).join("")}</div>`).join("")}</div>`;
-}
-const raceButton = r => `<button data-pick="${esc(r.id)}" class="${r.id === st.race ? "on" : ""}" aria-pressed="${r.id === st.race}">${esc(r.name)}</button>`;
-const racePicker = () => `<details class="picker" id="racePicker"${st.pick ? " open" : ""}><summary>Rasse: ${esc(raceOf(st.race).name)}</summary>${raceLists(raceButton, false)}</details>`;
+// Races come by status and classes by their base class, one group at a time; the search looks through all of them.
+let find = { race: "", cls: "" };
+const plain = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const found = (list, q) => list.filter(x => plain(x.name).includes(plain(q.trim()))).sort(byName);
+const clsOf = id => CONFIG.classes.find(c => c.id === id);
+const rootOf = id => CONFIG.class_groups.find(g => g.id === id);
+const inGroup = g => CONFIG.classes.filter(c => c.groups.includes(g));
+const isBegun = (race, cls) => ["m", "f"].some(g => { const x = figureOf(race, cls, g); return x && x.state !== "open"; });
+const findBox = (what, label) => `<input type="search" data-find="${what}" aria-label="${label}" placeholder="${label}" value="${esc(find[what])}" autocomplete="off">`;
+const facePic = (race, cls) => {
+  const f = cls === undefined ? undefined : figureOf(race, cls, "m"), own = f && [f.design_image, (f.sources || [])[0]].find(p => p && CONFIG.refs[p]);
+  if (own || cls !== undefined) return own || "";
+  const r = raceOf(race), first = CONFIG.classes.find(c => { const x = isBegun(race, c.id) && figureOf(race, c.id, "m"); return x && CONFIG.refs[(x.sources || [])[0]]; });
+  return r.pics[0] ? r.pics[0].file : first ? figureOf(race, first.id, "m").sources[0] : "";
+};
+// Design sheets show front and back side by side; the small picture takes the front half.
+const face = file => file ? `<span class="face${/_(reference|design)\./.test(file) ? " half" : ""}">${picHtml(file)}</span>` : "";
+// The list a search box belongs to is drawn alone, so typing keeps the cursor.
+const LISTS = {
+  race: attrs => {
+    // for a fixed class: which races already have its picture
+    const mark = x => !st.open && st.view === "class" && isBegun(x.id, st.cls) ? ` <span class="num"><i>✓ Bild</i></span>` : "";
+    const q = find.race.trim(), list = q ? found(L.races, q) : L.races.filter(x => inStatus(x, st.rs)).sort(byName);
+    return (q ? "" : `<div class="row">${Object.entries(STATUS).map(([k, n]) => [k, n, L.races.filter(x => inStatus(x, k)).length]).filter(x => x[2]).map(([k, n, c]) =>
+      `<button data-k="rs" data-v="${k}" class="${st.rs === k ? "on" : ""}" aria-pressed="${st.rs === k}">${n} <span class="num">${c}</span></button>`).join("")}</div>`)
+      + (list.length ? `<div class="faces">${list.map(x => `<button ${attrs(x)}>${face(facePic(x.id))}<span>${esc(x.name)}${mark(x)}</span></button>`).join("")}</div>` : `<p class="empty">Keine Rasse gefunden.</p>`);
+  },
+  cls: (attrs, race) => {
+    const q = find.cls.trim(), begunOf = list => list.filter(c => isBegun(race, c.id)).length;
+    const show = list => `<div class="tiles few">${list.map(c => attrs ? `<button class="pickcls${c.id === st.cls ? " on" : ""}" ${attrs(c)} aria-pressed="${c.id === st.cls}">${esc(c.name)}</button>` : tile(race, c.id, c.name)).join("")}</div>`;
+    if (q) { const list = found(CONFIG.classes, q); return list.length ? show(list) : `<p class="empty">Keine Klasse gefunden.</p>`; }
+    const heads = `<div class="roots">${CONFIG.class_groups.map(g => { const all = inGroup(g.id), n = begunOf(all);
+      return `<button data-k="cg" data-v="${esc(g.id)}" class="${st.cg === g.id ? "on" : ""}" aria-pressed="${st.cg === g.id}"><b>${esc(g.name)}</b><span class="num">${all.length}${n ? ` · <i>${n} mit Bild</i>` : ""}</span></button>`; }).join("")}</div>`;
+    const list = inGroup(st.cg), steps = [...new Set(list.map(c => c.step))].sort((a, b) => a - b);
+    return heads + steps.map(n => { const part = list.filter(c => c.step === n).sort(byName);
+      return `<h3 class="stage">${n ? `Stufe ${n}` : st.cg === "craft" ? "Handwerk" : "Grundklasse"} <span class="num">${part.length}</span></h3>${show(part)}`; }).join("");
+  },
+};
+const raceAttrs = x => `data-pick="${esc(x.id)}" class="${x.id === st.race ? "on" : ""}" aria-pressed="${x.id === st.race}"`;
+const clsAttrs = c => `data-pickcls="${esc(c.id)}"`;
+const listHtml = what => what === "race" ? LISTS.race(st.open || st.view !== "class" ? raceAttrs : x => `class="open" data-race="${esc(x.id)}" data-cls="${esc(st.cls)}"`)
+  : LISTS.cls(st.open || st.view === "class" ? clsAttrs : null, st.race);
+const browse = (what, label) => `${findBox(what, label)}<div data-list="${what}">${listHtml(what)}</div>`;
+// Two buttons show what is chosen; a tap opens the list below them.
+const chosenBar = (...whats) => `<div class="chosen">${whats.map(w => `<button data-pop="${w}" aria-expanded="${st.pop === w}" class="${st.pop === w ? "on" : ""}">${face(w === "race" ? facePic(st.race) : facePic("", st.cls))}<span><small>${w === "race" ? "Rasse" : "Klasse"}</small>${esc(w === "race" ? raceOf(st.race).name : clsOf(st.cls).name)}</span><i aria-hidden="true">${st.pop === w ? "▴" : "▾"}</i></button>`).join("")}</div>`
+  + (whats.includes(st.pop) ? `<div class="card pop">${browse(st.pop, st.pop === "race" ? "Rasse suchen" : "Klasse suchen")}</div>` : "");
 // "2 von 4": sheets that are in the repository
 const progress = (c, sign, word) => `<span class="prog ${c ? c.state : "none"}"><b aria-hidden="true">${sign}</b> <span class="sr">${word}: </span>${
   !c ? "später" : c.state === "built" ? "✓ fertig" : `${c.have} von ${(c.sources || []).length || 4}`}</span>`;
@@ -483,29 +534,18 @@ function figureOverview() {
   if (FIG_NEEDS.includes(st.need)) {
     const hits = all.filter(x => x.need === st.need);
     const pairs = [...new Map(hits.map(x => [x.race.id + "/" + x.cls.id, x])).values()];
-    return [stand, pairs.length ? `<div class="tiles">${pairs.map(x => tile(x.race.id, x.cls.id, x.race.name + ", " + x.cls.name)).join("")}</div>` : nothing(), 0, 0, `${hits.length} Figuren: ${NEED[st.need]}`];
+    return [stand, [...new Set(pairs.map(x => x.race))].map(r => { const own = pairs.filter(x => x.race === r); return `<h2 class="group">${esc(r.name)} <span>${own.length}</span></h2><div class="tiles few">${own.map(x => tile(r.id, x.cls.id, x.cls.name)).join("")}</div>`; }).join("") || nothing(), 0, 0, `${hits.length} Figuren: ${NEED[st.need]}`];
   }
   let f = stand + chips("Ansicht", [["race", "Rassen"], ["class", "Klassen"], ["gallery", "Galerie"]], ["class", "gallery"].includes(st.view) ? st.view : "race", "view");
   if (st.view === "gallery") { const [n, html] = gallery(); return [f, html, 0, 0, `${n} Entwürfe, nach deiner Wertung sortiert`]; }
-  if (byClass && st.status) f += statusChips();
-  if (byClass) f += `<div class="row"><span class="lbl">Klasse</span>${classSelect()}</div>`;
-  else f += racePicker();
-  const entries = byClass ? L.races.filter(r => inStatus(r, st.status)).map(r => [r.id, st.cls, r.name]) : CONFIG.classes.map(c => [st.race, c.id, c.name]);
-  const figures = entries.flatMap(([r, c]) => ["m", "f"].map(g => figureOf(r, c, g)).filter(Boolean));
-  const started = ([r, c]) => ["m", "f"].some(g => { const x = figureOf(r, c, g); return x && x.state !== "open"; });
-  const group = (title, list) => list.length ? `<h2 class="group">${title} <span>${list.length}</span></h2><div class="tiles">${list.map(e => tile(...e)).join("")}</div>` : "";
-  // proposals are grouped by their kind ("Klein und flauschig"), everything else by its images
-  const kindOf = ([r]) => byClass && raceOf(r).kind ? STATUS[raceOf(r).status] + ": " + raceOf(r).kind : "";
-  const rest = entries.filter(e => !kindOf(e));
-  const lists = byClass && !st.status;  // everything at a glance, one line per race
-  const line = r => {
-    const m = figureOf(r.id, st.cls, "m");
-    return `<button class="line" data-race="${esc(r.id)}" data-cls="${esc(st.cls)}">${esc(r.name)}${m && m.state !== "open" ? `<span class="${m.state}">${m.state === "built" ? "✓" : m.have ? m.have + "/4" : "Bild"}</span>` : ""}</button>`;
-  };
-  const out = (lists ? raceLists(line, true) : group("Bilder vorhanden", rest.filter(started)) + group(byClass ? "Für diese Klasse noch keine Bilder" : "Noch keine Bilder", rest.filter(e => !started(e)))
-    + [...new Set(entries.map(kindOf).filter(Boolean))].map(k => group(esc(k), entries.filter(e => kindOf(e) === k))).join(""))
-    + card(L.design.code, "Design-Ideen (für neue Klassen)", "open", "Erzeugt 4 Entwürfe nebeneinander. Die Zeile mit 1) bis 4) an die Klasse anpassen.", [L.design], "design").replace(`<span class="state open">offen</span>`, "");
-  return [f, out, figures.filter(c => c.state === "built").length, figures.length];
+  // everything about one race: its classes by group; everything about one class: the races by status
+  f += chosenBar(byClass ? "cls" : "race");
+  const what = byClass ? "race" : "cls";
+  const entries = byClass ? L.races.map(r => [r.id, st.cls]) : CONFIG.classes.map(c => [st.race, c.id]);
+  const out = browse(what, byClass ? "Rasse suchen" : "Klasse suchen")
+    + `<details class="ideas"><summary>Design-Ideen für neue Klassen</summary>${card(L.design.code, "Design-Ideen (für neue Klassen)", "open", "Erzeugt 4 Entwürfe nebeneinander. Die Zeile mit 1) bis 4) an die Klasse anpassen.", [L.design], "design").replace(`<span class="state open">offen</span>`, "")}</details>`;
+  const n = entries.filter(e => isBegun(...e)).length;
+  return [f, out, 0, 0, byClass ? `${n} von ${entries.length} Rassen haben ein Bild als ${clsOf(st.cls).name}` : `${n} von ${entries.length} Klassen haben ein Bild bei ${raceOf(st.race).name}`];
 }
 // Delivered artwork is separate from the images to attach to a generation prompt.
 function figureSheets(c) {
@@ -520,7 +560,7 @@ function figureSheets(c) {
   }).join("") + "</div>";
 }
 function figurePage() {
-  const f = `<div class="row"><button data-back>← Übersicht</button>${classSelect()}</div>${racePicker()}` + chips("Figur", [["m", "Männlich"], ["f", "Weiblich"]], st.gender, "gender");
+  const f = `<div class="row"><button data-back>← Übersicht</button></div>${chosenBar("race", "cls")}` + chips("Figur", [["m", "Männlich"], ["f", "Weiblich"]], st.gender, "gender");
   const c = figureOf(st.race, st.cls, st.gender);
   if (!c) return [f, `<p class="empty">${st.gender === "f" ? (st.race ? "Die weibliche Figur kommt dazu, sobald der männliche Entwurf dieser Rasse feststeht." : "Die weibliche Figur folgt, wenn die männliche fertig ist.") : "Für diese Klasse gibt es noch keinen Prompt."}</p>`, 0, 0];
   const steps = c.steps.map(s => ({ ...s, hidden: !!s.skills && !chosenAnims().length }));
@@ -537,8 +577,9 @@ function render() {
     [out, text] = uploadPage();
   } else if (st.tab === "c") {
     if (!L.races.some(r => r.id === st.race)) st.race = "";
-    if (st.status && !STATUS[st.status]) st.status = "";
+    if (!STATUS[st.rs]) st.rs = "game";
     if (!CONFIG.classes.some(c => c.id === st.cls)) st.cls = CONFIG.classes[0].id;
+    if (!rootOf(st.cg)) st.cg = clsOf(st.cls).groups[0];
     [f, out, built, n, text = ""] = st.open ? figurePage() : figureOverview();
   } else if (st.tab === "m") {
     [f, out] = monsterPage();
@@ -589,9 +630,11 @@ document.addEventListener("click", async e => {
   if (pre) { pre.classList.toggle("open"); return; }
   if (!b) return;
   if (b.id === "tc" || b.id === "ti" || b.id === "tm" || b.id === "tl" || b.id === "tu") { st.tab = b.id.slice(1); render(); return; }
-  if ("pick" in b.dataset) { st.race = b.dataset.pick; st.pick = false; render(); return; }
-  if (b.matches(".tile, .line")) { st.pick = false; st.race = b.dataset.race; st.cls = b.dataset.cls; st.gender = "m"; st.open = true; render(); scrollTo(0, 0); return; }
-  if ("back" in b.dataset) { st.open = false; render(); return; }
+  if ("pick" in b.dataset) { st.race = b.dataset.pick; st.pop = find.race = ""; render(); return; }
+  if ("pickcls" in b.dataset) { st.cls = b.dataset.pickcls; st.cg = clsOf(st.cls).groups.includes(st.cg) ? st.cg : clsOf(st.cls).groups[0]; st.pop = find.cls = ""; render(); return; }
+  if (b.dataset.pop) { st.pop = st.pop === b.dataset.pop ? "" : b.dataset.pop; find = { race: "", cls: "" }; if (st.pop === "race") st.rs = STATUS[raceOf(st.race).status] ? raceOf(st.race).status : "missing"; if (st.pop === "cls") st.cg = clsOf(st.cls).groups.includes(st.cg) ? st.cg : clsOf(st.cls).groups[0]; render(); return; }
+  if (b.matches(".tile, .open")) { overviewAt = scrollY; st.pop = ""; st.race = b.dataset.race; st.cls = b.dataset.cls; st.gender = "m"; st.open = true; render(); scrollTo(0, 0); return; }
+  if ("back" in b.dataset) { st.open = false; st.pop = ""; render(); scrollTo(0, overviewAt); return; }
   if (b.dataset.anim) { toggleAnim(b.dataset.anim); return; }
   if ("redraw" in b.dataset) { saveRedraw(!!b.dataset.redraw); return; }
   if ("newmon" in b.dataset || "rename" in b.dataset) { askName("newmon" in b.dataset); return; }
@@ -601,7 +644,7 @@ document.addEventListener("click", async e => {
   if ("clear" in b.dataset) { $("free").value = ""; savePick({ on: [], free: "" }); return; }
   if (b.dataset.up) { pickFiles(b.dataset.up); return; }
   if (b.dataset.updel) { removeUpload(b); return; }
-  if (b.dataset.k) { st[b.dataset.k] = b.dataset.v; if (b.dataset.k === "group") { st.sub = ""; st.type = ""; } if (b.dataset.k === "sub") st.type = ""; if (b.dataset.k === "need") st.area = st.kind = st.group = st.sub = st.type = ""; render(); return; }
+  if (b.dataset.k) { if (b.dataset.k === "view") { st.pop = ""; find = { race: "", cls: "" }; } st[b.dataset.k] = b.dataset.v; if (b.dataset.k === "group") { st.sub = ""; st.type = ""; } if (b.dataset.k === "sub") st.type = ""; if (b.dataset.k === "need") st.area = st.kind = st.group = st.sub = st.type = ""; render(); return; }
   if (b.dataset.save) {
     b.disabled = true;
     try {
@@ -615,16 +658,23 @@ document.addEventListener("click", async e => {
     return;
   }
   if (b.dataset.copy) {
-    const box = b.closest(".step").querySelector("textarea");
+    const box = b.closest(".step").querySelector("textarea[data-prompt]");  // not the note field of an uploaded image
     const t = box ? box.value : copyTexts[+b.dataset.copy];
-    try { await navigator.clipboard.writeText(t); b.textContent = "Kopiert ✓"; }
-    catch (err) { if (box) box.select(); else { const r = document.createRange(); r.selectNodeContents(b.closest(".step").querySelector("pre")); getSelection().removeAllRanges(); getSelection().addRange(r); } b.textContent = "Markiert"; }
-    setTimeout(() => b.textContent = "Kopieren", 1500);
+    const ok = await copyText(t);
+    if (!ok) { if (box) box.select(); else { const pre = b.closest(".step").querySelector("pre"), r = document.createRange(); pre.classList.add("open"); r.selectNodeContents(pre); getSelection().removeAllRanges(); getSelection().addRange(r); } }
+    // the page may have been drawn again in the meantime, so the answer goes to the button that is there now
+    const now = b.isConnected ? b : document.querySelector(`[data-copy="${b.dataset.copy}"]`);
+    if (!now) return;
+    now.textContent = ok ? "Kopiert ✓" : "Bitte von Hand kopieren";
+    setTimeout(() => now.textContent = "Kopieren", ok ? 1500 : 4000);
   }
 });
-document.addEventListener("toggle", e => { if (e.target.id === "racePicker") st.pick = e.target.open; }, true);
-document.addEventListener("input", e => { if (e.target.id === "free") savePick({ ...myPick(), free: e.target.value }); });
-document.addEventListener("change", e => { if (e.target.id === "cls") { st.cls = e.target.value; render(); } if (e.target.id === "montarget") { st.dt = e.target.value; if (st.dt) saveFrom(st.dt, +st.ds, +st.dn); render(); } if (e.target.id === "monkind") { st.mon = e.target.value; st.one = ""; render(); } });
+let overviewAt = 0;  // the way back leads to the same place in the overview
+document.addEventListener("input", e => {
+  const what = e.target.dataset.find;
+  if (what) { find[what] = e.target.value; document.querySelector(`[data-list="${what}"]`).innerHTML = listHtml(what); if (LIVE) loadThumbs(); return; }
+  if (e.target.id === "free") savePick({ ...myPick(), free: e.target.value }); });
+document.addEventListener("change", e => { if (e.target.id === "montarget") { st.dt = e.target.value; if (st.dt) saveFrom(st.dt, +st.ds, +st.dn); render(); } if (e.target.id === "monkind") { st.mon = e.target.value; st.one = ""; render(); } });
 // ---- Uploads: finished images go to the page's own storage, one row per image in the collection "images" ----
 // Claude reads the rows with status "new", imports them and sets "taken" or "redo" with an answer.
 const ownerNames = {};
@@ -652,7 +702,7 @@ function drawUploads() {
   const n = uploads.filter(u => u.status === "new").length;
   $("tu").hidden = !canUp;
   $("tu").textContent = n ? `Bilder (${n})` : "Bilder";
-  if (document.activeElement?.matches("[data-upnote], #free")) { drawUploads.late = true; return; }
+  if (document.activeElement?.matches("[data-upnote], [data-find], #free")) { drawUploads.late = true; return; }
   drawUploads.late = false;
   render();
 }
