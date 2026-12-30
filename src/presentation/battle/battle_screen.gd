@@ -305,6 +305,8 @@ func _process(delta: float) -> void:
 			_idx += 1
 			event_played.emit(e)
 			_pause += view.apply_event(e)
+			if e.type == "battle_end":
+				_show_info(-1)
 		if not is_replaying():
 			_finish()
 	elif _auto.button_pressed and not lost:

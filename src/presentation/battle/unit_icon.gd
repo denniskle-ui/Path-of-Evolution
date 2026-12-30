@@ -12,11 +12,19 @@ const LPC_HEAD := Rect2(20, 12, 24, 24)
 static var _crops := {}
 
 
+## Both translations of unit.monster append the level. It remains in the tap details.
+static func short_name(u: Dictionary) -> String:
+	var level: int = u.name.rfind(" Lv")
+	if level > 0 and u.name.substr(level + 3).is_valid_int():
+		return u.name.left(level)
+	return u.name
+
+
 ## Number lookalikes in side-column order, including fallen units so the numbers stay stable.
 static func numbers(view: BattleView, uids: Array) -> Dictionary:
 	var groups := {}
 	for uid in uids:
-		var unit_name: String = view.units[uid].name.get_slice(" Lv", 0)
+		var unit_name := short_name(view.units[uid])
 		if not groups.has(unit_name):
 			groups[unit_name] = []
 		groups[unit_name].append(uid)

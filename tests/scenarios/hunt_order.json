@@ -17,11 +17,15 @@
     {"wait": 2},
     {"assert": "battle._info_uid == 19 and battle._info.text.contains('%')"},
     {"capture": "next_unit"},
+    {"click": "bar.get_global_transform_with_canvas() * bar._targets.find_key(4).get_center()"},
+    {"wait": 2},
+    {"assert": "battle._info_uid == 4 and battle._info.text.contains(battle.view.units[4].name) and battle._info.text.contains('%')"},
+    {"capture": "third_shroomling"},
     {"wait_until": "not battle.view.units[2].alive", "timeout": 480},
     {"capture": "crow_defeated"},
     {"assert": "not bar._targets.values().has(2)"},
     {"wait_until": "not battle.view.fighting", "timeout": 1200},
     {"capture": "between_fights"},
-    {"assert": "bar._targets.is_empty()"}
+    {"assert": "bar._targets.is_empty() and not battle._info.visible and bar.selected == -1"}
   ]
 }
