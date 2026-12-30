@@ -7,6 +7,7 @@ const SCALE := 0.5
 const PATTERN := Vector2i(256, 192)
 
 var texture: Texture2D
+var fog: Texture2D
 var origin: Vector2
 var bounds: Rect2
 var back: Color
@@ -40,6 +41,9 @@ func bake(view: ExploreView) -> void:
 	if view._terrain.surroundings.has("front"):
 		_shore(view, image)
 
+	var shade := Color("#0a1834")
+	var mask := Image.create_empty(box.size.x / 4, box.size.y / 4, false, Image.FORMAT_RGBA8)
+	mask.fill(Color(shade, 0.78))
 	# Reuse the field's pictures, including cliffs, stairs, bridges and mirrored objects.
 	for c in cells:
 		if not view._pictures.has(c):
@@ -47,6 +51,12 @@ func bake(view: ExploreView) -> void:
 		for p in view._pictures[c]:
 			_stamp(image, p, origin)
 		_stamp(image, view._objects[c], origin)
+		var m := Vector2i((view._top(c) * SCALE - origin) / 4.0)
+		mask.fill_rect(Rect2i(m - Vector2i.ONE, Vector2i(3, 2)), Color(shade, 0.05))
+	# Downsample the footprint of the playable cells to feather the shore and treeline.
+	mask.resize(box.size.x / 24, box.size.y / 24, Image.INTERPOLATE_TRILINEAR)
+	fog = ImageTexture.create_from_image(mask)
+	image.adjust_bcs(1.03, 1.04, 0.74)
 	image.generate_mipmaps()
 	texture = ImageTexture.create_from_image(image)
 	_sheets.clear()

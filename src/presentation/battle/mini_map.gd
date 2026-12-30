@@ -10,6 +10,7 @@ const RED := Color("#ff5852")
 
 var view: ExploreView
 var overview := false
+var _vignette: Texture2D
 var _art := MiniMapArt.new()
 var _revision := -1
 var _zoom := 0.38
@@ -44,6 +45,8 @@ func _draw() -> void:
 	if _revision != view.revision:
 		_revision = view.revision
 		_art.bake(view)
+	if _vignette == null:
+		_vignette = _make_vignette()
 	var centre := Vector2.ZERO
 	var team := view.units.values().filter(func(u): return u.team == "a" and not u.minion)
 	if team.is_empty():
@@ -60,11 +63,27 @@ func _draw() -> void:
 		_shift = size * Vector2(0.35, 0.38) - centre * _zoom
 	draw_rect(Rect2(Vector2.ZERO, size), _art.back)
 	var dest := Rect2(_art.origin * _zoom + _shift, _art.texture.get_size() * _zoom)
-	draw_texture_rect(_art.texture, dest, false, Color(1.13, 1.14, 1.12))
+	draw_texture_rect(_art.texture, dest, false, Color(1.0, 1.14, 1.19))
+	draw_texture_rect(_art.fog, dest, false)
+	draw_texture_rect(_vignette, Rect2(Vector2.ZERO, size), false)
 	_way()
 	_markers()
 	_party(centre * _zoom + _shift)
 	_frame()
+
+
+## This fade stays at the edges of the panel while the terrain fog scrolls with the trail.
+## Draw both below the route so even a marker on the darkest edge stays legible.
+func _make_vignette() -> Texture2D:
+	var extent := Vector2i(SIZE / 2)
+	var mist := Image.create_empty(extent.x, extent.y, false, Image.FORMAT_RGBA8)
+	var shade := Color("#0c142a")
+	for y in extent.y:
+		for x in extent.x:
+			var p := ((Vector2(x, y) + Vector2(0.5, 0.5)) / Vector2(extent) * 2 - Vector2.ONE).abs()
+			var r := pow(p.x, 3.5) + pow(p.y, 3.5)
+			mist.set_pixel(x, y, Color(shade, 0.9 * smoothstep(0.0, 0.96, r)))
+	return ImageTexture.create_from_image(mist)
 
 
 ## Interpolate in screen space, so the map also scrolls smoothly up steps.
@@ -81,8 +100,8 @@ func _way() -> void:
 	var projection := Transform2D(0, Vector2.ONE * _zoom, 0, _shift)
 	for n in _art.paths:
 		var path: PackedVector2Array = projection * _art.paths[n]
-		draw_polyline(path, Color("#49271a", 0.65), 2 if overview else 2.6, true)
-		draw_polyline(path, GOLD if n == view.map_number else Color(GOLD, 0.56), 0.9 if overview else 1.2, true)
+		draw_polyline(path, Color("#100e21", 0.92), 2.1 if overview else 2.7, true)
+		draw_polyline(path, Color("#ffebaf") if n == view.map_number else Color(GOLD, 0.64), 1.0 if overview else 1.35, true)
 
 
 func _markers() -> void:
