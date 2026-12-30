@@ -1,0 +1,27 @@
+{
+  "name": "hunt_order",
+  "seed": 10,
+  "draw_only_captures": true,
+  "steps": [
+    {"eval": "GameState.new_game(10)"},
+    {"eval": "GameState.start_expedition()"},
+    {"eval": "scene.open_page('hunt')"},
+    {"wait": 2},
+    {"eval": "scene._hunt.watch('green_forest')"},
+    {"eval": "scene._hunt._explore", "as": "battle"},
+    {"eval": "battle._order_bar", "as": "bar"},
+    {"wait_until": "bar._actor == 20 and bar._state == 'action'", "timeout": 360},
+    {"capture": "fireball"},
+    {"assert": "bar._pending().front().uid == 19 and bar._numbers[1] == 1 and bar._numbers[4] == 3"},
+    {"click": "bar.get_global_transform_with_canvas() * bar._targets.find_key(19).get_center()"},
+    {"wait": 2},
+    {"assert": "battle._info_uid == 19 and battle._info.text.contains('%')"},
+    {"capture": "next_unit"},
+    {"wait_until": "not battle.view.units[2].alive", "timeout": 480},
+    {"capture": "crow_defeated"},
+    {"assert": "not bar._targets.values().has(2)"},
+    {"wait_until": "not battle.view.fighting", "timeout": 1200},
+    {"capture": "between_fights"},
+    {"assert": "bar._targets.is_empty()"}
+  ]
+}

@@ -414,6 +414,7 @@ func _check_combat() -> void:
 	print("Level-1 team vs 3 level-1 monsters: %d/20 wins" % wins)
 	_check(wins >= 10, "fresh team wins most starter fights (%d/20)" % wins)
 	_check_timeline()
+	_check_turn_bar()
 	_check_basic_skill()
 	_check_monster_skills()
 	_check_class_skills()
@@ -567,6 +568,41 @@ func _check_timeline() -> void:
 	fragile.hp = 4
 	ev = CombatSimulator.new().simulate([fragile], [fighter.call(100.0)], 3).events
 	_check(ev.any(func(e): return e.type == "interrupt" and e.uid == 0), "a hard hit interrupts the wind-up")
+
+
+## The bar follows the last published schedule, including ties and effect ticks between turns.
+func _check_turn_bar() -> void:
+	var view: Control = load("res://src/presentation/battle/battle_view.gd").new()
+	var bar: Control = load("res://src/presentation/battle/turn_bar.gd").new()
+	bar.view = view
+	for uid in 3:
+		view.units[uid] = {"alive": true, "casting": ""}
+	var advance := func(event: Dictionary):
+		bar.on_event(event)
+		view.apply_event(event)
+	advance.call({"type": "turn", "turn": 1, "uid": 0, "timeline": [
+		{"uid": 0, "at": 50.0}, {"uid": 1, "at": 50.0}, {"beat": 2, "at": 100.0}, {"uid": 2, "at": 125.0}]})
+	_check(bar._pending().size() == 3 and bar._progress(view.timeline[1]) == 1.0, "tied unit is ready and the actor isn't queued")
+	_check(bar.detail(1).contains("100%") and bar.detail(2).contains("40%"), "first wait starts at combat time zero")
+	bar.on_event({"type": "move", "uid": 0})
+	_check(bar.detail(0).contains(Loc.t("ui.order.moving")), "movement identifies the approaching unit")
+	bar.on_event({"type": "wait", "uid": 0})
+	_check(bar.detail(0).contains(Loc.t("ui.order.waiting")), "waiting replaces the movement caption")
+	bar.on_event({"type": "action", "uid": 2, "skill_name": "Counter"})
+	_check(bar.detail(2).contains("Counter") and bar._pending().back().uid == 2, "a counter doesn't consume a scheduled turn")
+	view.units[0].casting = "Meteor"
+	advance.call({"type": "beat", "turn": 2, "timeline": [
+		{"uid": 2, "at": 125.0}, {"uid": 0, "at": 150.0, "casting": "Meteor"}, {"beat": 3, "at": 200.0}]})
+	_check(bar._actor == -1 and bar._pending()[0].uid == 2, "an effect tick doesn't start the next unit early")
+	_check(bar.detail(0).contains("50%") and bar._casting(view.timeline[1]), "cast readiness starts from the caster's last turn")
+	view.units[2].alive = false
+	_check(bar._pending().front().uid == 0 and bar.detail(2).is_empty(), "a defeated unit drops out immediately")
+	bar.on_event({"type": "interrupt", "uid": 0})
+	_check(bar._pending().size() == 1 and bar.detail(0).is_empty(), "an interrupted cast loses its old scheduled slot")
+	bar.on_event({"type": "battle_end"})
+	_check(bar._beat == 0 and bar._since.is_empty(), "the next fight starts without stale timing")
+	bar.free()
+	view.free()
 
 
 ## Every base skill can be learned from some item, by a class that may use it, and really fires.

@@ -12,6 +12,28 @@ const LPC_HEAD := Rect2(20, 12, 24, 24)
 static var _crops := {}
 
 
+## Number lookalikes in side-column order, including fallen units so the numbers stay stable.
+static func numbers(view: BattleView, uids: Array) -> Dictionary:
+	var groups := {}
+	for uid in uids:
+		var unit_name: String = view.units[uid].name.get_slice(" Lv", 0)
+		if not groups.has(unit_name):
+			groups[unit_name] = []
+		groups[unit_name].append(uid)
+	var result := {}
+	for group in groups.values():
+		if group.size() > 1:
+			for i in group.size():
+				result[group[i]] = i + 1
+	return result
+
+
+static func badge(ci: CanvasItem, rect: Rect2, number: int) -> void:
+	var pos := (rect.end - Vector2(8, 9)).round()
+	ci.draw_rect(Rect2(pos, Vector2(9, 10)), Color("#101526"))
+	ci.draw_string(PaperBox.font(), pos + Vector2(0, 9), str(number), HORIZONTAL_ALIGNMENT_CENTER, 9, 13)
+
+
 ## Draws unit `u` (BattleView.units) into the square `rect`; `frame` is the colour of the border.
 static func draw(ci: CanvasItem, view: BattleView, u: Dictionary, rect: Rect2, frame: Color, width := 1.0) -> void:
 	var tint := Color.WHITE if u.alive else Color(0.35, 0.35, 0.4)

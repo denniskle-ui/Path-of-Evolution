@@ -37,6 +37,7 @@ func _card(i: int, count: int) -> Rect2:
 
 func _draw() -> void:
 	var uids := _uids()
+	var numbers := UnitIcon.numbers(view, uids)
 	for i in uids.size():
 		var u: Dictionary = view.units[uids[i]]
 		var card := _card(i, uids.size())
@@ -50,6 +51,8 @@ func _draw() -> void:
 		elif uids[i] == selected:
 			frame = Color.WHITE
 		UnitIcon.draw(self, view, u, icon, frame, 1.0 if frame.a < 1.0 else 2.0)
+		if numbers.has(uids[i]):
+			UnitIcon.badge(self, icon, numbers[uids[i]])
 		if UnitIcon.ELEMENT_COLORS.has(u.element):
 			var dot := icon.position + Vector2(4, 4) * k
 			draw_circle(dot, 3.5 * k, Color.BLACK)
