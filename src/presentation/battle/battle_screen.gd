@@ -221,19 +221,16 @@ func _place_result() -> void:
 	_result.position = ((_root.size - _result.size) / 2.0).round()
 
 
-## The tabs keep a whole-number window stretch, which leaves dark borders on most phones. The
-## battle uses the whole window instead, with a stretch that is still a whole number of screen
-## pixels, and larger on upright screens, so the icons stay readable.
+## Keep battle icons on whole screen pixels while the viewport fills the window.
+## Restore the normal UI scale when returning to the tabs.
 func _update_scale() -> void:
 	var win := get_tree().root
 	if not visible:
-		win.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_INTEGER
 		win.content_scale_factor = 1.0
 		return
 	var s := Vector2(win.size)
 	var pixels := maxf(1.0, roundf(s.x / PORTRAIT_WIDTH) if s.y > s.x else floorf(s.y / LANDSCAPE_HEIGHT))
 	var base := Vector2(win.content_scale_size)
-	win.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
 	win.content_scale_factor = pixels / minf(s.x / base.x, s.y / base.y)
 
 
