@@ -1,0 +1,145 @@
+[
+ {
+  "file": "MO-KN_bone_designs_0.jpg",
+  "code": "MO-KN",
+  "key": "bone_designs/0",
+  "title": "1. Designs: Knochenwächter, Bogen 1: 4 Designs",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "97438b35c765e875dc9ff618191ef78ae1b28465989d66fe205017694d309a71",
+  "size": 836563
+ },
+ {
+  "file": "MO-KN1.1_bone_soldier_base_0.jpg",
+  "code": "MO-KN1.1",
+  "key": "bone_soldier_base/0",
+  "title": "Knochensoldat, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "bedb151d016750693746ecf4b51dd2e7b0b8ad0557081c6a7abe560926b30bb1",
+  "size": 619467
+ },
+ {
+  "file": "MO-KN1.2_bone_soldier_base_1.jpg",
+  "code": "MO-KN1.2",
+  "key": "bone_soldier_base/1",
+  "title": "Knochensoldat, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "34689dc3dc8941f51c4d7f841ec86078ee85c4aca3e939a8fcb54df3cc85883d",
+  "size": 987988
+ },
+ {
+  "file": "MO-KN1.3_bone_soldier_base_2.jpg",
+  "code": "MO-KN1.3",
+  "key": "bone_soldier_base/2",
+  "title": "Knochensoldat, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "7b2c0b3b50ce01691959870cf5cf6345e30bd4bcc1f547439cc14b7c69ccd15a",
+  "size": 962595
+ },
+ {
+  "file": "MO-KN2.1_bone_archer_base_0.jpg",
+  "code": "MO-KN2.1",
+  "key": "bone_archer_base/0",
+  "title": "Knochenschütze, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "abb9a4c6953d74cb5a3c62d226d950b8c528e0ddfbf948169f75ad201b142885",
+  "size": 633935
+ },
+ {
+  "file": "MO-KN2.2_bone_archer_base_1.jpg",
+  "code": "MO-KN2.2",
+  "key": "bone_archer_base/1",
+  "title": "Knochenschütze, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "eb011c6540e18c73352162ceeaec75b8068e292c2a68570f42afb6795a6dab7b",
+  "size": 1032422
+ },
+ {
+  "file": "MO-KN2.3_bone_archer_base_2.jpg",
+  "code": "MO-KN2.3",
+  "key": "bone_archer_base/2",
+  "title": "Knochenschütze, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "b648c1afcb38fea370fb3031ba8667060542b3ff58bbffa9089e45a402713096",
+  "size": 1068936
+ },
+ {
+  "file": "MO-KN3.1_bone_priest_base_0.jpg",
+  "code": "MO-KN3.1",
+  "key": "bone_priest_base/0",
+  "title": "Knochenpriester, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "d51500325378ecd11094e7fff5ef748db547a6b3c80b3de0e7695df614b43a64",
+  "size": 628006
+ },
+ {
+  "file": "MO-KN3.2_bone_priest_base_1.jpg",
+  "code": "MO-KN3.2",
+  "key": "bone_priest_base/1",
+  "title": "Knochenpriester, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "37eb055daa00ae2a163ff11c21f754dbd95635e9909e0c34bb69de90b76645b3",
+  "size": 973786
+ },
+ {
+  "file": "MO-KN3.3_bone_priest_base_2.jpg",
+  "code": "MO-KN3.3",
+  "key": "bone_priest_base/2",
+  "title": "Knochenpriester, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "c3466c1f34737b45cd0a1208202a9ee143e87bf919ada77768b3fd526c00ccd0",
+  "size": 1016322
+ },
+ {
+  "file": "MO-KN4.1_drowned_base_0.jpg",
+  "code": "MO-KN4.1",
+  "key": "drowned_base/0",
+  "title": "Ertrunkener Matrose, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "aef944e242b3574c21c687affb3d6402ace2ca87d188b07b101df8330549e440",
+  "size": 604567
+ },
+ {
+  "file": "MO-KN4.2_drowned_base_1.jpg",
+  "code": "MO-KN4.2",
+  "key": "drowned_base/1",
+  "title": "Ertrunkener Matrose, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "4fb731ebacadd631b3ffdb33a7172207ab3fbde5e0887faaabd410d7f57d900d",
+  "size": 945969
+ },
+ {
+  "file": "MO-KN4.3_drowned_base_2.jpg",
+  "code": "MO-KN4.3",
+  "key": "drowned_base/2",
+  "title": "Ertrunkener Matrose, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "54ab0ca6f49c05d12732d9c21964335d9476d4c54da707ecde6bda2fdff13874",
+  "size": 978330
+ }
+]

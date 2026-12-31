@@ -1,0 +1,145 @@
+[
+ {
+  "file": "MO-SC_shade_designs_0.jpg",
+  "code": "MO-SC",
+  "key": "shade_designs/0",
+  "title": "1. Designs: Schatten, Bogen 1: 4 Designs",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "6cb51dad904cc0987f5f7aa3268ef865e2bcefd479785a8577bf5ed8fc3d8a51",
+  "size": 431005
+ },
+ {
+  "file": "MO-SC1.1_lost_shade_base_0.jpg",
+  "code": "MO-SC1.1",
+  "key": "lost_shade_base/0",
+  "title": "Irrschatten, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "537850a658e47de9b787f369a901a5bc9ccd48f1659dc285c17bc374ee9062d8",
+  "size": 340552
+ },
+ {
+  "file": "MO-SC1.2_lost_shade_base_1.jpg",
+  "code": "MO-SC1.2",
+  "key": "lost_shade_base/1",
+  "title": "Irrschatten, Normal, Grundbewegungen",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "c2285d79114a49534c023c7a20bb1c2039bc6ff58298c7fc0e39af38bddc1e63",
+  "size": 521509
+ },
+ {
+  "file": "MO-SC1.3_lost_shade_base_2.jpg",
+  "code": "MO-SC1.3",
+  "key": "lost_shade_base/2",
+  "title": "Irrschatten, Normal, Skills",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "510e55bd0cc82c929a15e42cbe3458b711cfda0888c184339f1602b3768c9681",
+  "size": 509493
+ },
+ {
+  "file": "MO-SC2.1_lantern_shade_base_0.jpg",
+  "code": "MO-SC2.1",
+  "key": "lantern_shade_base/0",
+  "title": "Laternenschatten, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "22be7219daeea50f1c6c6d0f0828989c12a0d2c4c0d915898c7e142978bc0280",
+  "size": 324141
+ },
+ {
+  "file": "MO-SC2.2_lantern_shade_base_1.jpg",
+  "code": "MO-SC2.2",
+  "key": "lantern_shade_base/1",
+  "title": "Laternenschatten, Normal, Grundbewegungen",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "c0a9199d7eeb2284fc25eaf4bd52f3b56cea0c2d12ad4b140d3846b697323e0e",
+  "size": 478802
+ },
+ {
+  "file": "MO-SC2.3_lantern_shade_base_2.jpg",
+  "code": "MO-SC2.3",
+  "key": "lantern_shade_base/2",
+  "title": "Laternenschatten, Normal, Skills",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "be5bc9e9c5240bd699f47b5a95fb6985ba16e66301e43bc9776edb54e4545280",
+  "size": 521612
+ },
+ {
+  "file": "MO-SC3.1_mirror_shade_base_0.jpg",
+  "code": "MO-SC3.1",
+  "key": "mirror_shade_base/0",
+  "title": "Spiegelschatten, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "f6dba7a7420c8fc529ab476ae5349923167a663f7123417d66b25a4caa86284c",
+  "size": 332448
+ },
+ {
+  "file": "MO-SC3.2_mirror_shade_base_1.jpg",
+  "code": "MO-SC3.2",
+  "key": "mirror_shade_base/1",
+  "title": "Spiegelschatten, Normal, Grundbewegungen",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "6ecbf7df09a272148c09b84088cd3ebaadbd1d4830ef8f6f12c6ee12eac6e112",
+  "size": 539826
+ },
+ {
+  "file": "MO-SC3.3_mirror_shade_base_2.jpg",
+  "code": "MO-SC3.3",
+  "key": "mirror_shade_base/2",
+  "title": "Spiegelschatten, Normal, Skills",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "a327ee7b1f474471aca42d112769a09fc19685490fc4d874f80fb89750af0d77",
+  "size": 539219
+ },
+ {
+  "file": "MO-SC4.1_mask_shade_base_0.jpg",
+  "code": "MO-SC4.1",
+  "key": "mask_shade_base/0",
+  "title": "Maskenschatten, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "c853cbdf9cf31931aa24a6eb575b8affce25346645e4f7c52645329a7c895464",
+  "size": 319366
+ },
+ {
+  "file": "MO-SC4.2_mask_shade_base_1.jpg",
+  "code": "MO-SC4.2",
+  "key": "mask_shade_base/1",
+  "title": "Maskenschatten, Normal, Grundbewegungen",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "3350fdd07bfa36e86cf34c8044a39aeb004f203e65d79ec6a7efe60eb00a4588",
+  "size": 508393
+ },
+ {
+  "file": "MO-SC4.3_mask_shade_base_2.jpg",
+  "code": "MO-SC4.3",
+  "key": "mask_shade_base/2",
+  "title": "Maskenschatten, Normal, Skills",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "260f3e321e60120b3b5ddc653c6ae8f22b4262f315d72d818211d8c696df79e7",
+  "size": 471955
+ }
+]

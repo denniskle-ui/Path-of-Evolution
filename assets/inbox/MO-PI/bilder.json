@@ -11,6 +11,39 @@
   "size": 546560
  },
  {
+  "file": "MO-PI1-B.1_mushroom_boss_0.jpg",
+  "code": "MO-PI1-B.1",
+  "key": "mushroom_boss/0",
+  "title": "Pilzling, Sub-Boss, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "bcd13eba5760253da115041a468ee0fa507ce77812f8c07cfcb83c49243b51c8",
+  "size": 779910
+ },
+ {
+  "file": "MO-PI1-B.2_mushroom_boss_1.jpg",
+  "code": "MO-PI1-B.2",
+  "key": "mushroom_boss/1",
+  "title": "Pilzling, Sub-Boss, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "1d569935f11ee844a33bf89f9e6b96597c9c482cc9b18085d7d3d713185aade7",
+  "size": 1027672
+ },
+ {
+  "file": "MO-PI1-B.3_mushroom_boss_2.jpg",
+  "code": "MO-PI1-B.3",
+  "key": "mushroom_boss/2",
+  "title": "Pilzling, Sub-Boss, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "616779d827c4739916d6507dd30f2cd480e860aabea081547db75f7516613e1d",
+  "size": 1210928
+ },
+ {
   "file": "MO-PI1-S.1_mushroom_rare_0.jpg",
   "code": "MO-PI1-S.1",
   "key": "mushroom_rare/0",
@@ -22,6 +55,28 @@
   "size": 498219
  },
  {
+  "file": "MO-PI1-S.2_mushroom_rare_1.jpg",
+  "code": "MO-PI1-S.2",
+  "key": "mushroom_rare/1",
+  "title": "Pilzling, Selten, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "2517a084419f56ea312480f7d96648b706108dc7df5f3cdb6216b01b287c60b2",
+  "size": 850804
+ },
+ {
+  "file": "MO-PI1-S.3_mushroom_rare_2.jpg",
+  "code": "MO-PI1-S.3",
+  "key": "mushroom_rare/2",
+  "title": "Pilzling, Selten, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "ff2d3b98a3f3d2e2c9f68c9ce8d7c43c9edcf947953be6cf8f86fc83e6850889",
+  "size": 1003410
+ },
+ {
   "file": "MO-PI1.3_mushroom_base_2.jpg",
   "code": "MO-PI1.3",
   "key": "mushroom_base/2",
@@ -31,5 +86,104 @@
   "height": 2240,
   "sha256": "9202fcfe168b583b6615de13dd9a44b78c605d90fd21eb5d5cc5af8dd7226988",
   "size": 800168
+ },
+ {
+  "file": "MO-PI2.1_glow_mushroom_base_0.jpg",
+  "code": "MO-PI2.1",
+  "key": "glow_mushroom_base/0",
+  "title": "Leuchtpilz, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "fada9362e8c6948028a9f671e51488bd21f3b4caadc22382b3586f46f5613bd1",
+  "size": 519549
+ },
+ {
+  "file": "MO-PI2.2_glow_mushroom_base_1.jpg",
+  "code": "MO-PI2.2",
+  "key": "glow_mushroom_base/1",
+  "title": "Leuchtpilz, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "c822a799a81dd93dbfa8042e673833c6e1f8dc668d9a40e42611e325e309b264",
+  "size": 832914
+ },
+ {
+  "file": "MO-PI2.3_glow_mushroom_base_2.jpg",
+  "code": "MO-PI2.3",
+  "key": "glow_mushroom_base/2",
+  "title": "Leuchtpilz, Normal, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "a1642bb62c628b8d95a221f99978dc83f90f2ab3ceb62ae72e26d718eec61a61",
+  "size": 947572
+ },
+ {
+  "file": "MO-PI3.1_sleep_mushroom_base_0.jpg",
+  "code": "MO-PI3.1",
+  "key": "sleep_mushroom_base/0",
+  "title": "Schlummerpilz, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "492bf16c60467ff618d4242e5dbc76ee4d2c7d93ef2039a4edd5a4dbbaf345ef",
+  "size": 484544
+ },
+ {
+  "file": "MO-PI3.2_sleep_mushroom_base_1.jpg",
+  "code": "MO-PI3.2",
+  "key": "sleep_mushroom_base/1",
+  "title": "Schlummerpilz, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "8eb56e5d0f3312af12fa6bbd2d7cd5841e0eb1e4207d053e76f4e176514208f5",
+  "size": 855696
+ },
+ {
+  "file": "MO-PI3.3_sleep_mushroom_base_2.jpg",
+  "code": "MO-PI3.3",
+  "key": "sleep_mushroom_base/2",
+  "title": "Schlummerpilz, Normal, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "8b107e011f70d8b726a3b0bd3259fbe0c02e77994182b215de62764e8f6a3543",
+  "size": 901469
+ },
+ {
+  "file": "MO-PI4.1_gill_mushroom_base_0.jpg",
+  "code": "MO-PI4.1",
+  "key": "gill_mushroom_base/0",
+  "title": "Lamellenpilz, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "97b8cce726ccb41ff37e7fb06564a34a6174fffb13f9256b6f47d4403b4dcbc6",
+  "size": 505689
+ },
+ {
+  "file": "MO-PI4.2_gill_mushroom_base_1.jpg",
+  "code": "MO-PI4.2",
+  "key": "gill_mushroom_base/1",
+  "title": "Lamellenpilz, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "262cf937a63076d3a856c80752f3a7d24be5af2ef092d3e99cf504f7c6226ae2",
+  "size": 874867
+ },
+ {
+  "file": "MO-PI4.3_gill_mushroom_base_2.jpg",
+  "code": "MO-PI4.3",
+  "key": "gill_mushroom_base/2",
+  "title": "Lamellenpilz, Normal, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "9a3adfc06e0457021cfd8b080df90b5909c433d7c65ec0a2d21f8bb8684661fd",
+  "size": 937318
  }
 ]

@@ -1,0 +1,79 @@
+[
+ {
+  "file": "MO-ST_stone_designs_0.jpg",
+  "code": "MO-ST",
+  "key": "stone_designs/0",
+  "title": "1. Designs: Steinwesen, Bogen 1: 4 Designs",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "6adf6fd989e9c4821567869fbef3acc0383adb5d4a544417c780a93b6d4fd77c",
+  "size": 741590
+ },
+ {
+  "file": "MO-ST1.1_rubble_golem_base_0.jpg",
+  "code": "MO-ST1.1",
+  "key": "rubble_golem_base/0",
+  "title": "Geröllwesen, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "a753cca9a372116dba114a4cf2d4915f87bbdde1f7990eb05064a0415f1c34d4",
+  "size": 744516
+ },
+ {
+  "file": "MO-ST1.2_rubble_golem_base_1.jpg",
+  "code": "MO-ST1.2",
+  "key": "rubble_golem_base/1",
+  "title": "Geröllwesen, Normal, Grundbewegungen",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "9cb8a078fc561b1ecc7daf2483e2e3fa674692161afe70f82b71712a58ee09a7",
+  "size": 877998
+ },
+ {
+  "file": "MO-ST1.3_rubble_golem_base_2.jpg",
+  "code": "MO-ST1.3",
+  "key": "rubble_golem_base/2",
+  "title": "Geröllwesen, Normal, Skills",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "965c0810fad3fe33aed45b7830c7ecdd8010a4d12da7740a1be00e1a4d68c43d",
+  "size": 942143
+ },
+ {
+  "file": "MO-ST4.1_pillar_guard_base_0.jpg",
+  "code": "MO-ST4.1",
+  "key": "pillar_guard_base/0",
+  "title": "Säulenwächter, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "ec9b1ec62c8ca4cd1bc4cbd56ae578d83505b598a3e0d519624bca79d70202f6",
+  "size": 897504
+ },
+ {
+  "file": "MO-ST4.2_pillar_guard_base_1.jpg",
+  "code": "MO-ST4.2",
+  "key": "pillar_guard_base/1",
+  "title": "Säulenwächter, Normal, Grundbewegungen",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "af2c7e120f94aa87527290ff10b7846e9830d2d171fccf261813571d393f42cc",
+  "size": 991163
+ },
+ {
+  "file": "MO-ST4.3_pillar_guard_base_2.jpg",
+  "code": "MO-ST4.3",
+  "key": "pillar_guard_base/2",
+  "title": "Säulenwächter, Normal, Skills",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "8786c374b577cd3172cde2c97e5442855b04bdc8840764c815c21450de4cd2da",
+  "size": 982272
+ }
+]

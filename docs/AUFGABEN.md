@@ -166,6 +166,7 @@ G1 und G2 hat Den am 30.12.2026 zugesagt. Den Stil für G3 hat er am 31.12.2026 
 | G2 | Klassenrad mit Baum | offen | frei, nicht gleichzeitig mit G1 | `src/presentation/team/class_ring.gd`, `team_view.gd` |
 | G3 | Neuer Menüstil für das ganze Spiel | offen, ab 2. Januar 2027 | Stadt-Agent | `src/presentation/town/paper_box.gd`, `src/presentation/main/nav_bar.gd`, `src/presentation/ui/` |
 | G4 | Weltkarte mit reisenden Teams | später, nach G3 | Stadt-Agent | `src/presentation/main/`, `src/meta/game_state.gd`, `data/areas/` |
+| G5 | Figuren den Plätzen der Formation zuordnen | offen, nach G3 | frei | `src/presentation/team/team_view.gd`, `src/meta/game_state.gd`, `src/core/combat/formation.gd` |
 
 ### G1 Skills anlegen über Leiste und Vorrat
 
@@ -204,6 +205,27 @@ Von Den am 31.12.2026 gewünscht, ausdrücklich für später. Im gemeinsamen Ent
 - Reisezeiten in der Pilotversion (von Den bestätigt): 5 Sekunden zum Grünwald, 10 Sekunden zur Küste, Berge dazwischen. Für die fertige Fassung denkt er an etwa 30 Sekunden und 4 Minuten, das wird später noch einmal überarbeitet. Die Zeiten gehören deshalb in `data/balance.json` oder `data/areas/`.
 - Offen, vor dem Bau Den fragen: Reisen bei geschlossenem Spiel, und wohin der Vulkan kommt. In der Weltplanung liegt er als Gluthöhlen im Loch, heute steht er im Umland.
 
+### G5 Figuren den Plätzen der Formation zuordnen
+
+- Wunsch von Den am 31.12.2026. Heute bestimmt die Reihenfolge im Team den Platz: Mitglied 1 steht auf Platz 1 und so weiter. Ändern lässt sich das nur durch Entfernen und neues Hinzufügen.
+- Auf der Teamseite die Formation groß von oben zeigen, vorn deutlich markiert. Figur auf einen Platz ziehen oder erst Figur, dann Platz antippen. Ist der Platz besetzt, tauschen beide.
+- Die Zuordnung wird je Team gespeichert. Beim Wechsel der Formation oder eines Mitglieds behalten die übrigen möglichst ihre Reihe. Alte Spielstände übernehmen die bisherige Reihenfolge.
+- Boni eines Platzes (`bonus.slots`) dort anzeigen, sobald es welche gibt. Für ein Team, das unterwegs ist, gilt eine Änderung erst nach der Rückkehr.
+
+## H. Musik und Soundeffekte, Vorschlag
+
+Den möchte beides bald einplanen. Der Weg wartet noch auf seine Zusage. Heute hat das Spiel keinen Ton.
+
+| Nr. | Aufgabe | Stand | Wer |
+|---|---|---|---|
+| H1 | Tonausgabe im Spiel: Musik je Ort mit weichem Übergang, Effekte, Lautstärke getrennt einstellbar | wartet auf Zusage | offen |
+| H2 | Reiter „Klang“ im Prompt-Tool: Liste aller Stücke und Effekte, Prompt zum Kopieren, Stand | wartet auf Zusage | Stadt-Agent |
+| H3 | Audioprüfung Gemini: Darf Musik aus Gemini im öffentlichen Repository liegen und mit dem Spiel weitergegeben werden? Nutzungsbedingungen lesen, Ergebnis mit Link hier eintragen | offen, vor der ersten Musikdatei | Stadt-Agent |
+
+- Das Artefakt nimmt keine Audiodateien an. Deshalb Upload direkt auf GitHub nach `assets/inbox/klang/`, benannt nach dem Kürzel aus dem Tool.
+- Das Repository ist öffentlich. Es dürfen nur Dateien hinein, die einzeln weitergegeben werden dürfen. Quelle und Lizenz je Datei notieren.
+- Der Browser spielt Ton erst nach der ersten Berührung ab. Musik als OGG und erst bei Bedarf laden, damit der Start schnell bleibt.
+
 ## D. Gelieferte Bilder einbaufertig machen
 
 Freigegeben. Alle Bilder liegen unverarbeitet unter `assets/inbox/`, ein Ordner je Paket. Jede Datei beginnt mit ihrem Kürzel, `bilder.json` nennt Titel, Schlüssel, Notizen und Größe. Regeln für den Eingang: [assets/inbox/README.md](../assets/inbox/README.md).
@@ -219,14 +241,19 @@ Freigegeben. Alle Bilder liegen unverarbeitet unter `assets/inbox/`, ein Ordner 
 | D7 | Panzerkrabben | `assets/inbox/MO-KB/` | 21 | offen | Bilder-Agent |
 | D8 | Drachenartige | `assets/inbox/MO-DR/` | 19 | offen | Bilder-Agent |
 | D9 | Mimics | `assets/inbox/MO-MI/` | 7 | offen | Bilder-Agent |
-| D10 | Pilze | `assets/inbox/MO-PI/` | 3 | offen | Bilder-Agent |
+| D10 | Pilze | `assets/inbox/MO-PI/` | 17 | offen | Bilder-Agent |
 | D11 | Zonenbosse | `assets/inbox/BO/` | 18 | offen | Bilder-Agent |
+| D12 | Knochenwächter | `assets/inbox/MO-KN/` | 13 | offen | Bilder-Agent |
+| D13 | Rankenwesen | `assets/inbox/MO-RA/` | 13 | offen | Bilder-Agent |
+| D14 | Schatten | `assets/inbox/MO-SC/` | 13 | offen | Bilder-Agent |
+| D15 | Steinwesen | `assets/inbox/MO-ST/` | 7 | offen | Bilder-Agent |
 
-- **Zuerst Truhe, Monster und Zonenbosse** (D5 bis D11). Die Gebiete D1 bis D4 warten auf E1 bis E3. Pro Paket ein PR.
+- **Zuerst Truhe, Monster und Zonenbosse** (D5 bis D15). Die Gebiete D1 bis D4 warten auf E1 bis E3. Pro Paket ein PR.
 - **Nach dem Einbau:** das Original mit `git mv` an seinen Platz verschieben und beim Eintrag in `bilder.json` `"moved": "<neuer Pfad>"` und `"imported": true` setzen. Das Prompt-Tool zeigt es dann als eingebaut.
 - **Gebiete:** Originale nach `assets/terrain/source/<gebiet>_<art>.jpg`. Der Name steht in `bilder.json` als Schlüssel, zum Beispiel `waterfall_grotto_plants/0`. Vorlage zum Zuschneiden: `tools/shaft_tiles.py` mit `data/areas/collapsed_shaft.json`.
 - **Monster:** Vorlage ist `tools/monster_import.py`. Jedes Monster hat Referenz, Grundbewegungen und Skills, dazu eigene Bilder als seltene Form und als Sub-Boss. Die Skill-Bogen kann das Spiel noch nicht abspielen (C3), sie werden vorerst nur abgelegt. Bogen mit vier Designs sind Entwürfe und kommen nicht ins Spiel.
 - **Prompt-Tool nachführen:** gelieferte Bogen in `tools/prompt_library.json` unter `sources` eintragen.
+- **Steinwesen:** geliefert sind der Designbogen, ST1 und ST4. Die Bilder zu ST2 und ST3 fehlen noch.
 - **Umfang:** zuschneiden, ablegen und testen. Neue Gebiete, Werte und Beute erst nach Rückfrage freischalten.
 - Ist ein Bild unbrauchbar, im PR das Kürzel und den Grund nennen. Dann wird es neu erzeugt.
 

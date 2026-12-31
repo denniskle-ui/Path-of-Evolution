@@ -1,0 +1,145 @@
+[
+ {
+  "file": "MO-RA_vine_designs_0.jpg",
+  "code": "MO-RA",
+  "key": "vine_designs/0",
+  "title": "1. Designs: Rankenwesen, Bogen 1: 4 Designs",
+  "note": "",
+  "width": 2986,
+  "height": 1280,
+  "sha256": "6438ffb5a7bebc84cd4cb675d269b4bbe8f5f9a6177181e24060ee24c95446e8",
+  "size": 851019
+ },
+ {
+  "file": "MO-RA1.1_thorn_vine_base_0.jpg",
+  "code": "MO-RA1.1",
+  "key": "thorn_vine_base/0",
+  "title": "Dornranke, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "cbc45d3a5eec55ca5eed1822bf6ca9a7164d7a7d457c0afef79093509eb50075",
+  "size": 698957
+ },
+ {
+  "file": "MO-RA1.2_thorn_vine_base_1.jpg",
+  "code": "MO-RA1.2",
+  "key": "thorn_vine_base/1",
+  "title": "Dornranke, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "70044519cbe6752360f32a0ffaa619c92d1ea3bb3bbd522fcabf210ae226af4d",
+  "size": 967610
+ },
+ {
+  "file": "MO-RA1.3_thorn_vine_base_2.jpg",
+  "code": "MO-RA1.3",
+  "key": "thorn_vine_base/2",
+  "title": "Dornranke, Normal, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "c72e0f8e15f674924fb8565453ec485b12e9a2bb3afec346133c9522895c9496",
+  "size": 1078752
+ },
+ {
+  "file": "MO-RA2.1_bloom_lurer_base_0.jpg",
+  "code": "MO-RA2.1",
+  "key": "bloom_lurer_base/0",
+  "title": "Blütenfänger, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "28cb8f026e3b9201a3a18803cf8328dfe4ca52097e97fde529a2083794cfb968",
+  "size": 753311
+ },
+ {
+  "file": "MO-RA2.2_bloom_lurer_base_1.jpg",
+  "code": "MO-RA2.2",
+  "key": "bloom_lurer_base/1",
+  "title": "Blütenfänger, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "06cf3104d5daf5d31746c828e3156bc42d0556f2fa8a19dd43ba294d1f0083bf",
+  "size": 1062932
+ },
+ {
+  "file": "MO-RA2.3_bloom_lurer_base_2.jpg",
+  "code": "MO-RA2.3",
+  "key": "bloom_lurer_base/2",
+  "title": "Blütenfänger, Normal, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "2a7b6fbd5c9daa75a675bcb45f5ee388a4f72813004d82058f4fe708e828e805",
+  "size": 1150222
+ },
+ {
+  "file": "MO-RA3.1_root_horror_base_0.jpg",
+  "code": "MO-RA3.1",
+  "key": "root_horror_base/0",
+  "title": "Wurzelschreck, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "eb6a169be1eb423ea25675fc4ba1c3b3484b5e19430d905c3f5733262fa3e61d",
+  "size": 742039
+ },
+ {
+  "file": "MO-RA3.2_root_horror_base_1.jpg",
+  "code": "MO-RA3.2",
+  "key": "root_horror_base/1",
+  "title": "Wurzelschreck, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "0b9abdb909aa9289c5a53c78a4d7eb633130f20c12f07ce66cd65dadf0823d34",
+  "size": 1040006
+ },
+ {
+  "file": "MO-RA3.3_root_horror_base_2.jpg",
+  "code": "MO-RA3.3",
+  "key": "root_horror_base/2",
+  "title": "Wurzelschreck, Normal, Skills",
+  "note": "",
+  "width": 1790,
+  "height": 2240,
+  "sha256": "1ec9da45616073db2e068676ac68221facb6c450b4f09fef55981f02979e5176",
+  "size": 1117332
+ },
+ {
+  "file": "MO-RA4.1_ivy_being_base_0.jpg",
+  "code": "MO-RA4.1",
+  "key": "ivy_being_base/0",
+  "title": "Efeuwesen, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "760283bdd4e6d207e51f0701ab3efc12915a9b57467b488ef3b50336f9d23fd8",
+  "size": 772245
+ },
+ {
+  "file": "MO-RA4.2_ivy_being_base_1.jpg",
+  "code": "MO-RA4.2",
+  "key": "ivy_being_base/1",
+  "title": "Efeuwesen, Normal, Grundbewegungen",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "8b7bc5b6917a31aad8eecfb5332c7dd5aa874d1dad04ef92ea3941f296ea7cba",
+  "size": 827419
+ },
+ {
+  "file": "MO-RA4.3_ivy_being_base_2.jpg",
+  "code": "MO-RA4.3",
+  "key": "ivy_being_base/2",
+  "title": "Efeuwesen, Normal, Skills",
+  "note": "",
+  "width": 2048,
+  "height": 2048,
+  "sha256": "172919949ca100494021d87018b2e9f89597284df2fd74af978f71a7716c8a2a",
+  "size": 1085860
+ }
+]
