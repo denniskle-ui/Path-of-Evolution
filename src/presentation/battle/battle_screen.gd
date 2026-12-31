@@ -84,6 +84,8 @@ func _ready() -> void:
 		_columns.append(column)
 	_order_bar = TurnBar.new()
 	_order_bar.view = view
+	_order_bar.tapped.connect(_show_info)
+	event_played.connect(_order_bar.on_event)
 	_root.add_child(_order_bar)
 	_build_controls()
 	_build_info()
@@ -249,6 +251,7 @@ func play(area_id: String, events: Array, header: String, result_lines: Array) -
 	_result_lines = result_lines
 	_result.hide()
 	_auto_delay = -1.0
+	_order_bar.reset()
 	_show_info(-1)
 	view.area_id = area_id
 	_layout()
@@ -298,8 +301,6 @@ func _cycle_speed() -> void:
 func _process(delta: float) -> void:
 	if not visible or _team != null:
 		return
-	if _info.visible:
-		_update_info()
 	if is_replaying():
 		_pause -= delta * SPEEDS[_speed_idx]
 		while _pause <= 0.0 and is_replaying():
@@ -307,6 +308,8 @@ func _process(delta: float) -> void:
 			_idx += 1
 			event_played.emit(e)
 			_pause += view.apply_event(e)
+			if e.type == "battle_end":
+				_show_info(-1)
 		if not is_replaying():
 			_finish()
 	elif _auto.button_pressed and not lost:
@@ -317,6 +320,8 @@ func _process(delta: float) -> void:
 			next_requested.emit()
 	else:
 		_auto_delay = -1.0
+	if _info.visible:
+		_update_info()
 
 
 func _finish() -> void:
@@ -331,6 +336,7 @@ func _finish() -> void:
 ## Tapping the same unit again (or an empty spot) closes the details.
 func _show_info(uid: int) -> void:
 	_info_uid = -1 if uid == _info_uid else uid
+	_order_bar.selected = _info_uid
 	for column in _columns:
 		column.selected = _info_uid
 	_update_info()
@@ -342,6 +348,9 @@ func _update_info() -> void:
 		return
 	var u: Dictionary = view.units[_info_uid]
 	var lines: Array[String] = [u.name, Loc.t("ui.hunt.info_hp", {"hp": u.hp, "max": u.max_hp})]
+	var order := _order_bar.detail(_info_uid)
+	if order != "":
+		lines.append(order)
 	if u.element != "neutral":
 		lines.append(Loc.t("ui.hunt.info_element", {"element": Loc.t("element." + u.element)}))
 	if u.casting != "":

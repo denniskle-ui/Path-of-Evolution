@@ -3,6 +3,8 @@
 Spielt ein `BattleLog` auf der Tile-Map ab (Reichweiten/AoE als Kachel-Markierungen). Enthält keine Kampfregeln.
 
 - `battle_view.gd`: Karte, Figuren, Effekte. Die Kamera zeigt immer alle lebenden Figuren und wählt den Zoom selbst (ganze Bildschirmpixel).
+- `turn_bar.gd` liest die letzte Zugfolge aus `turn` oder `beat`. Die Füllung zeigt den Anteil der Wartezeit seit dem letzten eigenen Zug. Sie folgt der Kampfzeit, auch bei höherem Wiedergabetempo. Die Vorschau kann sich etwa durch einen Konter oder eine Unterbrechung ändern. Porträts unten öffnen dieselben Details wie die Seitenleisten.
+  Beim Zugwechsel gleiten die Porträts von der zuletzt gezeichneten Position zum neuen Platz. Die Klickflächen wandern mit. Das Teamfenster hält den Übergang an. Die Wiedergabe wartet nie auf die Leiste.
 - `battle_screen.gd`: Vollbild-Kampf mit Icons, Reihenfolge, Tempo, Auto und Ergebniskarte. `hunt_panel.gd`: Tab Jagd mit den Gebieten im Umland und im Loch, Wahl des Teams und Textprotokoll. Beim Erkunden bleibt ein Team im Gebiet, wenn man das Bild verlässt (`GameState.trips`, ein Team je Gebiet), und zieht allein weiter; `Zuschauen` öffnet es wieder (`Expedition.snapshot`).
 - `unit_column.gd`: Icons einer Seite mit LP, Status und Element. `turn_bar.gd`: Reihenfolge der nächsten Züge mit Takten. `unit_icon.gd`: Porträts dafür.
 
