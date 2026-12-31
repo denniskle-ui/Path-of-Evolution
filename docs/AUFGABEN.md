@@ -146,13 +146,14 @@ E4 bis E7 warten auf nichts und können sofort beginnen.
 
 ## G. Skills, Klassenwechsel und neuer Menüstil
 
-G1 und G2 hat Den am 30.12.2026 zugesagt. G3 wartet auf die Wahl des Stils.
+G1 und G2 hat Den am 30.12.2026 zugesagt. Den Stil für G3 hat er am 31.12.2026 gewählt.
 
 | Nr. | Aufgabe | Stand | Wer | Ändert vor allem |
 |---|---|---|---|---|
 | G1 | Skills anlegen über Leiste und Vorrat | offen | frei | `src/presentation/team/team_skills.gd`, `team_view.gd` |
 | G2 | Klassenrad mit Baum | offen | frei, nicht gleichzeitig mit G1 | `src/presentation/team/class_ring.gd`, `team_view.gd` |
-| G3 | Neuer Menüstil für das ganze Spiel | wartet auf Wahl des Stils | Stadt-Agent | `src/presentation/town/paper_box.gd`, `src/presentation/main/nav_bar.gd`, `src/presentation/ui/` |
+| G3 | Neuer Menüstil für das ganze Spiel | offen, ab 2. Januar 2027 | Stadt-Agent | `src/presentation/town/paper_box.gd`, `src/presentation/main/nav_bar.gd`, `src/presentation/ui/` |
+| G4 | Weltkarte mit reisenden Teams | später, nach G3 | Stadt-Agent | `src/presentation/main/`, `src/meta/game_state.gd`, `data/areas/` |
 
 ### G1 Skills anlegen über Leiste und Vorrat
 
@@ -170,12 +171,25 @@ G1 und G2 hat Den am 30.12.2026 zugesagt. G3 wartet auf die Wahl des Stils.
 
 ### G3 Neuer Menüstil für das ganze Spiel
 
-- Die [erste Skizze](entwuerfe/menue_stil.png) war Den zu kindlich. Aus drei [erwachseneren Stilen](entwuerfe/menue_stile_auswahl.jpg) hat er das Reisebuch in die engere Wahl genommen, mit mehr Papier und Reise, abgehobenen Gegenständen und neuer Hauptleiste. Von drei [Varianten](entwuerfe/reisebuch_varianten.jpg) gefällt ihm der runde Kartentisch. Davon stehen drei [Abwandlungen](entwuerfe/kartentisch_varianten.jpg) zur Wahl. Die gelben Gebäudesymbole in der Stadt bleiben, wie sie sind.
-- In jedem Stil gilt: Kacheln mit Rahmen, Abstand und Schatten, Hintergründe mit schwacher Struktur statt einer Farbe.
-- Die untere Leiste passt zum gewählten Stil, der aktive Bereich ist deutlich markiert. Die Symbole dürfen sich ändern.
-- Braune Gegenstände heben sich durch farbige Kacheln oder eine kräftige Kontur ab.
-- Die Erfahrungsleiste wird dick, dunkel umrandet und trägt Zahlen.
-- Lesbarkeit geht vor: Text nur auf ruhigem Grund mit starkem Kontrast. Zuerst Stadt und Team umbauen, dann die übrigen Seiten. E3 übernimmt denselben Stil.
+Maßgeblich ist der [gemeinsame Entwurf](entwuerfe/menue_stil_final.jpg). Den hat dafür am 31.12.2026 aus den [Abwandlungen des Kartentischs](entwuerfe/kartentisch_varianten.jpg) gewählt:
+
+- **Team und alle übrigen Menüs** wie B, „Holztisch mit Blättern“: Holzrahmen, Landkarte, angeheftete Papierblätter mit runden Ecken, runde Fächer. Die Farbe des Fachs zeigt die Art: Waffen rot, Rüstung blau, Schmuck grün. Gegenstände bekommen eine helle Kontur.
+- **Untere Leiste** wie A, „Gemalte Karte“: helles Papier, gemalte Symbole, der aktive Bereich tritt als rotes Siegel hervor.
+- **Klassenwechsel** als eigenes, auffälliges Feld, getrennt vom Namensblatt. Es zeigt Klasse und Klassenstufe und öffnet das Klassenrad mit Baum (G2).
+- Die gelben Gebäudesymbole in der Stadt bleiben, wie sie sind.
+- Die Erfahrungsleiste ist dick, dunkel umrandet und trägt Zahlen. Text steht nur auf ruhigem Grund mit starkem Kontrast.
+- Zuerst Stadt, untere Leiste und Team umbauen, dann die übrigen Seiten. E3 übernimmt denselben Stil. Bis G4 gebaut ist, bekommt die Jagd die einfache Karte aus A.
+
+### G4 Weltkarte mit reisenden Teams
+
+Von Den am 31.12.2026 gewünscht, ausdrücklich für später. Im gemeinsamen Entwurf die mittlere und die rechte Ansicht.
+
+- Die Jagd zeigt eine weiter herausgezoomte Weltkarte. Anordnung nach der älteren Weltskizze: rechts die Stadt mit dem Loch, davor der Grünwald, dahinter Berge und Flachland, links Küste und Frosthöhle. Der Fluss läuft durch den Wald zum Loch. „Im Loch“ bleibt eine eigene Ansicht.
+- Auf der Karte stehen je Gebiet nur Symbol, Name und Stufenbereich. Unentdecktes bleibt schwarz mit Fragezeichen.
+- Teams müssen zu entfernteren Gebieten reisen. Man sieht sie auf der Karte wandern, auch auf dem Heimweg. Erkundet ein Team ein Gebiet, sieht man es dort.
+- Antippen öffnet ein Fenster mit dem erkundenden Team, Monstern, Boss und Beute. Monster, Boss und Beute erscheinen erst, wenn sie entdeckt sind.
+- Dafür nötig: gespeicherte Entdeckungen je Gebiet und eine Reisephase in `trips`.
+- Offen, vor dem Bau Den fragen: Reisezeiten, Reisen bei geschlossenem Spiel, und wohin der Vulkan kommt. In der Weltplanung liegt er als Gluthöhlen im Loch, heute steht er im Umland.
 
 ## D. Gelieferte Bilder einbaufertig machen
 
