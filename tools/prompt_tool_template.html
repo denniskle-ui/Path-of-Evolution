@@ -58,7 +58,9 @@ summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}summary sp
 .groups{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;grid-auto-flow:dense}.groups details[open]{grid-column:1/-1}
 #picker [data-trait]{min-height:30px;font-size:13px;padding:0 8px}
 .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:start}
-.mons{gap:4px;margin-bottom:6px}.mons button{min-height:34px;padding:3px 6px;font-size:13px}
+#bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.mbar{display:flex;gap:6px;align-items:center}.mbar+.mbar{margin-top:6px}.mbar button{min-height:38px}
+.mbar b{flex:1;hyphens:auto;display:flex;align-items:center;gap:8px;font-size:16px;line-height:1.15;overflow-wrap:anywhere}.mbar .face{flex:0 0 38px;height:38px}
 #picker label{display:block;margin-top:10px}#free{min-height:5em;font:15px/1.45 Inter,system-ui,sans-serif}
 input[type=search]{width:100%;font:16px/1.3 Inter,system-ui,sans-serif;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 10px;margin:2px 0 8px}
 input[type=search]:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
@@ -104,9 +106,10 @@ textarea:focus-visible,input:focus-visible,a.btn:focus-visible{outline:3px solid
 .up textarea{min-height:44px;height:44px;font:14px/1.4 Inter,system-ui,sans-serif}.up .row{margin:0;justify-content:space-between}
 .up .new{color:var(--got)}.up .taken{color:var(--ok)}.up .redo{color:light-dark(#a3261c,#ff9a8c)}.up b{overflow-wrap:anywhere}
 dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:min(420px,92vw)}dialog::backdrop{background:#0009}
-.mons small{opacity:.75}
-.crop{display:block;width:62px;height:62px;overflow:hidden;border-radius:5px;background:var(--bg)}.crop img{display:block;width:400%;max-width:none;height:62px;object-fit:cover}
-.cropb{padding:4px;display:grid;gap:2px;justify-items:center;font-size:13px}
+.faces small{display:block;font-size:12px;opacity:.75}.faces.wide{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.faces.wide .face{height:92px}.faces.wide .face.half{height:130px}
+.faces.four{grid-template-columns:repeat(4,1fr);margin-bottom:8px}.faces.four button{padding:4px}.faces.four .face{height:112px}
+.face.quarter img{width:400%;max-width:none;object-fit:cover}.face.cell img{width:500%;height:auto;max-width:none}
+.face.none{display:grid;place-items:center;font-size:12px;color:var(--mute)}.face.plus{font-size:32px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -134,6 +137,7 @@ dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);c
 <select id="size" aria-label="Größe"><option value="2K">2K, etwa 5 US-Cent</option><option value="1K">1K, etwa 3,4 US-Cent</option></select>
 <button id="logout">Abmelden</button></div>
 <div class="tabs" role="tablist"><button id="tc" role="tab">Charaktere</button><button id="ti" role="tab">Items</button><button id="tm" role="tab">Monster</button><button id="tl" role="tab">Layout</button><button id="tu" role="tab" hidden>Bilder</button></div>
+<div id="bar" hidden></div>
 <div id="filters"></div>
 <p class="count" id="count" aria-live="polite"></p>
 <div id="list"></div>
@@ -152,7 +156,7 @@ let L;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const STATE = { built: "✓ eingebaut", received: "Bild da, nicht eingebaut", design: "Entwurf da", open: "offen" };
-let st = { tab: "c", view: "race", open: false, cls: "", gender: "m", race: "", status: "", pop: "", rs: "game", cg: "", group: "", sub: "", type: "", kind: "", area: "", mon: "", one: "", form: "base", need: "", alt: "", ds: 0, dn: 1, dt: "" };
+let st = { tab: "c", view: "race", open: false, cls: "", gender: "m", race: "", status: "", pop: "", rs: "game", cg: "", group: "", sub: "", type: "", kind: "", area: "", mon: "", mv: "all", one: "", form: "base", need: "", alt: "", ds: 0, dn: 1 };
 try { st = { ...st, ...JSON.parse(localStorage.getItem("prompts:filter") || "{}") }; } catch (e) {}
 
 const cat = id => CONFIG.cats.find(c => c.id === id);
@@ -236,20 +240,28 @@ function skillPanel() {
 }
 function toggleAnim(id) {
   const on = chosenAnims(), next = on.includes(id) ? on.filter(x => x !== id) : [...on, id];
+  if (st.tab === "m" && monster()?.own && canUp) { delete anims[animKey()]; saveOwn({ anims: next }); return; }
   if ([...next].sort().join() === [...defaultAnims()].sort().join()) delete anims[animKey()]; else anims[animKey()] = next;
   try { localStorage.setItem("prompts:anims", JSON.stringify(anims)); } catch (e) {}
   render();
 }
 
-// ---- Monsters: kind, then one monster of it, then its form. Every monster has its own prompts and uploads. ----
-// Rows of the collection "monsters": id of the monster -> name, and for the ones Den added also kind and n.
+// ---- Monsters: all kinds as pictures, then the monsters of one kind, then one monster with its forms (st.mv = "all",
+// "kind" or "one"). The bar with the way back stays at the top while scrolling. Every monster has its own prompts and uploads. ----
+// Rows of the collection "monsters": id of the monster -> name, and for the ones Den added also kind, n, sheet and
+// design (where the picture comes from), basic (type of the basic attack) and anims (skill sheet).
 let named = [];
 const monOf = id => L.monsters.find(m => m.id === id);
 const filled = {};
 function monstersOf(m) {
   const own = named.filter(x => x.kind === m.id && x.n && m.blank).sort((a, b) => a.n - b.n).map(x => {
-    const key = x.id + "|" + x.name;
-    return filled[key] ||= { ...JSON.parse(JSON.stringify(m.blank), (k, v) => typeof v !== "string" ? v : v.replaceAll(m.id + "_own0", x.id).replaceAll(m.blank.forms[0].code, m.blank.forms[0].code.slice(0, -1) + x.n).replaceAll("{name}", x.name)), own: true };
+    // monsters from before the choice of animations: guessed from the name, but not for sheets that are drawn already
+    const guess = suggest(m, x.name), drawn = i => uploadsOf(x.id + "_base/" + i).length;
+    const basic = L.basic_attacks[x.basic] ? x.basic : drawn(1) ? "strike" : guess.basic;
+    const moves = (x.anims || (drawn(2) ? m.blank.stars.map(s => s[0]) : guess.anims)).filter(t => t !== basic);
+    const key = [x.id, x.name, basic].join("|");
+    filled[key] ||= JSON.parse(JSON.stringify(m.blank), (k, v) => typeof v !== "string" ? v : v.replaceAll(m.id + "_own0", x.id).replaceAll(m.blank.forms[0].code, m.blank.forms[0].code.slice(0, -1) + x.n).replaceAll("{name}", x.name).replaceAll("{attack}", L.basic_attacks[basic]));
+    return { ...filled[key], own: true, basic, covers: [basic], stars: moves.map(t => [t, "fits"]) };
   });
   return [...m.monsters.map(x => ({ ...x, name: named.find(y => y.id === x.id)?.name || x.name })), ...own];
 }
@@ -261,84 +273,221 @@ function saveRedraw(on) {
   try { localStorage.setItem("prompts:redraw", JSON.stringify(monsters)); } catch (e) {}
   render();
 }
+async function saveOwn(change) {
+  const row = named.find(y => y.id === st.one);
+  if (row) Object.assign(row, change);
+  render();
+  try { await canUp.db.doc("monsters/" + st.one).update(change); } catch (e) { busy[st.one + "_base/0"] = "Die Auswahl wurde nicht gespeichert."; drawUploads(); }
+}
 const MON_NEEDS = ["todo", "redo", "part", "wait", "got", "done"];
 const monNeed = (x, f) => needOf(f.id, f.steps.filter(s => !s.skills).length, f.form === "base" && x.game ? "built" : "open");
-// Tab "Designs" of a kind: sheets with four designs each, there is always one more prompt than uploaded sheets, and the
-// single picture of one design. It is the reference of the chosen monster, so its own tab goes on from there.
+const drawnForms = x => x.forms.filter(f => !["todo", "part"].includes(monNeed(x, f))).length;
+const hitsOf = m => monstersOf(m).filter(x => x.forms.some(f => fits(MON_NEEDS, monNeed(x, f))));
+
+// Design sheets of a kind: four designs each, there is always one more prompt than uploaded sheets.
 let from = {};  // id of the monster -> [sheet, design], where its picture comes from
 try { from = JSON.parse(localStorage.getItem("prompts:from") || "{}"); } catch (e) {}
 const sheetCode = (m, i) => m.sheet.code + (i ? "-" + (i + 1) : "");
 const sheetRef = (m, i) => ({ name: `Bogen ${i + 1} (${sheetCode(m, i)})`, en: "a design sheet of this monster", from: m.sheet.id + "/" + i });
 function sheetsOf(m) { let n = 0; for (const u of uploads) if (u.key.startsWith(m.sheet.id + "/")) n = Math.max(n, +u.key.split("/")[1] + 1); return n; }
-const singleStep = (m, x, [i, n], step) => ({ ...m.sheet.single, code: step?.code || x.forms[0].code + ".1", text: m.sheet.single.text.replaceAll("{n}", n), refs: [sheetRef(m, i)], new: step?.new });
+function singleStep(m, x, [i, n], step) {
+  const single = i && m.sheet.single_more || m.sheet.single;
+  return { ...single, code: step?.code || x.forms[0].code + ".1", text: single.text.replaceAll("{n}", n), refs: [sheetRef(m, i)], new: step?.new };
+}
 function saveFrom(id, i, n) {
   from[id] = [i, n];
   try { localStorage.setItem("prompts:from", JSON.stringify(from)); } catch (e) {}
 }
+// [sheet, design] a monster is made from: chosen by Den, or the design of the first sheet that its prompt names
+const chosenFrom = x => { const row = named.find(y => y.id === x.id); return row?.design ? [row.sheet, row.design] : from[x.id]; };
+const planOf = (m, x) => chosenFrom(x) || (x.forms[0].steps[0].refs.some(r => r.from === m.sheet.id + "/0") && [0, +x.forms[0].steps[0].text.match(/ONLY design number (\d)/)?.[1]]) || null;
+const madeFrom = (m, i, n) => monstersOf(m).find(x => { const p = planOf(m, x); return p && p[0] === i && p[1] === n; });
+const cropPic = (m, i, n) => { const u = uploadsOf(m.sheet.id + "/" + i)[0]; return u ? `<span class="face quarter"><img alt="" loading="lazy" src="${esc(blobUrl(u))}" style="margin-left:-${(n - 1) * 100}%"></span>` : ""; };
+function monPic(m, x) {
+  const u = uploadsOf(x.id + "_base/0")[0], p = planOf(m, x);
+  if (u) return `<span class="face half"><img alt="" loading="lazy" src="${esc(blobUrl(u))}"></span>`;
+  if (x.game) return `<span class="face cell">${picHtml(x.game)}</span>`;
+  return p && cropPic(m, ...p) || `<span class="face none">Noch kein Bild</span>`;
+}
+const hasPic = (m, x) => !!(uploadsOf(x.id + "_base/0").length || x.game || planOf(m, x) && uploadsOf(m.sheet.id + "/" + planOf(m, x)[0]).length);
+// Ideas of a further sheet: four per sheet from the list, then the model invents its own.
+const ideaOf = (m, i, n) => (m.ideas || [])[(i - 1 - m.free_sheets) * 4 + n - 1];
+function moreStep(m, i) {
+  const four = i - 1 - m.free_sheets >= 0 ? [1, 2, 3, 4].map(n => ideaOf(m, i, n)).filter(Boolean) : [];
+  const text = four.length ? "- From left to right:\n" + four.map((x, n) => `${n + 1}) ${x.look}`).join("\n") : "- Invent all four yourself. Choose four body plans of the family that are as far apart as possible.";
+  return { ...m.sheet.more, code: sheetCode(m, i), title: `Bogen ${i + 1}: weitere 4 Designs`, text: m.sheet.more.text.replace("{four}", () => text),
+    after: four.length ? "Geplant: " + four.map(x => x.names[0]).join(", ") + ". Eigene Worte oben gehen vor." : "",
+    refs: [m.sheet.more.refs[0], ...Array.from({ length: i }, (_, k) => k).filter(k => k > i - 4).map(k => sheetRef(m, k))] };
+}
 function designPage(m) {
-  const have = sheetsOf(m), count = Math.max(2, have + 1), all = monstersOf(m);
-  const steps = Array.from({ length: count }, (_, i) => i ? { ...m.sheet.more, code: sheetCode(m, i), title: `Bogen ${i + 1}: weitere 4 Designs`,
-    refs: [m.sheet.more.refs[0], ...Array.from({ length: i }, (_, k) => k).filter(k => k > i - 4).map(k => sheetRef(m, k))] } : m.sheet.steps[0]);
-  if (!(st.ds < Math.max(1, have))) st.ds = 0;
-  if (!(st.dn >= 1 && st.dn <= 4)) st.dn = 1;
-  // the monster made from this design, if there is one
-  const plan = x => from[x.id] || (x.forms[0].steps[0].refs.some(r => r.from === m.sheet.id + "/0") && [0, +x.forms[0].steps[0].text.match(/ONLY design number (\d)/)?.[1]]);
-  const made = x => { const p = plan(x); return !!p && p[0] === +st.ds && p[1] === +st.dn; };
-  if (!all.some(x => x.id === st.dt)) st.dt = (m.zone_boss ? all[0] : all.find(made))?.id || "";
-  const x = all.find(y => y.id === st.dt), pic = uploadsOf(m.sheet.id + "/" + st.ds)[0];
-  const on = (k, v, html, cls = "") => `<button data-design="${k}" data-v="${v}" class="${cls}${+st[k] === v ? " on" : ""}" aria-pressed="${+st[k] === v}">${html}</button>`;
-  const crop = n => pic ? `<span class="crop"><img alt="" src="${esc(blobUrl(pic))}" style="margin-left:-${(n - 1) * 100}%"></span>Nr. ${n}` : "Nr. " + n;
+  const have = sheetsOf(m), count = Math.max(2, have + 1);
+  const steps = Array.from({ length: count }, (_, i) => i ? moreStep(m, i) : m.sheet.steps[0]);
+  const one = (i, n) => { const x = m.zone_boss ? null : madeFrom(m, i, n), used = m.zone_boss && String(from[m.id]) === String([i, n]);
+    return `<button data-pickdesign="${i},${n}" class="${used ? "on" : ""}">${cropPic(m, i, n)}<span>${x ? esc(x.name) : m.zone_boss ? "Nr. " + n : canUp ? `Nr. ${n}<small>+ Monster anlegen</small>` : "Nr. " + n}</span></button>`; };
+  const drawn = Array.from({ length: have }, (_, i) => i).filter(i => uploadsOf(m.sheet.id + "/" + i).length);
+  const ready = drawn.length ? `<div class="card"><h2>Fertige Designs</h2><p class="note">${m.zone_boss ? "Tippe auf das Design, das der Boss bekommen soll." : "Tippe auf ein Design. Daraus wird ein neues Monster, oder du öffnest das Monster, das es schon gibt."}</p>${
+    drawn.map(i => `<h3>Bogen ${i + 1}</h3><div class="faces four">${[1, 2, 3, 4].map(n => one(i, n)).join("")}</div>`).join("")}</div>` : "";
   const wish = `<div class="card" id="picker"><label class="attach" for="free">Eigene Worte zu den Designs (Deutsch geht)</label>
     <textarea id="free" maxlength="1000" placeholder="z. B. mehr Kristalle, eines mit Flügeln">${esc(myPick().free)}</textarea></div>`;
-  const sheets = card(m.sheet.code, "1. Designs: " + m.name, "open", "Jeder Bogen zeigt vier Entwürfe nebeneinander." + (canUp ? " Lade ihn hier hoch, dann erscheint darunter der Prompt für den nächsten Bogen." : ""), steps, m.sheet.id);
-  const picker = (have > 1 ? `<div class="row"><span class="lbl">Bogen</span>${Array.from({ length: have }, (_, i) => on("ds", i, String(i + 1))).join("")}</div>` : "")
-    + `<div class="row"><span class="lbl">Design</span>${[1, 2, 3, 4].map(n => on("dn", n, crop(n), "cropb")).join("")}</div>`
-    + (m.zone_boss ? "" : `<div class="row"><span class="lbl">Wird zu</span>${selectHtml("montarget", "Monster für dieses Design", [["", "Monster wählen"], ...all.map(y => [y.id, y.name + (uploadsOf(y.id + "_base/0").length ? " ✓" : "")])], st.dt)}${canUp && m.blank ? `<button data-newmon>+ Neues Monster</button>` : ""}</div>`);
-  const step = singleStep(m, x || m.blank || all[0], [+st.ds, +st.dn]);
-  const note = x ? `Das fertige Bild ist die Referenz von „${x.name}“. Im Reiter „${x.name}“ geht es danach mit den Bewegungen weiter.` : canUp ? "Wähle, welches Monster daraus wird, oder lege ein neues an. Dann kannst du das Bild hier hochladen." : "Wähle, welches Monster daraus wird.";
-  const single = card(x ? step.code : "", "2. Einzelbild aus einem Design", "open", note, [{ ...step, title: x ? x.name + ", Referenz" : "Referenz", code: x ? step.code : "", traits: "", text: step.text.replace("{traits}", ""), noUp: !x }], (x ? x.id : "none") + "_base");
-  if (x) { stepsByKey[x.id + "_base/0"] = { ...step, title: "Referenz" }; ownerNames[x.id + "_base/0"] = x.name + ", " + x.forms[0].name; }
-  const plain = `<span class="state open">offen</span>`;
-  return wish + sheets.replace(plain, "") + single.replace(plain, "").replace(`<div class="step">`, picker + `<div class="step">`);
+  return ready + wish + card(m.sheet.code, "Bogen mit 4 Designs", "open", "Jeder Bogen zeigt vier Entwürfe nebeneinander." + (canUp ? " Lade ihn hier hoch, dann erscheinen die vier Designs oben zur Auswahl und unten der Prompt für den nächsten Bogen." : ""), steps, m.sheet.id).replace(`<span class="state open">offen</span>`, "");
+}
+
+// ---- New monster: design 1 to 4 of a sheet, name and animations. Suggestions come from the idea behind the design,
+// from the features Den taps and from the words in the name. ----
+let nm = {};
+const featuresIn = name => L.monster_features.filter(f => f.words.some(w => plain(name).includes(plain(w))));
+function suggest(m, name, feats = [], idea = null) {
+  const by = feats.length ? feats : idea && (!name || idea.names.includes(name)) ? [] : featuresIn(name);
+  const basic = by.find(f => f.basic)?.basic || idea?.basic || m.blank.covers[0];
+  const votes = [0, 1].flatMap(i => by.map(f => f.anims[i]));
+  return { basic, anims: [...new Set([...votes, ...(idea?.anims || []), ...m.blank.stars.map(s => s[0]), "leap", "guard"])].filter(t => t && t !== basic).slice(0, MAX_ANIMS) };
+}
+function nameIdeas(m, feats, idea) {
+  const seed = +st.ds * 4 + +st.dn, list = feats.length ? feats : L.monster_features.map((_, i, a) => a[(i * 5 + seed) % a.length]);
+  const out = idea && !feats.length ? [...idea.names] : [];
+  for (let r = 0; r < 3; r++) for (const n of m.nouns.keys()) for (const [i, f] of list.entries()) {
+    if (!feats.length && i % m.nouns.length !== n) continue;
+    const noun = m.nouns[(n + r + seed) % m.nouns.length], prefix = f.prefixes[(r + n) % f.prefixes.length];
+    if (plain(prefix).slice(0, 4) !== plain(noun).slice(0, 4)) out.push(prefix + noun);
+  }
+  const used = L.monsters.flatMap(k => monstersOf(k).map(x => x.name));
+  return [...new Set(out)].filter(x => !used.includes(x));
+}
+function draft(m) {
+  const key = [m.id, st.ds, st.dn].join();
+  if (nm.key !== key) nm = { key, name: "", feats: [], basic: "", anims: null, at: 0, err: "" };
+  const idea = +st.dn ? ideaOf(m, +st.ds, +st.dn) : null, feats = L.monster_features.filter(f => nm.feats.includes(f.id));
+  const tip = suggest(m, nm.name.trim(), feats, idea), basic = nm.basic || tip.basic;
+  const best = nm.basic ? [...new Set([...tip.anims, ...m.blank.stars.map(s => s[0])])].filter(t => t !== basic) : tip.anims;
+  return { idea, feats, basic, best, anims: (nm.anims || best).filter(t => t !== basic) };
+}
+const animName = t => L.skills.types.find(x => x.id === t).name;
+function draftMoves(m) {
+  const d = draft(m);
+  return `<div class="row"><span class="lbl">Angriff</span>${Object.keys(L.basic_attacks).map(t => `<button data-nm="basic" data-v="${t}" class="${d.basic === t ? "on" : ""}" aria-pressed="${d.basic === t}">${animName(t)}</button>`).join("")}</div>
+    <div class="row"><span class="lbl">Skills</span>${L.skills.types.filter(t => t.id !== d.basic).map(t => { const on = d.anims.includes(t.id);
+      return `<button data-nm="anims" data-v="${t.id}" class="${on ? "on" : ""}" aria-pressed="${on}"${!on && d.anims.length >= MAX_ANIMS ? " disabled" : ""}>${d.best.includes(t.id) ? "★ " : ""}${t.name}</button>`; }).join("")}</div>`;
+}
+function newPage(m) {
+  const have = Array.from({ length: sheetsOf(m) }, (_, i) => i).filter(i => uploadsOf(m.sheet.id + "/" + i).length);
+  if (!have.includes(+st.ds)) { st.ds = have.at(-1) ?? 0; }
+  if (!have.length) st.dn = 0;
+  if (!(st.dn >= 0 && st.dn <= 4)) st.dn = 1;
+  const i = +st.ds, n = +st.dn, x = n ? madeFrom(m, i, n) : null, d = draft(m);
+  const sel = (key, v, html) => `<button data-design="${key}" data-v="${v}" class="${+st[key] === v ? "on" : ""}" aria-pressed="${+st[key] === v}">${html}</button>`;
+  let out = `<div class="card"><h2>1. Vorlage</h2>` + (have.length ? (have.length > 1 ? `<div class="row"><span class="lbl">Bogen</span>${have.map(s => sel("ds", s, String(s + 1))).join("")}</div>` : "")
+    + `<div class="faces four">${[1, 2, 3, 4].map(k => sel("dn", k, `${cropPic(m, i, k)}<span>Nr. ${k}${madeFrom(m, i, k) ? `<small>${esc(madeFrom(m, i, k).name)}</small>` : ""}</span>`)).join("")}</div><div class="row">${sel("dn", 0, "Ohne Vorlage, nur nach Name")}</div>`
+    : `<p class="note">Es gibt noch keinen Bogen mit Designs. Das Monster entsteht allein aus Name und eigenen Worten.</p>`) + `</div>`;
+  if (x) return out + `<div class="card"><h2>${esc(x.name)}</h2><p class="note">Aus diesem Design gibt es schon ein Monster.</p><div class="row"><button class="go" data-mon="${m.id}" data-one="${esc(x.id)}">${esc(x.name)} öffnen</button></div></div>`;
+  const names = nameIdeas(m, d.feats, d.idea), at = nm.at * 4 % Math.max(names.length, 1);
+  const free = n ? monstersOf(m).filter(y => !y.game && !uploadsOf(y.id + "_base/0").length) : [];
+  out += `<div class="card"><h2>2. Name</h2><p class="note">Was fällt am Design auf? Danach richten sich Namen und Animationen.</p>
+    <div class="row picks">${L.monster_features.map(f => `<button data-nm="feats" data-v="${f.id}" class="${nm.feats.includes(f.id) ? "on" : ""}" aria-pressed="${nm.feats.includes(f.id)}">${esc(f.name)}</button>`).join("")}</div>
+    <div class="row"><span class="lbl">Vorschläge</span>${[...names, ...names].slice(at, at + Math.min(4, names.length)).map(y => `<button data-nm="name" data-v="${esc(y)}" class="${nm.name === y ? "on" : ""}">${esc(y)}</button>`).join("")}<button data-nm="at" data-v="">Andere</button></div>
+    <label class="attach" for="newname">Name des Monsters</label><input type="text" id="newname" maxlength="40" autocomplete="off" value="${esc(nm.name)}"></div>
+    <div class="card"><h2>3. Animationen</h2><p class="note">★ passt zu Design und Name. Der Angriff kommt in die Grundbewegungen, bis zu ${MAX_ANIMS} Skills kommen ins Skill-Sheet.</p><div id="newmoves">${draftMoves(m)}</div>
+    <p class="err" role="alert">${esc(nm.err)}</p><div class="row"><button class="go" data-nm="save" data-v="">Monster anlegen</button></div></div>`;
+  if (free.length) out += `<div class="card"><h2>Oder für ein geplantes Monster nehmen</h2><div class="row"><select id="montarget" aria-label="Monster für dieses Design">${[["", "Monster wählen"], ...free.map(y => [y.id, y.name])].map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("")}</select></div></div>`;
+  return out;
+}
+async function newMonster(m) {
+  const name = nm.name.trim(), d = draft(m);
+  if (!name) { nm.err = "Bitte wähle einen Namen oder schreibe einen eigenen."; render(); return; }
+  const n = Math.max(20, ...named.filter(y => y.kind === m.id).map(y => y.n || 0)) + 1, id = m.id + "_own" + n;
+  const row = { kind: m.id, n, name, basic: d.basic, anims: d.anims, ...(+st.dn ? { sheet: +st.ds, design: +st.dn } : {}), at: Date.now() };
+  try { await canUp.db.doc("monsters/" + id).set(row); }
+  catch (e) { nm.err = "Nicht gespeichert. Bitte noch einmal versuchen."; render(); return; }
+  if (!named.some(y => y.id === id)) named.push({ ...row, id });
+  nm = {};
+  goMon(m.id, id);
+}
+function draftClick(key, v) {
+  const m = monOf(st.mon), d = draft(m);
+  nm.err = "";
+  if (key === "save") { newMonster(m); return; }
+  if (key === "at") nm.at++;
+  if (key === "name") { nm.name = v; nm.anims = null; nm.basic = ""; }
+  if (key === "feats") { nm.feats = nm.feats.includes(v) ? nm.feats.filter(x => x !== v) : [...nm.feats, v].slice(-3); nm.at = 0; nm.anims = null; nm.basic = ""; }
+  if (key === "basic") nm.basic = v;
+  if (key === "anims") nm.anims = d.anims.includes(v) ? d.anims.filter(x => x !== v) : [...d.anims, v].slice(0, MAX_ANIMS);
+  render();
+}
+
+// ---- Pages of the tab ----
+const monAt = { all: 0, kind: 0 };  // the way back leads to the same place
+function goMon(mon, one, picked = false) {
+  if (st.mv !== "one") monAt[st.mv] = scrollY;
+  const next = one ? "one" : mon ? "kind" : "all", back = next === "all" || (next === "kind" && st.mv === "one" && st.mon === mon);
+  if (one === "new" && !picked) {  // the first design without a monster, newest sheet first
+    const m = monOf(mon), free = Array.from({ length: sheetsOf(m) }, (_, i) => i).reverse().flatMap(i => [1, 2, 3, 4].map(n => [i, n])).find(([i, n]) => uploadsOf(m.sheet.id + "/" + i).length && !madeFrom(m, i, n));
+    [st.ds, st.dn] = free || [0, 0];
+  }
+  if (one !== st.one) st.form = "base", st.alt = "";
+  st.mv = next; if (mon) st.mon = mon; if (one) st.one = one;
+  find.mon = next === "all" ? find.mon : "";
+  render();
+  scrollTo(0, back ? monAt[next] : 0);
+}
+const monTile = (m, x) => { const n = drawnForms(x);
+  return `<button data-mon="${m.id}" data-one="${esc(x.id)}">${monPic(m, x)}<span>${esc(x.name)}<small>${x.forms.length > 1 ? `${n} von ${x.forms.length} Formen` : n ? "Bild da" : "Fehlt noch"}</small></span></button>`; };
+function monList() {
+  const q = plain(find.mon.trim());
+  const kinds = L.monsters.filter(m => (hitsOf(m).length && (m.id !== "custom" || !MON_NEEDS.includes(st.need))));
+  const tile = m => { const all = monstersOf(m), n = all.filter(drawnForms).length, face = all.find(x => hasPic(m, x)) || all[0], hits = hitsOf(m).length;
+    return `<button data-mon="${m.id}"${m.zone_boss ? ` data-one="${m.id}"` : ""}>${monPic(m, face)}<span>${esc(m.name)}<small>${m.zone_boss ? n ? "Bild da" : "Fehlt noch" : MON_NEEDS.includes(st.need) ? hits + " Treffer" : `${n} von ${all.length} mit Bild`}</small></span></button>`; };
+  const part = (title, list) => list.length ? `<h2 class="stage">${title} <span class="num">${list.length}</span></h2><div class="faces">${list.join("")}</div>` : "";
+  if (q) {
+    const has = x => plain(x.name).includes(q);
+    return part("Arten", kinds.filter(m => !m.zone_boss && has(m)).map(tile)) + part("Monster", kinds.filter(m => !m.zone_boss).flatMap(m => hitsOf(m).filter(has).map(x => monTile(m, x)))) + part("Zonenbosse", kinds.filter(m => m.zone_boss && has(m)).map(tile)) || `<p class="empty">Kein Monster gefunden.</p>`;
+  }
+  return part("Monsterarten", kinds.filter(m => !m.zone_boss).map(tile)) + part("Zonenbosse", kinds.filter(m => m.zone_boss).map(tile)) || nothing();
 }
 function monsterPage() {
-  const formsOf = x => x.forms.filter(f => fits(MON_NEEDS, monNeed(x, f)));
-  const hits = m => monstersOf(m).filter(x => formsOf(x).length);
-  const list = L.monsters.filter(m => hits(m).length && (m.id !== "custom" || !MON_NEEDS.includes(st.need)));
-  const stand = needChips(MON_NEEDS, L.monsters.filter(m => m.id !== "custom").flatMap(m => monstersOf(m).flatMap(x => x.forms.map(f => monNeed(x, f)))));
-  if (!list.length) return [stand, nothing()];
-  if (!list.some(m => m.id === st.mon)) st.mon = list[0].id;
-  const m = monOf(st.mon), all = hits(m);
-  if (st.one !== "sheet" && !all.some(x => x.id === st.one)) st.one = all[0].id;
-  const mark = x => { const n = x.forms.filter(f => !["todo", "part"].includes(monNeed(x, f))).length; return n ? ` <small>${n}/${x.forms.length}</small>` : ""; };
+  const m = monOf(st.mon);
+  if (!["kind", "one"].includes(st.mv) || !m) st.mv = "all";
+  if (st.mv === "all") {
+    const stand = needChips(MON_NEEDS, L.monsters.filter(k => k.id !== "custom").flatMap(k => monstersOf(k).flatMap(x => x.forms.map(f => monNeed(x, f)))));
+    return [stand + findBox("mon", "Monster suchen"), `<div data-list="mon">${monList()}</div>`, ""];
+  }
+  const special = { sheet: "Designs", new: "Neues Monster" }, all = monstersOf(m);
+  if (st.mv === "one" && !(st.one === "sheet" || (st.one === "new" && canUp && m.blank) || all.some(x => x.id === st.one))) st.mv = "kind";
+  if (st.mv === "kind") {
+    const hits = hitsOf(m), have = sheetsOf(m), pic = have ? cropPic(m, have - 1, 1) : "";
+    const bar = `<div class="mbar"><button data-mon="">‹ Alle Arten</button><b>${esc(m.name)}</b></div>`;
+    const todo = MON_NEEDS.includes(st.need) ? `<p class="note">Filter „${NEED[st.need]}“: ${hits.length} von ${all.length} Monstern. <button data-k="need" data-v="">Alle zeigen</button></p>` : "";
+    return ["", todo + `<div class="faces wide"><button data-mon="${m.id}" data-one="sheet">${pic || `<span class="face none">4 Designs</span>`}<span>Designs<small>${have ? have + (have === 1 ? " Bogen" : " Bögen") : "Hier anfangen"}</small></span></button>${canUp && m.blank ? `<button data-mon="${m.id}" data-one="new"><span class="face none plus">+</span><span>Neues Monster<small>aus Design oder Name</small></span></button>` : ""}</div>
+      <h2 class="stage">Monster <span class="num">${hits.length}</span></h2><div class="faces wide">${hits.map(x => monTile(m, x)).join("")}</div>`, bar];
+  }
+  const near = all.filter(x => x.id === st.one || hitsOf(m).some(y => y.id === x.id)), i = near.findIndex(x => x.id === st.one), x = near[i];
+  const step = (y, sign, word) => `<button data-mon="${m.id}" data-one="${y ? esc(y.id) : ""}" aria-label="${word}"${y ? "" : " disabled"}>${sign}</button>`;
+  let bar = `<div class="mbar"><button data-mon="${m.zone_boss && x ? "" : m.id}">‹ ${m.zone_boss && x ? "Alle Arten" : esc(m.name)}</button><b>${x ? monPic(m, x) + esc(x.name) : special[st.one]}</b>${x && !m.zone_boss ? step(near[i - 1], "◂", "Voriges Monster") + step(near[i + 1], "▸", "Nächstes Monster") : ""}</div>`;
+  if (st.one === "sheet") return ["", designPage(m), bar];
+  if (st.one === "new") return ["", newPage(m), bar];
+  if (!x.forms.some(y => y.form === st.form)) st.form = x.forms[0].form;
   const button = (key, value, on, html) => `<button data-k="${key}" data-v="${esc(value)}" class="${on ? "on" : ""}" aria-pressed="${on}">${html}</button>`;
-  const kinds = (title, x) => x.length ? `<optgroup label="${title}">${x.map(y => `<option value="${y.id}"${y.id === st.mon ? " selected" : ""}>${esc(y.name)}</option>`).join("")}</optgroup>` : "";
-  let f = stand + `<div class="row"><span class="lbl">Art</span><select id="monkind" aria-label="Monsterart">${kinds("Monsterarten", list.filter(x => !x.zone_boss)) + kinds("Zonenbosse", list.filter(x => x.zone_boss))}</select></div>`;
-  f += `<div class="row"><span class="lbl">Reiter</span>${button("one", "sheet", st.one === "sheet", "Designs")}${m.zone_boss ? button("one", m.id, st.one === m.id, "Zonenboss") : ""}${canUp && m.blank ? `<button data-newmon>+ Neues Monster</button>` : ""}</div>`;
-  if (!m.zone_boss) f += `<div class="cols mons">${all.map(x => button("one", x.id, x.id === st.one, esc(x.name) + mark(x))).join("")}</div>`;
-  if (st.one === "sheet") return [f, designPage(m)];
-  const x = all.find(y => y.id === st.one);
-  if (!formsOf(x).some(y => y.form === st.form)) st.form = formsOf(x)[0].form;
+  if (m.zone_boss) bar += `<div class="mbar"><button data-mon="${m.id}" data-one="sheet">Designs</button></div>`;
+  else bar += `<div class="mbar">${x.forms.map(y => button("form", y.form, y.form === st.form, y.name + (["todo", "part"].includes(monNeed(x, y)) ? "" : " ✓"))).join("")}</div>`;
+  let f = "";
   const form = x.forms.find(y => y.form === st.form), old = x.game && !redrawn(x);
-  const src = st.form === "base" && !old && from[x.id], first = form.steps[0], other = st.alt === "1" && !old;
+  const src = st.form === "base" && !old && chosenFrom(x), first = form.steps[0], other = st.alt === "1" && !old;
   const own = uploadsOf(form.id + "/0").length || (st.form === "base" && x.game);
   const start = other ? { ...first, title: "Referenz, alternatives Design", text: first.alt.text, refs: first.alt.refs.map(r => x.game && r.from === x.id + "_base/0" && !uploadsOf(r.from).length ? { ...r, name: x.name + " (im Spiel)", file: x.game, from: "" } : r) } : src ? singleStep(m, x, src, first) : first;
   const steps = [start, ...form.steps.slice(1)].map(s => ({ ...s, hidden: !!(old && s.new) || !!(s.skills && !chosenAnims().length), refs: s.refs.map(r => old && r.base ? { ...r, name: x.name + " (im Spiel)", file: x.game, from: "" } : r) }));
   const wish = steps.some(s => s.traits && !s.hidden) ? `<div class="card" id="picker"><label class="attach" for="free">Eigene Worte zum Design (Deutsch geht)</label>
     <textarea id="free" maxlength="1000" placeholder="${x.own ? "z. B. Krabbe mit Koralle auf dem Panzer" : "z. B. lebt im Vulkan, dunkle Farben"}">${esc(myPick().free)}</textarea></div>` : "";
-  if (!m.zone_boss) f += chips("Form", formsOf(x).map(y => [y.form, y.name]), st.form, "form");
   if (x.game) f += `<div class="row"><span class="lbl">Bild</span>${[["", "Wie im Spiel"], ["1", "Neu zeichnen"]].map(([v, n]) => `<button data-redraw="${v}" class="${!v === !!old ? "on" : ""}" aria-pressed="${!v === !!old}">${n}</button>`).join("")}</div>`;
   if (!old) f += `<div class="row"><span class="lbl">Referenz</span>${[["", "Erstes Design"], ["1", "Alternatives Design"]].map(([v, n]) => button("alt", v, (st.alt || "") === v, n)).join("")}</div>`
     + (other ? `<p class="note">${own ? "Zeichnet aus dem jetzigen Bild ein deutlich anderes Design." : "Dafür brauchst du zuerst ein erstes Referenzbild."} Es gilt immer das neueste Bild. Gefällt dir das alte besser, lösche das neue.</p>` : "");
   if (canUp && !x.game && !m.zone_boss) f += `<div class="row"><button data-rename>Umbenennen</button>${x.own && !uploads.some(u => u.key.startsWith(x.id + "_")) ? `<button data-dropmon>Entfernen</button>` : ""}</div>`;
   const about = { base: old ? "Die Grundbilder von " + x.name + " sind im Spiel." + (chosenAnims().length ? " Es fehlt nur noch das Skill-Sheet." : " Mehr braucht es hier nicht.") : "", rare: "Seltene Form: gleiche Bewegungen, andere Farben und Schmuck. Besondere Beute legst du im Klassenbaum fest.", boss: "Stärkere Form mit denselben Bewegungen. Im Spiel wird sie größer gezeigt." }[st.form];
-  return [f, wish + skillPanel() + card(form.code, x.name + ", " + form.name, "open", about, steps, form.id).replace(`<span class="state open">offen</span>`, "")];
+  const basic = x.own && canUp && st.form === "base" ? `<div class="card"><h2>Angriff</h2><p class="note">Steht in den Grundbewegungen.</p><div class="row">${Object.keys(L.basic_attacks).map(t => `<button data-basic="${t}" class="${x.basic === t ? "on" : ""}" aria-pressed="${x.basic === t}">${animName(t)}</button>`).join("")}</div></div>` : "";
+  return [f, wish + basic + skillPanel() + card(form.code, x.name + ", " + form.name, "open", about, steps, form.id).replace(`<span class="state open">offen</span>`, ""), bar];
 }
-// Name window: a new monster of the kind shown or another name for the one shown.
-function askName(isNew) {
-  const x = monster(), m = monOf(st.mon), box = document.createElement("dialog");
-  box.innerHTML = `<form method="dialog"><label for="monname">${isNew ? "Name des neuen Monsters (" + esc(m.name) + ")" : "Neuer Name"}</label>
-    <input type="text" id="monname" maxlength="40" required autocomplete="off" value="${isNew ? "" : esc(x.name)}"><p class="err" role="alert"></p>
+// Name window: another name for the monster shown.
+function askName() {
+  const x = monster(), box = document.createElement("dialog");
+  box.innerHTML = `<form method="dialog"><label for="monname">Neuer Name</label>
+    <input type="text" id="monname" maxlength="40" required autocomplete="off" value="${esc(x.name)}"><p class="err" role="alert"></p>
     <div class="row"><button class="go" value="ok">Speichern</button><button type="button" data-shut>Abbrechen</button></div></form>`;
   document.body.append(box);
   box.addEventListener("close", () => box.remove());
@@ -347,13 +496,10 @@ function askName(isNew) {
     e.preventDefault();
     const name = box.querySelector("input").value.trim();
     if (!name) return;
-    const n = Math.max(20, ...named.filter(y => y.kind === m.id).map(y => y.n || 0)) + 1, id = isNew ? m.id + "_own" + n : x.id;
     try {
-      if (isNew) await canUp.db.doc("monsters/" + id).set({ kind: m.id, n, name, at: Date.now() });
-      else await canUp.db.doc("monsters/" + id).set({ ...(({ id: _, ...rest }) => rest)(named.find(y => y.id === id) || {}), name, at: Date.now() });
+      // an own monster keeps the animations that are shown, so a new name does not change them
+      await canUp.db.doc("monsters/" + x.id).set({ ...(({ id: _, ...rest }) => rest)(named.find(y => y.id === x.id) || {}), ...(x.own ? { basic: x.basic, anims: x.stars.map(s => s[0]) } : {}), name, at: Date.now() });
       box.close();
-      if (isNew && st.one === "sheet") { st.dt = id; saveFrom(id, +st.ds, +st.dn); }
-      else if (isNew) { st.one = id; st.form = "base"; st.need = ""; }
       drawUploads();
     } catch (err) { box.querySelector(".err").textContent = "Nicht gespeichert. Bitte noch einmal versuchen."; }
   };
@@ -472,7 +618,7 @@ const STATUS = { game: "Im Spiel", fav: "Favoriten", proto: "Prototyp", reserve:
 const inStatus = (r, s) => s === "all" || r.status === s || (s === "missing" && r.status === "own");
 const byName = (a, b) => (b.id === "") - (a.id === "") || (b.id === "custom") - (a.id === "custom") || a.name.localeCompare(b.name, "de");
 // Races come by status and classes by their base class, one group at a time; the search looks through all of them.
-let find = { race: "", cls: "" };
+let find = { race: "", cls: "", mon: "" };
 const plain = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const found = (list, q) => list.filter(x => plain(x.name).includes(plain(q.trim()))).sort(byName);
 const clsOf = id => CONFIG.classes.find(c => c.id === id);
@@ -511,7 +657,7 @@ const LISTS = {
 };
 const raceAttrs = x => `data-pick="${esc(x.id)}" class="${x.id === st.race ? "on" : ""}" aria-pressed="${x.id === st.race}"`;
 const clsAttrs = c => `data-pickcls="${esc(c.id)}"`;
-const listHtml = what => what === "race" ? LISTS.race(st.open || st.view !== "class" ? raceAttrs : x => `class="open" data-race="${esc(x.id)}" data-cls="${esc(st.cls)}"`)
+const listHtml = what => what === "mon" ? monList() : what === "race" ? LISTS.race(st.open || st.view !== "class" ? raceAttrs : x => `class="open" data-race="${esc(x.id)}" data-cls="${esc(st.cls)}"`)
   : LISTS.cls(st.open || st.view === "class" ? clsAttrs : null, st.race);
 const browse = (what, label) => `${findBox(what, label)}<div data-list="${what}">${listHtml(what)}</div>`;
 // Two buttons show what is chosen; a tap opens the list below them.
@@ -591,7 +737,7 @@ function figurePage() {
 function render() {
   copyTexts = []; shown = [];
   for (const t of ["c", "i", "m", "l", "u"]) { $("t" + t).className = st.tab === t ? "on" : ""; $("t" + t).setAttribute("aria-selected", st.tab === t); }
-  let f = "", out = "", n = 0, built = 0, text = "";
+  let f = "", out = "", n = 0, built = 0, text = "", bar = "";
   if (st.tab === "u" && !canUp) st.tab = "c";
   if (st.tab === "u") {
     [out, text] = uploadPage();
@@ -602,7 +748,7 @@ function render() {
     if (!rootOf(st.cg)) st.cg = clsOf(st.cls).groups[0];
     [f, out, built, n, text = ""] = st.open ? figurePage() : figureOverview();
   } else if (st.tab === "m") {
-    [f, out] = monsterPage();
+    [f, out, bar] = monsterPage();
   } else if (st.tab === "l") {
     const LO = L.layout || { kinds: {}, areas: {} }, all = L.layout_items || [];
     const areaIds = Object.keys(LO.areas);
@@ -637,6 +783,7 @@ function render() {
       || nothing();
     if (st.need) text = `${n} ${n === 1 ? "Prompt" : "Prompts"}`;
   }
+  $("bar").innerHTML = bar; $("bar").hidden = !bar;
   $("filters").innerHTML = f;
   $("count").hidden = st.tab === "m" || (st.tab === "c" && st.open);
   $("count").textContent = text || `${built} von ${n} ${st.tab === "c" ? "Figuren" : "Prompts"} eingebaut`;
@@ -652,20 +799,28 @@ document.addEventListener("click", async e => {
   if (b.id === "tc" || b.id === "ti" || b.id === "tm" || b.id === "tl" || b.id === "tu") { st.tab = b.id.slice(1); render(); return; }
   if ("pick" in b.dataset) { st.race = b.dataset.pick; st.pop = find.race = ""; render(); return; }
   if ("pickcls" in b.dataset) { st.cls = b.dataset.pickcls; st.cg = clsOf(st.cls).groups.includes(st.cg) ? st.cg : clsOf(st.cls).groups[0]; st.pop = find.cls = ""; render(); return; }
-  if (b.dataset.pop) { st.pop = st.pop === b.dataset.pop ? "" : b.dataset.pop; find = { race: "", cls: "" }; if (st.pop === "race") st.rs = STATUS[raceOf(st.race).status] ? raceOf(st.race).status : "missing"; if (st.pop === "cls") st.cg = clsOf(st.cls).groups.includes(st.cg) ? st.cg : clsOf(st.cls).groups[0]; render(); return; }
+  if (b.dataset.pop) { st.pop = st.pop === b.dataset.pop ? "" : b.dataset.pop; find = { race: "", cls: "", mon: "" }; if (st.pop === "race") st.rs = STATUS[raceOf(st.race).status] ? raceOf(st.race).status : "missing"; if (st.pop === "cls") st.cg = clsOf(st.cls).groups.includes(st.cg) ? st.cg : clsOf(st.cls).groups[0]; render(); return; }
   if (b.matches(".tile, .open")) { overviewAt = scrollY; st.pop = ""; st.race = b.dataset.race; st.cls = b.dataset.cls; st.gender = "m"; st.open = true; render(); scrollTo(0, 0); return; }
   if ("back" in b.dataset) { st.open = false; st.pop = ""; render(); scrollTo(0, overviewAt); return; }
   if (b.dataset.anim) { toggleAnim(b.dataset.anim); return; }
   if ("redraw" in b.dataset) { saveRedraw(!!b.dataset.redraw); return; }
-  if ("newmon" in b.dataset || "rename" in b.dataset) { askName("newmon" in b.dataset); return; }
-  if (b.dataset.design) { st[b.dataset.design] = +b.dataset.v; st.dt = ""; render(); return; }
+  if ("rename" in b.dataset) { askName(); return; }
+  if ("mon" in b.dataset) { goMon(b.dataset.mon, b.dataset.one); return; }
+  if (b.dataset.nm) { draftClick(b.dataset.nm, b.dataset.v); return; }
+  if (b.dataset.basic) { saveOwn({ basic: b.dataset.basic, anims: chosenAnims().filter(t => t !== b.dataset.basic) }); return; }
+  if (b.dataset.pickdesign) {
+    const m = monOf(st.mon), [i, n] = b.dataset.pickdesign.split(",").map(Number), x = m.zone_boss ? monstersOf(m)[0] : madeFrom(m, i, n);
+    if (m.zone_boss) saveFrom(m.id, i, n); else if (!x && !canUp) return;
+    st.ds = i; st.dn = n; goMon(m.id, x ? x.id : "new", true); return;
+  }
+  if (b.dataset.design) { st[b.dataset.design] = +b.dataset.v; if (b.dataset.design === "ds" && !+st.dn) st.dn = 1; render(); return; }
   if ("dropmon" in b.dataset) { dropMonster(b); return; }
   if (b.dataset.trait) { toggleTrait(b.dataset.trait); return; }
   if ("clear" in b.dataset) { $("free").value = ""; savePick({ on: [], free: "" }); return; }
   if (b.dataset.up) { pickFiles(b.dataset.up); return; }
   if (b.dataset.pack) { savePack(b.dataset.pack); return; }
   if (b.dataset.updel) { removeUpload(b); return; }
-  if (b.dataset.k) { if (b.dataset.k === "view") { st.pop = ""; find = { race: "", cls: "" }; } st[b.dataset.k] = b.dataset.v; if (b.dataset.k === "group") { st.sub = ""; st.type = ""; } if (b.dataset.k === "sub") st.type = ""; if (b.dataset.k === "need") st.area = st.kind = st.group = st.sub = st.type = ""; render(); return; }
+  if (b.dataset.k) { if (b.dataset.k === "view") { st.pop = ""; find = { race: "", cls: "", mon: "" }; } st[b.dataset.k] = b.dataset.v; if (b.dataset.k === "group") { st.sub = ""; st.type = ""; } if (b.dataset.k === "sub") st.type = ""; if (b.dataset.k === "need") st.area = st.kind = st.group = st.sub = st.type = ""; render(); return; }
   if (b.dataset.save) {
     b.disabled = true;
     try {
@@ -696,8 +851,9 @@ let overviewAt = 0;  // the way back leads to the same place in the overview
 document.addEventListener("input", e => {
   const what = e.target.dataset.find;
   if (what) { find[what] = e.target.value; document.querySelector(`[data-list="${what}"]`).innerHTML = listHtml(what); if (LIVE) loadThumbs(); return; }
+  if (e.target.id === "newname") { nm.name = e.target.value; nm.err = ""; $("newmoves").innerHTML = draftMoves(monOf(st.mon)); return; }
   if (e.target.id === "free") savePick({ ...myPick(), free: e.target.value }); });
-document.addEventListener("change", e => { if (e.target.id === "montarget") { st.dt = e.target.value; if (st.dt) saveFrom(st.dt, +st.ds, +st.dn); render(); } if (e.target.id === "monkind") { st.mon = e.target.value; st.one = ""; render(); } });
+document.addEventListener("change", e => { if (e.target.id === "montarget" && e.target.value) { saveFrom(e.target.value, +st.ds, +st.dn); goMon(st.mon, e.target.value); } });
 // ---- Uploads: finished images go to the page's own storage, one row per image in the collection "images" ----
 // Claude reads the rows with status "new", imports them and sets "taken" or "redo" with an answer.
 const ownerNames = {};
@@ -788,7 +944,7 @@ function drawUploads() {
   const n = uploads.filter(isLocal).length;
   $("tu").hidden = !canUp;
   $("tu").textContent = n ? `Bilder (${n})` : "Bilder";
-  if (document.activeElement?.matches("[data-upnote], [data-find], #free")) { drawUploads.late = true; return; }
+  if (document.activeElement?.matches("[data-upnote], [data-find], #free, #newname")) { drawUploads.late = true; return; }
   drawUploads.late = false;
   render();
 }
@@ -844,6 +1000,8 @@ async function startUploads() {
   store.collection("monsters").onSnapshot(snap => {
     if (!snap.docs.length && snap.metadata?.fromCache) return;
     named = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+    // monsters from before this was stored in the row: their design was known only on the device that chose it
+    for (const x of named) if (x.n && !x.design && from[x.id]) { [x.sheet, x.design] = from[x.id]; canUp.db.doc("monsters/" + x.id).update({ sheet: x.sheet, design: x.design }).catch(() => {}); }
     drawUploads();
   }, lost);
 }

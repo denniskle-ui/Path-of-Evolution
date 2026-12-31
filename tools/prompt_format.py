@@ -319,22 +319,26 @@ def monster_text(m: dict) -> str:
     return lines(m["kind"] + ": " + m["look"] + "." if m["kind"] else m["look"] + ".", "Expression: " + m["mood"] + ".", NO_FX)
 
 
-SEEN = " and all further images (design sheets of this monster that exist already): look at them ONLY to see what has been drawn. The four new designs repeat NONE of them: other silhouettes, other body details, other main colors."
+SEEN = " and all further images (design sheets of this monster that exist already): look at them ONLY to see what has been drawn. The four new designs repeat NONE of them: other body plans, other silhouettes, other heads."
+
+# What makes four designs four monsters. Without it a kind comes out as one body in four colors.
+DIFFERENT = ["The four are four different characters, NOT one body in four colors or elements. If all four were painted plain black, each one must still be recognized by its outline alone.",
+             "Between any two of them at least four of these differ: body plan and posture, build (thin, round, tall, flat), head shape, number and shape of limbs, equipment or what it carries, role in a fight."]
 
 
 def monster_designs(m: dict, more: bool = False) -> str:
-    """Four ideas side by side. more: a further sheet that must not repeat the earlier ones. A zone boss has no list of
-    ideas ("vary"): the four are different looks for this one boss."""
+    """Four designs side by side. more: a further sheet that must not repeat the earlier ones; the page writes the four
+    ideas of the sheet (tools/monster_ideas.json) in place of {four}. A zone boss has no list of ideas ("vary"): the four
+    are different looks for this one boss."""
     boss = "vary" not in m
     if boss:
-        content = lines("four different looks for this ONE boss. Every one fits the description under MONSTER, but has its own silhouette, its own main color and its own most striking feature. Number them in your mind from left to right.")
-    elif more:
-        content = lines("four ordinary monsters that you invent yourself. Every one has its own silhouette, its own main color and one feature that is recognized at once, so that they can be told apart at small size.")
+        content = lines("four different looks for this ONE boss. Every one fits the description under MONSTER, but has its own silhouette, its own main color and its own most striking feature. Number them in your mind from left to right.", *DIFFERENT)
     else:
-        content = lines("four ordinary monsters. Every one has its own silhouette and its own main color, so that they can be told apart at small size. From left to right:") + "".join("\n%d) %s" % (n, v) for n, v in enumerate(m["vary"], 1))
+        content = lines("four ordinary monsters. Every one has its own silhouette and its own main color, so that they can be told apart at small size.", *DIFFERENT) + (
+            "\n{four}" if more else "\n- From left to right:" + "".join("\n%d) %s" % (n, v) for n, v in enumerate(m["vary"], 1)))
     return build({
-        "TASK": ("Design FOUR clearly different looks for one new boss monster" if boss else "Design FOUR clearly different NEW monsters of the same kind") + (": " + m["kind"] if m["kind"] else "") + ".",
-        "IMAGES": images(" (a finished %s from the same game): use it ONLY for pixel size, outline, shading and viewing angle. Do NOT copy its colors or details." % ("monster of this kind" if m.get("in_game") else "monster"),
+        "TASK": ("Design FOUR clearly different looks for one new boss monster" if boss else "Design FOUR clearly different NEW monsters" + (" of one family" if more else " of the same kind")) + (": " + m["kind"] if m["kind"] else "") + ".",
+        "IMAGES": images(" (a finished %s from the same game): use it ONLY for pixel size, outline, shading and viewing angle. Do NOT copy its body, colors or details." % ("monster of this kind" if m.get("in_game") else "monster"),
                          *([SEEN] if more else [m["twin"]["text"]] if "twin" in m else [])),
         "MONSTER": monster_text(m),
         "CONTENT": content,
@@ -371,7 +375,8 @@ def monster_alternative(m: dict) -> str:
         "TASK": "Design an ALTERNATIVE look of the attached monster, shown in two views.",
         "IMAGES": images(" (its present design): use it for pixel size, outline, shading, viewing angles and the arrangement of the two views. The new design is the same kind of monster, but clearly another one."),
         "MONSTER": monster_text(m),
-        "CHANGES": lines("not just new colors: another silhouette, another head and face, other details on the body and another main color or pattern.", "It must be told apart from Image 1 at small size."),
+        "CHANGES": lines("not the same body in new colors or with another element: another body plan or posture, another build, another head and face, other equipment or natural weapons, and another main color.",
+                         "Painted plain black, it must still be told apart from Image 1 by its outline alone."),
         "MY OWN CHOICES": TRAITS, "VIEWS": monster_views()}, "same total height as the monster in Image 1.")
 
 
@@ -389,6 +394,13 @@ def monster_single(m: dict) -> str:
         "TASK": "Design ONE NEW monster" + (" of this kind: " + m["kind"] if m["kind"] else "") + ", shown in two views. Its (German) name says what it is: \"{name}\".",
         "IMAGES": images(" (a finished monster from the same game): use it ONLY for pixel size, outline, shading and viewing angles. Do NOT copy its colors or details."),
         "MONSTER": monster_text(m), "MY OWN CHOICES": TRAITS, "VIEWS": monster_views()}, m["size"] + ".")
+
+
+# Row 4 of the basic sheet for monsters that Den makes himself: 3 frames in cells 2 to 4.
+BASIC_ATTACKS = {"strike": "it winds up with its arm, weapon, claw or jaws, strikes forward with full force and returns",
+                 "thrust": "it pulls back, thrusts its longest pointed part or weapon straight forward and returns",
+                 "shoot": "it leans back, shoots or throws forward (the projectile itself is NOT drawn) and returns",
+                 "cast": "it tenses up, raises its arms, staff or head for a spell (the magic itself is NOT drawn) and lowers them"}
 
 
 def monster_stays(m: dict) -> str:

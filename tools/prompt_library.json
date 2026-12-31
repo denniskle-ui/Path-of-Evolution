@@ -9264,12 +9264,12 @@
     "code": "MO-KF",
     "name": "Käfer",
     "kind": "BEETLE",
-    "look": "a big beetle with a domed shiny wing case split down the middle, SIX strong clearly separate legs, short feelers and a large horn on the head",
+    "look": "a big beetle with a hard shiny wing case split down the middle, SIX strong clearly separate legs, feelers and a natural weapon on the head",
     "vary": [
-     "horn beetle: chestnut brown with a big forked horn",
-     "crystal beetle: violet wing case made of cut crystal facets, straight horn",
-     "ember beetle: black shell with bright orange cracks, thick round abdomen, short horn",
-     "moss beetle: green, flat shell overgrown with moss, two curved pincers"
+     "horn beetle: tall and broad-shouldered, chestnut brown, head raised, a big forked horn",
+     "crystal beetle: slender and long-legged like a weevil with a long thin snout horn, narrow violet wing case made of cut crystal facets",
+     "ember beetle: almost ball-shaped with a swollen upturned abdomen like a cannon, tiny head with a short horn, black shell with bright orange cracks",
+     "moss beetle: flat and wide like a shield close to the ground, overgrown with moss, two long curved pincers"
     ],
     "size": "low and wide, about half as tall as a human figure",
     "walk": "a crawling cycle, the legs move in turn",
