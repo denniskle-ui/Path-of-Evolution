@@ -220,6 +220,7 @@ Den möchte beides bald einplanen. Der Weg wartet noch auf seine Zusage. Heute h
 |---|---|---|---|
 | H1 | Tonausgabe im Spiel: Musik je Ort mit weichem Übergang, Effekte, Lautstärke getrennt einstellbar | wartet auf Zusage | offen |
 | H2 | Reiter „Klang“ im Prompt-Tool: Liste aller Stücke und Effekte, Prompt zum Kopieren, Stand | wartet auf Zusage | Stadt-Agent |
+| H3 | Audioprüfung Gemini: Darf Musik aus Gemini im öffentlichen Repository liegen und mit dem Spiel weitergegeben werden? Nutzungsbedingungen lesen, Ergebnis mit Link hier eintragen | offen, vor der ersten Musikdatei | Stadt-Agent |
 
 - Das Artefakt nimmt keine Audiodateien an. Deshalb Upload direkt auf GitHub nach `assets/inbox/klang/`, benannt nach dem Kürzel aus dem Tool.
 - Das Repository ist öffentlich. Es dürfen nur Dateien hinein, die einzeln weitergegeben werden dürfen. Quelle und Lizenz je Datei notieren.
@@ -240,14 +241,19 @@ Freigegeben. Alle Bilder liegen unverarbeitet unter `assets/inbox/`, ein Ordner 
 | D7 | Panzerkrabben | `assets/inbox/MO-KB/` | 21 | offen | Bilder-Agent |
 | D8 | Drachenartige | `assets/inbox/MO-DR/` | 19 | offen | Bilder-Agent |
 | D9 | Mimics | `assets/inbox/MO-MI/` | 7 | offen | Bilder-Agent |
-| D10 | Pilze | `assets/inbox/MO-PI/` | 3 | offen | Bilder-Agent |
+| D10 | Pilze | `assets/inbox/MO-PI/` | 17 | offen | Bilder-Agent |
 | D11 | Zonenbosse | `assets/inbox/BO/` | 18 | offen | Bilder-Agent |
+| D12 | Knochenwächter | `assets/inbox/MO-KN/` | 13 | offen | Bilder-Agent |
+| D13 | Rankenwesen | `assets/inbox/MO-RA/` | 13 | offen | Bilder-Agent |
+| D14 | Schatten | `assets/inbox/MO-SC/` | 13 | offen | Bilder-Agent |
+| D15 | Steinwesen | `assets/inbox/MO-ST/` | 7 | offen | Bilder-Agent |
 
-- **Zuerst Truhe, Monster und Zonenbosse** (D5 bis D11). Die Gebiete D1 bis D4 warten auf E1 bis E3. Pro Paket ein PR.
+- **Zuerst Truhe, Monster und Zonenbosse** (D5 bis D15). Die Gebiete D1 bis D4 warten auf E1 bis E3. Pro Paket ein PR.
 - **Nach dem Einbau:** das Original mit `git mv` an seinen Platz verschieben und beim Eintrag in `bilder.json` `"moved": "<neuer Pfad>"` und `"imported": true` setzen. Das Prompt-Tool zeigt es dann als eingebaut.
 - **Gebiete:** Originale nach `assets/terrain/source/<gebiet>_<art>.jpg`. Der Name steht in `bilder.json` als Schlüssel, zum Beispiel `waterfall_grotto_plants/0`. Vorlage zum Zuschneiden: `tools/shaft_tiles.py` mit `data/areas/collapsed_shaft.json`.
 - **Monster:** Vorlage ist `tools/monster_import.py`. Jedes Monster hat Referenz, Grundbewegungen und Skills, dazu eigene Bilder als seltene Form und als Sub-Boss. Die Skill-Bogen kann das Spiel noch nicht abspielen (C3), sie werden vorerst nur abgelegt. Bogen mit vier Designs sind Entwürfe und kommen nicht ins Spiel.
 - **Prompt-Tool nachführen:** gelieferte Bogen in `tools/prompt_library.json` unter `sources` eintragen.
+- **Steinwesen:** geliefert sind der Designbogen, ST1 und ST4. Die Bilder zu ST2 und ST3 fehlen noch.
 - **Umfang:** zuschneiden, ablegen und testen. Neue Gebiete, Werte und Beute erst nach Rückfrage freischalten.
 - Ist ein Bild unbrauchbar, im PR das Kürzel und den Grund nennen. Dann wird es neu erzeugt.
 
