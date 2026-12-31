@@ -31,8 +31,9 @@ Für alle gilt:
 | A2 | Gasthaus innen | offen | Stadt-Agent | `data/interiors/`, `assets/town/interior/` (tavern, guild, healer) |
 | A3 | Bücherei mit Kräuterhaus innen | offen | Stadt-Agent | `data/interiors/`, `assets/town/interior/` (library, herbalist) |
 | A4 | Handwerkerhof innen | offen | Stadt-Agent | `data/interiors/`, `assets/town/interior/` (smithy, workshop) |
+| A5 | Altstadt: weiterer Häuserring, Gebäude passend zur Umgebung | offen, vor A1 | Stadt-Agent | Stadtbild |
 
-„Stadt-Agent“ ist der Claude-Agent, der die Stadt bisher gebaut hat. Bei ihm liegen die Bauskripte und ausgeschnittenen Einzelteile. Solange B1 offen ist, macht er A1 bis A4.
+„Stadt-Agent“ ist der Claude-Agent, der die Stadt bisher gebaut hat. Bei ihm liegen die Bauskripte und ausgeschnittenen Einzelteile. Solange B1 offen ist, macht er A1 bis A5.
 
 ### A1 Offener Markt
 
@@ -54,6 +55,17 @@ Unten der Lesesaal mit offenem Wintergarten, oben die Trankküche.
 ### A4 Handwerkerhof innen
 
 Schmiede und Werkstatt. Ein halb offener Hof mit gemeinsamem Feuer, darüber das Lager.
+
+### A5 Altstadt
+
+Wunsch von Den am 31.12.2026. Kommt vor A1, weil beide das Stadtbild neu erzeugen.
+
+- Ein weiterer Häuserring um die Stadt.
+- Gebäude stehen dort, wo ihr Zweck hinpasst: der Handwerkerhof mit der Schmiede Richtung Berg, die Kräuter Richtung Wald. Bücherei und Kräuterhaus teilen sich ein Haus und ziehen deshalb gemeinsam um.
+- Häuser müssen weder symmetrisch noch bündig stehen. Einzelne Seitenwege dürfen zu vereinzelten Häusern führen.
+- Die Stadt soll lebendig wirken, mit dem Charme einer historischen Altstadt.
+- Es bleibt dabei: Türen frei, jedes Haus an einem Weg, Fest und Marktstände vor allem in der Mitte, gelbe Gebäudesymbole wie bisher.
+- Vor dem Einbau Den einen Lageplan zeigen.
 
 ## B. Vorarbeit
 
@@ -189,7 +201,8 @@ Von Den am 31.12.2026 gewünscht, ausdrücklich für später. Im gemeinsamen Ent
 - Teams müssen zu entfernteren Gebieten reisen. Man sieht sie auf der Karte wandern, auch auf dem Heimweg. Erkundet ein Team ein Gebiet, sieht man es dort.
 - Antippen öffnet ein Fenster mit dem erkundenden Team, Monstern, Boss und Beute. Monster, Boss und Beute erscheinen erst, wenn sie entdeckt sind.
 - Dafür nötig: gespeicherte Entdeckungen je Gebiet und eine Reisephase in `trips`.
-- Offen, vor dem Bau Den fragen: Reisezeiten, Reisen bei geschlossenem Spiel, und wohin der Vulkan kommt. In der Weltplanung liegt er als Gluthöhlen im Loch, heute steht er im Umland.
+- Reisezeiten in der Pilotversion (von Den bestätigt): 5 Sekunden zum Grünwald, 10 Sekunden zur Küste, Berge dazwischen. Für die fertige Fassung denkt er an etwa 30 Sekunden und 4 Minuten, das wird später noch einmal überarbeitet. Die Zeiten gehören deshalb in `data/balance.json` oder `data/areas/`.
+- Offen, vor dem Bau Den fragen: Reisen bei geschlossenem Spiel, und wohin der Vulkan kommt. In der Weltplanung liegt er als Gluthöhlen im Loch, heute steht er im Umland.
 
 ## D. Gelieferte Bilder einbaufertig machen
 
