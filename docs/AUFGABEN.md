@@ -31,8 +31,9 @@ Für alle gilt:
 | A2 | Gasthaus innen | offen | Stadt-Agent | `data/interiors/`, `assets/town/interior/` (tavern, guild, healer) |
 | A3 | Bücherei mit Kräuterhaus innen | offen | Stadt-Agent | `data/interiors/`, `assets/town/interior/` (library, herbalist) |
 | A4 | Handwerkerhof innen | offen | Stadt-Agent | `data/interiors/`, `assets/town/interior/` (smithy, workshop) |
+| A5 | Altstadt: weiterer Häuserring, Gebäude passend zur Umgebung | offen, vor A1 | Stadt-Agent | Stadtbild |
 
-„Stadt-Agent“ ist der Claude-Agent, der die Stadt bisher gebaut hat. Bei ihm liegen die Bauskripte und ausgeschnittenen Einzelteile. Solange B1 offen ist, macht er A1 bis A4.
+„Stadt-Agent“ ist der Claude-Agent, der die Stadt bisher gebaut hat. Bei ihm liegen die Bauskripte und ausgeschnittenen Einzelteile. Solange B1 offen ist, macht er A1 bis A5.
 
 ### A1 Offener Markt
 
@@ -55,6 +56,17 @@ Unten der Lesesaal mit offenem Wintergarten, oben die Trankküche.
 
 Schmiede und Werkstatt. Ein halb offener Hof mit gemeinsamem Feuer, darüber das Lager.
 
+### A5 Altstadt
+
+Wunsch von Den am 31.12.2026. Kommt vor A1, weil beide das Stadtbild neu erzeugen.
+
+- Ein weiterer Häuserring um die Stadt.
+- Gebäude stehen dort, wo ihr Zweck hinpasst: der Handwerkerhof mit der Schmiede Richtung Berg, die Kräuter Richtung Wald. Bücherei und Kräuterhaus teilen sich ein Haus und ziehen deshalb gemeinsam um.
+- Häuser müssen weder symmetrisch noch bündig stehen. Einzelne Seitenwege dürfen zu vereinzelten Häusern führen.
+- Die Stadt soll lebendig wirken, mit dem Charme einer historischen Altstadt.
+- Es bleibt dabei: Türen frei, jedes Haus an einem Weg, Fest und Marktstände vor allem in der Mitte, gelbe Gebäudesymbole wie bisher.
+- Vor dem Einbau Den einen Lageplan zeigen.
+
 ## B. Vorarbeit
 
 | Nr. | Aufgabe | Stand | Wer |
@@ -72,16 +84,136 @@ Hier fehlt noch die Zusage oder eine Entscheidung. Wer eine Aufgabe übernehmen 
 | C3 | Gezeichnete Skill-Bewegungen im Spiel abspielen | Zusage, welche Figuren zuerst |
 | C4 | Gebiete ausbalancieren | Zielwerte |
 
+## E. Kampfansicht überarbeiten, vor den neuen Gebieten
+
+Festgelegt von Den am 30.12.2026. E1 bis E3 kommen vor den neuen Kampfgebieten (D1 bis D4), damit diese gleich im neuen Stil entstehen.
+
+| Nr. | Aufgabe | Stand | Wer | Ändert vor allem |
+|---|---|---|---|---|
+| E1 | Kampfkarten ruhiger und plastischer | offen | Stadt-Agent | `src/presentation/battle/battle_view.gd`, `explore_view.gd`, `data/areas/`, `src/core/combat/battle_map.gd` |
+| E2 | Wege mit Kurven und Abzweigungen | offen, nach E1 | Stadt-Agent | `src/core/exploration/`, `src/core/combat/battle_map.gd`, `mini_map.gd` |
+| E3 | Bedienung im Kampf im Stil des Spiels | offen | Stadt-Agent | `src/presentation/battle/battle_screen.gd`, `explore_screen.gd` |
+| E4 | Statvergleiche nur als Differenz | offen | frei | `src/presentation/ui/paper_page.gd`, `src/core/inventory/gear_diff.gd` |
+| E5 | Langsamerer Fortschritt | offen | frei | `data/balance.json`, `src/core/stats/stat_calculator.gd`, `src/core/learning/` |
+| E6 | Ausrüstung fällt viel seltener | offen | frei, zusammen mit E5 | `data/monsters/`, `data/balance.json`, `src/meta/game_state.gd` |
+| E7 | Laden führt immer eine Waffe je Basisklasse | offen | frei, zusammen mit E6 | `src/core/economy/shop_model.gd`, `data/items/`, `tests/` |
+
+E4 bis E7 warten auf nichts und können sofort beginnen.
+
+### E1 Kampfkarten ruhiger und plastischer
+
+- Vorbild ist der Umbau der Stadt: einheitliches Licht, weiche Schatten unter und neben Objekten, sichtbare Tiefe an Kanten und Höhenstufen, bewusst gesetzte statt verstreute Objekte.
+- Viele Objekte sind erlaubt, aber nicht viele Einzelheiten auf der Kampffläche. Dichtes gehört in Gruppen an den Rand. Wo gekämpft wird, bleibt der Boden ruhig, mit wenigen Bodenarten je Karte.
+- Figuren, Lebensbalken und Zielfelder heben sich auf dem Handy immer klar vom Untergrund ab.
+- Zuerst nur Grünwald umbauen und Den ein Vorher-Nachher-Bild zeigen. Nach seiner Zusage folgen Steinhügel, Strand, Vulkan und Einsturzschacht.
+
+### E2 Wege mit Kurven und Abzweigungen
+
+- Bisher hängt `trail.gd` jede Karte in derselben Richtung an die vorige. Künftig darf der Weg auch abknicken, sich winden und über Höhen führen.
+- Bleibt wie gehabt: höchstens drei Karten gleichzeitig, kein Zurücklaufen, nahtloser Übergang, ebene Startflächen für Formationen und ein garantiert freier Weg. Die Minikarte zeigt die Richtung.
+- Nicht jede Karte braucht eine Kurve. Eine Abzweigung ist hier eine Sackgasse am Weg, zum Beispiel mit Truhe. Eine Wahl der Route durch den Spieler wäre eine neue Regel, dafür erst fragen.
+
+### E3 Bedienung im Kampf im Stil des Spiels
+
+- Die Knöpfe am oberen Rand sind auf dem Handy schlecht erreichbar und passen nicht zum übrigen Spiel.
+- Ersatz mit den Formen und Farben der übrigen Oberfläche, im Bereich des Daumens, ohne Figuren, Leisten und Zugfolge zu verdecken. Seltene Funktionen nicht dauerhaft zeigen.
+- Vor dem Einbau einen Entwurf zeigen, da er für Einzelkampf und Erkundung gilt.
+
+### E4 Statvergleiche nur als Differenz
+
+- Überall, wo sich Werte ändern (Ausrüstung, Klassenwechsel, Tasche), steht nur noch der Unterschied, zum Beispiel „Stärke +6“ in Grün oder „Ausweichen −2“ in Rot. Kein Vorher und Nachher, unveränderte Werte weglassen.
+- Fast alle Stellen nutzen `show_diff`. Prüfen, ob Schmiede und Edelsteine eigene Vergleiche zeigen.
+
+### E5 Langsamerer Fortschritt
+
+- Charakterstufen, Klassenstufen und das Lernen und Steigern von Skills sollen langsamer gehen. Von Den bestätigt: Die Klassenstufe wird stärker gebremst als die Charakterstufe, denn heute läuft sie voraus (Charakterstufe 10 entspricht etwa Klassenstufe 13) und öffnet Folgeklassen sehr früh. Startwert zum Ausprobieren, noch nicht bestätigt: Charakterstufe etwa halb so schnell wie jetzt.
+- Neue Skills sollen eine Belohnung sein und nichts Selbstverständliches, Vorbild ist Final Fantasy Tactics Advance.
+- Vorher messen, wie viele Kämpfe eine Stufe und ein Skill heute brauchen, und beides im PR gegenüberstellen.
+- Stufen werden aus den gesammelten Punkten berechnet. Höhere Schwellen würden bestehende Figuren zurückstufen. Deshalb weniger Punkte vergeben oder alte Spielstände umrechnen.
+- Danach prüfen, ob die späteren Gebiete noch zu schaffen sind (siehe C4).
+
+### E6 Ausrüstung fällt viel seltener
+
+- Vorgabe von Den: Die Chance auf irgendein Ausrüstungsstück liegt je besiegtem Monster insgesamt bei 2 bis 5 %. Richtwert ist ein neues Stück alle 20 bis 25 Monster, also 4 bis 5 %. Neue Ausrüstung soll nur durch Ausdauer kommen.
+- Bisher würfelt `_apply_results` jeden Eintrag einzeln, zusammen über 0,65 bis 1,7 Stücke je Monster (im Schnitt etwa 0,9). Besser: einmal je Monster auf die Gesamtchance würfeln (Wert in `balance.json`), dann ein Stück nach den Gewichten der Liste ziehen. Neue Einträge erhöhen die Menge dann nicht mehr.
+- Material, Kräuter und Edelsteine sind nicht gemeint, sie bleiben zunächst wie bisher. Bosse und Truhen getrennt behandeln und Den die Werte vorschlagen.
+- Das Buch im Spiel zeigt Chancen aus der Liste, es muss die neue Rechnung zeigen.
+- Achtung: 243 der 329 Gegenstände lehren Skills. Seltenere Ausrüstung bremst also auch das Lernen und die Klassen, die Skills voraussetzen. Bei 4,5 % und den heutigen Gewichten braucht ein bestimmtes Stück im Mittel rund 640 Siege über das passende Monster. E5 und E6 deshalb gemeinsam messen und nicht doppelt bremsen. Monster sind nur einer von vielen Wegen zu Ausrüstung, neben Laden, Nebenquests, Truhen und Bossen.
+
+### E7 Laden führt immer eine Waffe je Basisklasse
+
+- Vom Spielbeginn an steht für jede der 23 Basisklassen mindestens eine passende Waffe im Laden. So ist ein Wechsel jederzeit möglich, wenn das Geld reicht.
+- Stand heute: In der ersten Ausbaustufe (Preisgrenze 150) gilt das für alle außer dem Axtkämpfer, die Holzfälleraxt kostet 165. Die Regel ausdrücklich im Laden festhalten, statt sie vom Preis abhängen zu lassen, und mit einem Test absichern.
+
+## F. Bilder für beschworene und gezähmte Wesen, ab Samstag, 2. Januar 2027
+
+| Nr. | Aufgabe | Stand | Wer | Ändert vor allem |
+|---|---|---|---|---|
+| F1 | Bild-Prompts für verbündete Wesen, zum Beispiel den Prismaschleim | offen | Stadt-Agent | Prompt-Tool, danach `data/minions/` |
+
+- Gemeint sind die Helfer aller Klassen, die beschwören, zähmen, erwecken oder bauen: Beschwörer, Bestienzähmer, Schleimhirte, Golembeschwörer, Totenbeschwörer, Falkner und weitere. Heute gibt es dafür 36 Einträge in `data/minions/minions.json`.
+- Viele davon sind einfache Platzhalter mit einem einzigen Bild (Golem, Elementar, Wichtel, Totem, Kristall). 14 leihen sich die Bilder feindlicher Monster (Falke, Phönix, Jungdrache, Schleimling, Schimäre, Leibgarde).
+- Verbündete müssen auf einen Blick von Feinden zu unterscheiden sein: freundlicherer Ausdruck, eigene Farben oder ein gemeinsames Zeichen. Den Vorschlag dafür zuerst Den zeigen.
+- Bewegliche Wesen brauchen Referenz, Grundbewegungen und Angriff wie die Monster, feststehende wie Totem oder Geschütz nur Ruhe und Auslösen. Verwandte Wesen teilen sich einen Bogen.
+
+## G. Skills, Klassenwechsel und neuer Menüstil
+
+G1 und G2 hat Den am 30.12.2026 zugesagt. Den Stil für G3 hat er am 31.12.2026 gewählt.
+
+| Nr. | Aufgabe | Stand | Wer | Ändert vor allem |
+|---|---|---|---|---|
+| G1 | Skills anlegen über Leiste und Vorrat | offen | frei | `src/presentation/team/team_skills.gd`, `team_view.gd` |
+| G2 | Klassenrad mit Baum | offen | frei, nicht gleichzeitig mit G1 | `src/presentation/team/class_ring.gd`, `team_view.gd` |
+| G3 | Neuer Menüstil für das ganze Spiel | offen, ab 2. Januar 2027 | Stadt-Agent | `src/presentation/town/paper_box.gd`, `src/presentation/main/nav_bar.gd`, `src/presentation/ui/` |
+| G4 | Weltkarte mit reisenden Teams | später, nach G3 | Stadt-Agent | `src/presentation/main/`, `src/meta/game_state.gd`, `data/areas/` |
+
+### G1 Skills anlegen über Leiste und Vorrat
+
+- [Skizze](entwuerfe/skills_und_klassenbaum.png), Teile A und B: oben die Leiste mit den belegten Plätzen, darunter der Vorrat. Antippen legt auf den nächsten freien Platz, Ziehen tauscht. Einzelheiten nur zum gewählten Skill.
+- Passive Skills genauso bedienen. Was noch zu lernen oder zu verschmelzen ist, steht im eigenen Reiter „Lernen“.
+- Eigene Symbole je Skill kommen später. Bis dahin Waffensymbole.
+
+### G2 Klassenrad mit Baum
+
+- [Skizze](entwuerfe/klassenrad_mit_baum.png): Oben dreht sich das Rad mit den Basisklassen. Bleibt es auf einer Klasse stehen, erscheint darunter ihr Baum mit Folgeklassen und verbundenen Klassen. Er wechselt mit jeder Drehung. Ersetzt Teil C der älteren Skizze.
+- Ansehen wechselt noch nichts. Antippen eines Baumplatzes wählt die Klasse, der große Knopf unten führt den Wechsel aus oder nennt, was noch fehlt. Dazu nur die Unterschiede der Werte (E4).
+- Der Wechsel in jede freigeschaltete Klasse geht direkt, ohne Umweg über die Basisklasse. Das können die Regeln schon.
+- Es gilt die Regel des Archivs: Nur die nächste Stufe wird mit Hinweisen gezeigt, alles dahinter bleibt schwarz mit Fragezeichen.
+- Klassen mit zwei Eltern stehen in beiden Bäumen.
+
+### G3 Neuer Menüstil für das ganze Spiel
+
+Maßgeblich ist der [gemeinsame Entwurf](entwuerfe/menue_stil_final.jpg). Den hat dafür am 31.12.2026 aus den [Abwandlungen des Kartentischs](entwuerfe/kartentisch_varianten.jpg) gewählt:
+
+- **Team und alle übrigen Menüs** wie B, „Holztisch mit Blättern“: Holzrahmen, Landkarte, angeheftete Papierblätter mit runden Ecken, runde Fächer. Die Farbe des Fachs zeigt die Art: Waffen rot, Rüstung blau, Schmuck grün. Gegenstände bekommen eine helle Kontur.
+- **Untere Leiste** wie A, „Gemalte Karte“: helles Papier, gemalte Symbole, der aktive Bereich tritt als rotes Siegel hervor.
+- **Klassenwechsel** als eigenes, auffälliges Feld, getrennt vom Namensblatt. Es zeigt Klasse und Klassenstufe und öffnet das Klassenrad mit Baum (G2).
+- Die gelben Gebäudesymbole in der Stadt bleiben, wie sie sind.
+- Die Erfahrungsleiste ist dick, dunkel umrandet und trägt Zahlen. Text steht nur auf ruhigem Grund mit starkem Kontrast.
+- Zuerst Stadt, untere Leiste und Team umbauen, dann die übrigen Seiten. E3 übernimmt denselben Stil. Bis G4 gebaut ist, bekommt die Jagd die einfache Karte aus A.
+
+### G4 Weltkarte mit reisenden Teams
+
+Von Den am 31.12.2026 gewünscht, ausdrücklich für später. Im gemeinsamen Entwurf die mittlere und die rechte Ansicht.
+
+- Die Jagd zeigt eine weiter herausgezoomte Weltkarte. Anordnung nach der älteren Weltskizze: rechts die Stadt mit dem Loch, davor der Grünwald, dahinter Berge und Flachland, links Küste und Frosthöhle. Der Fluss läuft durch den Wald zum Loch. „Im Loch“ bleibt eine eigene Ansicht.
+- Auf der Karte stehen je Gebiet nur Symbol, Name und Stufenbereich. Unentdecktes bleibt schwarz mit Fragezeichen.
+- Teams müssen zu entfernteren Gebieten reisen. Man sieht sie auf der Karte wandern, auch auf dem Heimweg. Erkundet ein Team ein Gebiet, sieht man es dort.
+- Antippen öffnet ein Fenster mit dem erkundenden Team, Monstern, Boss und Beute. Monster, Boss und Beute erscheinen erst, wenn sie entdeckt sind.
+- Dafür nötig: gespeicherte Entdeckungen je Gebiet und eine Reisephase in `trips`.
+- Reisezeiten in der Pilotversion (von Den bestätigt): 5 Sekunden zum Grünwald, 10 Sekunden zur Küste, Berge dazwischen. Für die fertige Fassung denkt er an etwa 30 Sekunden und 4 Minuten, das wird später noch einmal überarbeitet. Die Zeiten gehören deshalb in `data/balance.json` oder `data/areas/`.
+- Offen, vor dem Bau Den fragen: Reisen bei geschlossenem Spiel, und wohin der Vulkan kommt. In der Weltplanung liegt er als Gluthöhlen im Loch, heute steht er im Umland.
+
 ## D. Gelieferte Bilder einbaufertig machen
 
 Freigegeben. Alle Bilder liegen unverarbeitet unter `assets/inbox/`, ein Ordner je Paket. Jede Datei beginnt mit ihrem Kürzel, `bilder.json` nennt Titel, Schlüssel, Notizen und Größe. Regeln für den Eingang: [assets/inbox/README.md](../assets/inbox/README.md).
 
 | Nr. | Paket | Ordner | Bilder | Stand | Wer |
 |---|---|---|---|---|---|
-| D1 | Wasserfallgrotte | `assets/inbox/WF/` | 9 | offen | Bilder-Agent |
-| D2 | Berge | `assets/inbox/SH/` | 14 | offen | Bilder-Agent |
-| D3 | Gluthöhlen | `assets/inbox/VU/` | 14 | offen | Bilder-Agent |
-| D4 | Küste | `assets/inbox/ST/` | 14 | offen | Bilder-Agent |
+| D1 | Wasserfallgrotte | `assets/inbox/WF/` | 9 | wartet auf E1 bis E3 | Bilder-Agent |
+| D2 | Berge | `assets/inbox/SH/` | 14 | wartet auf E1 bis E3 | Bilder-Agent |
+| D3 | Gluthöhlen | `assets/inbox/VU/` | 14 | wartet auf E1 bis E3 | Bilder-Agent |
+| D4 | Küste | `assets/inbox/ST/` | 14 | wartet auf E1 bis E3 | Bilder-Agent |
 | D5 | Truhe | `assets/inbox/UE/` | 1 | offen | Bilder-Agent |
 | D6 | Schleime | `assets/inbox/MO-SL/` | 17 | offen | Bilder-Agent |
 | D7 | Panzerkrabben | `assets/inbox/MO-KB/` | 21 | offen | Bilder-Agent |
@@ -90,7 +222,7 @@ Freigegeben. Alle Bilder liegen unverarbeitet unter `assets/inbox/`, ein Ordner 
 | D10 | Pilze | `assets/inbox/MO-PI/` | 3 | offen | Bilder-Agent |
 | D11 | Zonenbosse | `assets/inbox/BO/` | 18 | offen | Bilder-Agent |
 
-- **Zuerst die Gebiete** (D1 bis D5), dann die Monster. Pro Paket ein PR.
+- **Zuerst Truhe, Monster und Zonenbosse** (D5 bis D11). Die Gebiete D1 bis D4 warten auf E1 bis E3. Pro Paket ein PR.
 - **Nach dem Einbau:** das Original mit `git mv` an seinen Platz verschieben und beim Eintrag in `bilder.json` `"moved": "<neuer Pfad>"` und `"imported": true` setzen. Das Prompt-Tool zeigt es dann als eingebaut.
 - **Gebiete:** Originale nach `assets/terrain/source/<gebiet>_<art>.jpg`. Der Name steht in `bilder.json` als Schlüssel, zum Beispiel `waterfall_grotto_plants/0`. Vorlage zum Zuschneiden: `tools/shaft_tiles.py` mit `data/areas/collapsed_shaft.json`.
 - **Monster:** Vorlage ist `tools/monster_import.py`. Jedes Monster hat Referenz, Grundbewegungen und Skills, dazu eigene Bilder als seltene Form und als Sub-Boss. Die Skill-Bogen kann das Spiel noch nicht abspielen (C3), sie werden vorerst nur abgelegt. Bogen mit vier Designs sind Entwürfe und kommen nicht ins Spiel.
