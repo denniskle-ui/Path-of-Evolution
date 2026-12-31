@@ -12,6 +12,36 @@ const LPC_HEAD := Rect2(20, 12, 24, 24)
 static var _crops := {}
 
 
+## Both translations of unit.monster append the level. It remains in the tap details.
+static func short_name(u: Dictionary) -> String:
+	var level: int = u.name.rfind(" Lv")
+	if level > 0 and u.name.substr(level + 3).is_valid_int():
+		return u.name.left(level)
+	return u.name
+
+
+## Number lookalikes in side-column order, including fallen units so the numbers stay stable.
+static func numbers(view: BattleView, uids: Array) -> Dictionary:
+	var groups := {}
+	for uid in uids:
+		var unit_name := short_name(view.units[uid])
+		if not groups.has(unit_name):
+			groups[unit_name] = []
+		groups[unit_name].append(uid)
+	var result := {}
+	for group in groups.values():
+		if group.size() > 1:
+			for i in group.size():
+				result[group[i]] = i + 1
+	return result
+
+
+static func badge(ci: CanvasItem, rect: Rect2, number: int) -> void:
+	var pos := (rect.end - Vector2(8, 9)).round()
+	ci.draw_rect(Rect2(pos, Vector2(9, 10)), Color("#101526"))
+	ci.draw_string(PaperBox.font(), pos + Vector2(0, 9), str(number), HORIZONTAL_ALIGNMENT_CENTER, 9, 13)
+
+
 ## Draws unit `u` (BattleView.units) into the square `rect`; `frame` is the colour of the border.
 static func draw(ci: CanvasItem, view: BattleView, u: Dictionary, rect: Rect2, frame: Color, width := 1.0) -> void:
 	var tint := Color.WHITE if u.alive else Color(0.35, 0.35, 0.4)

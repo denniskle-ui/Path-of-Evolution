@@ -23,10 +23,13 @@ WALKS = {
     "greatswordsman": "AA", "knight": "BB", "arcane_archer": "BA", "elementalist": "BA",
     "blood_mage": "AA", "spellblade": "BA", "duelist": "BA", "dragoon": "BB",
     "monk": "AA", "poisoner": "AB", "guardian": "AB", "shadow_runner": "BA",
+    "naturalist": "AA", "spirit_seer": "BB", "summoner": "AA", "acrobat": "BA",
+    "smith_apprentice": "BA", "scholar": "AB", "mechanic": "BA", "tailor": "BB",
+    "leatherworker": "AB", "monster_breeder": "AA", "cook": "AB", "gem_cutter": "BA",
     "fluffling_warrior": "AA", "fluffling_mage": "BB", "fluffling_archer": "BA",
     "lanternling_warrior": "BA", "lanternling_mage": "AB", "lanternling_archer": "BB",
 }
-PURPLE = {"thief", "spellblade", "elementalist", "shadow_runner"}
+PURPLE = {"thief", "spellblade", "elementalist", "shadow_runner", "spirit_seer", "tailor"}
 LUNGES = {"spearman", "fencer", "duelist", "dragoon", "shadow_runner", "spellblade"}
 
 

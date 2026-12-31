@@ -24,12 +24,14 @@ func _run() -> void:
 	_check_game_state()
 	_check_expedition()
 	_check_bosses()
+	_check_hunt_warnings()
 	_check_archive()
 	_check_comparison()
 	_check_trips()
 	_check_secrets()
 	_check_signs()
 	_check_town(registry)
+	_check_town_pictures()
 	_check_interiors(registry)
 	_check_houses(root.get_node("GameState"))
 	_check_shop(root.get_node("GameState"))
@@ -342,6 +344,18 @@ func _check_shop(gs: Node) -> void:
 	gs.gold = before
 
 
+## A second, lossy compression pass bleeds the festival colours into the paving.
+func _check_town_pictures() -> void:
+	for light in ["day", "evening"]:
+		var path := "res://assets/town/town_%s.webp" % light
+		var source := Image.new()
+		var texture := load(path) as Texture2D
+		if not texture or source.load_webp_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
+			_check(false, "town: cannot load '%s' or its original" % path)
+			continue
+		_check(texture.get_image().get_data() == source.get_data(), "town: import '%s' losslessly" % path)
+
+
 ## Every place of the town has a name, a known tab and a door somebody can walk to.
 func _check_town(registry: Node) -> void:
 	for town in registry.get_all("town"):
@@ -414,6 +428,7 @@ func _check_combat() -> void:
 	print("Level-1 team vs 3 level-1 monsters: %d/20 wins" % wins)
 	_check(wins >= 10, "fresh team wins most starter fights (%d/20)" % wins)
 	_check_timeline()
+	_check_turn_bar()
 	_check_basic_skill()
 	_check_monster_skills()
 	_check_class_skills()
@@ -567,6 +582,41 @@ func _check_timeline() -> void:
 	fragile.hp = 4
 	ev = CombatSimulator.new().simulate([fragile], [fighter.call(100.0)], 3).events
 	_check(ev.any(func(e): return e.type == "interrupt" and e.uid == 0), "a hard hit interrupts the wind-up")
+
+
+## The bar follows the last published schedule, including ties and effect ticks between turns.
+func _check_turn_bar() -> void:
+	var view: Control = load("res://src/presentation/battle/battle_view.gd").new()
+	var bar: Control = load("res://src/presentation/battle/turn_bar.gd").new()
+	bar.view = view
+	for uid in 3:
+		view.units[uid] = {"alive": true, "casting": ""}
+	var advance := func(event: Dictionary):
+		bar.on_event(event)
+		view.apply_event(event)
+	advance.call({"type": "turn", "turn": 1, "uid": 0, "timeline": [
+		{"uid": 0, "at": 50.0}, {"uid": 1, "at": 50.0}, {"beat": 2, "at": 100.0}, {"uid": 2, "at": 125.0}]})
+	_check(bar._pending().size() == 3 and bar._progress(view.timeline[1]) == 1.0, "tied unit is ready and the actor isn't queued")
+	_check(bar.detail(1).contains("100%") and bar.detail(2).contains("40%"), "first wait starts at combat time zero")
+	bar.on_event({"type": "move", "uid": 0})
+	_check(bar.detail(0).contains(Loc.t("ui.order.moving")), "movement identifies the approaching unit")
+	bar.on_event({"type": "wait", "uid": 0})
+	_check(bar.detail(0).contains(Loc.t("ui.order.waiting")), "waiting replaces the movement caption")
+	bar.on_event({"type": "action", "uid": 2, "skill_name": "Counter"})
+	_check(bar.detail(2).contains("Counter") and bar._pending().back().uid == 2, "a counter doesn't consume a scheduled turn")
+	view.units[0].casting = "Meteor"
+	advance.call({"type": "beat", "turn": 2, "timeline": [
+		{"uid": 2, "at": 125.0}, {"uid": 0, "at": 150.0, "casting": "Meteor"}, {"beat": 3, "at": 200.0}]})
+	_check(bar._actor == -1 and bar._pending()[0].uid == 2, "an effect tick doesn't start the next unit early")
+	_check(bar.detail(0).contains("50%") and bar._casting(view.timeline[1]), "cast readiness starts from the caster's last turn")
+	view.units[2].alive = false
+	_check(bar._pending().front().uid == 0 and bar.detail(2).is_empty(), "a defeated unit drops out immediately")
+	bar.on_event({"type": "interrupt", "uid": 0})
+	_check(bar._pending().size() == 1 and bar.detail(0).is_empty(), "an interrupted cast loses its old scheduled slot")
+	bar.on_event({"type": "battle_end"})
+	_check(bar._beat == 0 and bar._since.is_empty(), "the next fight starts without stale timing")
+	bar.free()
+	view.free()
 
 
 ## Every base skill can be learned from some item, by a class that may use it, and really fires.
@@ -842,6 +892,14 @@ func _check_new_classes() -> void:
 			_check(unit.slots.size() > 0 or item.weapon_type == "one_hand_sword" or not item.get("teaches", []).any(func(t): return LearningSystem.fits_class(LearningSystem.skill_data(t), cls.id) and not LearningSystem.skill_data(t).has("requires_offhand")), "class '%s' can use a start skill with %s" % [cls.id, item.id])
 		if cls.has("figure"):
 			_check_figure(cls.figure)
+		var human_figure := "ai_%s_m" % cls.id
+		if DB.has_entry("sprite_layers", human_figure):
+			_check(Appearance.alt_sprite(_make_char(cls.id, "")) == human_figure, "%s uses its human figure" % cls.id)
+			var sheet := Appearance.resolved_sheet(human_figure)
+			for row in sheet.get("rows", []):
+				_check(sheet.get("grips", {}).has(row), "%s has weapon grips for %s" % [human_figure, row])
+				if not cls.get("offhand_types", []).is_empty():
+					_check(sheet.get("offgrips", {}).has(row), "%s has off-hand grips for %s" % [human_figure, row])
 	var dummy := func() -> Dictionary:
 		var m := CombatantFactory.from_monster("goblin", 1)
 		m.max_hp = 9999
@@ -1586,6 +1644,62 @@ func _check_bosses() -> void:
 	state._note_monsters(won)
 	_check(first[0] > 1 and first[1] == 200 and state._boss_reward(won).is_empty(), "boss reward only once (%s)" % [first])
 	state.free()
+
+
+## Replay a fixed attack alongside a delayed party skill on the same tile.
+func _check_hunt_warnings() -> void:
+	var view: Control = load("res://src/presentation/battle/explore_view.gd").new()
+	var here := Vector2i(3, 4)
+	var cover := Vector2i(3, 5)
+	var field = view._warning_field
+	var east := here + Vector2i.RIGHT
+	var corner := east + Vector2i.DOWN
+	var area := [here, east, cover]
+	_check(field.corners(here, area, {})[2] == field.Patch.INNER, "the warning curves around a safe diagonal")
+	area.append(corner)
+	_check(field.corners(here, area, {})[2] == field.Patch.FILL, "adjacent danger tiles share one uninterrupted surface")
+	_check(field.corners(here, area, {east: 1, cover: 1})[2] == field.Patch.OUTER, "a cliff breaks the warning surface")
+	var start := {"maps": [], "units": [
+		{"uid": 1, "team": "a", "pos": here, "name": "Hero", "label": "H", "color": "#fff", "hp": 10, "max_hp": 10},
+		{"uid": 8, "team": "b", "pos": Vector2i(4, 4), "name": "Boss", "label": "B", "color": "#fff", "hp": 30, "max_hp": 30}]}
+	view.setup(start)
+	var windup := {"type": "windup", "uid": 8, "skill_name": "Wrath"}
+	var warning := {"type": "zone", "uid": 8, "kind": "warning", "tiles": [here]}
+	var end := {"type": "zone_end", "uid": 8, "kind": "warning", "tiles": [here]}
+	view.apply_event({"type": "turn", "uid": 8, "timeline": [{"uid": 8, "at": 100.0}]})
+	view.apply_event(windup)
+	view.apply_event(warning)
+	view.apply_event({"type": "zone", "kind": "warning", "tiles": [here, cover]})
+	view.apply_event({"type": "turn", "uid": 1, "timeline": [{"uid": 1, "at": 150.0}, {"uid": 8, "at": 200.0}]})
+	_check(view._exposed() == 1 and is_equal_approx(view.cast.progress, 0.5), "the warning follows the combat timeline")
+	view.apply_event({"type": "move", "uid": 1, "from": here, "to": cover})
+	_check(view._exposed() == 1, "the hero has not left the threatened tile yet")
+	view._clock += view.MOVE_TIME
+	_check(view._exposed() == 0, "a friendly delayed attack does not mark the hero in cover")
+	view.apply_event(end)
+	_check(view.units[8].casting == "" and view.cast.result == Loc.t("battle.evaded"), "the cast ends even without a hit")
+	_check(view._zones.has(here), "the delayed attack survives the boss warning")
+	view.apply_event({"type": "zone_end", "kind": "warning", "tiles": [here, cover]})
+	_check(view._zones.is_empty(), "expired fields leave no stale tiles")
+	view.apply_event(windup)
+	view.apply_event(warning)
+	view.apply_event(end)
+	view.apply_event({"type": "interrupt", "uid": 8, "skill_name": "Wrath"})
+	_check(view.cast.tiles.is_empty() and view.cast.result == Loc.t("battle.interrupted"), "interrupt takes priority over evasion")
+	view.time_scale = 4.0
+	view._process(0.5)
+	_check(view.cast.visible(), "the interruption stays legible at 4x")
+	view._process(0.6)
+	_check(not view.cast.visible(), "the result clears after one real second")
+	view.apply_event({"type": "windup", "uid": 8, "skill_name": "Feast"})
+	_check(view.cast.tiles.is_empty() and view.cast.result == "", "a boss healing itself has no danger area")
+	view.apply_event(windup)
+	view.apply_event(warning)
+	view.apply_event({"type": "defeat", "uid": 8})
+	_check(view.cast.tiles.is_empty() and not view.cast.visible(), "a defeated caster leaves no warning")
+	view.apply_event({"type": "battle_end"})
+	_check(view.cast.uid == -1 and view.units[8].casting == "", "no cast between encounters")
+	view.free()
 
 
 ## The archive reveals in steps: shadow, hint, exact conditions, known.

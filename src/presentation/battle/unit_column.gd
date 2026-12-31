@@ -37,6 +37,7 @@ func _card(i: int, count: int) -> Rect2:
 
 func _draw() -> void:
 	var uids := _uids()
+	var numbers := UnitIcon.numbers(view, uids)
 	for i in uids.size():
 		var u: Dictionary = view.units[uids[i]]
 		var card := _card(i, uids.size())
@@ -50,17 +51,18 @@ func _draw() -> void:
 		elif uids[i] == selected:
 			frame = Color.WHITE
 		UnitIcon.draw(self, view, u, icon, frame, 1.0 if frame.a < 1.0 else 2.0)
+		if numbers.has(uids[i]):
+			UnitIcon.badge(self, icon, numbers[uids[i]])
 		if UnitIcon.ELEMENT_COLORS.has(u.element):
 			var dot := icon.position + Vector2(4, 4) * k
 			draw_circle(dot, 3.5 * k, Color.BLACK)
 			draw_circle(dot, 2.5 * k, UnitIcon.ELEMENT_COLORS[u.element])
+		if team == "a" and u.alive and not view.cast.tiles.is_empty():
+			EnemyCast.badge(self, icon.position + Vector2(22, 5) * k, view.in_danger(u), 0.85 * k)
 		var frac := clampf(float(u.hp) / u.max_hp, 0.0, 1.0)
 		var bar := Rect2(icon.position.x, icon.end.y + 1, icon.size.x, 4 * k)
 		draw_rect(bar, Color.BLACK)
-		bar = bar.grow(-0.5)
-		bar.size.x *= frac
-		if frac > 0.0:
-			draw_rect(bar, HP_COLORS[0 if frac < 0.3 else (1 if frac < 0.6 else 2)])
+		view.draw_hp(self, u, bar.grow(-0.5), HP_COLORS[0 if frac < 0.3 else (1 if frac < 0.6 else 2)])
 		if u.alive:
 			for s in u.statuses.size():
 				draw_rect(Rect2(icon.position.x + s * 5 * k, icon.end.y + 6 * k, 4 * k, 3 * k),
