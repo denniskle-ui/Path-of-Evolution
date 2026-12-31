@@ -8592,7 +8592,7 @@
   ]
  },
  "monsters": {
-  "_info": "Monster tab: one entry per kind, 'monsters' = its monsters, every one with prompts, codes and uploads of its own (basic, rare, sub-boss). Their order gives the numbers in the codes, so only add at the end. 'design' = which of the four designs in 'vary' it is, 'name' only if the class tree has none. 'look' = what every monster of the kind has in common, 'vary' = the four directions of the sheet with ideas, 'walk' / 'attack' / 'down' = rows of the basic sheet, 'rare' / 'boss' = what the rare form and the sub-boss add. 'covers' = animation types the basic attack already shows (default strike), 'fits' = types that suit the kind, most important first: they get a star after those of the monster's own skills. Kinds and monsters can both have them. Monsters in the game are found by their id in data/monsters, their sheets are assets/sprites/monsters/source/ai_<id>.jpg. Wording: tools/prompt_format.py. Skill animations: tools/skill_anims.json. 'sheet_idle' replaces the standing row, 'twin' = a second reference image for the four designs. 'zone_boss' = one figure instead of three forms, 'like' = its style reference in the game.",
+  "_info": "Monster tab: one entry per kind, 'monsters' = its monsters, every one with prompts, codes and uploads of its own (basic, rare, sub-boss). Their order gives the numbers in the codes, so only add at the end. 'design' = which of the four designs in 'vary' it is, 'name' only if the class tree has none. 'look' = what every monster of the kind has in common, 'vary' = the four directions of the sheet with ideas, 'walk' / 'attack' / 'down' = rows of the basic sheet, 'rare' / 'boss' = what the rare form and the sub-boss add. 'covers' = animation types the basic attack already shows (default strike), 'fits' = types that suit the kind, most important first: they get a star after those of the monster's own skills. Kinds and monsters can both have them. Monsters in the game are found by their id in data/monsters, their sheets are assets/sprites/monsters/source/ai_<id>.jpg. Wording: tools/prompt_format.py. Skill animations: tools/skill_anims.json. 'sheet_idle' replaces the standing row, 'twin' = a second reference image for the four designs. 'open' = the four of 'vary' have different bodies: walk, attack and down come from tools/prompt_tool.py (open_kind), every monster names the type of its attack in 'basic', 'size' is optional. 'zone_boss' = one figure instead of three forms, 'like' = its style reference in the game.",
   "list": [
    {
     "id": "slime",
@@ -9404,6 +9404,1954 @@
     "fits": [
      "shoot",
      "leap",
+     "guard"
+    ]
+   },
+   {
+    "id": "harpy",
+    "code": "MO-HA",
+    "name": "Harpien",
+    "kind": "HARPY",
+    "look": "a wild creature that is part woman or man, part bird, with wings, talons and feathers",
+    "vary": [
+     "a lean harpy with large brown wings instead of arms, eagle legs, wind-tangled hair, crouching low like a bird of prey",
+     "a tall slender upright harpy with white swan wings on her back, human arms, a small lyre and a long feather train",
+     "a hunched old vulture harpy with a bald wrinkled head, thick feather ruff, ragged black wings used as a cloak and a hooked bone",
+     "an athletic harpy warrior with falcon wings held high, a bronze chest plate, crested helmet and a long javelin"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "cliff_harpy",
+      "name": "Klippenharpyie",
+      "design": 1,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "spin",
+       "shoot"
+      ]
+     },
+     {
+      "id": "siren_harpy",
+      "name": "Sirene",
+      "design": 2,
+      "basic": "cast",
+      "fits": [
+       "shoot",
+       "guard",
+       "leap"
+      ]
+     },
+     {
+      "id": "carrion_harpy",
+      "name": "Aasharpyie",
+      "design": 3,
+      "basic": "strike",
+      "fits": [
+       "shoot",
+       "leap",
+       "guard"
+      ]
+     },
+     {
+      "id": "spear_harpy",
+      "name": "Speerharpyie",
+      "design": 4,
+      "basic": "thrust",
+      "fits": [
+       "shoot",
+       "leap",
+       "spin"
+      ]
+     }
+    ],
+    "fits": [
+     "leap",
+     "shoot",
+     "cast"
+    ]
+   },
+   {
+    "id": "hippogriff",
+    "code": "MO-HG",
+    "name": "Hippogreife",
+    "kind": "HIPPOGRIFF",
+    "look": "a winged beast that joins a bird of prey in front with a hoofed or running animal behind",
+    "vary": [
+     "the classic one: eagle head and front talons, brown horse body, wide folded wings, proud upright neck",
+     "a light-footed one with a falcon head carrying antlers, slim deer legs and long narrow wings raised high",
+     "a massive low one with a vulture head on a bare neck, draft-horse body with shaggy hooves and tiny useless wings",
+     "a rearing one on its hind legs in dented plate armor with an owl head, open wings and torn reins"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "field_hippogriff",
+      "name": "Feldhippogreif",
+      "design": 1,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "spin",
+       "guard"
+      ]
+     },
+     {
+      "id": "stag_hippogriff",
+      "name": "Hirschgreif",
+      "design": 2,
+      "basic": "thrust",
+      "fits": [
+       "leap",
+       "spin",
+       "cast"
+      ]
+     },
+     {
+      "id": "draft_hippogriff",
+      "name": "Lastgreif",
+      "design": 3,
+      "basic": "strike",
+      "fits": [
+       "guard",
+       "leap",
+       "spin"
+      ]
+     },
+     {
+      "id": "war_hippogriff",
+      "name": "Kampfgreif",
+      "design": 4,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "guard",
+       "thrust"
+      ]
+     }
+    ],
+    "fits": [
+     "leap",
+     "spin",
+     "strike"
+    ]
+   },
+   {
+    "id": "kobold",
+    "code": "MO-KO",
+    "name": "Kobolde",
+    "kind": "KOBOLD",
+    "look": "a small cunning cave dweller with a dog-like snout, scales or short fur, little horns and self-made gear, NOT a green goblin",
+    "vary": [
+     "a rust-red scaled kobold miner with a candle on his hat, a pickaxe and a rope around the belly, bent forward",
+     "a very thin sand-colored kobold with a tall pack full of springs and snares, dragging a big iron jaw trap on a chain",
+     "a round fat kobold with a cooking-pot helmet hugging a spotted dragon egg as big as himself",
+     "a hooded old kobold covered in melted wax, a crown of burning candles on his horns and a crooked staff"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "mine_kobold",
+      "name": "Grubenkobold",
+      "design": 1,
+      "basic": "strike",
+      "fits": [
+       "spin",
+       "leap",
+       "guard"
+      ]
+     },
+     {
+      "id": "trap_kobold",
+      "name": "Fallenkobold",
+      "design": 2,
+      "basic": "thrust",
+      "fits": [
+       "shoot",
+       "guard",
+       "leap"
+      ]
+     },
+     {
+      "id": "egg_kobold",
+      "name": "Eierwächter",
+      "design": 3,
+      "basic": "strike",
+      "fits": [
+       "guard",
+       "leap",
+       "spin"
+      ]
+     },
+     {
+      "id": "candle_kobold",
+      "name": "Wachskobold",
+      "design": 4,
+      "basic": "cast",
+      "fits": [
+       "shoot",
+       "guard",
+       "thrust"
+      ]
+     }
+    ],
+    "fits": [
+     "shoot",
+     "guard",
+     "leap"
+    ],
+    "size": "about 2 heads tall, about half as tall as a human figure"
+   },
+   {
+    "id": "orc",
+    "code": "MO-OR",
+    "name": "Orks",
+    "kind": "ORC",
+    "look": "a powerful tusked warrior people with grey, brown or olive skin, every one of another build and trade",
+    "vary": [
+     "a broad olive-skinned orc with a huge double axe on the shoulder, bare chest, fur kilt and topknot",
+     "a tall slim grey-skinned orc woman with braids, bone quiver and a very long war bow, kneeling on one knee",
+     "a bent old brown orc with broken tusks, a whole wolf hide over head and back and a skull rattle staff",
+     "an orc completely in black angular plate armor, square helmet with tusk holes and a tower shield, no skin visible"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "orc_warrior",
+      "name": "Orkkrieger",
+      "design": 1,
+      "basic": "strike",
+      "fits": [
+       "spin",
+       "leap",
+       "guard"
+      ]
+     },
+     {
+      "id": "orc_hunter",
+      "name": "Orkjägerin",
+      "design": 2,
+      "basic": "shoot",
+      "fits": [
+       "leap",
+       "thrust",
+       "guard"
+      ]
+     },
+     {
+      "id": "orc_shaman",
+      "name": "Orkschamane",
+      "design": 3,
+      "basic": "cast",
+      "fits": [
+       "guard",
+       "shoot",
+       "strike"
+      ]
+     },
+     {
+      "id": "iron_orc",
+      "name": "Eisenork",
+      "design": 4,
+      "basic": "thrust",
+      "fits": [
+       "guard",
+       "leap",
+       "spin"
+      ]
+     }
+    ],
+    "fits": [
+     "guard",
+     "spin",
+     "leap"
+    ]
+   },
+   {
+    "id": "lizardfolk",
+    "code": "MO-EM",
+    "name": "Echsenmenschen",
+    "kind": "LIZARDFOLK",
+    "look": "an upright reptile people with scales and tail, modeled on many different reptiles",
+    "vary": [
+     "a muscular green iguana man with a spiny back crest, turtle-shell shield and a toothed wooden sword",
+     "a small crouching chameleon man with rolled tail, turret eyes, turquoise-yellow stripes and a long tongue hanging out",
+     "a gigantic hunched crocodile man with a long heavy jaw, dark plated back and an anchor as club",
+     "a tall thin cobra-hooded woman in a long yellow robe with gold bands and a curved staff"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "lizard_warrior",
+      "name": "Echsenkrieger",
+      "design": 1,
+      "basic": "strike",
+      "fits": [
+       "guard",
+       "spin",
+       "leap"
+      ]
+     },
+     {
+      "id": "chameleon_scout",
+      "name": "Chamäleonspäher",
+      "design": 2,
+      "basic": "shoot",
+      "fits": [
+       "leap",
+       "spin",
+       "guard"
+      ]
+     },
+     {
+      "id": "croc_brute",
+      "name": "Krokodilhüne",
+      "design": 3,
+      "basic": "strike",
+      "fits": [
+       "spin",
+       "leap",
+       "guard"
+      ]
+     },
+     {
+      "id": "snake_priestess",
+      "name": "Schlangenpriesterin",
+      "design": 4,
+      "basic": "cast",
+      "fits": [
+       "shoot",
+       "thrust",
+       "guard"
+      ]
+     }
+    ],
+    "fits": [
+     "leap",
+     "thrust",
+     "guard"
+    ]
+   },
+   {
+    "id": "ghoul",
+    "code": "MO-GH",
+    "name": "Ghule",
+    "kind": "GHOUL",
+    "look": "a hungry undead of flesh and grey skin (not a bare skeleton), every one with another body and past",
+    "vary": [
+     "a thin pale ghoul on all fours with overlong arms, long claws and a torn burial shirt",
+     "an enormous round greenish ghoul with a stitched belly, tiny head and a butcher's cleaver",
+     "a tall upright dried ghoul wrapped in loose sand-colored bandages with a gold death mask",
+     "a hunched ghoul in a hood carrying a rack with bells and censers, face hidden by hanging rags"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "grave_ghoul",
+      "name": "Grabghul",
+      "design": 1,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "spin",
+       "guard"
+      ]
+     },
+     {
+      "id": "bloated_ghoul",
+      "name": "Fettghul",
+      "design": 2,
+      "basic": "strike",
+      "fits": [
+       "cast",
+       "guard",
+       "leap"
+      ]
+     },
+     {
+      "id": "wrapped_ghoul",
+      "name": "Mumienghul",
+      "design": 3,
+      "basic": "cast",
+      "fits": [
+       "strike",
+       "thrust",
+       "guard"
+      ]
+     },
+     {
+      "id": "plague_ghoul",
+      "name": "Pestghul",
+      "design": 4,
+      "basic": "cast",
+      "fits": [
+       "strike",
+       "shoot",
+       "guard"
+      ]
+     }
+    ],
+    "fits": [
+     "leap",
+     "strike",
+     "cast"
+    ]
+   },
+   {
+    "id": "bear",
+    "code": "MO-BA",
+    "name": "Bären",
+    "kind": "BEAR",
+    "look": "a bear or bear-like beast of any size, posture and equipment",
+    "vary": [
+     "a heavy brown bear on all fours with a shoulder hump and moss and mushrooms growing on its back",
+     "a huge white bear standing upright on its hind legs, long neck, ice shards on arms and shoulders",
+     "a small fat black sun bear sitting with a broken beehive on its head, golden honey running down, long tongue",
+     "a bear in riveted iron plates with a spiked collar and a chain muzzle, head lowered like a ram"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "forest_bear",
+      "name": "Waldbär",
+      "design": 1,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "spin",
+       "guard"
+      ]
+     },
+     {
+      "id": "frost_bear",
+      "name": "Frostbär",
+      "design": 2,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "cast",
+       "guard"
+      ]
+     },
+     {
+      "id": "honey_bear",
+      "name": "Honigbär",
+      "design": 3,
+      "basic": "strike",
+      "fits": [
+       "shoot",
+       "spin",
+       "leap"
+      ]
+     },
+     {
+      "id": "armored_bear",
+      "name": "Rüstungsbär",
+      "design": 4,
+      "basic": "thrust",
+      "fits": [
+       "leap",
+       "guard",
+       "strike"
+      ]
+     }
+    ],
+    "fits": [
+     "leap",
+     "spin",
+     "guard"
+    ]
+   },
+   {
+    "id": "manticore",
+    "code": "MO-MA",
+    "name": "Mantikore",
+    "kind": "MANTICORE",
+    "look": "a predator with the body of a big cat, a human-like or beastly face and a dangerous spiked or stinging tail",
+    "vary": [
+     "a sand-red lion body with a bearded old man's face, leathery wings and a scorpion tail curved over the back",
+     "a stocky wingless panther-black body with an ape-like face and a tail that ends in a big fan of long quills",
+     "an elegant sitting one with a calm woman's face, striped headcloth, feathered wings and a thin whip tail with a spike",
+     "a haggard grey one with a huge shaggy mane, one broken wing, three rows of teeth and a club-shaped tail"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "desert_manticore",
+      "name": "Wüstenmantikor",
+      "design": 1,
+      "basic": "thrust",
+      "fits": [
+       "shoot",
+       "leap",
+       "strike"
+      ]
+     },
+     {
+      "id": "quill_manticore",
+      "name": "Stachelmantikor",
+      "design": 2,
+      "basic": "shoot",
+      "fits": [
+       "strike",
+       "spin",
+       "leap"
+      ]
+     },
+     {
+      "id": "sphinx_manticore",
+      "name": "Sphinxmantikor",
+      "design": 3,
+      "basic": "cast",
+      "fits": [
+       "shoot",
+       "guard",
+       "leap"
+      ]
+     },
+     {
+      "id": "old_manticore",
+      "name": "Alter Mantikor",
+      "design": 4,
+      "basic": "strike",
+      "fits": [
+       "spin",
+       "guard",
+       "leap"
+      ]
+     }
+    ],
+    "fits": [
+     "shoot",
+     "leap",
+     "thrust"
+    ]
+   },
+   {
+    "id": "chimera",
+    "code": "MO-CH",
+    "name": "Chimären",
+    "kind": "CHIMERA",
+    "look": "a beast joined from three or more different animals, every one from OTHER animals and with another number of heads",
+    "vary": [
+     "a lion body with a lion head and a goat head side by side and a living snake as tail",
+     "a low crocodile body on six frog legs with a heron neck and head rising from its back",
+     "an upright ape body with a bull head, one crab claw, one eagle talon and a turtle shell on the back",
+     "a slim black wolf front body, moth wings and a long eel hind body, one single head with deer antlers"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "lion_chimera",
+      "name": "Löwenchimäre",
+      "design": 1,
+      "basic": "strike",
+      "fits": [
+       "cast",
+       "leap",
+       "spin"
+      ]
+     },
+     {
+      "id": "swamp_chimera",
+      "name": "Sumpfchimäre",
+      "design": 2,
+      "basic": "strike",
+      "fits": [
+       "shoot",
+       "leap",
+       "spin"
+      ]
+     },
+     {
+      "id": "tower_chimera",
+      "name": "Turmchimäre",
+      "design": 3,
+      "basic": "strike",
+      "fits": [
+       "guard",
+       "spin",
+       "leap"
+      ]
+     },
+     {
+      "id": "night_chimera",
+      "name": "Nachtchimäre",
+      "design": 4,
+      "basic": "strike",
+      "fits": [
+       "cast",
+       "leap",
+       "thrust"
+      ]
+     }
+    ],
+    "fits": [
+     "cast",
+     "leap",
+     "spin"
+    ]
+   },
+   {
+    "id": "minotaur",
+    "code": "MO-MN",
+    "name": "Minotauren",
+    "kind": "MINOTAUR",
+    "look": "an upright horned bull or cattle people with hooves, every one of another build, breed and role",
+    "vary": [
+     "a broad dark-brown minotaur with long horns, nose ring and a two-handed labrys axe",
+     "a round highland-cattle one covered in long ginger hair over the eyes, very wide horns, bare fists",
+     "a tall slim white cow woman in a pleated robe with a moon disc between her horns and a bell staff",
+     "a compact one in bronze, head lowered with an iron ram mask over the forehead, shoulder shields, no weapon"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "maze_minotaur",
+      "name": "Labyrinthwächter",
+      "design": 1,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "spin",
+       "guard"
+      ]
+     },
+     {
+      "id": "shaggy_minotaur",
+      "name": "Zottelstier",
+      "design": 2,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "guard",
+       "spin"
+      ]
+     },
+     {
+      "id": "minotaur_priestess",
+      "name": "Minotaurenpriesterin",
+      "design": 3,
+      "basic": "cast",
+      "fits": [
+       "guard",
+       "strike",
+       "shoot"
+      ]
+     },
+     {
+      "id": "ram_minotaur",
+      "name": "Rammbock-Minotaurus",
+      "design": 4,
+      "basic": "thrust",
+      "fits": [
+       "leap",
+       "guard",
+       "strike"
+      ]
+     }
+    ],
+    "fits": [
+     "leap",
+     "thrust",
+     "spin"
+    ],
+    "size": "a little taller than a human figure"
+   },
+   {
+    "id": "wyvern",
+    "code": "MO-WY",
+    "name": "Wyvern",
+    "kind": "WYVERN",
+    "look": "a two-legged dragon whose arms are its wings, every one with another head, wing shape, tail and posture",
+    "vary": [
+     "a slim teal one in flight with long neck, spear-shaped head and a thin tail with an arrow tip",
+     "a crouched olive one walking on its wing knuckles, swollen throat sac and a scorpion stinger tail",
+     "a stocky slate-grey one with small wings, a bony hammer-shaped skull and a club tail",
+     "a very tall one standing like a stork with a huge orange sail along back and tail and a long pelican beak"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "cliff_wyvern",
+      "name": "Klippenwyvern",
+      "design": 1,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "shoot",
+       "spin"
+      ]
+     },
+     {
+      "id": "venom_wyvern",
+      "name": "Giftwyvern",
+      "design": 2,
+      "basic": "thrust",
+      "fits": [
+       "shoot",
+       "strike",
+       "leap"
+      ]
+     },
+     {
+      "id": "hammer_wyvern",
+      "name": "Hammerwyvern",
+      "design": 3,
+      "basic": "strike",
+      "fits": [
+       "spin",
+       "guard",
+       "leap"
+      ]
+     },
+     {
+      "id": "sail_wyvern",
+      "name": "Segelwyvern",
+      "design": 4,
+      "basic": "thrust",
+      "fits": [
+       "cast",
+       "leap",
+       "spin"
+      ]
+     }
+    ],
+    "fits": [
+     "leap",
+     "shoot",
+     "spin"
+    ]
+   },
+   {
+    "id": "dryad",
+    "code": "MO-DY",
+    "name": "Dryaden",
+    "kind": "DRYAD",
+    "look": "a forest spirit in half human, half plant form, every one from another tree or plant and of another age and build",
+    "vary": [
+     "a tall very thin one with white birch bark skin, hanging leaf hair to the knees and long branch fingers",
+     "a broad old one like a walking tree trunk with a wide leafy crown, wooden fists and a bird's nest",
+     "a small floating one with a big upside-down orange flower as skirt and butterfly-like petals on the back",
+     "a warrior with armor of dark thorns, a rose-hip helmet, whip of briar and one root leg"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "birch_dryad",
+      "name": "Birkendryade",
+      "design": 1,
+      "basic": "cast",
+      "fits": [
+       "thrust",
+       "guard",
+       "shoot"
+      ]
+     },
+     {
+      "id": "oak_dryad",
+      "name": "Eichendryade",
+      "design": 2,
+      "basic": "strike",
+      "fits": [
+       "guard",
+       "leap",
+       "cast"
+      ]
+     },
+     {
+      "id": "blossom_dryad",
+      "name": "Blütendryade",
+      "design": 3,
+      "basic": "cast",
+      "fits": [
+       "shoot",
+       "spin",
+       "leap"
+      ]
+     },
+     {
+      "id": "thorn_dryad",
+      "name": "Dornendryade",
+      "design": 4,
+      "basic": "strike",
+      "fits": [
+       "spin",
+       "thrust",
+       "guard"
+      ]
+     }
+    ],
+    "fits": [
+     "cast",
+     "guard",
+     "shoot"
+    ]
+   },
+   {
+    "id": "gargoyle",
+    "code": "MO-GA",
+    "name": "Gargoyles",
+    "kind": "GARGOYLE",
+    "look": "a living carved statue from a roof or church wall, every one with another animal or demon model, pose and piece of building",
+    "vary": [
+     "the classic one: winged horned demon squatting on a broken ledge, chin on its fists",
+     "a long stretched dog-like one with an open pipe mouth, green water stains and tiny wings, neck reaching forward",
+     "an upright armless one whose body is a carved column with three faces above each other",
+     "a winged lion of yellow sandstone with a big door-knocker ring in its mouth, striding"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "roof_gargoyle",
+      "name": "Dachgargoyle",
+      "design": 1,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "guard",
+       "spin"
+      ]
+     },
+     {
+      "id": "spout_gargoyle",
+      "name": "Wasserspeier",
+      "design": 2,
+      "basic": "shoot",
+      "fits": [
+       "leap",
+       "strike",
+       "cast"
+      ]
+     },
+     {
+      "id": "pillar_gargoyle",
+      "name": "Säulengargoyle",
+      "design": 3,
+      "basic": "cast",
+      "fits": [
+       "guard",
+       "spin",
+       "leap"
+      ]
+     },
+     {
+      "id": "lion_gargoyle",
+      "name": "Löwengargoyle",
+      "design": 4,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "spin",
+       "guard"
+      ]
+     }
+    ],
+    "fits": [
+     "leap",
+     "guard",
+     "shoot"
+    ]
+   },
+   {
+    "id": "basilisk",
+    "code": "MO-BL",
+    "name": "Basilisken",
+    "kind": "BASILISK",
+    "look": "a reptile or bird-like beast with a petrifying stare, every one with other body, number of legs and eyes",
+    "vary": [
+     "a long low lizard with eight legs, bony crown and huge pale eyes, sandy with dark stripes",
+     "an upright rooster-headed one with red comb, bat wings, two bird legs and a coiled snake tail",
+     "a legless thick snake rearing up with a wide hood that shows a giant eye pattern, small gold horns",
+     "a round toad-like one with four stubby legs, one single giant eye with a heavy stone lid"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "stone_basilisk",
+      "name": "Steinblick-Basilisk",
+      "design": 1,
+      "basic": "strike",
+      "fits": [
+       "cast",
+       "guard",
+       "leap"
+      ]
+     },
+     {
+      "id": "cock_basilisk",
+      "name": "Hahnenbasilisk",
+      "design": 2,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "cast",
+       "spin"
+      ]
+     },
+     {
+      "id": "cobra_basilisk",
+      "name": "Kobrabasilisk",
+      "design": 3,
+      "basic": "thrust",
+      "fits": [
+       "cast",
+       "shoot",
+       "spin"
+      ]
+     },
+     {
+      "id": "plated_basilisk",
+      "name": "Panzerbasilisk",
+      "design": 4,
+      "basic": "cast",
+      "fits": [
+       "leap",
+       "guard",
+       "strike"
+      ]
+     }
+    ],
+    "fits": [
+     "cast",
+     "guard",
+     "strike"
+    ]
+   },
+   {
+    "id": "hydra",
+    "code": "MO-HY",
+    "name": "Hydren",
+    "kind": "HYDRA",
+    "look": "a many-headed creature, every one with another number of heads, another body and other head shapes",
+    "vary": [
+     "a fat green four-legged body with three long snake necks spread like a fan",
+     "a slim legless blue snake that splits into two heads, one with horns, one with a fin crest",
+     "a plant-like bulb standing on roots with seven thin necks ending in closed toothed buds",
+     "a broad turtle-shelled one with five short thick necks, two of them only bare skulls"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "swamp_hydra",
+      "name": "Sumpfhydra",
+      "design": 1,
+      "basic": "strike",
+      "fits": [
+       "spin",
+       "shoot",
+       "leap"
+      ]
+     },
+     {
+      "id": "twin_hydra",
+      "name": "Zweikopfhydra",
+      "design": 2,
+      "basic": "thrust",
+      "fits": [
+       "strike",
+       "spin",
+       "cast"
+      ]
+     },
+     {
+      "id": "root_hydra",
+      "name": "Knollenhydra",
+      "design": 3,
+      "basic": "strike",
+      "fits": [
+       "spin",
+       "cast",
+       "guard"
+      ]
+     },
+     {
+      "id": "bone_hydra",
+      "name": "Knochenhydra",
+      "design": 4,
+      "basic": "strike",
+      "fits": [
+       "guard",
+       "leap",
+       "spin"
+      ]
+     }
+    ],
+    "fits": [
+     "spin",
+     "shoot",
+     "leap"
+    ],
+    "size": "about as tall as a human figure, wide"
+   },
+   {
+    "id": "sahuagin",
+    "code": "MO-SA",
+    "name": "Sahuagin",
+    "kind": "SAHUAGIN",
+    "look": "a savage upright fish people of the deep sea, every one modeled on another sea animal and with another role",
+    "vary": [
+     "a grey muscular shark man with a big back fin, wide tooth mouth and a trident",
+     "a round dark anglerfish man with a huge underbite, a yellow lamp on his head stalk and a coral staff",
+     "a ball-shaped spiny pufferfish man with tiny legs, shell helmet and two shell shields",
+     "a long thin moray woman, half snake body, yellow with black spots, net and harpoon gun"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "shark_sahuagin",
+      "name": "Haikrieger",
+      "design": 1,
+      "basic": "thrust",
+      "fits": [
+       "leap",
+       "spin",
+       "strike"
+      ]
+     },
+     {
+      "id": "angler_sahuagin",
+      "name": "Anglerpriester",
+      "design": 2,
+      "basic": "cast",
+      "fits": [
+       "strike",
+       "shoot",
+       "guard"
+      ]
+     },
+     {
+      "id": "puffer_sahuagin",
+      "name": "Kugelfischwache",
+      "design": 3,
+      "basic": "strike",
+      "fits": [
+       "guard",
+       "spin",
+       "leap"
+      ]
+     },
+     {
+      "id": "eel_sahuagin",
+      "name": "Muränenjägerin",
+      "design": 4,
+      "basic": "shoot",
+      "fits": [
+       "thrust",
+       "leap",
+       "spin"
+      ]
+     }
+    ],
+    "fits": [
+     "thrust",
+     "shoot",
+     "leap"
+    ]
+   },
+   {
+    "id": "scorpion",
+    "code": "MO-SK",
+    "name": "Skorpione",
+    "kind": "SCORPION",
+    "look": "a creature with pincers and a stinging tail, every one of another build and posture",
+    "vary": [
+     "a flat wide yellow one with slim pincers and a very long tail bent forward over its head",
+     "a massive shining black one with enormous round pincers held up like shields and a short thick tail",
+     "a bronze-armored human upper body with a spear on an eight-legged scorpion body",
+     "a slender red one with two tails and long thin legs, standing high like a spider"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "sand_scorpion",
+      "name": "Sandskorpion",
+      "design": 1,
+      "basic": "thrust",
+      "fits": [
+       "leap",
+       "shoot",
+       "spin"
+      ]
+     },
+     {
+      "id": "emperor_scorpion",
+      "name": "Kaiserskorpion",
+      "design": 2,
+      "basic": "strike",
+      "fits": [
+       "guard",
+       "spin",
+       "thrust"
+      ]
+     },
+     {
+      "id": "scorpion_guard",
+      "name": "Skorpionmensch",
+      "design": 3,
+      "basic": "thrust",
+      "fits": [
+       "leap",
+       "guard",
+       "shoot"
+      ]
+     },
+     {
+      "id": "twin_scorpion",
+      "name": "Doppelstachel",
+      "design": 4,
+      "basic": "thrust",
+      "fits": [
+       "shoot",
+       "spin",
+       "leap"
+      ]
+     }
+    ],
+    "fits": [
+     "shoot",
+     "leap",
+     "guard"
+    ]
+   },
+   {
+    "id": "wendigo",
+    "code": "MO-WE",
+    "name": "Wendigos",
+    "kind": "WENDIGO",
+    "look": "a gaunt spirit of winter and hunger with parts of forest animals, every one with another skull, build and clothing",
+    "vary": [
+     "the classic one: extremely tall and thin with a deer skull, wide antlers and arms down to the knees",
+     "a pale one running on all fours like a spider, spine sticking out, elk jaw and no eyes",
+     "a massive one in a huge snow-covered fur cape, only a wolf skull and two claws visible",
+     "a slim blue-grey floating one with ice instead of lower legs, ram skull and a rib cage filled with icicles"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "stag_wendigo",
+      "name": "Hirschwendigo",
+      "design": 1,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "cast",
+       "guard"
+      ]
+     },
+     {
+      "id": "crawling_wendigo",
+      "name": "Kriechwendigo",
+      "design": 2,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "spin",
+       "cast"
+      ]
+     },
+     {
+      "id": "fur_wendigo",
+      "name": "Pelzwendigo",
+      "design": 3,
+      "basic": "strike",
+      "fits": [
+       "guard",
+       "cast",
+       "leap"
+      ]
+     },
+     {
+      "id": "ice_wendigo",
+      "name": "Eiswendigo",
+      "design": 4,
+      "basic": "cast",
+      "fits": [
+       "shoot",
+       "thrust",
+       "leap"
+      ]
+     }
+    ],
+    "fits": [
+     "leap",
+     "cast",
+     "strike"
+    ]
+   },
+   {
+    "id": "moth",
+    "code": "MO-MT",
+    "name": "Mottenartige",
+    "kind": "MOTHKIN",
+    "look": "a moth or butterfly creature, from insect to humanoid, every one with another wing shape, body and posture",
+    "vary": [
+     "a plump furry beige moth in flight with wide wings and two big eye patterns, feathery feelers",
+     "an upright slim warrior with wings folded like a cape, white fur collar, compound-eye helmet and a needle lance",
+     "a seated round one in a half-open silk cocoon with four small hands weaving a thread, wing stumps",
+     "a slim dark arrow-shaped hawk moth with narrow blade wings and a yellow skull pattern on its back"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "dust_moth",
+      "name": "Staubmotte",
+      "design": 1,
+      "basic": "cast",
+      "fits": [
+       "spin",
+       "leap",
+       "shoot"
+      ]
+     },
+     {
+      "id": "moth_knight",
+      "name": "Mottenritter",
+      "design": 2,
+      "basic": "thrust",
+      "fits": [
+       "leap",
+       "guard",
+       "spin"
+      ]
+     },
+     {
+      "id": "silk_moth",
+      "name": "Seidenspinnerin",
+      "design": 3,
+      "basic": "cast",
+      "fits": [
+       "shoot",
+       "guard",
+       "strike"
+      ]
+     },
+     {
+      "id": "skull_moth",
+      "name": "Totenkopfschwärmer",
+      "design": 4,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "spin",
+       "cast"
+      ]
+     }
+    ],
+    "fits": [
+     "cast",
+     "spin",
+     "leap"
+    ]
+   },
+   {
+    "id": "troll",
+    "code": "MO-TR",
+    "name": "Trolle",
+    "kind": "TROLL",
+    "look": "a big, slow-witted regenerating giant of the wilderness, every one from another landscape and of another build",
+    "vary": [
+     "a very broad hunched grey troll with a long nose, carrying a piece of a stone bridge as shoulder plate and a signpost as club",
+     "a tall lanky dripping one with hanging reed hair over the face, arms to the ground and webbed hands",
+     "an egg-shaped one with a small fir tree and birds growing on his head, tiny legs, huge feet",
+     "a muscular white-blue one with tusks, fur loincloth, a frozen beard and an icicle spear"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "bridge_troll",
+      "name": "Brückentroll",
+      "design": 1,
+      "basic": "strike",
+      "fits": [
+       "guard",
+       "leap",
+       "spin"
+      ]
+     },
+     {
+      "id": "bog_troll",
+      "name": "Moortroll",
+      "design": 2,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "cast",
+       "spin"
+      ]
+     },
+     {
+      "id": "tree_troll",
+      "name": "Baumtroll",
+      "design": 3,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "guard",
+       "shoot"
+      ]
+     },
+     {
+      "id": "ice_troll",
+      "name": "Eistroll",
+      "design": 4,
+      "basic": "thrust",
+      "fits": [
+       "leap",
+       "guard",
+       "spin"
+      ]
+     }
+    ],
+    "fits": [
+     "guard",
+     "leap",
+     "spin"
+    ],
+    "size": "clearly taller and broader than a human figure"
+   },
+   {
+    "id": "cyclops",
+    "code": "MO-ZY",
+    "name": "Zyklopen",
+    "kind": "CYCLOPS",
+    "look": "a one-eyed giant people, every one with another build, age and trade",
+    "vary": [
+     "a fat bearded one in sheep fur with a crooked staff and a sheep under his arm",
+     "a muscular soot-black one with a leather apron, round goggle over the eye and red-hot tongs and hammer",
+     "a very thin tall one in a blue star robe whose whole head is one huge eyeball with a small crown",
+     "a crouching one with a flat head, tusks and giant forearms, holding a rock above the shoulder"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "shepherd_cyclops",
+      "name": "Hirtenzyklop",
+      "design": 1,
+      "basic": "strike",
+      "fits": [
+       "shoot",
+       "leap",
+       "guard"
+      ]
+     },
+     {
+      "id": "smith_cyclops",
+      "name": "Schmiedezyklop",
+      "design": 2,
+      "basic": "strike",
+      "fits": [
+       "spin",
+       "cast",
+       "guard"
+      ]
+     },
+     {
+      "id": "seer_cyclops",
+      "name": "Seherzyklop",
+      "design": 3,
+      "basic": "cast",
+      "fits": [
+       "shoot",
+       "guard",
+       "strike"
+      ]
+     },
+     {
+      "id": "boulder_cyclops",
+      "name": "Felswerfer",
+      "design": 4,
+      "basic": "shoot",
+      "fits": [
+       "strike",
+       "leap",
+       "guard"
+      ]
+     }
+    ],
+    "fits": [
+     "shoot",
+     "spin",
+     "leap"
+    ],
+    "size": "clearly taller and broader than a human figure"
+   },
+   {
+    "id": "naga",
+    "code": "MO-NA",
+    "name": "Nagas",
+    "kind": "NAGA",
+    "look": "a snake people with human upper bodies and long snake bodies, every one with another snake, number of arms and role",
+    "vary": [
+     "a noble golden-brown naga with a cobra hood, four arms holding two curved swords and two bowls",
+     "a pale naga woman with hair of small snakes, a rattle tail and a long bow",
+     "a thick-bodied boa man without neck, huge bare arms, stone collar, body wound in heavy coils",
+     "a slim small one with red-white-black rings, fan fins on the head and a double trident"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "temple_naga",
+      "name": "Tempelnaga",
+      "design": 1,
+      "basic": "strike",
+      "fits": [
+       "spin",
+       "cast",
+       "guard"
+      ]
+     },
+     {
+      "id": "gorgon_naga",
+      "name": "Medusennaga",
+      "design": 2,
+      "basic": "shoot",
+      "fits": [
+       "cast",
+       "leap",
+       "guard"
+      ]
+     },
+     {
+      "id": "brute_naga",
+      "name": "Würgernaga",
+      "design": 3,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "spin",
+       "guard"
+      ]
+     },
+     {
+      "id": "coral_naga",
+      "name": "Korallennaga",
+      "design": 4,
+      "basic": "thrust",
+      "fits": [
+       "spin",
+       "leap",
+       "shoot"
+      ]
+     }
+    ],
+    "fits": [
+     "cast",
+     "shoot",
+     "spin"
+    ]
+   },
+   {
+    "id": "living_armor",
+    "code": "MO-LR",
+    "name": "Lebende Rüstungen",
+    "kind": "LIVING ARMOR",
+    "look": "an empty suit of armor or a piece of war gear moved by a spirit, nobody inside, every one from another culture and of another silhouette",
+    "vary": [
+     "a tall slim gothic plate armor with a torn blue cape, headless with a pale solid flame above the collar, longsword",
+     "only a giant horned helmet that walks on two armored hands, two eyes in the slit",
+     "a cube-wide barrel-shaped armor with tiny legs and two tower shields instead of arms",
+     "a kneeling red lacquered lamellar armor with crescent helmet, grim mask and a glaive"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "hollow_knight",
+      "name": "Leerer Ritter",
+      "design": 1,
+      "basic": "strike",
+      "fits": [
+       "guard",
+       "thrust",
+       "spin"
+      ]
+     },
+     {
+      "id": "helmet_crawler",
+      "name": "Wandelnder Helm",
+      "design": 2,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "spin",
+       "guard"
+      ]
+     },
+     {
+      "id": "bulwark_armor",
+      "name": "Turmrüstung",
+      "design": 3,
+      "basic": "strike",
+      "fits": [
+       "guard",
+       "leap",
+       "spin"
+      ]
+     },
+     {
+      "id": "lamellar_armor",
+      "name": "Samurairüstung",
+      "design": 4,
+      "basic": "thrust",
+      "fits": [
+       "spin",
+       "leap",
+       "guard"
+      ]
+     }
+    ],
+    "fits": [
+     "guard",
+     "spin",
+     "thrust"
+    ]
+   },
+   {
+    "id": "elemental",
+    "code": "MO-EL",
+    "name": "Elementare",
+    "kind": "ELEMENTAL",
+    "look": "a being made of ONE force of nature, drawn with solid opaque pixels, every one with another body form, not one body in four elements",
+    "vary": [
+     "a slim running sprinter figure of orange fire with a long flame mane and black coal feet",
+     "a towering wave without legs that leans forward, foam as beard, two broad water arms and a fish inside",
+     "a funnel-shaped grey-white whirlwind with leaves and roof tiles in it, two eyes and no arms",
+     "an angular bird made only of jagged yellow lightning lines around a dark cloud ball"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "flame_elemental",
+      "name": "Flammenläufer",
+      "design": 1,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "cast",
+       "spin"
+      ]
+     },
+     {
+      "id": "wave_elemental",
+      "name": "Wogenkoloss",
+      "design": 2,
+      "basic": "strike",
+      "fits": [
+       "spin",
+       "cast",
+       "guard"
+      ]
+     },
+     {
+      "id": "wind_elemental",
+      "name": "Wirbelgeist",
+      "design": 3,
+      "basic": "strike",
+      "fits": [
+       "spin",
+       "shoot",
+       "leap"
+      ]
+     },
+     {
+      "id": "storm_elemental",
+      "name": "Blitzvogel",
+      "design": 4,
+      "basic": "shoot",
+      "fits": [
+       "leap",
+       "cast",
+       "spin"
+      ]
+     }
+    ],
+    "fits": [
+     "cast",
+     "shoot",
+     "spin"
+    ]
+   },
+   {
+    "id": "scarecrow",
+    "code": "MO-VS",
+    "name": "Vogelscheuchen",
+    "kind": "SCARECROW",
+    "look": "a field scarecrow come alive from straw, cloth and wood, every one with another head, stuffing and tool",
+    "vary": [
+     "a thin one still tied to its wooden cross, arms spread, patched hat, a crow on each arm",
+     "a jumping bow-legged one with a carved pumpkin head, torn tailcoat and two sickles",
+     "a fat bulging grain sack with a sewn mouth, button eyes, short branch legs and a pitchfork",
+     "a tall lady scarecrow with a corn-stalk dress, wheat crown, a rake as fan and long straw hair"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "straw_scarecrow",
+      "name": "Strohscheuche",
+      "design": 1,
+      "basic": "strike",
+      "fits": [
+       "spin",
+       "cast",
+       "guard"
+      ]
+     },
+     {
+      "id": "pumpkin_scarecrow",
+      "name": "Kürbisscheuche",
+      "design": 2,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "spin",
+       "shoot"
+      ]
+     },
+     {
+      "id": "sack_scarecrow",
+      "name": "Sackwicht",
+      "design": 3,
+      "basic": "thrust",
+      "fits": [
+       "leap",
+       "guard",
+       "shoot"
+      ]
+     },
+     {
+      "id": "corn_scarecrow",
+      "name": "Ackerkönigin",
+      "design": 4,
+      "basic": "cast",
+      "fits": [
+       "strike",
+       "spin",
+       "guard"
+      ]
+     }
+    ],
+    "fits": [
+     "cast",
+     "spin",
+     "leap"
+    ]
+   },
+   {
+    "id": "worm",
+    "code": "MO-WU",
+    "name": "Riesenwürmer",
+    "kind": "GIANT WORM",
+    "look": "a big burrowing or crawling worm-like creature, every one with another mouth, surface and way of standing",
+    "vary": [
+     "a thick ringed ochre worm rising vertically out of a heap of sand, round mouth full of teeth in three jaw flaps",
+     "a flat centipede-like one with steel-blue plates, many short legs and two curved mandibles, head raised",
+     "a fat smooth dark-red one arched like an inchworm with a suction disc at both ends",
+     "a delicate feather-crowned one that sits in a chalk tube, white with a big orange fan"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "sand_worm",
+      "name": "Sandwurm",
+      "design": 1,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "shoot",
+       "spin"
+      ]
+     },
+     {
+      "id": "plated_worm",
+      "name": "Panzerwurm",
+      "design": 2,
+      "basic": "strike",
+      "fits": [
+       "guard",
+       "spin",
+       "leap"
+      ]
+     },
+     {
+      "id": "leech_worm",
+      "name": "Blutegel",
+      "design": 3,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "shoot",
+       "guard"
+      ]
+     },
+     {
+      "id": "tube_worm",
+      "name": "Röhrenwurm",
+      "design": 4,
+      "basic": "cast",
+      "fits": [
+       "shoot",
+       "guard",
+       "strike"
+      ]
+     }
+    ],
+    "fits": [
+     "leap",
+     "shoot",
+     "guard"
+    ]
+   },
+   {
+    "id": "ratfolk",
+    "code": "MO-RM",
+    "name": "Rattenmenschen",
+    "kind": "RATFOLK",
+    "look": "an upright rat people of the sewers with long snouts and naked tails, every one with another build and trade",
+    "vary": [
+     "a skinny brown one in a hooded cloak with two rusty daggers, sneaking low",
+     "a hunched grey one with a brass breathing mask, a bubbling bottle rack on the back and a flask in the hand",
+     "an enormous fat white rat lady on a cushion with pearl necklace, a cheese wheel as shield and a fan",
+     "a tall thin black one with a pot helmet, long pike and a wooden gate as chest armor"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "sewer_ratman",
+      "name": "Kanalräuber",
+      "design": 1,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "spin",
+       "shoot"
+      ]
+     },
+     {
+      "id": "alchemist_ratman",
+      "name": "Rattenalchemist",
+      "design": 2,
+      "basic": "shoot",
+      "fits": [
+       "cast",
+       "leap",
+       "guard"
+      ]
+     },
+     {
+      "id": "rat_matron",
+      "name": "Fette Rattenherrin",
+      "design": 3,
+      "basic": "strike",
+      "fits": [
+       "guard",
+       "cast",
+       "spin"
+      ]
+     },
+     {
+      "id": "pike_ratman",
+      "name": "Rattenpikenier",
+      "design": 4,
+      "basic": "thrust",
+      "fits": [
+       "guard",
+       "leap",
+       "spin"
+      ]
+     }
+    ],
+    "fits": [
+     "leap",
+     "shoot",
+     "spin"
+    ]
+   },
+   {
+    "id": "big_cat",
+    "code": "MO-RK",
+    "name": "Raubkatzen",
+    "kind": "BIG CAT",
+    "look": "a dangerous cat beast, from animal to upright hunter, every one with another build, fur and posture",
+    "vary": [
+     "a bulky short-tailed sandy one with huge saber teeth and high shoulders, head lowered",
+     "a long slender black panther stretched in a creeping pose with two long feeler-like tendrils on the shoulders",
+     "an old proud lion sitting upright with an enormous dark mane, broken crown and scarred face",
+     "an upright tiger woman in light bamboo armor with claws on chain gloves, one leg raised"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "sabertooth",
+      "name": "Säbelzahn",
+      "design": 1,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "spin",
+       "guard"
+      ]
+     },
+     {
+      "id": "shadow_panther",
+      "name": "Schattenpanther",
+      "design": 2,
+      "basic": "strike",
+      "fits": [
+       "leap",
+       "thrust",
+       "cast"
+      ]
+     },
+     {
+      "id": "maned_lion",
+      "name": "Mähnenkönig",
+      "design": 3,
+      "basic": "strike",
+      "fits": [
+       "cast",
+       "leap",
+       "guard"
+      ]
+     },
+     {
+      "id": "tiger_warrior",
+      "name": "Katzenkriegerin",
+      "design": 4,
+      "basic": "strike",
+      "fits": [
+       "spin",
+       "leap",
+       "shoot"
+      ]
+     }
+    ],
+    "fits": [
+     "leap",
+     "spin",
+     "thrust"
+    ]
+   },
+   {
+    "id": "clockwork",
+    "code": "MO-UW",
+    "name": "Uhrwerkwesen",
+    "kind": "CLOCKWORK CREATURE",
+    "look": "a machine of brass, wood and gears that runs by itself, every one built for another purpose and with another body",
+    "vary": [
+     "a slim nutcracker-like wooden soldier with a big jaw, tall hat, bayonet and a turning key on the back",
+     "a round copper steam boiler on three spider legs with a pressure gauge as face and two pipes",
+     "a mechanical monkey with cymbals, red vest, bare metal on half of its face, sitting pose",
+     "a floating brass ball with rings around it like a globe, one lens eye and small folded blades"
+    ],
+    "rare": "one precious material (gold, ivory, silver or gemstone) on its most striking part and richer ornaments",
+    "mood": "neutral to slightly grim, never friendly",
+    "open": true,
+    "monsters": [
+     {
+      "id": "clockwork_soldier",
+      "name": "Uhrwerksoldat",
+      "design": 1,
+      "basic": "thrust",
+      "fits": [
+       "guard",
+       "shoot",
+       "spin"
+      ]
+     },
+     {
+      "id": "boiler_walker",
+      "name": "Kesselläufer",
+      "design": 2,
+      "basic": "shoot",
+      "fits": [
+       "leap",
+       "spin",
+       "guard"
+      ]
+     },
+     {
+      "id": "cymbal_monkey",
+      "name": "Spielzeugaffe",
+      "design": 3,
+      "basic": "strike",
+      "fits": [
+       "spin",
+       "leap",
+       "cast"
+      ]
+     },
+     {
+      "id": "sentry_sphere",
+      "name": "Wächterkugel",
+      "design": 4,
+      "basic": "shoot",
+      "fits": [
+       "spin",
+       "cast",
+       "guard"
+      ]
+     }
+    ],
+    "fits": [
+     "spin",
+     "shoot",
      "guard"
     ]
    },
