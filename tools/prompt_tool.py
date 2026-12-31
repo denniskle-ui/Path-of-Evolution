@@ -25,7 +25,7 @@ Layout (map building): tools/prompt_library.json "layout" has one prompt per kin
 obstacles) that is filled in for every area; state per area from check.files / sources there.
 Monsters: "monsters" in tools/prompt_library.json, one entry per kind, inside it the monsters (expand_monsters).
 Every monster has its own prompts, codes and uploads for basic form, rare form and sub-boss; only the sheets
-with four designs each belong to the kind (tab "Designs"). Den adds and renames monsters on the page (collection "monsters" of its database).
+with four designs each belong to the kind (page "Designs"). tools/monster_ideas.json holds the ideas of the further sheets with names and animations. Den adds and renames monsters on the page (collection "monsters" of its database).
 Skill animations (figures and monsters): tools/skill_anims.json says which animation types the skills of a class or
 monster need ("stars" of a monster = the most important ones), "covers" of a class which ones its combat sheets already show. The page writes the rows of the other
 ones into {skill_rows}; they can be switched there. The file changes only when Den asks for a sync with the class tree.
@@ -98,9 +98,12 @@ def build_config() -> dict:
 
     prompts = {c["class"]: c["prompt"] for c in lib["characters"] if "prompt" in c}
     skills = load("tools/skill_anims.json")
+    lib["basic_attacks"] = fmt.BASIC_ATTACKS
     lib["skills"] = {"date": skills["date"], "types": [{"id": k, "name": n, **fmt.SKILL_MOVES[k]} for k, n in skills["types"].items()], "anims": skills["anims"],
                      "suggested": skills["suggested"], "coded": skills["coded"], "names": skills["monster_names"], "covers": {k: p.get("covers", []) for k, p in prompts.items()}}
-    lib["monsters"] = expand_monsters(lib["monsters"]["list"], de, skills)
+    ideas = load("tools/monster_ideas.json")
+    lib["monster_features"] = ideas["features"]
+    lib["monsters"] = expand_monsters(lib["monsters"]["list"], de, skills, ideas["kinds"])
     expand_figures(lib)
     lib["traits"] = load("tools/prompt_traits.json")["groups"]
     for c in lib["characters"]:
@@ -368,12 +371,12 @@ def female_steps(f: dict, male: dict, cls: dict, race: dict | None, look: str, d
     return steps
 
 
-def expand_monsters(kinds: list, de: dict, skills: dict) -> list:
+def expand_monsters(kinds: list, de: dict, skills: dict, ideas: dict) -> list:
     """Kinds with their monsters. Every monster has its own three forms, so nothing is shared but the design sheets of
     the kind ("sheet", design_tab). "alt" of a reference step = prompt for another design in place of that picture. "game" = finished sheet of a monster in the game: it is attached wherever "base" says
     so, until Den draws the monster anew ("new" steps). "blank" = pattern for monsters that Den adds on the page."""
     in_game = {g["id"] for g in load_all("monsters") if "boss" not in g}  # zone bosses have their own entry
-    return [zone_boss(m, skills) if m.get("zone_boss") else monster_kind(m, in_game, de, skills) for m in kinds]
+    return [zone_boss(m, skills) if m.get("zone_boss") else monster_kind(m, in_game, de, skills, ideas[m["id"]]) for m in kinds]
 
 
 SHEETS = "assets/sprites/monsters/source/ai_%s.jpg"
@@ -410,16 +413,28 @@ def zone_boss(m: dict, skills: dict) -> dict:
             {"title": "Skills", "skills": True, "text": fmt.monster_skills(m), "refs": [own]}]}]}]}
 
 
-def monster_kind(m: dict, in_game: set, de: dict, skills: dict) -> dict:
+def open_kind(m: dict, ideas: dict) -> dict:
+    """The kind without a fixed body: for further design sheets and the monsters made from them. {attack} is filled in on
+    the page from the type of the basic attack."""
+    return {**m, "look": ideas["family"] or m["look"], "size": "between half as tall and as tall as a human figure, as fits its body", "walk": "a walk cycle that fits its body (it runs, crawls, hops, rolls or floats)", "attack": "{attack}",
+            "down": "goes down in the way that fits its body",
+            "boss": "a clearly bigger build with the same body plan, scars and trophies of old fights, and its most striking feature enlarged"}
+
+
+def monster_kind(m: dict, in_game: set, de: dict, skills: dict, ideas: dict) -> dict:
     game = [x["id"] for x in m["monsters"] if x["id"] in in_game]
     m = {**m, "in_game": bool(game)}
     example = {"name": "Stil-Vorlage aus dem Spiel", "en": "a finished monster (style only)", "file": SHEETS % (game or ["slime"])[0]}
-    out = {"id": m["id"], "name": m["name"], "sheet": design_tab(m, m["code"], example), "monsters": []}
+    free = open_kind(m, ideas)
+    out = {"id": m["id"], "name": m["name"], "sheet": design_tab(m, m["code"], example), "monsters": [],
+           "ideas": ideas["ideas"], "free_sheets": ideas.get("free_sheets", 0), "nouns": ideas["nouns"]}
+    other = design_tab(free, m["code"], example)
+    out["sheet"]["more"], out["sheet"]["single_more"] = other["more"], other["single"]
     for n, one in enumerate(m["monsters"], 1):
         name = one.get("name") or skills["monster_names"].get(one["id"]) or de["monsters." + one["id"]]
         out["monsters"].append(monster(m, one, name, m["code"] + str(n), one["id"] in in_game, example, skills))
     # {name} and the 0 in id and code are filled in on the page
-    out["blank"] = monster(m, {"id": m["id"] + "_own0"}, "{name}", m["code"] + "0", False, example, skills)
+    out["blank"] = monster(free, {"id": m["id"] + "_own0"}, "{name}", m["code"] + "0", False, example, skills)
     return out
 
 

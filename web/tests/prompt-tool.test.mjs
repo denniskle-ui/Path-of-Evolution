@@ -183,6 +183,23 @@ test("monsters: every monster has prompts and uploads of its own, stars name its
   }
 });
 
+test("further design sheets: four planned monsters each, with names and animations", async () => {
+  const { lib } = await (await post({ action: "config", password: PW })).json();
+  const known = lib.skills.types.map(t => t.id), names = [];
+  for (const k of lib.monsters.filter(k => !k.zone_boss)) {
+    assert.ok(k.sheet.more.text.includes("\n{four}\n") && k.sheet.single_more.text.includes("{n}") && k.nouns.length, k.id);
+    assert.equal(k.ideas.length % 4, 0, k.id);
+    for (const x of k.ideas) {
+      assert.ok(x.names.length > 1 && x.look && lib.basic_attacks[x.basic], k.id);
+      assert.ok(x.anims.length === 3 && x.anims.every(t => known.includes(t) && t !== x.basic), x.names[0]);
+      names.push(...x.names);
+    }
+    assert.ok(k.blank.forms[0].steps[1].text.includes("{attack}"), k.id);
+  }
+  assert.equal(new Set(names).size, names.length);
+  for (const f of lib.monster_features) assert.ok(f.name && f.prefixes.length && f.words.length && f.anims.every(t => known.includes(t)), f.id);
+});
+
 test("properties to click: every group and option is complete, no background color", async () => {
   const { lib } = await (await post({ action: "config", password: PW })).json();
   for (const g of lib.traits) {
