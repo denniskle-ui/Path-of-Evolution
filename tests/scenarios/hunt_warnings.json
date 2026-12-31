@@ -1,0 +1,24 @@
+{
+  "name": "hunt_warnings",
+  "seed": 10,
+  "draw_only_captures": true,
+  "steps": [
+    {"eval": "GameState.new_game(10)"},
+    {"eval": "GameState.start_expedition()"},
+    {"repeat": 18, "until": "GameState.expedition._encounters.front().get('units', [{}]).front().get('monster_id', '') == 'tree_spirit'", "steps": [
+      {"eval": "GameState.next_stretch()"}
+    ]},
+    {"eval": "scene.open_page('hunt')"},
+    {"wait": 2},
+    {"eval": "scene._hunt.watch('green_forest')"},
+    {"eval": "scene._hunt._explore.view", "as": "view"},
+    {"wait_until": "not view.cast.tiles.is_empty()", "timeout": 1200},
+    {"assert": "view._exposed() == 2"},
+    {"capture": "danger"},
+    {"wait_until": "view._exposed() == 1", "timeout": 180},
+    {"capture": "cover"},
+    {"wait_until": "not view.cast.result.is_empty()", "timeout": 360},
+    {"assert": "view.cast.tiles.is_empty() and view.cast.uid == -1"},
+    {"capture": "interrupted"}
+  ]
+}

@@ -129,9 +129,7 @@ func apply_event(e: Dictionary) -> float:
 		"battle_end":
 			timeline = []
 			actor_uid = -1
-			_traps.clear()
-			_shadows.clear()
-			_zones.clear()
+			_clear_fields()
 			for uid in units.keys():
 				if units[uid].minion:
 					units.erase(uid)
@@ -261,6 +259,7 @@ func _draw_world(offset: Vector2) -> void:
 				pics = _make_cell(cell)
 			for p in pics:
 				draw_texture_rect_region(p[0], p[1], p[2], p[3])
+			_draw_zone(cell)
 			var o: Array = _objects[cell]
 			if not o.is_empty():
 				standing.append(o)
@@ -283,12 +282,6 @@ func _draw_world(offset: Vector2) -> void:
 			draw_texture_rect_region(o[0], o[1], o[2], Color(1, 1, 1, 0.5) if _covers_unit(o[1], row, boxes) else o[3])
 		for uid in by_row.get(row, []):
 			_draw_unit(uid, units[uid], offset)
-	for uid in units:
-		var u: Dictionary = units[uid]
-		if u.alive and _hidden_by_ground(u.pos):
-			_ghost = 0.4
-			_draw_unit(uid, u, offset)
-			_ghost = 0.0
 
 
 ## A picture that has gone into the ground by a share of its height.

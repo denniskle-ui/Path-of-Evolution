@@ -24,6 +24,7 @@ func _run() -> void:
 	_check_game_state()
 	_check_expedition()
 	_check_bosses()
+	_check_hunt_warnings()
 	_check_archive()
 	_check_comparison()
 	_check_trips()
@@ -1607,6 +1608,62 @@ func _check_bosses() -> void:
 	state._note_monsters(won)
 	_check(first[0] > 1 and first[1] == 200 and state._boss_reward(won).is_empty(), "boss reward only once (%s)" % [first])
 	state.free()
+
+
+## Replay a fixed attack alongside a delayed party skill on the same tile.
+func _check_hunt_warnings() -> void:
+	var view: Control = load("res://src/presentation/battle/explore_view.gd").new()
+	var here := Vector2i(3, 4)
+	var cover := Vector2i(3, 5)
+	var field = view._warning_field
+	var east := here + Vector2i.RIGHT
+	var corner := east + Vector2i.DOWN
+	var area := [here, east, cover]
+	_check(field.corners(here, area, {})[2] == field.Patch.INNER, "the warning curves around a safe diagonal")
+	area.append(corner)
+	_check(field.corners(here, area, {})[2] == field.Patch.FILL, "adjacent danger tiles share one uninterrupted surface")
+	_check(field.corners(here, area, {east: 1, cover: 1})[2] == field.Patch.OUTER, "a cliff breaks the warning surface")
+	var start := {"maps": [], "units": [
+		{"uid": 1, "team": "a", "pos": here, "name": "Hero", "label": "H", "color": "#fff", "hp": 10, "max_hp": 10},
+		{"uid": 8, "team": "b", "pos": Vector2i(4, 4), "name": "Boss", "label": "B", "color": "#fff", "hp": 30, "max_hp": 30}]}
+	view.setup(start)
+	var windup := {"type": "windup", "uid": 8, "skill_name": "Wrath"}
+	var warning := {"type": "zone", "uid": 8, "kind": "warning", "tiles": [here]}
+	var end := {"type": "zone_end", "uid": 8, "kind": "warning", "tiles": [here]}
+	view.apply_event({"type": "turn", "uid": 8, "timeline": [{"uid": 8, "at": 100.0}]})
+	view.apply_event(windup)
+	view.apply_event(warning)
+	view.apply_event({"type": "zone", "kind": "warning", "tiles": [here, cover]})
+	view.apply_event({"type": "turn", "uid": 1, "timeline": [{"uid": 1, "at": 150.0}, {"uid": 8, "at": 200.0}]})
+	_check(view._exposed() == 1 and is_equal_approx(view.cast.progress, 0.5), "the warning follows the combat timeline")
+	view.apply_event({"type": "move", "uid": 1, "from": here, "to": cover})
+	_check(view._exposed() == 1, "the hero has not left the threatened tile yet")
+	view._clock += view.MOVE_TIME
+	_check(view._exposed() == 0, "a friendly delayed attack does not mark the hero in cover")
+	view.apply_event(end)
+	_check(view.units[8].casting == "" and view.cast.result == Loc.t("battle.evaded"), "the cast ends even without a hit")
+	_check(view._zones.has(here), "the delayed attack survives the boss warning")
+	view.apply_event({"type": "zone_end", "kind": "warning", "tiles": [here, cover]})
+	_check(view._zones.is_empty(), "expired fields leave no stale tiles")
+	view.apply_event(windup)
+	view.apply_event(warning)
+	view.apply_event(end)
+	view.apply_event({"type": "interrupt", "uid": 8, "skill_name": "Wrath"})
+	_check(view.cast.tiles.is_empty() and view.cast.result == Loc.t("battle.interrupted"), "interrupt takes priority over evasion")
+	view.time_scale = 4.0
+	view._process(0.5)
+	_check(view.cast.visible(), "the interruption stays legible at 4x")
+	view._process(0.6)
+	_check(not view.cast.visible(), "the result clears after one real second")
+	view.apply_event({"type": "windup", "uid": 8, "skill_name": "Feast"})
+	_check(view.cast.tiles.is_empty() and view.cast.result == "", "a boss healing itself has no danger area")
+	view.apply_event(windup)
+	view.apply_event(warning)
+	view.apply_event({"type": "defeat", "uid": 8})
+	_check(view.cast.tiles.is_empty() and not view.cast.visible(), "a defeated caster leaves no warning")
+	view.apply_event({"type": "battle_end"})
+	_check(view.cast.uid == -1 and view.units[8].casting == "", "no cast between encounters")
+	view.free()
 
 
 ## The archive reveals in steps: shadow, hint, exact conditions, known.

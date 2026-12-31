@@ -91,9 +91,13 @@ func _layout() -> void:
 	var left := _mini.position.x + MiniMap.SIZE.x + 4
 	_toast.position = Vector2(left, 4)
 	_toast.size = Vector2(_controls.position.x - left - 4, 10)
-	if _toast.size.x < 150:  # upright phones: under the buttons
+	if _toast.size.x < EnemyCast.MIN_WIDTH:  # upright phones: under the buttons
 		_toast.position.y = _close_btn.position.y + _close_btn.size.y + 4
-		_toast.size.x = _root.size.x - left - 4
+		_toast.size.x = _columns[1].position.x - left - 4
+		if _toast.size.x < EnemyCast.MIN_WIDTH:
+			_toast.position = Vector2(view.inset_begin.x, below)
+			_toast.size.x = _columns[1].position.x - _toast.position.x - 4
+	view.cast_bounds = Rect2(_toast.position, Vector2(_toast.size.x, EnemyCast.HEIGHT))
 
 
 ## Shows a line for a moment (loot, level-ups).
@@ -116,6 +120,7 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	if _toasts.is_empty():
 		return
+	_toast.position.y = view.cast_bounds.position.y + (EnemyCast.HEIGHT + 2 if view.cast.visible() else 0)
 	for t in _toasts:
 		t[1] -= delta
 	if _toasts[0][1] <= 0.0:
