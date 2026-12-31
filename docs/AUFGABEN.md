@@ -170,7 +170,7 @@ G1 und G2 hat Den am 30.12.2026 zugesagt. G3 wartet auf die Wahl des Stils.
 
 ### G3 Neuer Menüstil für das ganze Spiel
 
-- Die [erste Skizze](entwuerfe/menue_stil.png) war Den zu kindlich. Aus drei [erwachseneren Stilen](entwuerfe/menue_stile_auswahl.jpg) hat er das Reisebuch in die engere Wahl genommen, mit mehr Papier und Reise, abgehobenen Gegenständen und neuer Hauptleiste. Dafür stehen drei [Varianten](entwuerfe/reisebuch_varianten.jpg) zur Wahl. Die gelben Gebäudesymbole in der Stadt bleiben, wie sie sind.
+- Die [erste Skizze](entwuerfe/menue_stil.png) war Den zu kindlich. Aus drei [erwachseneren Stilen](entwuerfe/menue_stile_auswahl.jpg) hat er das Reisebuch in die engere Wahl genommen, mit mehr Papier und Reise, abgehobenen Gegenständen und neuer Hauptleiste. Von drei [Varianten](entwuerfe/reisebuch_varianten.jpg) gefällt ihm der runde Kartentisch. Davon stehen drei [Abwandlungen](entwuerfe/kartentisch_varianten.jpg) zur Wahl. Die gelben Gebäudesymbole in der Stadt bleiben, wie sie sind.
 - In jedem Stil gilt: Kacheln mit Rahmen, Abstand und Schatten, Hintergründe mit schwacher Struktur statt einer Farbe.
 - Die untere Leiste passt zum gewählten Stil, der aktive Bereich ist deutlich markiert. Die Symbole dürfen sich ändern.
 - Braune Gegenstände heben sich durch farbige Kacheln oder eine kräftige Kontur ab.
