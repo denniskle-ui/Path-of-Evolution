@@ -30,6 +30,7 @@ func _run() -> void:
 	_check_secrets()
 	_check_signs()
 	_check_town(registry)
+	_check_town_pictures()
 	_check_interiors(registry)
 	_check_houses(root.get_node("GameState"))
 	_check_shop(root.get_node("GameState"))
@@ -340,6 +341,18 @@ func _check_shop(gs: Node) -> void:
 	gs.load_game()
 	_check(gs.gold == 77, "gold survives save and load")
 	gs.gold = before
+
+
+## A second, lossy compression pass bleeds the festival colours into the paving.
+func _check_town_pictures() -> void:
+	for light in ["day", "evening"]:
+		var path := "res://assets/town/town_%s.webp" % light
+		var source := Image.new()
+		var texture := load(path) as Texture2D
+		if not texture or source.load_webp_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
+			_check(false, "town: cannot load '%s' or its original" % path)
+			continue
+		_check(texture.get_image().get_data() == source.get_data(), "town: import '%s' losslessly" % path)
 
 
 ## Every place of the town has a name, a known tab and a door somebody can walk to.
