@@ -416,7 +416,7 @@ def zone_boss(m: dict, skills: dict) -> dict:
 def open_kind(m: dict, ideas: dict) -> dict:
     """The kind without a fixed body: for further design sheets and the monsters made from them. {attack} is filled in on
     the page from the type of the basic attack."""
-    return {**m, "look": ideas["family"] or m["look"], "size": "between half as tall and as tall as a human figure, as fits its body", "walk": "a walk cycle that fits its body (it runs, crawls, hops, rolls or floats)", "attack": "{attack}",
+    return {**m, "look": ideas["family"] or m["look"], "size": m["size"] if m.get("open") and "size" in m else "between half as tall and as tall as a human figure, as fits its body", "walk": "a walk cycle that fits its body (it runs, crawls, hops, rolls or floats)", "attack": "{attack}",
             "down": "goes down in the way that fits its body",
             "boss": "a clearly bigger build with the same body plan, scars and trophies of old fights, and its most striking feature enlarged"}
 
@@ -424,6 +424,8 @@ def open_kind(m: dict, ideas: dict) -> dict:
 def monster_kind(m: dict, in_game: set, de: dict, skills: dict, ideas: dict) -> dict:
     game = [x["id"] for x in m["monsters"] if x["id"] in in_game]
     m = {**m, "in_game": bool(game)}
+    if m.get("open"):  # four different bodies from the first sheet on: every monster has its own type of attack ("basic")
+        m = open_kind(m, ideas)
     example = {"name": "Stil-Vorlage aus dem Spiel", "en": "a finished monster (style only)", "file": SHEETS % (game or ["slime"])[0]}
     free = open_kind(m, ideas)
     out = {"id": m["id"], "name": m["name"], "sheet": design_tab(m, m["code"], example), "monsters": [],
@@ -432,7 +434,9 @@ def monster_kind(m: dict, in_game: set, de: dict, skills: dict, ideas: dict) -> 
     out["sheet"]["more"], out["sheet"]["single_more"] = other["more"], other["single"]
     for n, one in enumerate(m["monsters"], 1):
         name = one.get("name") or skills["monster_names"].get(one["id"]) or de["monsters." + one["id"]]
-        out["monsters"].append(monster(m, one, name, m["code"] + str(n), one["id"] in in_game, example, skills))
+        own = {**m, "attack": fmt.BASIC_ATTACKS[one["basic"]]} if "basic" in one else m
+        one = {"covers": [one["basic"]], **one} if "basic" in one else one
+        out["monsters"].append(monster(own, one, name, m["code"] + str(n), one["id"] in in_game, example, skills))
     # {name} and the 0 in id and code are filled in on the page
     out["blank"] = monster(free, {"id": m["id"] + "_own0"}, "{name}", m["code"] + "0", False, example, skills)
     return out

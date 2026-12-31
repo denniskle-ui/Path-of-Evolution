@@ -1561,16 +1561,15 @@
     },
     {
      "names": [
-      "Wasserspeier",
-      "Dachwächter",
-      "Regenspeier"
+      "Steinkranich",
+      "Felsreiher"
      ],
-     "look": "a slim winged gargoyle crouching on clawed feet, long neck and open beak-like mouth",
-     "basic": "strike",
+     "look": "a tall thin bird of stacked flat slates on two long stone legs with a chisel beak",
+     "basic": "thrust",
      "anims": [
-      "shoot",
       "leap",
-      "guard"
+      "spin",
+      "shoot"
      ]
     },
     {
@@ -1656,16 +1655,15 @@
     },
     {
      "names": [
-      "Flügelwyvern",
-      "Klippenwyvern",
-      "Segelwyrm"
+      "Molochechse",
+      "Dornteufel"
      ],
-     "look": "a slim wyvern with two legs and two wide wings as arms, long neck and spear-shaped tail, teal",
+     "look": "a small round thorny devil lizard covered in cone spikes, short legs, orange and white pattern",
      "basic": "strike",
      "anims": [
-      "leap",
-      "shoot",
-      "spin"
+      "guard",
+      "spin",
+      "shoot"
      ]
     },
     {
@@ -1726,15 +1724,14 @@
     },
     {
      "names": [
-      "Basilisk",
-      "Achtbeiner",
-      "Starrblick"
+      "Laternendrache",
+      "Papierdrache"
      ],
-     "look": "a long flat lizard with eight short legs, a bony crown and huge pale eyes, sand and black stripes",
+     "look": "a slim festive dragon with a long whiskered face, a zigzag body in many segments and four tiny legs, red and gold",
      "basic": "strike",
      "anims": [
+      "spin",
       "cast",
-      "guard",
       "leap"
      ]
     },
@@ -2205,15 +2202,14 @@
     },
     {
      "names": [
-      "Mottenfächer",
-      "Staubfalter",
-      "Augenfalter"
+      "Zikadensänger",
+      "Schrillzirpe"
      ],
-     "look": "a plump furry moth with wide wings that show two big eye patterns, feathery feelers",
+     "look": "a broad-headed cicada with big glassy but opaque green wings folded like a roof and a ribbed drum belly",
      "basic": "cast",
      "anims": [
-      "spin",
       "leap",
+      "spin",
       "shoot"
      ]
     },
@@ -2286,11 +2282,10 @@
     },
     {
      "names": [
-      "Minotaurus",
-      "Stierwächter",
-      "Hornhüne"
+      "Giraffenbock",
+      "Turmhals"
      ],
-     "look": "an upright bull man with a heavy upper body, hooves, a nose ring and a stone axe",
+     "look": "a very high animal with a long upright neck, short knob horns, spotted sand-colored coat and thin legs",
      "basic": "strike",
      "anims": [
       "spin",
@@ -2489,6 +2484,1833 @@
       "cast",
       "spin",
       "leap"
+     ]
+    }
+   ]
+  },
+  "harpy": {
+   "family": "a wild creature that is part woman or man, part bird, with wings, talons and feathers",
+   "nouns": [
+    "harpyie",
+    "krähenweib",
+    "kralle",
+    "schwinge"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Eulenharpyie",
+      "Nachtharpyie"
+     ],
+     "look": "a short round fluffy owl harpy with a wide face disc, huge yellow eyes and stubby wings",
+     "basic": "cast",
+     "anims": [
+      "strike",
+      "guard",
+      "leap"
+     ]
+    },
+    {
+     "names": [
+      "Nestmutter",
+      "Brutharpyie"
+     ],
+     "look": "a big heavy harpy sitting in a nest of branches that she carries on her hips, two chicks looking out",
+     "basic": "strike",
+     "anims": [
+      "shoot",
+      "guard",
+      "spin"
+     ]
+    },
+    {
+     "names": [
+      "Kolibriharpyie",
+      "Schwirrharpyie"
+     ],
+     "look": "a tiny slim harpy with four narrow blurred-looking but solid green wings and a needle-long beak mask",
+     "basic": "thrust",
+     "anims": [
+      "leap",
+      "spin",
+      "shoot"
+     ]
+    },
+    {
+     "names": [
+      "Harpyienfürst",
+      "Federkönig"
+     ],
+     "look": "a male harpy with a peacock-like fan of tail feathers, folded arms, feather crown and long curved leg spurs",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "cast",
+      "guard"
+     ]
+    }
+   ]
+  },
+  "hippogriff": {
+   "family": "a winged beast that joins a bird of prey in front with a hoofed or running animal behind",
+   "nouns": [
+    "greif",
+    "schwinge",
+    "huf",
+    "schnabel"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Zebragreif",
+      "Steppengreif"
+     ],
+     "look": "a slim striped one with a long-legged secretary-bird head, black head quills and a kicking pose",
+     "basic": "strike",
+     "anims": [
+      "leap",
+      "spin",
+      "thrust"
+     ]
+    },
+    {
+     "names": [
+      "Bockgreif",
+      "Felsgreif"
+     ],
+     "look": "a small stocky one with a raven head, mountain-goat body, beard and curled horns",
+     "basic": "thrust",
+     "anims": [
+      "leap",
+      "guard",
+      "spin"
+     ]
+    },
+    {
+     "names": [
+      "Seegreif",
+      "Küstengreif"
+     ],
+     "look": "one with a pelican head with a big throat pouch and a seal-like fish tail instead of hind legs",
+     "basic": "shoot",
+     "anims": [
+      "strike",
+      "leap",
+      "guard"
+     ]
+    },
+    {
+     "names": [
+      "Fohlengreif",
+      "Flaumgreif"
+     ],
+     "look": "a clumsy young one covered in grey down with an oversized beak, thin legs and wing stumps",
+     "basic": "strike",
+     "anims": [
+      "leap",
+      "spin",
+      "shoot"
+     ]
+    }
+   ]
+  },
+  "kobold": {
+   "family": "a small cunning cave dweller with a dog-like snout, scales or short fur, little horns and self-made gear, NOT a green goblin",
+   "nouns": [
+    "kobold",
+    "gräber",
+    "wicht",
+    "schnauze"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Wieselreiter",
+      "Kobold-Reiter"
+     ],
+     "look": "a tiny kobold lancer riding a long running weasel",
+     "basic": "thrust",
+     "anims": [
+      "leap",
+      "spin",
+      "shoot"
+     ]
+    },
+    {
+     "names": [
+      "Kobold im Fass",
+      "Tonnenkobold"
+     ],
+     "look": "a kobold inside a rolling barrel, only head, feet and two daggers stick out",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "leap",
+      "guard"
+     ]
+    },
+    {
+     "names": [
+      "Drachenverkleideter",
+      "Falscher Drache"
+     ],
+     "look": "two kobolds under a patched dragon costume made of cloth and wood, four different feet visible",
+     "basic": "strike",
+     "anims": [
+      "cast",
+      "spin",
+      "leap"
+     ]
+    },
+    {
+     "names": [
+      "Blasrohrkobold",
+      "Pustekobold"
+     ],
+     "look": "a crouching kobold in leaf camouflage with a blowpipe twice his length",
+     "basic": "shoot",
+     "anims": [
+      "thrust",
+      "leap",
+      "guard"
+     ]
+    }
+   ]
+  },
+  "orc": {
+   "family": "a powerful tusked warrior people with grey, brown or olive skin, every one of another build and trade",
+   "nouns": [
+    "ork",
+    "hauer",
+    "krieger",
+    "zahn"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Kettenork",
+      "Käfigmeister"
+     ],
+     "look": "a fat bare-bellied orc jailer with a leather hood swinging a ball on a chain, keys on the belt",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "shoot",
+      "guard"
+     ]
+    },
+    {
+     "names": [
+      "Orktrommler",
+      "Kriegstrommler"
+     ],
+     "look": "an orc sitting astride a huge war drum on two wheels, mallets raised",
+     "basic": "strike",
+     "anims": [
+      "cast",
+      "guard",
+      "spin"
+     ]
+    },
+    {
+     "names": [
+      "Klingentänzerin",
+      "Orktänzerin"
+     ],
+     "look": "a wiry orc woman with two curved swords, long red scarf, face paint and a low dancing pose",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "leap",
+      "thrust"
+     ]
+    },
+    {
+     "names": [
+      "Orkschmied",
+      "Ambossork"
+     ],
+     "look": "a one-armed orc smith with a leather apron, an anvil tied to his back and an oversized hammer",
+     "basic": "strike",
+     "anims": [
+      "guard",
+      "leap",
+      "cast"
+     ]
+    }
+   ]
+  },
+  "lizardfolk": {
+   "family": "an upright reptile people with scales and tail, modeled on many different reptiles",
+   "nouns": [
+    "echse",
+    "schuppe",
+    "natter",
+    "kiefer"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Geckokletterer",
+      "Gecko-Dieb"
+     ],
+     "look": "a thin orange gecko man with round toe pads, big eyes, a coiled rope and two daggers",
+     "basic": "strike",
+     "anims": [
+      "leap",
+      "spin",
+      "shoot"
+     ]
+    },
+    {
+     "names": [
+      "Schildkrötenmönch",
+      "Panzermönch"
+     ],
+     "look": "an old short turtle man with a mossy domed shell, beads and a bamboo pole",
+     "basic": "thrust",
+     "anims": [
+      "guard",
+      "spin",
+      "cast"
+     ]
+    },
+    {
+     "names": [
+      "Hornkrötenmann",
+      "Dornenechse"
+     ],
+     "look": "a squat flat horned-lizard man covered in long spikes, almost as wide as tall, with bare fists",
+     "basic": "strike",
+     "anims": [
+      "guard",
+      "spin",
+      "shoot"
+     ]
+    },
+    {
+     "names": [
+      "Waranreiter",
+      "Echsenreiter"
+     ],
+     "look": "a slim lizard man riding a running monitor lizard with a banner pole",
+     "basic": "thrust",
+     "anims": [
+      "leap",
+      "guard",
+      "strike"
+     ]
+    }
+   ]
+  },
+  "ghoul": {
+   "family": "a hungry undead of flesh and grey skin (not a bare skeleton), every one with another body and past",
+   "nouns": [
+    "ghul",
+    "fresser",
+    "aas",
+    "leiche"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Kettenghul",
+      "Kerkerghul"
+     ],
+     "look": "a muscular ghoul with an iron cage around the head and broken chains on both wrists",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "leap",
+      "guard"
+     ]
+    },
+    {
+     "names": [
+      "Kriechghul",
+      "Halbghul"
+     ],
+     "look": "only an upper body that pulls itself forward on two strong arms, a cloth trailing behind",
+     "basic": "strike",
+     "anims": [
+      "leap",
+      "spin",
+      "guard"
+     ]
+    },
+    {
+     "names": [
+      "Ghulkoch",
+      "Suppenghul"
+     ],
+     "look": "a skinny ghoul cook with a dirty high hat, soup pot on a chain and a big fork",
+     "basic": "thrust",
+     "anims": [
+      "cast",
+      "shoot",
+      "spin"
+     ]
+    },
+    {
+     "names": [
+      "Zwillingsghul",
+      "Nahtghul"
+     ],
+     "look": "two ghouls sewn together back to back, four arms with four different tools",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "guard",
+      "leap"
+     ]
+    }
+   ]
+  },
+  "bear": {
+   "family": "a bear or bear-like beast of any size, posture and equipment",
+   "nouns": [
+    "bär",
+    "tatze",
+    "pranke",
+    "pelz"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Bambusbär",
+      "Fleckenbär"
+     ],
+     "look": "a round black and white panda in a straw hat leaning on a bamboo staff",
+     "basic": "thrust",
+     "anims": [
+      "spin",
+      "guard",
+      "leap"
+     ]
+    },
+    {
+     "names": [
+      "Eulenbär",
+      "Federbär"
+     ],
+     "look": "a bear body with owl head, feathered shoulders and hooked beak, arms spread wide",
+     "basic": "strike",
+     "anims": [
+      "leap",
+      "spin",
+      "cast"
+     ]
+    },
+    {
+     "names": [
+      "Knochenrückenbär",
+      "Höhlenbär"
+     ],
+     "look": "a gaunt cave bear with very long front legs, scarred snout and bone plates growing out of its spine",
+     "basic": "strike",
+     "anims": [
+      "leap",
+      "guard",
+      "spin"
+     ]
+    },
+    {
+     "names": [
+      "Bärenschamane",
+      "Totembär"
+     ],
+     "look": "an upright old grey bear with a carved wooden mask, feather necklace and drum",
+     "basic": "cast",
+     "anims": [
+      "strike",
+      "guard",
+      "shoot"
+     ]
+    }
+   ]
+  },
+  "manticore": {
+   "family": "a predator with the body of a big cat, a human-like or beastly face and a dangerous spiked or stinging tail",
+   "nouns": [
+    "mantikor",
+    "stachel",
+    "löwe",
+    "schweif"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Luchsmantikor",
+      "Schneemantikor"
+     ],
+     "look": "a slim long-legged lynx one with tufted ears, white spotted fur, short tail cluster of three stingers",
+     "basic": "thrust",
+     "anims": [
+      "leap",
+      "shoot",
+      "spin"
+     ]
+    },
+    {
+     "names": [
+      "Maskenmantikor",
+      "Theatermantikor"
+     ],
+     "look": "one that wears a big painted wooden mask as face with a mane of red ropes",
+     "basic": "cast",
+     "anims": [
+      "shoot",
+      "strike",
+      "guard"
+     ]
+    },
+    {
+     "names": [
+      "Hyänenmantikor",
+      "Lachmantikor"
+     ],
+     "look": "a sloping spotted hyena one with a wide human grin, bat ears and a long segmented tail",
+     "basic": "strike",
+     "anims": [
+      "shoot",
+      "leap",
+      "spin"
+     ]
+    },
+    {
+     "names": [
+      "Mantikorwelpe",
+      "Jungmantikor"
+     ],
+     "look": "a clumsy cub with oversized paws, tiny wings and a tail stinger too heavy for it",
+     "basic": "thrust",
+     "anims": [
+      "leap",
+      "spin",
+      "shoot"
+     ]
+    }
+   ]
+  },
+  "chimera": {
+   "family": "a beast joined from three or more different animals, every one from OTHER animals and with another number of heads",
+   "nouns": [
+    "chimäre",
+    "mischling",
+    "dreikopf",
+    "zwitter"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Laborchimäre",
+      "Nahtchimäre"
+     ],
+     "look": "a stitched pig body with metal bolts, a rooster head and a goat head back to back, glass jar on its back",
+     "basic": "strike",
+     "anims": [
+      "shoot",
+      "cast",
+      "spin"
+     ]
+    },
+    {
+     "names": [
+      "Meereschimäre",
+      "Tangchimäre"
+     ],
+     "look": "a walrus front body with octopus arms as legs and a shark fin",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "thrust",
+      "guard"
+     ]
+    },
+    {
+     "names": [
+      "Dornchimäre",
+      "Igelchimäre"
+     ],
+     "look": "a bear-sized hedgehog with a fox head and a scorpion tail",
+     "basic": "thrust",
+     "anims": [
+      "spin",
+      "shoot",
+      "guard"
+     ]
+    },
+    {
+     "names": [
+      "Kleine Chimäre",
+      "Hausschimäre"
+     ],
+     "look": "a cat-sized one with a rabbit body, small falcon wings, stag horns and lizard tail, fluffed up",
+     "basic": "strike",
+     "anims": [
+      "leap",
+      "spin",
+      "cast"
+     ]
+    }
+   ]
+  },
+  "minotaur": {
+   "family": "an upright horned bull or cattle people with hooves, every one of another build, breed and role",
+   "nouns": [
+    "minotaurus",
+    "stier",
+    "horn",
+    "huf"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Netzminotaurus",
+      "Arenakämpfer"
+     ],
+     "look": "a lean spotted gladiator bull with a net, trident and one armored arm",
+     "basic": "thrust",
+     "anims": [
+      "shoot",
+      "spin",
+      "leap"
+     ]
+    },
+    {
+     "names": [
+      "Knochenhorn",
+      "Einhornstier"
+     ],
+     "look": "an old grey giant with only one horn, blind white eyes and a stone column as club",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "guard",
+      "leap"
+     ]
+    },
+    {
+     "names": [
+      "Kalbläufer",
+      "Jungstier"
+     ],
+     "look": "a small thin young one with horn stubs, a big map scroll on the back and a torch",
+     "basic": "strike",
+     "anims": [
+      "leap",
+      "cast",
+      "spin"
+     ]
+    },
+    {
+     "names": [
+      "Büffelwerfer",
+      "Steinwerfer"
+     ],
+     "look": "a hunchbacked buffalo man with enormous arms lifting a boulder over his head",
+     "basic": "shoot",
+     "anims": [
+      "strike",
+      "leap",
+      "guard"
+     ]
+    }
+   ]
+  },
+  "wyvern": {
+   "family": "a two-legged dragon whose arms are its wings, every one with another head, wing shape, tail and posture",
+   "nouns": [
+    "wyvern",
+    "flügler",
+    "schwinge",
+    "drache"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Fellwyvern",
+      "Schneewyvern"
+     ],
+     "look": "a white one with thick fur collar, owl-like short face and feathered wing edges",
+     "basic": "strike",
+     "anims": [
+      "cast",
+      "leap",
+      "spin"
+     ]
+    },
+    {
+     "names": [
+      "Schlangenwyvern",
+      "Bandwyvern"
+     ],
+     "look": "a ribbon-thin one, extremely long body coiled in the air, tiny legs and four short wing pairs",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "cast",
+      "leap"
+     ]
+    },
+    {
+     "names": [
+      "Panzerwyvern",
+      "Kettenwyvern"
+     ],
+     "look": "a former riding wyvern with a broken saddle, chain, iron beak and patched wings",
+     "basic": "strike",
+     "anims": [
+      "guard",
+      "leap",
+      "shoot"
+     ]
+    },
+    {
+     "names": [
+      "Fledermauswyvern",
+      "Höhlenwyvern"
+     ],
+     "look": "an eyeless pale one hanging upside down from its feet, giant ears and folded wings",
+     "basic": "cast",
+     "anims": [
+      "strike",
+      "leap",
+      "spin"
+     ]
+    }
+   ]
+  },
+  "dryad": {
+   "family": "a forest spirit in half human, half plant form, every one from another tree or plant and of another age and build",
+   "nouns": [
+    "dryade",
+    "ast",
+    "blüte",
+    "rinde"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Weidendryade",
+      "Trauerdryade"
+     ],
+     "look": "a bent one completely hidden under a curtain of long willow branches, only two hands and a lantern visible",
+     "basic": "cast",
+     "anims": [
+      "guard",
+      "strike",
+      "shoot"
+     ]
+    },
+    {
+     "names": [
+      "Pilzdryade",
+      "Moderdryade"
+     ],
+     "look": "a short stout one from a rotten stump with shelf fungi as hat and shoulders",
+     "basic": "strike",
+     "anims": [
+      "cast",
+      "guard",
+      "spin"
+     ]
+    },
+    {
+     "names": [
+      "Kieferndryade",
+      "Zapfendryade"
+     ],
+     "look": "a cone-shaped one with a skirt of needles and round pine-cone shields on both arms",
+     "basic": "thrust",
+     "anims": [
+      "shoot",
+      "guard",
+      "spin"
+     ]
+    },
+    {
+     "names": [
+      "Herbstdryade",
+      "Laubhirschin"
+     ],
+     "look": "a centaur-like one with a deer body of branches, red autumn leaves and antlers",
+     "basic": "thrust",
+     "anims": [
+      "leap",
+      "cast",
+      "spin"
+     ]
+    }
+   ]
+  },
+  "gargoyle": {
+   "family": "a living carved statue from a roof or church wall, every one with another animal or demon model, pose and piece of building",
+   "nouns": [
+    "gargoyle",
+    "fratze",
+    "speier",
+    "steinwächter"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Engelsgargoyle",
+      "Trauerengel"
+     ],
+     "look": "a slender cracked stone angel with hands before the face and wings with missing feathers",
+     "basic": "cast",
+     "anims": [
+      "strike",
+      "leap",
+      "guard"
+     ]
+    },
+    {
+     "names": [
+      "Glockengargoyle",
+      "Turmgargoyle"
+     ],
+     "look": "a hunched one with a big cracked bronze bell on its back held by both arms",
+     "basic": "strike",
+     "anims": [
+      "cast",
+      "spin",
+      "guard"
+     ]
+    },
+    {
+     "names": [
+      "Affengargoyle",
+      "Regenaffe"
+     ],
+     "look": "a small grinning stone monkey with long tail hanging on a piece of gutter",
+     "basic": "strike",
+     "anims": [
+      "leap",
+      "spin",
+      "shoot"
+     ]
+    },
+    {
+     "names": [
+      "Schildgargoyle",
+      "Wappengargoyle"
+     ],
+     "look": "a flat relief knight half stuck in a stone slab that it carries like a shield",
+     "basic": "thrust",
+     "anims": [
+      "guard",
+      "leap",
+      "strike"
+     ]
+    }
+   ]
+  },
+  "basilisk": {
+   "family": "a reptile or bird-like beast with a petrifying stare, every one with other body, number of legs and eyes",
+   "nouns": [
+    "basilisk",
+    "starrer",
+    "kamm",
+    "auge"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Kristallbasilisk",
+      "Spiegelbasilisk"
+     ],
+     "look": "a slim running two-legged one with a mirror-like neck frill",
+     "basic": "strike",
+     "anims": [
+      "cast",
+      "leap",
+      "spin"
+     ]
+    },
+    {
+     "names": [
+      "Uralter Basilisk",
+      "Moosbasilisk"
+     ],
+     "look": "a tortoise-slow one overgrown with moss, small petrified statues of birds on its back",
+     "basic": "strike",
+     "anims": [
+      "cast",
+      "guard",
+      "spin"
+     ]
+    },
+    {
+     "names": [
+      "Schleierbasilisk",
+      "Blinder Basilisk"
+     ],
+     "look": "a thin one with a cloth bound over its eyes, long feelers and a rattle tail",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "cast",
+      "leap"
+     ]
+    },
+    {
+     "names": [
+      "Vieläugiger Basilisk",
+      "Augenechse"
+     ],
+     "look": "a short thick lizard with eyes along the whole back and tail",
+     "basic": "cast",
+     "anims": [
+      "shoot",
+      "spin",
+      "guard"
+     ]
+    }
+   ]
+  },
+  "hydra": {
+   "family": "a many-headed creature, every one with another number of heads, another body and other head shapes",
+   "nouns": [
+    "hydra",
+    "vielkopf",
+    "hals",
+    "natter"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Vogelhydra",
+      "Reiherhydra"
+     ],
+     "look": "a round feathered body on two stilt legs with four heron heads",
+     "basic": "thrust",
+     "anims": [
+      "spin",
+      "leap",
+      "shoot"
+     ]
+    },
+    {
+     "names": [
+      "Feuerbauch-Hydra",
+      "Gluthydra"
+     ],
+     "look": "an upright one on two legs with a solid orange belly, three crested dragon heads and tiny arms",
+     "basic": "strike",
+     "anims": [
+      "shoot",
+      "leap",
+      "guard"
+     ]
+    },
+    {
+     "names": [
+      "Krakenhydra",
+      "Tiefenhydra"
+     ],
+     "look": "a squid-like body whose eight arms all end in eel heads",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "thrust",
+      "shoot"
+     ]
+    },
+    {
+     "names": [
+      "Jungtierhydra",
+      "Babyhydra"
+     ],
+     "look": "a small puppy-like one with one big and two tiny sleepy heads, short tail",
+     "basic": "strike",
+     "anims": [
+      "leap",
+      "spin",
+      "cast"
+     ]
+    }
+   ]
+  },
+  "sahuagin": {
+   "family": "a savage upright fish people of the deep sea, every one modeled on another sea animal and with another role",
+   "nouns": [
+    "sahuagin",
+    "flosse",
+    "kieme",
+    "tiefe"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Rochenmantel",
+      "Rochenfürst"
+     ],
+     "look": "a flat manta man whose fins hang like a wide cloak, whip tail and hidden face",
+     "basic": "strike",
+     "anims": [
+      "cast",
+      "leap",
+      "spin"
+     ]
+    },
+    {
+     "names": [
+      "Krabbenträger",
+      "Riffwächter"
+     ],
+     "look": "a stocky one with coral growing on the shoulders and a living giant crab as glove",
+     "basic": "strike",
+     "anims": [
+      "guard",
+      "spin",
+      "thrust"
+     ]
+    },
+    {
+     "names": [
+      "Schwertfischfechter",
+      "Klingenflosse"
+     ],
+     "look": "a slim blue swordfish man with a sword nose, sail fin and a fencing pose",
+     "basic": "thrust",
+     "anims": [
+      "leap",
+      "spin",
+      "guard"
+     ]
+    },
+    {
+     "names": [
+      "Seepferdreiter",
+      "Flutreiter"
+     ],
+     "look": "a small one riding a large seahorse with a shell horn",
+     "basic": "cast",
+     "anims": [
+      "thrust",
+      "leap",
+      "shoot"
+     ]
+    }
+   ]
+  },
+  "scorpion": {
+   "family": "a creature with pincers and a stinging tail, every one of another build and posture",
+   "nouns": [
+    "skorpion",
+    "stachel",
+    "schere",
+    "stecher"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Peitschenskorpion",
+      "Fadenschwanz"
+     ],
+     "look": "a flat tailless-looking one with extremely long whip front legs and a thread tail",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "cast",
+      "leap"
+     ]
+    },
+    {
+     "names": [
+      "Ruinenskorpion",
+      "Tempelskorpion"
+     ],
+     "look": "one that carries a broken statue head as shell on its back, tail through the mouth of the statue",
+     "basic": "strike",
+     "anims": [
+      "guard",
+      "thrust",
+      "shoot"
+     ]
+    },
+    {
+     "names": [
+      "Brutskorpion",
+      "Skorpionmutter"
+     ],
+     "look": "a pale one with a dozen white young riding on its back",
+     "basic": "strike",
+     "anims": [
+      "shoot",
+      "guard",
+      "spin"
+     ]
+    },
+    {
+     "names": [
+      "Glasskorpion",
+      "Quarzskorpion"
+     ],
+     "look": "a small angular one of pale-blue cut crystal with a drill-shaped stinger",
+     "basic": "thrust",
+     "anims": [
+      "spin",
+      "shoot",
+      "leap"
+     ]
+    }
+   ]
+  },
+  "wendigo": {
+   "family": "a gaunt spirit of winter and hunger with parts of forest animals, every one with another skull, build and clothing",
+   "nouns": [
+    "wendigo",
+    "hunger",
+    "geweih",
+    "winter"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Rindenwendigo",
+      "Baumwendigo"
+     ],
+     "look": "one with bark skin, branches as antlers and crows sitting on them",
+     "basic": "strike",
+     "anims": [
+      "cast",
+      "guard",
+      "spin"
+     ]
+    },
+    {
+     "names": [
+      "Holzfällerwendigo",
+      "Verlorener Holzfäller"
+     ],
+     "look": "a half-changed man in a torn checked coat with one antler, axe and frozen beard",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "leap",
+      "guard"
+     ]
+    },
+    {
+     "names": [
+      "Eulenwendigo",
+      "Flüsterwendigo"
+     ],
+     "look": "a hunched one with an owl skull, feather coat and lots of small hanging bones",
+     "basic": "cast",
+     "anims": [
+      "leap",
+      "strike",
+      "shoot"
+     ]
+    },
+    {
+     "names": [
+      "Wendigokind",
+      "Kleiner Hunger"
+     ],
+     "look": "a small thin one with an oversized fawn skull and a ragged blanket",
+     "basic": "strike",
+     "anims": [
+      "leap",
+      "cast",
+      "spin"
+     ]
+    }
+   ]
+  },
+  "moth": {
+   "family": "a moth or butterfly creature, from insect to humanoid, every one with another wing shape, body and posture",
+   "nouns": [
+    "motte",
+    "falter",
+    "spinner",
+    "flügel"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Raupenreiter",
+      "Kokonwächter"
+     ],
+     "look": "a small mothling riding a fat striped caterpillar",
+     "basic": "strike",
+     "anims": [
+      "leap",
+      "shoot",
+      "guard"
+     ]
+    },
+    {
+     "names": [
+      "Blattfalter",
+      "Laubmotte"
+     ],
+     "look": "a flat one that looks like a dead leaf standing on edge, thin legs and curved feeler",
+     "basic": "strike",
+     "anims": [
+      "guard",
+      "spin",
+      "leap"
+     ]
+    },
+    {
+     "names": [
+      "Mondfalterin",
+      "Langschweiffalter"
+     ],
+     "look": "a tall graceful pale-green luna moth woman with very long tail streamers and a crescent staff",
+     "basic": "cast",
+     "anims": [
+      "spin",
+      "guard",
+      "shoot"
+     ]
+    },
+    {
+     "names": [
+      "Pelzmotte",
+      "Kragenmotte"
+     ],
+     "look": "a big heavy wingless female moth like a fur ball with strong legs and comb feelers",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "guard",
+      "leap"
+     ]
+    }
+   ]
+  },
+  "troll": {
+   "family": "a big, slow-witted regenerating giant of the wilderness, every one from another landscape and of another build",
+   "nouns": [
+    "troll",
+    "nase",
+    "brocken",
+    "klotz"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Zweikopftroll",
+      "Streittroll"
+     ],
+     "look": "one body with two arguing heads, one old, one young, one shared club",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "cast",
+      "leap"
+     ]
+    },
+    {
+     "names": [
+      "Trollgroßmutter",
+      "Kräutertrollin"
+     ],
+     "look": "a bent old troll woman with headscarf, basket on her back and a giant ladle",
+     "basic": "strike",
+     "anims": [
+      "cast",
+      "shoot",
+      "guard"
+     ]
+    },
+    {
+     "names": [
+      "Kieseltroll",
+      "Kleintroll"
+     ],
+     "look": "a knee-high round troll child with a slingshot and one big tooth",
+     "basic": "shoot",
+     "anims": [
+      "leap",
+      "spin",
+      "strike"
+     ]
+    },
+    {
+     "names": [
+      "Käfigtroll",
+      "Kettentroll"
+     ],
+     "look": "a scarred troll that wears a broken wooden cage around his body like armor",
+     "basic": "strike",
+     "anims": [
+      "guard",
+      "spin",
+      "leap"
+     ]
+    }
+   ]
+  },
+  "cyclops": {
+   "family": "a one-eyed giant people, every one with another build, age and trade",
+   "nouns": [
+    "zyklop",
+    "einauge",
+    "riese",
+    "starrer"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Zyklopenkind",
+      "Kleinauge"
+     ],
+     "look": "a chubby young one with a huge eye, a wooden toy horse on a string as weapon",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "leap",
+      "cast"
+     ]
+    },
+    {
+     "names": [
+      "Seezyklop",
+      "Leuchtturmzyklop"
+     ],
+     "look": "a barnacle-covered one with fish-net cloak and a broken lighthouse lamp as club",
+     "basic": "strike",
+     "anims": [
+      "cast",
+      "spin",
+      "guard"
+     ]
+    },
+    {
+     "names": [
+      "Rüstungszyklop",
+      "Visierzyklop"
+     ],
+     "look": "one in round bronze armor with a single eye slit and a gigantic round shield",
+     "basic": "thrust",
+     "anims": [
+      "guard",
+      "spin",
+      "leap"
+     ]
+    },
+    {
+     "names": [
+      "Augenträger",
+      "Augendieb"
+     ],
+     "look": "a blind one with a cloth over the empty socket, holding the eye in his raised hand",
+     "basic": "cast",
+     "anims": [
+      "strike",
+      "shoot",
+      "guard"
+     ]
+    }
+   ]
+  },
+  "naga": {
+   "family": "a snake people with human upper bodies and long snake bodies, every one with another snake, number of arms and role",
+   "nouns": [
+    "naga",
+    "natter",
+    "schlange",
+    "windung"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Flötennaga",
+      "Korbnaga"
+     ],
+     "look": "a thin one rising out of a big woven basket playing a long flute",
+     "basic": "cast",
+     "anims": [
+      "guard",
+      "spin",
+      "shoot"
+     ]
+    },
+    {
+     "names": [
+      "Knochennaga",
+      "Grabnaga"
+     ],
+     "look": "a mummified one with bare snake ribs, a jeweled collar and a cracked mask",
+     "basic": "strike",
+     "anims": [
+      "cast",
+      "thrust",
+      "spin"
+     ]
+    },
+    {
+     "names": [
+      "Zweischwanznaga",
+      "Zwillingsnaga"
+     ],
+     "look": "a warrior with two snake tails instead of one and a round scale shield",
+     "basic": "thrust",
+     "anims": [
+      "guard",
+      "spin",
+      "leap"
+     ]
+    },
+    {
+     "names": [
+      "Flügelnaga",
+      "Himmelsnaga"
+     ],
+     "look": "a light turquoise one with feathered wings instead of arms and a long ribbon-like body",
+     "basic": "strike",
+     "anims": [
+      "leap",
+      "cast",
+      "shoot"
+     ]
+    }
+   ]
+  },
+  "living_armor": {
+   "family": "an empty suit of armor or a piece of war gear moved by a spirit, nobody inside, every one from another culture and of another silhouette",
+   "nouns": [
+    "rüstung",
+    "helm",
+    "eisen",
+    "harnisch"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Schwertschwarm",
+      "Klingengeist"
+     ],
+     "look": "one floating gauntlet surrounded by five hovering swords in a fan, no body",
+     "basic": "thrust",
+     "anims": [
+      "spin",
+      "shoot",
+      "guard"
+     ]
+    },
+    {
+     "names": [
+      "Rostige Marionette",
+      "Kettenpanzer"
+     ],
+     "look": "a sagging chain-mail coat hanging from chains that go up to nowhere, spiked ball",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "cast",
+      "guard"
+     ]
+    },
+    {
+     "names": [
+      "Turnierrüstung",
+      "Hohler Reiter"
+     ],
+     "look": "an empty horse armor with an empty rider's armor on it and a striped lance",
+     "basic": "thrust",
+     "anims": [
+      "leap",
+      "guard",
+      "strike"
+     ]
+    },
+    {
+     "names": [
+      "Kinderrüstung",
+      "Zwergenrüstung"
+     ],
+     "look": "a small dented armor with a saucepan as helmet and an oversized two-handed sword dragging behind",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "leap",
+      "guard"
+     ]
+    }
+   ]
+  },
+  "elemental": {
+   "family": "a being made of ONE force of nature, drawn with solid opaque pixels, every one with another body form, not one body in four elements",
+   "nouns": [
+    "elementar",
+    "funke",
+    "woge",
+    "sturm"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Schlammwanst",
+      "Lehmelementar"
+     ],
+     "look": "a dripping brown mud heap with a wide mouth, sunken boots and a wagon wheel sticking out",
+     "basic": "strike",
+     "anims": [
+      "shoot",
+      "guard",
+      "leap"
+     ]
+    },
+    {
+     "names": [
+      "Rauchtänzerin",
+      "Aschegeist"
+     ],
+     "look": "a dancer of dark-grey smoke ribbons with glowing-looking but solid ember dots as jewelry",
+     "basic": "cast",
+     "anims": [
+      "spin",
+      "leap",
+      "strike"
+     ]
+    },
+    {
+     "names": [
+      "Frostblume",
+      "Schneestern"
+     ],
+     "look": "a large six-armed snow crystal standing on one point with a face in the center",
+     "basic": "cast",
+     "anims": [
+      "spin",
+      "shoot",
+      "guard"
+     ]
+    },
+    {
+     "names": [
+      "Magmaschnecke",
+      "Lavakriecher"
+     ],
+     "look": "a slow snail of black crust with orange cracks and a small volcano as shell",
+     "basic": "shoot",
+     "anims": [
+      "guard",
+      "strike",
+      "cast"
+     ]
+    }
+   ]
+  },
+  "scarecrow": {
+   "family": "a field scarecrow come alive from straw, cloth and wood, every one with another head, stuffing and tool",
+   "nouns": [
+    "scheuche",
+    "stroh",
+    "feld",
+    "vogel"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Stelzenscheuche",
+      "Pfahlscheuche"
+     ],
+     "look": "a head and coat on one very high pole that hops, sleeves hanging down to the ground",
+     "basic": "strike",
+     "anims": [
+      "leap",
+      "spin",
+      "cast"
+     ]
+    },
+    {
+     "names": [
+      "Krähenscheuche",
+      "Rabenscheuche"
+     ],
+     "look": "a coat completely filled with crows, beaks and wings coming out of sleeves and collar",
+     "basic": "strike",
+     "anims": [
+      "shoot",
+      "spin",
+      "leap"
+     ]
+    },
+    {
+     "names": [
+      "Heuballen-Scheuche",
+      "Ballenroller"
+     ],
+     "look": "a big round hay bale with face, garden-tool arms and a straw hat",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "guard",
+      "leap"
+     ]
+    },
+    {
+     "names": [
+      "Rübenkopf",
+      "Wurzelscheuche"
+     ],
+     "look": "a small nasty one with a white turnip head, lantern and scarf",
+     "basic": "cast",
+     "anims": [
+      "shoot",
+      "leap",
+      "strike"
+     ]
+    }
+   ]
+  },
+  "worm": {
+   "family": "a big burrowing or crawling worm-like creature, every one with another mouth, surface and way of standing",
+   "nouns": [
+    "wurm",
+    "schlund",
+    "wühler",
+    "egel"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Bohrwurm",
+      "Erzwurm"
+     ],
+     "look": "one with a spiral drill of metal as head and ore lumps stuck to its skin",
+     "basic": "thrust",
+     "anims": [
+      "spin",
+      "leap",
+      "guard"
+     ]
+    },
+    {
+     "names": [
+      "Knäuelwurm",
+      "Wurmkönig"
+     ],
+     "look": "a ball of dozens of thin worms that forms a face with a small crown on top",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "shoot",
+      "cast"
+     ]
+    },
+    {
+     "names": [
+      "Seidenwurm",
+      "Hornwurm"
+     ],
+     "look": "a chubby cream-colored one with stub feet, a tail horn and a silk scarf hanging from the mouth",
+     "basic": "shoot",
+     "anims": [
+      "guard",
+      "leap",
+      "thrust"
+     ]
+    },
+    {
+     "names": [
+      "Friedhofswurm",
+      "Sargwurm"
+     ],
+     "look": "a pale one that wears a broken coffin like a hermit crab",
+     "basic": "strike",
+     "anims": [
+      "guard",
+      "leap",
+      "spin"
+     ]
+    }
+   ]
+  },
+  "ratfolk": {
+   "family": "an upright rat people of the sewers with long snouts and naked tails, every one with another build and trade",
+   "nouns": [
+    "ratte",
+    "nager",
+    "schwanz",
+    "kanal"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Rattenfänger",
+      "Flötenratte"
+     ],
+     "look": "one in a colorful patched coat with a flute, three small rats on hat and shoulders",
+     "basic": "cast",
+     "anims": [
+      "shoot",
+      "spin",
+      "leap"
+     ]
+    },
+    {
+     "names": [
+      "Radlaufratte",
+      "Tretradratte"
+     ],
+     "look": "one running inside a big spiked wooden wheel",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "leap",
+      "guard"
+     ]
+    },
+    {
+     "names": [
+      "Glockenratte",
+      "Pestläufer"
+     ],
+     "look": "a limping bandaged one carrying a big bell on a pole",
+     "basic": "strike",
+     "anims": [
+      "cast",
+      "spin",
+      "guard"
+     ]
+    },
+    {
+     "names": [
+      "Rattenkönig",
+      "Schwanzknoten"
+     ],
+     "look": "four rats whose tails are knotted together, each looking to another side, one shared crown",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "leap",
+      "shoot"
+     ]
+    }
+   ]
+  },
+  "big_cat": {
+   "family": "a dangerous cat beast, from animal to upright hunter, every one with another build, fur and posture",
+   "nouns": [
+    "katze",
+    "pranke",
+    "luchs",
+    "tiger"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Schneeluchs",
+      "Pinselohr"
+     ],
+     "look": "a compact fluffy white lynx with giant paws, tufted ears and an ice-crusted beard",
+     "basic": "strike",
+     "anims": [
+      "leap",
+      "spin",
+      "guard"
+     ]
+    },
+    {
+     "names": [
+      "Neunlebenkatze",
+      "Friedhofskatze"
+     ],
+     "look": "a thin hairless wrinkled cat with a bent tail, bell collar and nine small candles on its back",
+     "basic": "strike",
+     "anims": [
+      "cast",
+      "leap",
+      "spin"
+     ]
+    },
+    {
+     "names": [
+      "Gepardenläufer",
+      "Fleckenjäger"
+     ],
+     "look": "a very light long-legged cheetah in full stretch run with a spear tied to its side",
+     "basic": "thrust",
+     "anims": [
+      "leap",
+      "spin",
+      "strike"
+     ]
+    },
+    {
+     "names": [
+      "Teppichkatze",
+      "Dickpelz"
+     ],
+     "look": "a gigantic round long-haired cat with grumpy face, almost only fur and two paws",
+     "basic": "strike",
+     "anims": [
+      "guard",
+      "leap",
+      "spin"
+     ]
+    }
+   ]
+  },
+  "clockwork": {
+   "family": "a machine of brass, wood and gears that runs by itself, every one built for another purpose and with another body",
+   "nouns": [
+    "uhrwerk",
+    "zahnrad",
+    "blech",
+    "feder"
+   ],
+   "ideas": [
+    {
+     "names": [
+      "Tänzerin der Spieldose",
+      "Drehtänzerin"
+     ],
+     "look": "a porcelain dancer on one leg on top of a small music box, cracks in the face, blade skirt",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "cast",
+      "leap"
+     ]
+    },
+    {
+     "names": [
+      "Uhrenschildkröte",
+      "Pendelpanzer"
+     ],
+     "look": "a brass tortoise with a clock face as shell and a cuckoo door",
+     "basic": "strike",
+     "anims": [
+      "guard",
+      "shoot",
+      "spin"
+     ]
+    },
+    {
+     "names": [
+      "Sägemeister",
+      "Werkbankläufer"
+     ],
+     "look": "a walking workbench with a circular saw, vice and hammer arms",
+     "basic": "strike",
+     "anims": [
+      "spin",
+      "guard",
+      "thrust"
+     ]
+    },
+    {
+     "names": [
+      "Messinghund",
+      "Blechhund"
+     ],
+     "look": "a slim jointed greyhound of brass rods with a spring tail and a wind-up key",
+     "basic": "strike",
+     "anims": [
+      "leap",
+      "spin",
+      "guard"
      ]
     }
    ]

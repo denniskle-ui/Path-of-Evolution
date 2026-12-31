@@ -440,7 +440,10 @@ function monList() {
     const has = x => plain(x.name).includes(q);
     return part("Arten", kinds.filter(m => !m.zone_boss && has(m)).map(tile)) + part("Monster", kinds.filter(m => !m.zone_boss).flatMap(m => hitsOf(m).filter(has).map(x => monTile(m, x)))) + part("Zonenbosse", kinds.filter(m => m.zone_boss && has(m)).map(tile)) || `<p class="empty">Kein Monster gefunden.</p>`;
   }
-  return part("Monsterarten", kinds.filter(m => !m.zone_boss).map(tile)) + part("Zonenbosse", kinds.filter(m => m.zone_boss).map(tile)) || nothing();
+  // kinds without any picture are short buttons, so the list stays small
+  const seen = m => monstersOf(m).some(x => hasPic(m, x)), names = kinds.filter(m => !m.zone_boss && !seen(m)).sort(byName);
+  const open = names.length ? `<h2 class="stage">Noch ohne Bild <span class="num">${names.length}</span></h2><div class="tiles">${names.map(m => `<button class="pickcls" data-mon="${m.id}">${esc(m.name)}</button>`).join("")}</div>` : "";
+  return part("Monsterarten", kinds.filter(m => !m.zone_boss && seen(m)).map(tile)) + open + part("Zonenbosse", kinds.filter(m => m.zone_boss).map(tile)) || nothing();
 }
 function monsterPage() {
   const m = monOf(st.mon);
@@ -1000,8 +1003,6 @@ async function startUploads() {
   store.collection("monsters").onSnapshot(snap => {
     if (!snap.docs.length && snap.metadata?.fromCache) return;
     named = snap.docs.map(d => ({ ...d.data(), id: d.id }));
-    // monsters from before this was stored in the row: their design was known only on the device that chose it
-    for (const x of named) if (x.n && !x.design && from[x.id]) { [x.sheet, x.design] = from[x.id]; canUp.db.doc("monsters/" + x.id).update({ sheet: x.sheet, design: x.design }).catch(() => {}); }
     drawUploads();
   }, lost);
 }
