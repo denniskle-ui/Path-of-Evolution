@@ -2,6 +2,8 @@
 
 Spielt ein `BattleLog` auf der Tile-Map ab (Reichweiten/AoE als Kachel-Markierungen). Enthält keine Kampfregeln.
 
+- `mini_map.gd` folgt der Gruppe (blauer Kristall). Antippen wechselt zur Übersicht aller geladenen Wegabschnitte und zurück. Ein Totenkopf steht für eine wartende Gruppe, eine Krone für den Boss. Im Kampf zeigen rote Punkte die einzelnen Gegner. Versteckte Truhen erscheinen erst beim Öffnen des Durchgangs.
+- `mini_map_art.gd` setzt Gelände und Weg aus den Bildern von `ExploreView` zusammen. Wenn sich das Gelände ändert, muss die Ansicht `revision` erhöhen. Bewegung, Truhen und Zoom verwenden dasselbe Kartenbild weiter.
 - `battle_view.gd`: Karte, Figuren, Effekte. Die Kamera zeigt immer alle lebenden Figuren und wählt den Zoom selbst (ganze Bildschirmpixel).
 - `turn_bar.gd` liest die letzte Zugfolge aus `turn` oder `beat`. Die Füllung zeigt den Anteil der Wartezeit seit dem letzten eigenen Zug. Sie folgt der Kampfzeit, auch bei höherem Wiedergabetempo. Die Vorschau kann sich etwa durch einen Konter oder eine Unterbrechung ändern. Porträts unten öffnen dieselben Details wie die Seitenleisten.
   Beim Zugwechsel gleiten die Porträts von der zuletzt gezeichneten Position zum neuen Platz. Die Klickflächen wandern mit. Das Teamfenster hält den Übergang an. Die Wiedergabe wartet nie auf die Leiste.

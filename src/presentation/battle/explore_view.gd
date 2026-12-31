@@ -22,7 +22,7 @@ var map_number := 1
 var chests := {}  # Vector2i -> true
 var switches := {}  # Vector2i -> 0 (overgrown), 1 (noticed), 2 (used)
 var _sinking := {}  # Vector2i -> [picture, start]: walls and bushes that give way
-## Changes whenever maps come or go (the minimap redraws its pictures then).
+## Changes when maps come or go or a hidden passage opens.
 var revision := 0
 var fighting := false
 var _cells := {}
@@ -166,6 +166,7 @@ func apply_event(e: Dictionary) -> float:
 				_pictures.erase(c)
 				_objects.erase(c)
 			chests[e.chest] = true
+			revision += 1
 			_fx.append({"kind": "burst", "def": {"color": "#c9b58a", "color2": "#8a7450", "radius": 20, "particles": 18}, "t0": _clock, "dur": 0.9,
 				"pos": _tile_center(e.pos), "radius_mult": 1.0, "seed": e.uid})
 			_float(e.pos, Loc.t("ui.explore.secret"), Color("#ffd75e"), 1.15)

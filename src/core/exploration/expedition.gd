@@ -102,8 +102,10 @@ func snapshot() -> Array:
 		var map: Dictionary = m.duplicate()
 		var here := _encounters.filter(func(e): return e.at >= map.first and e.at <= map.last)
 		map.units = []
+		map.groups = {}
 		for e in here:
-			map.units.append_array(e.get("units", []).map(CombatSimulator.describe))
+			if e.has("units"):
+				_show_group(map, e)
 		map.chests = here.filter(func(e): return e.has("chest") and not e.has("switch")).map(func(e): return e.chest)
 		map.switches = here.filter(func(e): return e.has("switch")).map(func(e): return e.switch)
 		maps.append(map)
@@ -265,10 +267,17 @@ func _rest(events: Array) -> void:
 
 # --- Maps and encounters --------------------------------------------------------------
 
-## Adds a map with its encounters. For the view: Trail.grow() plus "units" and "chests" on it.
+## One marker on the trail per waiting encounter, keyed by its first monster.
+func _show_group(map: Dictionary, encounter: Dictionary) -> void:
+	map.groups[encounter.units[0].uid] = trail.path_at(encounter.at)
+	map.units.append_array(encounter.units.map(CombatSimulator.describe))
+
+
+## Adds a map with its encounters.
 func _roll_map() -> Dictionary:
 	var map := trail.grow()
 	map["units"] = []
+	map["groups"] = {}
 	map["chests"] = []
 	map["switches"] = []
 	_maps.append(map)
@@ -301,8 +310,9 @@ func _roll_map() -> Dictionary:
 		var units := []
 		for k in group.size():
 			units.append(_placed(group[k], "b", cells[k]))
-		_encounters.append({"at": at, "units": units})
-		map.units.append_array(units.map(CombatSimulator.describe))
+		var encounter := {"at": at, "units": units}
+		_encounters.append(encounter)
+		_show_group(map, encounter)
 	return map
 
 
