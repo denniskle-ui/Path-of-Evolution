@@ -942,7 +942,7 @@
     "assets/sprites/custom/source/ai_summoner_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_summoner_m_combat_back.jpg"
    ],
-   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "BE-M",
    "prompt": {
     "title": "SUMMONER",
@@ -975,7 +975,7 @@
     "assets/sprites/custom/source/ai_acrobat_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_acrobat_m_combat_back.jpg"
    ],
-   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "AK-M",
    "prompt": {
     "title": "ACROBAT",
@@ -1009,7 +1009,7 @@
     "assets/sprites/custom/source/ai_smith_apprentice_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_smith_apprentice_m_combat_back.jpg"
    ],
-   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "CH-M",
    "prompt": {
     "title": "SMITH",
@@ -1043,7 +1043,7 @@
     "assets/sprites/custom/source/ai_scholar_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_scholar_m_combat_back.jpg"
    ],
-   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "EE-M",
    "prompt": {
     "title": "SCHOLAR",
@@ -1077,7 +1077,7 @@
     "assets/sprites/custom/source/ai_mechanic_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_mechanic_m_combat_back.jpg"
    ],
-   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "ME-M",
    "prompt": {
     "title": "MECHANIC",
@@ -1112,7 +1112,7 @@
     "assets/sprites/custom/source/ai_tailor_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_tailor_m_combat_back.jpg"
    ],
-   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "CN-M",
    "prompt": {
     "title": "TAILOR",
@@ -1146,7 +1146,7 @@
     "assets/sprites/custom/source/ai_leatherworker_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_leatherworker_m_combat_back.jpg"
    ],
-   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "LR-M",
    "prompt": {
     "title": "LEATHERWORKER",
@@ -1180,7 +1180,7 @@
     "assets/sprites/custom/source/ai_monster_breeder_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_monster_breeder_m_combat_back.jpg"
    ],
-   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "MN-M",
    "prompt": {
     "title": "MONSTER BREEDER",
@@ -1214,7 +1214,7 @@
     "assets/sprites/custom/source/ai_cook_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_cook_m_combat_back.jpg"
    ],
-   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "KO-M",
    "prompt": {
     "title": "COOK",
@@ -1656,7 +1656,7 @@
     "assets/sprites/custom/source/ai_gem_cutter_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_gem_cutter_m_combat_back.jpg"
    ],
-   "note": "Folgeklasse. Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "ED-M",
    "prompt": {
     "title": "GEM CUTTER",
@@ -5153,7 +5153,7 @@
     "assets/sprites/custom/source/ai_naturalist_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_naturalist_m_combat_back.jpg"
    ],
-   "note": "Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "NM-M",
    "prompt": {
     "title": "NATURE MAGE",
@@ -5186,7 +5186,7 @@
     "assets/sprites/custom/source/ai_spirit_seer_m_combat_front.jpg",
     "assets/sprites/custom/source/ai_spirit_seer_m_combat_back.jpg"
    ],
-   "note": "Im Spiel steht bis dahin eine umgefärbte vorhandene Figur. Schritt 1 darf mehrfach gewürfelt werden, bis das Design gefällt.",
+   "note": "Alle vier Bilder liegen vor. Weiter geht es mit der weiblichen Figur.",
    "code": "GS-M",
    "prompt": {
     "title": "SPIRIT SEER",

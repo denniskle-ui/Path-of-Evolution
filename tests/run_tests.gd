@@ -842,6 +842,14 @@ func _check_new_classes() -> void:
 			_check(unit.slots.size() > 0 or item.weapon_type == "one_hand_sword" or not item.get("teaches", []).any(func(t): return LearningSystem.fits_class(LearningSystem.skill_data(t), cls.id) and not LearningSystem.skill_data(t).has("requires_offhand")), "class '%s' can use a start skill with %s" % [cls.id, item.id])
 		if cls.has("figure"):
 			_check_figure(cls.figure)
+		var human_figure := "ai_%s_m" % cls.id
+		if DB.has_entry("sprite_layers", human_figure):
+			_check(Appearance.alt_sprite(_make_char(cls.id, "")) == human_figure, "%s uses its human figure" % cls.id)
+			var sheet := Appearance.resolved_sheet(human_figure)
+			for row in sheet.get("rows", []):
+				_check(sheet.get("grips", {}).has(row), "%s has weapon grips for %s" % [human_figure, row])
+				if not cls.get("offhand_types", []).is_empty():
+					_check(sheet.get("offgrips", {}).has(row), "%s has off-hand grips for %s" % [human_figure, row])
 	var dummy := func() -> Dictionary:
 		var m := CombatantFactory.from_monster("goblin", 1)
 		m.max_hp = 9999
