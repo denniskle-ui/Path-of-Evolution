@@ -129,7 +129,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "1e317f78fdfaa2b9e12537714394cca2e037fe5b78fbc6b43cfc16e3b8484784",
-  "size": 1002432
+  "size": 1002432,
+  "moved": "assets/sprites/monsters/source/ai_fire_newt.jpg",
+  "imported": true
  },
  {
   "file": "MO-LU4.3_fire_newt_base_2.jpg",

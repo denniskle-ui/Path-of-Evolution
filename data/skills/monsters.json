@@ -359,5 +359,30 @@
 		"projectile": "light_ball",
 		"status": {"id": "slow", "rounds": 1, "stat": "move", "add": -2},
 		"impact": "water_splash"
+	},
+	{
+		"id": "ember_breath",
+		"kind": "monster",
+		"damage_type": "magic",
+		"element": "fire",
+		"scaling": {"stat": "str", "base": 0.65, "per_level": 0.0},
+		"range": [1, 1],
+		"area": "sweep",
+		"cooldown": 3,
+		"status": {"id": "burning", "rounds": 2, "damage": 0.2},
+		"impact": "fire_burst"
+	},
+	{
+		"id": "ember_spit",
+		"kind": "monster",
+		"damage_type": "magic",
+		"element": "fire",
+		"scaling": {"stat": "int", "base": 0.8, "per_level": 0.0},
+		"range": [2, 4],
+		"area": "single",
+		"cooldown": 3,
+		"projectile": "fireball",
+		"status": {"id": "burning", "rounds": 2, "damage": 0.2},
+		"impact": "fire_burst"
 	}
 ]

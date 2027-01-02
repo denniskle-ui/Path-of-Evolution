@@ -8,7 +8,7 @@ Von Den am 02.01.2027 im Klassenbaum (Reiter „Gebiete“) festgelegt und freig
 | Einsturzschacht | `collapsed_shaft` | 3 bis 5 | Fledermaus (`bat`) 4, Goblin (`goblin`) 5, Goblin-Schütze (`goblin_archer`) 3, Goblin-Schläger (`goblin_brute`) 1, Wurzelschreck (`root_horror`) 3, Geröllwesen (`rubble_golem`) 3 |
 | Berge | `stone_hills` | 4 bis 8 | Goblin (`goblin`) 5, Wolf (`wolf`) 3, Sumpfschleim (`slime_teal`) 3, Goblin-Schütze (`goblin_archer`) 3, Krähe (`crow`) 2, Spinne (`spider`) 2, Goblin-Schläger (`goblin_brute`) 1, Geröllwesen (`rubble_golem`) 3, **Sturmkrähe (`storm_crow`)** 3, Blitzwidder (`storm_ram`) 3, Steinblick-Basilisk (`stone_basilisk`) 3, Feldhippogreif (`field_hippogriff`) 3, Klippenharpyie (`cliff_harpy`) 3 |
 | Küste | `beach` | 8 bis 12 | Wasserschleim (`slime_blue`) 6, Krähe (`crow`) 3, Goblin-Schütze (`goblin_archer`) 3, Sumpfschleim (`slime_teal`) 3, Goblin (`goblin`) 2, Ertrunkener Matrose (`drowned`) 3, Sturmmöwe (`gull`) 3, Felskrabbe (`rock_crab`) 3, **Muschelkrabbe (`shell_crab`)** 3, Sandkrabbe (`sand_crab`) 3, Anglerpriester (`angler_sahuagin`) 3 |
-| Gluthöhlen | `volcano` | 12 bis 16 | Fledermaus (`bat`) 5, Goblin-Schamane (`goblin_shaman`) 3, Goblin-Schläger (`goblin_brute`) 3, Wolf (`wolf`) 2, Goblin (`goblin`) 2, **Glutfledermaus (`ember_bat`)** 3, **Glutkäfer (`ember_beetle`)** 3, **Glutechse (`ember_lizard`)** 3, **Lindwurm (`lindworm`)** 3, **Jungdrache (`young_drake`)** 3, **Feuermolch (`fire_newt`)** 3 |
+| Gluthöhlen | `volcano` | 12 bis 16 | Fledermaus (`bat`) 5, Goblin-Schamane (`goblin_shaman`) 3, Goblin-Schläger (`goblin_brute`) 3, Wolf (`wolf`) 2, Goblin (`goblin`) 2, **Glutfledermaus (`ember_bat`)** 3, **Glutkäfer (`ember_beetle`)** 3, Glutechse (`ember_lizard`) 3, **Lindwurm (`lindworm`)** 3, **Jungdrache (`young_drake`)** 3, Feuermolch (`fire_newt`) 3 |
 | Wasserfallgrotte (Gebiet fehlt noch) | `waterfall_grotto` | 8 bis 12 | Fledermaus (`bat`) 3, **Grottenmolch (`cave_newt`)** 3, **Teichkrabbe (`pond_crab`)** 3, Felskrabbe (`rock_crab`) 3, Wasserschleim (`slime_blue`) 3, Sumpfschleim (`slime_teal`) 3, **Turmchimäre (`tower_chimera`)** 3, **Kugelfischwache (`puffer_sahuagin`)** 3 |
 | Leuchtgarten (Gebiet fehlt noch) | `glow_garden` | 12 bis 16 | **Blütenfänger (`bloom_lurer`)** 3, **Leuchtpilz (`glow_mushroom`)** 3, **Leuchtspinne (`glow_spider`)** 3, **Moormolch (`mire_newt`)** 3, **Schlummerpilz (`sleep_mushroom`)** 3, **Dornranke (`thorn_vine`)** 3, **Fallenspinne (`trap_spider`)** 3, **Birkendryade (`birch_dryad`)** 3, **Efeuwesen (`ivy_being`)** 3 |
 | Kristallhöhle (Gebiet fehlt noch) | `crystal_cave` | 16 bis 20 | **Grottenmolch (`cave_newt`)** 3, **Kristallfledermaus (`crystal_bat`)** 3, **Kristallkäfer (`crystal_beetle`)** 3, **Kristallwächter (`crystal_guard`)** 3, Geröllwesen (`rubble_golem`) 3, **Fallenspinne (`trap_spider`)** 3, **Hahnenbasilisk (`cock_basilisk`)** 3 |
@@ -21,7 +21,7 @@ Von Den am 02.01.2027 im Klassenbaum (Reiter „Gebiete“) festgelegt und freig
 
 1. Grünwald und Einsturzschacht: eingebaut.
 2. Berge und Küste: eingebaut, außer Sturmkrähe (noch kein Bild) und Muschelkrabbe (nur Referenzbild).
-3. Gluthöhlen.
+3. Gluthöhlen: Glutechse und Feuermolch eingebaut. Glutfledermaus, Glutkäfer, Lindwurm und Jungdrache haben noch kein Bild.
 4. Die übrigen Gebiete, sobald es ihre Karten gibt.
 
 ## Gebiete ohne Karte

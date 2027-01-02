@@ -40,6 +40,8 @@ MONSTERS = {
     "rock_crab": (38, {**LEFT, "walk_front": "2m.3m.4.5"}),
     "sand_crab": (30, {**LEFT, "idle_back": "1m", "walk_front": "2m.3m.4m.5m", "walk_back": "2m.3m.4m.5m"}),
     "angler_sahuagin": (46, {"idle_back": "1m", "walk_back": "2m.3m.4m.5m", "attack_back": "2m.3m.4m"}),
+    "ember_lizard": (36, {}),
+    "fire_newt": (34, {**LEFT, "walk_front": "2m.3m.4m.5m"}),
 }
 
 
