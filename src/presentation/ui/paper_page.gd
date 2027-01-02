@@ -207,7 +207,7 @@ func framed(pic: Control, side: float, field := "field_plain") -> Control:
 	return frame
 
 
-## What a change brings (GearDiff.between): values with arrows, skills learned, resting or back.
+## What a change brings (GearDiff.between): only the difference of each value, skills learned, resting or back.
 func show_diff(parent: Control, diff: Dictionary) -> void:
 	if not diff.stats.is_empty():
 		var flow := HFlowContainer.new()
@@ -218,7 +218,7 @@ func show_diff(parent: Control, diff: Dictionary) -> void:
 		for s: Array in diff.stats:
 			var better: bool = s[2] > s[1]
 			var name := Loc.t("ui.team.crit" if s[0] == "crit" else "ui.team." + s[0] if ["hp", "def", "res"].has(s[0]) else "stat." + s[0])
-			flow.add_child(PaperBox.label("%s %d %s %d" % [name, s[1], "▲" if better else "▼", s[2]], z(19), TeamView.OK if better else BAD))
+			flow.add_child(PaperBox.label("%s %s%d" % [name, "+" if better else "−", absi(s[2] - s[1])], z(19), TeamView.OK if better else BAD))
 	for line: Array in [["learns", "ui.diff.learns", Color("#2f6a8f")], ["wakes", "ui.diff.wakes", TeamView.OK], ["stops", "ui.diff.stops", BAD]]:
 		if not diff[line[0]].is_empty():
 			label(parent, Loc.t(line[1], {"list": ", ".join(diff[line[0]].map(func(id): return Loc.name_of("skills", id)))}), 17, line[2])

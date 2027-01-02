@@ -8,6 +8,7 @@
 - **Auswahl**: nur was zu Klasse und Platz passt, auch Getragenes anderer mit Name und Set (`GameState.slot_choices`, `take`).
 - **Sets**: eins am Anfang, je Handwerksklasse auf Stufe `team/set_craft_level` eins mehr für alle, höchstens 3 (`GameState.set_count`). Klassen mit `swaps_sets` (Waffenmeister) kämpfen mit den Waffen aller Sets.
 - **Unterwegs**: `GameState.set_out()` merkt sich den Stand beim Aufbruch, das Team kämpft damit weiter. Erst `come_home()` macht Änderungen und geplante Fusionen wirksam.
-- `class_ring.gd`: Klassenwechsel als drehbarer Ring. Vorne steht die betrachtete Klasse, darunter die Unterschiede (`GearDiff`). Klassen der nächsten Stufe sind schwarze Figuren mit Fragezeichen (`Archive`), weiter entfernte fehlen.
-- `team_skills.gd`: Plätze als Karten mit einem Satz („Wenn das Ziel unter 50 % LP hat, auf den Schwächsten“), Antippen öffnet die Einstellungen, Ziehen an den Strichen sortiert.
+- `class_ring.gd`: Klassenwechsel als Rad mit Baum. Auf dem Rad stehen die Grundklassen, darunter wächst der Baum der vorderen. Jede Reihe zeigt, was aus der gewählten Klasse der Reihe darüber wird (`followers`). Drehen und Antippen schaut nur an, der große Knopf wechselt oder nennt, was fehlt. Klassen der nächsten Stufe sind schwarze Figuren mit Fragezeichen (`Archive`), eine Kachel mit Fragezeichen steht für weiter entfernte.
+- `formation_board.gd`: Die Formation groß auf der Karte jedes Teams, Gegner rechts. Figur auf einen Platz ziehen oder erst Figur, dann Platz antippen. Besetzte Plätze tauschen (`GameState.set_place`).
+- `team_skills.gd`: Reiter Aktiv, Passiv und Lernen. Oben die Leiste mit den belegten Plätzen, in der Mitte der gewählte Skill mit Wann und Auf wen, unten der Vorrat. Antippen legt auf den nächsten freien Platz, Ziehen tauscht oder legt ab. Der Grundskill liegt grau am Ende der Leiste.
 - Bewegte Figuren auf Seiten: `../sprites/figure_sprite.gd`.

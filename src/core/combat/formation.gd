@@ -2,7 +2,8 @@ class_name Formation
 extends RefCounted
 ## Formations (data/formations): where a team stands on its deployment pad at battle start,
 ## plus a bonus system. Slots are {rank, file}: rank 0 = front row (towards the enemy), file =
-## sideways, negative = left in the team's facing direction. Team member i takes slot i.
+## sideways, negative = left in the team's facing direction. A unit with "slot" takes that slot, unit i
+## otherwise slot i.
 ## Bonus effects: bonus.all (every member) and bonus.slots[i] (the member on slot i), each a
 ## list like {"stat": "def", "pct": 10}. Only the player team gets bonuses; monsters may stand
 ## in formations without them.
@@ -23,6 +24,34 @@ static func cells(map: BattleMap, side: String, formation_id: String, count: int
 		var file := int(s.get("file", 0)) * (1 if side == "a" else -1)
 		var rank := clampi(int(s.get("rank", 0)), 0, map.deploy.x - 1)
 		out.append(map.deploy_cell(side, rank, clampi(centre + file, 0, map.deploy.y - 1)))
+	return out
+
+
+## {"rank", "file"} of a place: the slots, and behind them three to a row whoever finds none.
+static func spot(formation_id: String, place: int) -> Dictionary:
+	var slots: Array = DB.get_entry("formations", formation_id).get("slots", [])
+	if place < slots.size():
+		return {"rank": int(slots[place].rank), "file": int(slots[place].file)}
+	var last: int = slots.reduce(func(m, s): return maxi(m, int(s.rank)), 0)
+	var beyond := place - slots.size()
+	return {"rank": last + 1 + beyond / 3, "file": [0, -1, 1][beyond % 3]}
+
+
+## Places in the new formation for a team that stands on `places` in the old one: everybody stays as
+## close as possible to the own row, then to the own side.
+static func moved(from: String, to: String, places: Array) -> Array:
+	var ways := []
+	var count := maxi(DB.get_entry("formations", to).get("slots", []).size(), places.size())
+	for i in places.size():
+		var old: Dictionary = spot(from, places[i])
+		for p in count:
+			var new: Dictionary = spot(to, p)
+			ways.append([absi(old.rank - new.rank) * 10 + absi(old.file - new.file), i, p])
+	ways.sort()
+	var out := places.map(func(_p): return -1)
+	for w in ways:
+		if out[w[1]] < 0 and not out.has(w[2]):
+			out[w[1]] = w[2]
 	return out
 
 

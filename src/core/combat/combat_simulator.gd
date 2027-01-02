@@ -155,13 +155,22 @@ func _run() -> BattleLog:
 ## a formation or pads: in the start zone, spread over the rows (every other row, then gaps).
 func _place(team: Array, side: String, formation_id: String = "") -> void:
 	var zone: Array = _map.start_left if side == "a" else _map.start_right
-	var chosen: Array = Formation.cells(_map, side, formation_id, team.size())
+	var slots: Array = Formation.cells(_map, side, formation_id, 99)
+	var place := {}  # number in the team -> cell
+	for i in team.size():
+		if int(team[i].get("slot", i)) < slots.size():
+			place[i] = slots[int(team[i].get("slot", i))]
+	var chosen: Array = place.values()
+	var settled := chosen.size()
 	for gap in [2, 1, 0]:
 		for c in zone:
 			if chosen.size() < team.size() and not chosen.has(c) and chosen.all(func(o): return absi(o.y - c.y) >= gap and o != c):
 				chosen.append(c)
 	for i in team.size():
-		_add_unit(team[i], side, chosen[i] if i < chosen.size() else Vector2i(0 if side == "a" else _w - 1, i), formation_id if side == "a" else "", i)
+		if not place.has(i):
+			place[i] = chosen[settled] if settled < chosen.size() else Vector2i(0 if side == "a" else _w - 1, i)
+			settled += 1
+		_add_unit(team[i], side, place[i], formation_id if side == "a" else "", i)
 
 
 func _add_unit(data: Dictionary, side: String, cell: Vector2i, formation_id := "", slot := 0) -> void:
@@ -173,7 +182,7 @@ func _add_unit(data: Dictionary, side: String, cell: Vector2i, formation_id := "
 	u.statuses = {}
 	u.pos = cell
 	if formation_id != "":
-		Formation.apply(u, Formation.effects(formation_id, slot))
+		Formation.apply(u, Formation.effects(formation_id, int(data.get("slot", slot))))
 	_units.append(u)
 	u["struck_at"] = -INF  # when and whom (uid) it last attacked
 	u["struck_uid"] = -1

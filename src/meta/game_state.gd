@@ -35,7 +35,8 @@ var area_id: String = ""
 var battle_counter: int = 0
 var base_seed: int = 0
 const TEAM_NAME_MAX := 14
-## Teams: [{ "members": [character ids], "formation": id, "name": own name if it has one }]. A character belongs to one team at most.
+## Teams: [{ "members": [character ids], "formation": id, "name": own name if it has one,
+## "places": {character id: place in the formation}, see places_of }]. A character belongs to one team at most.
 var teams: Array = []
 ## The team that sets out.
 var team_index := 0
@@ -47,7 +48,7 @@ var formation_id: String:
 		if not teams.is_empty():
 			teams[team_index]["formation"] = id
 ## Teams out hunting, one per area: area id -> { "area", "out" (character id -> plan() it set out with, changes
-## made meanwhile wait until it is home), "formation", "supplies" (options that count on this hunt), "exp"
+## made meanwhile wait until it is home), "formation", "places", "supplies" (options that count on this hunt), "exp"
 ## (Expedition of an area with "explore", else null), "watched" (its screen is open and asks for the next
 ## piece itself), "wait" (seconds until the next one otherwise), "won", "gold", "items" }. Not saved.
 var trips := {}
@@ -170,8 +171,11 @@ func add_to_team(index: int, c: CharacterData) -> bool:
 		return false  # who is out hunting stays together
 	if teams[index].members.has(c.id) or teams[index].members.size() >= team_slots():
 		return false
-	for t in teams:
-		t.members.erase(c.id)
+	for t in teams.size():
+		if t == index or teams[t].members.has(c.id):
+			_keep_places(t)
+		teams[t].members.erase(c.id)
+		teams[t].get("places", {}).erase(c.id)
 	teams[index].members.append(c.id)
 	_after_change()
 	return true
@@ -180,6 +184,8 @@ func add_to_team(index: int, c: CharacterData) -> bool:
 func remove_from_team(index: int, c: CharacterData) -> void:
 	if is_away(c):
 		return
+	_keep_places(index)
+	teams[index].places.erase(c.id)
 	teams[index].members.erase(c.id)
 	_after_change()
 
@@ -215,8 +221,47 @@ func set_team_name(index: int, text: String) -> void:
 
 
 func set_team_formation(index: int, id: String) -> void:
+	var now := Formation.moved(teams[index].formation, id, places_of(index))
 	teams[index].formation = id
+	_keep_places(index, now)
 	_after_change()
+
+
+## Place in the formation of every member, in the order of the members. Who has none yet, or one this
+## formation does not have, takes the first free one.
+func places_of(index: int) -> Array:
+	var team: Dictionary = teams[index]
+	var count := maxi(DataRegistry.get_entry("formations", team.formation).get("slots", []).size(), team.members.size())
+	var out := []
+	for id in team.members:
+		var p := int(team.get("places", {}).get(id, -1))
+		out.append(p if p >= 0 and p < count and not out.has(p) else -1)
+	for i in out.size():
+		if out[i] < 0:
+			out[i] = range(count).filter(func(p): return not out.has(p))[0]
+	return out
+
+
+## Puts a member on a place; whoever stands there changes over to the old one. A team that is out
+## stands like that from the next time on.
+func set_place(index: int, c: CharacterData, place: int) -> void:
+	var now := places_of(index)
+	var i: int = teams[index].members.find(c.id)
+	if i < 0 or now[i] == place:
+		return
+	var other := now.find(place)
+	if other >= 0:
+		now[other] = now[i]
+	now[i] = place
+	_keep_places(index, now)
+	_after_change()
+
+
+func _keep_places(index: int, places := places_of(index)) -> void:
+	var kept := {}
+	for i in places.size():
+		kept[teams[index].members[i]] = places[i]
+	teams[index]["places"] = kept
 
 
 # --- Away and back -----------------------------------------------------------------
@@ -268,8 +313,10 @@ func _as_out(c: CharacterData, what: Callable) -> Variant:
 
 ## From now on the chosen team is in the chosen area and fights as it is; changes wait for come_home().
 func set_out() -> void:
-	var trip := {"area": area_id, "out": {}, "formation": formation_id, "supplies": [], "exp": null, "watched": true, "wait": 0.0, "won": 0, "gold": 0, "items": {}}
+	var trip := {"area": area_id, "out": {}, "formation": formation_id, "places": {}, "supplies": [], "exp": null, "watched": true, "wait": 0.0, "won": 0, "gold": 0, "items": {}}
 	trips.erase(area_id)
+	_keep_places(team_index)
+	trip.places = teams[team_index].places.duplicate()
 	for c in members():
 		c.active_slots()
 		trip.out[c.id] = c.plan()
@@ -857,8 +904,7 @@ func set_ai_sprites(characters: bool, monsters: bool) -> void:
 
 
 func set_formation(id: String) -> void:
-	formation_id = id
-	_after_change()
+	set_team_formation(team_index, id)
 
 
 func _after_change() -> void:
@@ -948,7 +994,7 @@ func run_battle(trip: Dictionary = trips.get(area_id, {})) -> Dictionary:
 	# Monsters stand in a formation too (no bonuses): the encounter's own or a random one.
 	var monster_formations := Formation.ids_for("monsters")
 	var formation_b: String = encounter_formation if encounter_formation != "" else (monster_formations[rng.randi() % monster_formations.size()] if not monster_formations.is_empty() else "")
-	var battle_log := CombatSimulator.new().simulate(team_a, team_b, seed_value, area_id, formation_id, formation_b)
+	var battle_log := CombatSimulator.new().simulate(team_a, team_b, seed_value, area_id, trip.get("formation", formation_id), formation_b)
 	var messages := _apply_results(battle_log, rng)
 	_now = {}
 	save_game()
@@ -964,6 +1010,9 @@ func _area() -> String:
 func _team_units(options: Array = _hunt().get("supplies", [])) -> Array:
 	var who: Array = members() if _hunt().is_empty() else _hunt().out.keys().map(character)
 	var units := who.map(func(c): return _as_out(c, func(): return CombatantFactory.from_character(c)))
+	var places := places_of(team_index)
+	for i in units.size():
+		units[i]["slot"] = places[i] if _hunt().is_empty() else int(_hunt().places.get(who[i].id, i))
 	for d in options:
 		for i in units.size():
 			var u: Dictionary = units[i]
