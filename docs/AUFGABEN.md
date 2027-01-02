@@ -172,7 +172,7 @@ G1 und G2 hat Den am 30.12.2026 zugesagt. Den Stil für G3 hat er am 31.12.2026 
 | Nr. | Aufgabe | Stand | Wer | Ändert vor allem |
 |---|---|---|---|---|
 | G1 | Skills anlegen über Leiste und Vorrat | offen | frei | `src/presentation/team/team_skills.gd`, `team_view.gd` |
-| G2 | Klassenrad mit Baum | offen | frei, nicht gleichzeitig mit G1 | `src/presentation/team/class_ring.gd`, `team_view.gd` |
+| G2 | Klassenrad mit Baum | fertig | Stadt-Agent | `src/presentation/team/class_ring.gd`, `team_view.gd` |
 | G3 | Neuer Menüstil für das ganze Spiel | fertig, Kampf folgt mit E3 | Stadt-Agent | `src/presentation/town/paper_box.gd`, `src/presentation/main/nav_bar.gd`, `src/presentation/ui/` |
 | G4 | Weltkarte mit reisenden Teams | später, nach G3 | Stadt-Agent | `src/presentation/main/`, `src/meta/game_state.gd`, `data/areas/` |
 | G5 | Figuren den Plätzen der Formation zuordnen | offen, nach G3 | frei | `src/presentation/team/team_view.gd`, `src/meta/game_state.gd`, `src/core/combat/formation.gd` |
@@ -190,6 +190,7 @@ G1 und G2 hat Den am 30.12.2026 zugesagt. Den Stil für G3 hat er am 31.12.2026 
 - Der Wechsel in jede freigeschaltete Klasse geht direkt, ohne Umweg über die Basisklasse. Das können die Regeln schon.
 - Es gilt die Regel des Archivs: Nur die nächste Stufe wird mit Hinweisen gezeigt, alles dahinter bleibt schwarz mit Fragezeichen.
 - Klassen mit zwei Eltern stehen in beiden Bäumen.
+- So gebaut: Jede Reihe zeigt nur die Folgeklassen der Klasse, die in der Reihe darüber gewählt ist. Breite Bäume (Naturmagier hat elf Folgeklassen) bleiben so lesbar und lassen sich seitlich wischen.
 
 ### G3 Neuer Menüstil für das ganze Spiel
 

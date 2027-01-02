@@ -1874,6 +1874,20 @@ func _check_comparison() -> void:
 		_check(Loc.t("say." + d.id) != "say." + d.id, "condition '%s' has a sentence" % d.id)
 	for d in BattleRules.TARGETS:
 		_check(Loc.t("say.to." + d.id) != "say.to." + d.id, "target '%s' has a sentence" % d.id)
+	# The class wheel: every class grows in the tree of a base class, step by step.
+	var ring: Control = load("res://src/presentation/team/class_ring.gd").new()
+	ring.c = c
+	for k in DB.get_all("classes"):
+		ring._stages[k.id] = Archive.KNOWN
+	ring._ids = Archive.roots()
+	for k in DB.get_all("classes"):
+		var way: Array = ring._way_to(k.id)
+		var steps := range(1, way.size()).all(func(i): return ring.followers(way[i - 1]).has(way[i]))
+		_check(way.back() == k.id and ring._ids.has(way[0]) and steps, "class '%s' has a place in the tree (%s)" % [k.id, way])
+	ring._stages["knight"] = Archive.SHADOW
+	ring._stages["weapon_master"] = Archive.HINT
+	_check(not ring.followers("warrior").has("knight") and ring.followers("weapon_master").is_empty(), "the tree shows the next step only")
+	ring.free()
 	state.free()
 
 
