@@ -11,7 +11,7 @@ Gemeinsame Liste für alle, die am Spiel arbeiten, auch für mehrere KI-Agenten 
 
 Immer nur von einer Person zugleich ändern lassen:
 
-- Stadtbild: `data/town/town.json` und `assets/town/town_*`. Die Dateien entstehen zusammen aus einem Bauskript, das noch nicht im Repository liegt (Aufgabe B1).
+- Stadtbild: `data/town/town.json` und `assets/town/town_*`. Die Dateien entstehen zusammen aus den Bauskripten in [`tools/town_build/`](../tools/town_build/README.md). Ändere dort und baue neu, statt einzelne Dateien von Hand zu bearbeiten.
 - Prompt-Tool: `tools/prompt_tool.py`, `tools/prompt_tool_template.html`, `tools/prompt_library.json`
 
 ## A. Festgelegt, Beginn ab Samstag, 2. Januar 2027
@@ -33,7 +33,7 @@ Für alle gilt:
 | A4 | Handwerkerhof innen | fertig | Stadt-Agent | `data/interiors/`, `assets/town/interior/` (smithy, workshop) |
 | A5 | Altstadt: weiterer Häuserring, Gebäude passend zur Umgebung | fertig | Stadt-Agent | Stadtbild |
 
-„Stadt-Agent“ ist der Claude-Agent, der die Stadt bisher gebaut hat. Bei ihm liegen die Bauskripte und ausgeschnittenen Einzelteile. Solange B1 offen ist, macht er A1 bis A5.
+„Stadt-Agent“ ist der Claude-Agent, der die Stadt bisher gebaut hat. Die Bauskripte liegen seit B1 im Repository, deshalb können jetzt beide Agenten an der Stadt arbeiten.
 
 ### A1 Offener Markt
 
@@ -78,7 +78,7 @@ Wunsch von Den am 31.12.2026. Kommt vor A1, weil beide das Stadtbild neu erzeuge
 
 | Nr. | Aufgabe | Stand | Wer |
 |---|---|---|---|
-| B1 | Bauskripte und Einzelteile der Stadt und der Innenräume ins Repository holen, mit kurzer Anleitung und ohne feste Pfade | offen | Stadt-Agent |
+| B1 | Bauskripte und Einzelteile der Stadt und der Innenräume ins Repository holen, mit kurzer Anleitung und ohne feste Pfade | fertig | Stadt-Agent |
 
 ## C. Ideen, erst nach Freigabe beginnen
 
