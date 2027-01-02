@@ -177,7 +177,7 @@ func _check_shared_houses() -> void:
 		var view: Control = load("res://src/presentation/town/house_view.gd").new()
 		for id in house.names:
 			_check(DB.has_entry("interiors", id) and house.areas[id].size() == DB.get_entry("interiors", id).costs.size() + 1, "house '%s': stages of '%s'" % [house.id, id])
-			for i in range(1, house.areas[id].size()):
+			for i in range(1 if house.areas[id][0] == null else 0, house.areas[id].size()):
 				for l in house.areas[id][i].layers:
 					for file in [l.file, l.file + "_depth"]:
 						_check(ResourceLoader.exists("res://assets/town/houses/%s.png" % file), "house '%s': no picture '%s'" % [house.id, file])

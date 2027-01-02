@@ -195,9 +195,10 @@ func _leave() -> void:
 
 func _layout() -> void:
 	super._layout()
-	_areas.visible = _talk == null and not _panel.visible
+	_areas.visible = _talk == null
 	_areas.reset_size()
-	_areas.position = Vector2((size.x - _areas.size.x) / 2.0, size.y - _areas.size.y - 6).round()
+	var free := _area()  # above or beside the card
+	_areas.position = Vector2(free.get_center().x - _areas.size.x / 2.0, free.end.y - _areas.size.y - 6).round()
 
 
 func _tap(p: Vector2) -> void:

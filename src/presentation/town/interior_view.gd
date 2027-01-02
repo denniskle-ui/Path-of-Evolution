@@ -162,6 +162,8 @@ func _make_keeper(id: String, tile: Vector2, height: float, place: Dictionary, d
 
 func _process(delta: float) -> void:
 	_clock += delta
+	if _panel.visible and _panel.size.y > _panel.get_combined_minimum_size().y + 1.0:
+		_layout()  # wrapped texts got their width and need less height now
 	if _bubble:
 		_bubble.visible = _talk == null
 		_bubble.offset.y = roundf(sin(_clock * 3.0) * 1.5)
