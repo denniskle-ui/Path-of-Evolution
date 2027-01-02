@@ -525,11 +525,15 @@ def expand_layout(layout: dict, de: dict) -> list:
                    "like": {"name": "%s (%s-%s)" % (like.get("title"), area["code"], like.get("code")), "en": "a finished sheet of this area", "from": made["from"] + "/0"}}[image]
             if image in ("ground", "like"):
                 ref = with_file(ref, made["file"])
-            text = fmt.map_sheet({**e["prompt"], "items": area.get("items", {}).get(e["id"], e["prompt"]["items"])}, image, "guide" in e)
+            text = "" if e["kind"] == "allies" else fmt.map_sheet({**e["prompt"], "items": area.get("items", {}).get(e["id"], e["prompt"]["items"])}, image, "guide" in e)
             refs = [ref] + ([{"name": "Größenvorlage mit Figur", "en": "size guide with a character", "file": e["guide"]}] if "guide" in e else [])
             if e["kind"] == "people":
                 refs = [{"name": "Personen bisher", "en": "the people as they look so far", "file": e["guide"]}]
                 text = fmt.people_sheet(e["prompt"])
+            if e["kind"] == "allies":  # the reference of the family, for the references and things an enemy of the game
+                if "like" not in e:
+                    refs = [{"name": "Stil-Vorlage aus dem Spiel", "en": "a finished monster (style only)", "file": area["style"]}]
+                text = fmt.ally_sheet(e["prompt"])
             for key, value in area.items():
                 if not isinstance(value, str) or key in ("code", "name", "plan", "ref", "style"):
                     continue

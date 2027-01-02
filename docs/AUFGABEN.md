@@ -158,11 +158,12 @@ E4 bis E7 warten auf nichts und können sofort beginnen.
 
 | Nr. | Aufgabe | Stand | Wer | Ändert vor allem |
 |---|---|---|---|---|
-| F1 | Bild-Prompts für verbündete Wesen, zum Beispiel den Prismaschleim | offen | Stadt-Agent | Prompt-Tool, danach `data/minions/` |
+| F1 | Bild-Prompts für verbündete Wesen, zum Beispiel den Prismaschleim | Prompts fertig, Bilder fehlen | Stadt-Agent | Prompt-Tool, danach `data/minions/` |
 
 - Gemeint sind die Helfer aller Klassen, die beschwören, zähmen, erwecken oder bauen: Beschwörer, Bestienzähmer, Schleimhirte, Golembeschwörer, Totenbeschwörer, Falkner und weitere. Heute gibt es dafür 36 Einträge in `data/minions/minions.json`.
 - Viele davon sind einfache Platzhalter mit einem einzigen Bild (Golem, Elementar, Wichtel, Totem, Kristall). 14 leihen sich die Bilder feindlicher Monster (Falke, Phönix, Jungdrache, Schleimling, Schimäre, Leibgarde).
-- Verbündete müssen auf einen Blick von Feinden zu unterscheiden sein: freundlicherer Ausdruck, eigene Farben oder ein gemeinsames Zeichen. Den Vorschlag dafür zuerst Den zeigen.
+- Verbündete müssen auf einen Blick von Feinden zu unterscheiden sein: freundlicherer Ausdruck, eigene Farben oder ein gemeinsames Zeichen. Den hat am 02.01.2027 gewählt: Alle tragen ein blaues Band mit goldenem Stern (`ALLY_SIGN` in `tools/prompt_format.py`).
+- Prompts im Werkzeug unter Layout, „Verbündete Wesen“ (`VB`): 6 Referenzen mit je 2 bis 4 verwandten Wesen, 20 Bewegungsbögen, 5 Bögen für Feststehendes und Schwebendes. Das Trugbild braucht keins, es kopiert den Zauberer. Zuerst die Referenz erzeugen, dann die Bewegungen.
 - Bewegliche Wesen brauchen Referenz, Grundbewegungen und Angriff wie die Monster, feststehende wie Totem oder Geschütz nur Ruhe und Auslösen. Verwandte Wesen teilen sich einen Bogen.
 
 ## G. Skills, Klassenwechsel und neuer Menüstil

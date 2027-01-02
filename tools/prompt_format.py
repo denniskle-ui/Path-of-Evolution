@@ -518,6 +518,37 @@ def people_sheet(p: dict) -> str:
         "SIZE": "about 3 heads tall, pixel size and proportions as in Image 1, all figures in one scale.", "STYLE": STYLE, "BACKGROUND": BACKGROUND})
 
 
+# What tells helpers of the heroes from enemies. One place, so that every sheet says the same.
+ALLY_SIGN = "a royal-blue cloth ribbon with a small golden four-pointed star in front. Creatures wear it around the neck or chest, things without a neck have it tied around the body. It is the same blue and the same star on every ally, clearly visible at small size"
+ALLY_MOOD = "friendly, loyal and attentive, brave when attacking, never evil or grim"
+
+
+def ally_sheet(p: dict) -> str:
+    """Helpers that heroes call, tame or build. "sheet": "reference" = related beings side by side from both sides, "moves" =
+    the grid of monster_sheet for one of them, "objects" = things that stay at their place, one per row."""
+    if p["sheet"] == "reference":
+        n = len(p["beings"])
+        return finish({
+            "TASK": "Design %d new companions of the heroes in one common style. Each one is shown in two views." % n,
+            "IMAGES": images(" (an enemy from the same game): use it ONLY for pixel size, outline, shading and viewing angles. Do NOT copy its body, colors or expression."),
+            "CONTENT": lines("from left to right:", *["%d) %s: %s." % (i, b["en"], b["look"]) for i, b in enumerate(p["beings"], 1)]),
+            "CHANGES": lines("they are ALLIES and must be told apart from enemies at first glance.", "Sign of all allies: " + ALLY_SIGN + ".", "Expression: " + ALLY_MOOD + "."),
+            "SHEET": lines("%d columns x 2 rows, one companion per column, wide gaps, nothing touches." % n, "Row 1: calm standing pose (flying ones in the air), facing down-right.", "Row 2: the same companions in the same order and pose, facing up-right, seen from behind. The ribbon runs around, the star is not visible from behind.")},
+            p["size"] + ". All in one scale.")
+    if p["sheet"] == "moves":
+        m = {"kind": p["en"], "look": p["look"], "mood": ALLY_MOOD, "walk": p["walk"], "attack": p["attack"], "down": p["down"]}
+        text = monster_sheet(m).replace("attached monster", "attached companion", 1)
+        return text.replace(images(" (the monster reference): the exact look in both views."),
+                            images(" (%d companions side by side, front views above, back views below): use ONLY number %d, counted from the left. Keep its shape, colors, details and its blue ribbon with the golden star exactly. Ignore the others." % (p["of"], p["number"]))).replace(", grimmer when attacking", "")
+    return finish({
+        "TASK": "Create a sheet of %d things that heroes set up or call in battle." % len(p["rows"]),
+        "IMAGES": images(" (an enemy from the same game): use it ONLY for pixel size, outline, shading and viewing angle."),
+        "CONTENT": lines("one thing per row, always facing down-right:", *["Row %d, %s" % (i, r) for i, r in enumerate(p["rows"], 1)]),
+        "CHANGES": lines("they are ALLIES and must be told apart from enemies at first glance.", "Sign of all allies: " + ALLY_SIGN + ".", "Faces look " + ALLY_MOOD + "."),
+        "SHEET": lines("4 columns x %d rows, one figure per cell, nothing touches." % len(p["rows"]), "Cells 1 and 2: at rest, two frames of a small idle motion.", "Cells 3 and 4: the trigger, first half done, then complete.", "Same size and same place on the ground in all cells of a row.")},
+        "about half as tall as a human figure, all in one scale.")
+
+
 def class_ideas(p: dict) -> str:
     return finish({
         "TASK": "Design FOUR clearly different NEW original characters of the class %s." % p["title"],

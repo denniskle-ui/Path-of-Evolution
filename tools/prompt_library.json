@@ -6522,7 +6522,8 @@
    "tiles": "Tiles",
    "objects": "Objekte",
    "obstacles": "Hindernisse",
-   "people": "Personen"
+   "people": "Personen",
+   "allies": "Verbündete"
   },
   "areas": {
    "town": {
@@ -6918,6 +6919,47 @@
      "walls": "wall of pale blue ice, frozen grey rock wall with snow on top, rock wall with long icicles, corner piece, wall with a ledge and snow, wall with a dark cave hole rimmed with ice, wall with a wide frozen waterfall, wall of clear ice with a dark shape of a huge beast inside.",
      "stones": "sorted from small to large.\n- Row 1: small frozen stones and ice lumps (half a tile wide, knee-high).\n- Row 2: medium rocks with snow caps and ice blocks (one tile, waist-high).\n- Row 3: large boulders with snow and icicles (one full tile, as tall as a character).\n- Row 4: special shapes (split ice block, stacked ice plates, rock frozen into ice, flat ice ledge)."
     }
+   },
+   "allies": {
+    "name": "Verbündete Wesen",
+    "plan": "gerufene, gezähmte und gebaute Helfer",
+    "style": "assets/sprites/monsters/source/ai_wolf.jpg",
+    "ref": "",
+    "code": "VB",
+    "entries": [
+     "ally_beasts",
+     "ally_beast",
+     "ally_pup",
+     "ally_cub",
+     "ally_chimera",
+     "ally_fliers",
+     "ally_falcon",
+     "ally_phoenix",
+     "ally_beast_bat",
+     "ally_young_dragon",
+     "ally_slimes",
+     "ally_slimeling",
+     "ally_great_slime",
+     "ally_beast_mushroom",
+     "ally_builds",
+     "ally_golem",
+     "ally_colossus",
+     "ally_marionette",
+     "ally_homunculus",
+     "ally_undead",
+     "ally_risen",
+     "ally_risen_guard",
+     "ally_royal_guard",
+     "ally_magic",
+     "ally_imp",
+     "ally_elemental",
+     "ally_totems",
+     "ally_plants",
+     "ally_devices",
+     "ally_stones",
+     "ally_floating"
+    ],
+    "desc": "helpers of the heroes"
    },
    "all": {
     "name": "Überall",
@@ -9019,6 +9061,661 @@
      "items": "\n- Two cells per person: first SITTING turned to the lower right, face visible, then the same person SITTING turned to the upper right, seen from behind. Thighs level, lower legs hanging down, back upright, as if on an invisible stool. The stool is NOT drawn.\n- Row 1: a red-haired axeman with fur collar, a mug in the hand; a blond knight in a blue tunic, hands on the thighs.\n- Row 2: a long-eared small mage in a green robe, hands folded; a young woman archer with a brown ponytail, bread in the hand.\n- Row 3: an old sailor with a white beard, a mug in the hand; a broad green-skinned farmer, laughing.\n- Row 4: a hooded traveler in grey, a spoon in the hand; a little halfling woman with curly hair, waving.",
      "ref": "use them ONLY for size, pixel size, outline and proportions. The guests are the people described in CONTENT.",
      "shape": "The same person has the same look, clothes and colors in both cells."
+    }
+   },
+   {
+    "id": "ally_beasts",
+    "kind": "allies",
+    "title": "Zahme Vierbeiner, Referenz",
+    "only": [
+     "allies"
+    ],
+    "code": "TI",
+    "prompt": {
+     "sheet": "reference",
+     "beings": [
+      {
+       "en": "WOLF COMPANION",
+       "look": "a strong, well-groomed wolf with warm cream and honey-brown fur, upright ears, alert friendly eyes, bushy tail held high"
+      },
+      {
+       "en": "WOLF PUP",
+       "look": "a small round wolf pup with big paws, one folded ear, pale blue-grey fluffy fur, clumsy and eager"
+      },
+      {
+       "en": "LION CUB",
+       "look": "a sturdy little lion cub with sand-golden fur, the first tuft of a mane, round ears, a tasselled tail"
+      },
+      {
+       "en": "CHIMERA",
+       "look": "a proud four-legged hunter with the front of a lion, the curled horns of a ram and a snake as its tail, violet-brown fur, the largest of the four"
+      }
+     ],
+     "size": "the chimera is about as tall as a human figure is at the chest, the wolf reaches the hip, pup and cub the knee"
+    }
+   },
+   {
+    "id": "ally_beast",
+    "kind": "allies",
+    "title": "Tier, Bewegungen",
+    "only": [
+     "allies"
+    ],
+    "code": "TI1",
+    "like": "ally_beasts",
+    "prompt": {
+     "sheet": "moves",
+     "number": 1,
+     "of": 4,
+     "en": "WOLF COMPANION",
+     "look": "a strong, well-groomed wolf with warm cream and honey-brown fur, upright ears, alert friendly eyes, bushy tail held high",
+     "walk": "a running cycle on four legs",
+     "attack": "it crouches, leaps forward and bites, then returns",
+     "down": "it lies down tired"
+    }
+   },
+   {
+    "id": "ally_pup",
+    "kind": "allies",
+    "title": "Welpe, Bewegungen",
+    "only": [
+     "allies"
+    ],
+    "code": "TI2",
+    "like": "ally_beasts",
+    "prompt": {
+     "sheet": "moves",
+     "number": 2,
+     "of": 4,
+     "en": "WOLF PUP",
+     "look": "a small round wolf pup with big paws, one folded ear, pale blue-grey fluffy fur, clumsy and eager",
+     "walk": "a bouncing run on four short legs",
+     "attack": "it jumps forward and snaps, tumbles back",
+     "down": "it sits down and lies flat"
+    }
+   },
+   {
+    "id": "ally_cub",
+    "kind": "allies",
+    "title": "Jungtier, Bewegungen",
+    "only": [
+     "allies"
+    ],
+    "code": "TI3",
+    "like": "ally_beasts",
+    "prompt": {
+     "sheet": "moves",
+     "number": 3,
+     "of": 4,
+     "en": "LION CUB",
+     "look": "a sturdy little lion cub with sand-golden fur, the first tuft of a mane, round ears, a tasselled tail",
+     "walk": "a running cycle on four legs",
+     "attack": "it rears up, swipes with one paw and returns",
+     "down": "it lies down tired"
+    }
+   },
+   {
+    "id": "ally_chimera",
+    "kind": "allies",
+    "title": "Schimäre, Bewegungen",
+    "only": [
+     "allies"
+    ],
+    "code": "TI4",
+    "like": "ally_beasts",
+    "prompt": {
+     "sheet": "moves",
+     "number": 4,
+     "of": 4,
+     "en": "CHIMERA",
+     "look": "a proud four-legged hunter with the front of a lion, the curled horns of a ram and a snake as its tail, violet-brown fur, the largest of the four",
+     "walk": "a running cycle on four legs",
+     "attack": "the lion head bites while the snake tail snaps over the back, then it returns",
+     "down": "it lies down tired"
+    }
+   },
+   {
+    "id": "ally_fliers",
+    "kind": "allies",
+    "title": "Zahme Flieger, Referenz",
+    "only": [
+     "allies"
+    ],
+    "code": "FL",
+    "prompt": {
+     "sheet": "reference",
+     "beings": [
+      {
+       "en": "FALCON",
+       "look": "a slender falcon with amber-brown and cream feathers, sharp bright eyes, small leather straps on both legs"
+      },
+      {
+       "en": "PHOENIX",
+       "look": "a noble fire bird with long orange and golden feathers, a feather crest and three long tail feathers shaped like flames (solid pixels, no glow)"
+      },
+      {
+       "en": "BAT",
+       "look": "a round fluffy bat with soft lilac fur, very large ears and a small snub nose"
+      },
+      {
+       "en": "YOUNG DRAGON",
+       "look": "a chubby young dragon with coral-red scales, a cream belly, two stubby horns and wings that are still a little too small"
+      }
+     ],
+     "size": "all four fly at chest height of a human figure; falcon and bat as wide as a human torso, phoenix and young dragon a third larger"
+    }
+   },
+   {
+    "id": "ally_falcon",
+    "kind": "allies",
+    "title": "Falke, Bewegungen",
+    "only": [
+     "allies"
+    ],
+    "code": "FL1",
+    "like": "ally_fliers",
+    "prompt": {
+     "sheet": "moves",
+     "number": 1,
+     "of": 4,
+     "en": "FALCON",
+     "look": "a slender falcon with amber-brown and cream feathers, sharp bright eyes, small leather straps on both legs",
+     "walk": "a flying cycle, the wings beat up and down",
+     "attack": "it folds its wings, strikes forward with the talons and returns",
+     "down": "it sinks to the ground and folds its wings"
+    }
+   },
+   {
+    "id": "ally_phoenix",
+    "kind": "allies",
+    "title": "Phönix, Bewegungen",
+    "only": [
+     "allies"
+    ],
+    "code": "FL2",
+    "like": "ally_fliers",
+    "prompt": {
+     "sheet": "moves",
+     "number": 2,
+     "of": 4,
+     "en": "PHOENIX",
+     "look": "a noble fire bird with long orange and golden feathers, a feather crest and three long tail feathers shaped like flames (solid pixels, no glow)",
+     "walk": "a flying cycle, the wings beat up and down",
+     "attack": "it spreads both wings wide, pushes forward with the beak and returns",
+     "down": "it collapses into a small heap of ash with one glowing egg"
+    }
+   },
+   {
+    "id": "ally_beast_bat",
+    "kind": "allies",
+    "title": "Fledermaus, Bewegungen",
+    "only": [
+     "allies"
+    ],
+    "code": "FL3",
+    "like": "ally_fliers",
+    "prompt": {
+     "sheet": "moves",
+     "number": 3,
+     "of": 4,
+     "en": "BAT",
+     "look": "a round fluffy bat with soft lilac fur, very large ears and a small snub nose",
+     "walk": "a flying cycle, the wings beat up and down",
+     "attack": "it dives forward with open mouth and returns",
+     "down": "it drops to the ground and wraps itself in its wings"
+    }
+   },
+   {
+    "id": "ally_young_dragon",
+    "kind": "allies",
+    "title": "Jungdrache, Bewegungen",
+    "only": [
+     "allies"
+    ],
+    "code": "FL4",
+    "like": "ally_fliers",
+    "prompt": {
+     "sheet": "moves",
+     "number": 4,
+     "of": 4,
+     "en": "YOUNG DRAGON",
+     "look": "a chubby young dragon with coral-red scales, a cream belly, two stubby horns and wings that are still a little too small",
+     "walk": "a flying cycle, the wings beat up and down",
+     "attack": "it pulls its head back, thrusts it forward with open mouth (the fire itself is NOT drawn) and returns",
+     "down": "it sinks to the ground and curls up"
+    }
+   },
+   {
+    "id": "ally_slimes",
+    "kind": "allies",
+    "title": "Zahme Schleime und Pilze, Referenz",
+    "only": [
+     "allies"
+    ],
+    "code": "SL",
+    "prompt": {
+     "sheet": "reference",
+     "beings": [
+      {
+       "en": "PRISM SLIMELING",
+       "look": "a small clear drop of jelly that shines in soft rainbow facets like a cut crystal, two big friendly eyes, a tiny smile"
+      },
+      {
+       "en": "GREAT SLIME",
+       "look": "a tall calm dome of turquoise jelly, two small kind eyes, three little slimelings swim visibly inside its body"
+      },
+      {
+       "en": "MUSHROOM COMPANION",
+       "look": "a stout walking mushroom with a cream stem, moss-green cap with pale dots, stubby arms and legs, sleepy friendly eyes"
+      }
+     ],
+     "size": "slimeling about a third of a human figure, mushroom half, great slime almost as tall and wider"
+    }
+   },
+   {
+    "id": "ally_slimeling",
+    "kind": "allies",
+    "title": "Prismaschleim, Bewegungen",
+    "only": [
+     "allies"
+    ],
+    "code": "SL1",
+    "like": "ally_slimes",
+    "prompt": {
+     "sheet": "moves",
+     "number": 1,
+     "of": 3,
+     "en": "PRISM SLIMELING",
+     "look": "a small clear drop of jelly that shines in soft rainbow facets like a cut crystal, two big friendly eyes, a tiny smile",
+     "walk": "it moves in hops: squash, stretch upwards, fly, land flat",
+     "attack": "it squashes, stretches forward, bumps with its front and returns",
+     "down": "it melts into a flat shining puddle"
+    }
+   },
+   {
+    "id": "ally_great_slime",
+    "kind": "allies",
+    "title": "Großer Schleim, Bewegungen",
+    "only": [
+     "allies"
+    ],
+    "code": "SL2",
+    "like": "ally_slimes",
+    "prompt": {
+     "sheet": "moves",
+     "number": 2,
+     "of": 3,
+     "en": "GREAT SLIME",
+     "look": "a tall calm dome of turquoise jelly, two small kind eyes, three little slimelings swim visibly inside its body",
+     "walk": "slow heavy hops: squash, stretch upwards, short flight, land flat",
+     "attack": "it rears up like a wave, slams down in front and returns",
+     "down": "it melts into a wide flat puddle"
+    }
+   },
+   {
+    "id": "ally_beast_mushroom",
+    "kind": "allies",
+    "title": "Pilzling, Bewegungen",
+    "only": [
+     "allies"
+    ],
+    "code": "SL3",
+    "like": "ally_slimes",
+    "prompt": {
+     "sheet": "moves",
+     "number": 3,
+     "of": 3,
+     "en": "MUSHROOM COMPANION",
+     "look": "a stout walking mushroom with a cream stem, moss-green cap with pale dots, stubby arms and legs, sleepy friendly eyes",
+     "walk": "a waddling walk on two short legs",
+     "attack": "it lowers its cap, rams forward and returns",
+     "down": "it sits down and its cap sinks over its face"
+    }
+   },
+   {
+    "id": "ally_builds",
+    "kind": "allies",
+    "title": "Gebaute Helfer, Referenz",
+    "only": [
+     "allies"
+    ],
+    "code": "BA",
+    "prompt": {
+     "sheet": "reference",
+     "beings": [
+      {
+       "en": "STONE GOLEM",
+       "look": "a broad golem of warm grey rounded boulders with moss on the shoulders, heavy arms that almost reach the ground, two calm light-blue eyes"
+      },
+      {
+       "en": "WALKING FORTRESS",
+       "look": "a colossus of riveted steel and oak like a small walking fortress, a crenellated tower as its head, a mounted crossbow on the right shoulder, round shield plates on the arms"
+      },
+      {
+       "en": "MARIONETTE",
+       "look": "a slim wooden puppet with visible ball joints, painted red cheeks, patchwork vest of cloth scraps, a few cut strings on hands and shoulders"
+      },
+      {
+       "en": "HOMUNCULUS",
+       "look": "a small artificial man of smooth pale-green clay with a glass flask set into its chest in which a warm spark floats, large curious eyes, rolled-up leather apron"
+      }
+     ],
+     "size": "golem and colossus a head taller and twice as wide as a human figure, marionette as tall as a human chest, homunculus half as tall as a human"
+    }
+   },
+   {
+    "id": "ally_golem",
+    "kind": "allies",
+    "title": "Golem, Bewegungen",
+    "only": [
+     "allies"
+    ],
+    "code": "BA1",
+    "like": "ally_builds",
+    "prompt": {
+     "sheet": "moves",
+     "number": 1,
+     "of": 4,
+     "en": "STONE GOLEM",
+     "look": "a broad golem of warm grey rounded boulders with moss on the shoulders, heavy arms that almost reach the ground, two calm light-blue eyes",
+     "walk": "a heavy stomping walk",
+     "attack": "it lifts one fist over its head, slams it down in front and returns",
+     "down": "it falls apart into a neat heap of boulders"
+    }
+   },
+   {
+    "id": "ally_colossus",
+    "kind": "allies",
+    "title": "Koloss, Bewegungen",
+    "only": [
+     "allies"
+    ],
+    "code": "BA2",
+    "like": "ally_builds",
+    "prompt": {
+     "sheet": "moves",
+     "number": 2,
+     "of": 4,
+     "en": "WALKING FORTRESS",
+     "look": "a colossus of riveted steel and oak like a small walking fortress, a crenellated tower as its head, a mounted crossbow on the right shoulder, round shield plates on the arms",
+     "walk": "a slow heavy walk, every step firm",
+     "attack": "it plants both feet, the crossbow on the shoulder shoots forward (the bolt itself is NOT drawn) and it returns",
+     "down": "it sinks to its knees and the lights behind its windows go out"
+    }
+   },
+   {
+    "id": "ally_marionette",
+    "kind": "allies",
+    "title": "Marionette, Bewegungen",
+    "only": [
+     "allies"
+    ],
+    "code": "BA3",
+    "like": "ally_builds",
+    "prompt": {
+     "sheet": "moves",
+     "number": 3,
+     "of": 4,
+     "en": "MARIONETTE",
+     "look": "a slim wooden puppet with visible ball joints, painted red cheeks, patchwork vest of cloth scraps, a few cut strings on hands and shoulders",
+     "walk": "a loose dangling dance step",
+     "attack": "it swings one arm in a wide circle, hits with the wooden hand and returns",
+     "down": "all joints go limp and it folds together"
+    }
+   },
+   {
+    "id": "ally_homunculus",
+    "kind": "allies",
+    "title": "Homunculus, Bewegungen",
+    "only": [
+     "allies"
+    ],
+    "code": "BA4",
+    "like": "ally_builds",
+    "prompt": {
+     "sheet": "moves",
+     "number": 4,
+     "of": 4,
+     "en": "HOMUNCULUS",
+     "look": "a small artificial man of smooth pale-green clay with a glass flask set into its chest in which a warm spark floats, large curious eyes, rolled-up leather apron",
+     "walk": "a quick tripping walk on two legs",
+     "attack": "it hops forward, punches with its big right fist and returns",
+     "down": "it kneels down and the spark in the flask goes dark"
+    }
+   },
+   {
+    "id": "ally_undead",
+    "kind": "allies",
+    "title": "Erweckte Wächter, Referenz",
+    "only": [
+     "allies"
+    ],
+    "code": "UN",
+    "prompt": {
+     "sheet": "reference",
+     "beings": [
+      {
+       "en": "RISEN WARRIOR",
+       "look": "a calm skeleton warrior in old but clean leather armor, soft blue light in the eye sockets, a short sword in the RIGHT hand, no flesh, no blood"
+      },
+      {
+       "en": "RISEN GUARD",
+       "look": "a tall skeleton knight in polished dark-violet plate armor with a closed crown-like helmet, a large round shield on the LEFT arm, a mace in the RIGHT hand"
+      },
+      {
+       "en": "KNIGHTLY BODYGUARD",
+       "look": "a loyal castle guard in shining steel and white tabard, closed visor, a short spear in the RIGHT hand, a kite shield on the LEFT arm"
+      }
+     ],
+     "size": "as tall as a human figure, the risen guard half a head taller"
+    }
+   },
+   {
+    "id": "ally_risen",
+    "kind": "allies",
+    "title": "Auferstandener, Bewegungen",
+    "only": [
+     "allies"
+    ],
+    "code": "UN1",
+    "like": "ally_undead",
+    "prompt": {
+     "sheet": "moves",
+     "number": 1,
+     "of": 3,
+     "en": "RISEN WARRIOR",
+     "look": "a calm skeleton warrior in old but clean leather armor, soft blue light in the eye sockets, a short sword in the RIGHT hand, no flesh, no blood",
+     "walk": "a stiff steady walk",
+     "attack": "it swings the short sword from top to bottom and returns",
+     "down": "the bones fall into a neat heap, the skull on top"
+    }
+   },
+   {
+    "id": "ally_risen_guard",
+    "kind": "allies",
+    "title": "Auferstandener Wächter, Bewegungen",
+    "only": [
+     "allies"
+    ],
+    "code": "UN2",
+    "like": "ally_undead",
+    "prompt": {
+     "sheet": "moves",
+     "number": 2,
+     "of": 3,
+     "en": "RISEN GUARD",
+     "look": "a tall skeleton knight in polished dark-violet plate armor with a closed crown-like helmet, a large round shield on the LEFT arm, a mace in the RIGHT hand",
+     "walk": "a slow proud walk, shield in front",
+     "attack": "it pushes with the shield, strikes with the mace and returns",
+     "down": "it kneels behind the shield and falls apart"
+    }
+   },
+   {
+    "id": "ally_royal_guard",
+    "kind": "allies",
+    "title": "Leibwächter, Bewegungen",
+    "only": [
+     "allies"
+    ],
+    "code": "UN3",
+    "like": "ally_undead",
+    "prompt": {
+     "sheet": "moves",
+     "number": 3,
+     "of": 3,
+     "en": "KNIGHTLY BODYGUARD",
+     "look": "a loyal castle guard in shining steel and white tabard, closed visor, a short spear in the RIGHT hand, a kite shield on the LEFT arm",
+     "walk": "a fast marching step",
+     "attack": "it thrusts the spear straight forward and returns",
+     "down": "he kneels down and leans on his shield"
+    }
+   },
+   {
+    "id": "ally_magic",
+    "kind": "allies",
+    "title": "Gerufene Zauberwesen, Referenz",
+    "only": [
+     "allies"
+    ],
+    "code": "MA",
+    "prompt": {
+     "sheet": "reference",
+     "beings": [
+      {
+       "en": "IMP",
+       "look": "a small cheeky house spirit with plum-colored skin, pointed ears, a tuft of white hair, a tail with a tassel, baggy trousers"
+      },
+      {
+       "en": "ELEMENTAL",
+       "look": "a floating being of smooth stone plates around a bright crystal core, two loose hands of the same plates, neutral silver-white color so that the game can tint it for every element"
+      }
+     ],
+     "size": "the imp half as tall as a human figure, the elemental three quarters"
+    }
+   },
+   {
+    "id": "ally_imp",
+    "kind": "allies",
+    "title": "Kobold, Bewegungen",
+    "only": [
+     "allies"
+    ],
+    "code": "MA1",
+    "like": "ally_magic",
+    "prompt": {
+     "sheet": "moves",
+     "number": 1,
+     "of": 2,
+     "en": "IMP",
+     "look": "a small cheeky house spirit with plum-colored skin, pointed ears, a tuft of white hair, a tail with a tassel, baggy trousers",
+     "walk": "a hopping walk on two legs",
+     "attack": "it snaps its fingers forward with the whole arm (the magic itself is NOT drawn) and returns",
+     "down": "it sits down dizzy and falls on its back"
+    }
+   },
+   {
+    "id": "ally_elemental",
+    "kind": "allies",
+    "title": "Elementar, Bewegungen",
+    "only": [
+     "allies"
+    ],
+    "code": "MA2",
+    "like": "ally_magic",
+    "prompt": {
+     "sheet": "moves",
+     "number": 2,
+     "of": 2,
+     "en": "ELEMENTAL",
+     "look": "a floating being of smooth stone plates around a bright crystal core, two loose hands of the same plates, neutral silver-white color so that the game can tint it for every element",
+     "walk": "it glides, the plates drift slightly behind",
+     "attack": "both hands push forward (the magic itself is NOT drawn) and return",
+     "down": "the plates drop to the ground, the core lies on top"
+    }
+   },
+   {
+    "id": "ally_totems",
+    "kind": "allies",
+    "title": "Totems",
+    "only": [
+     "allies"
+    ],
+    "code": "OT",
+    "prompt": {
+     "sheet": "objects",
+     "rows": [
+      "WAR TOTEM: a carved wooden pole with a stern boar face, red and ochre paint, two feathers. Trigger: the eyes light up, the jaw opens.",
+      "HEALING TOTEM: a carved pole with a kind owl face, green and cream paint, fresh leaves growing at the top. Trigger: the wings at the sides spread, the leaves stand up.",
+      "STORM TOTEM: a carved pole with a bird of prey, blue and white paint, a copper rod on top. Trigger: the beak opens, the copper rod shines."
+     ]
+    }
+   },
+   {
+    "id": "ally_plants",
+    "kind": "allies",
+    "title": "Gerufene Pflanzen",
+    "only": [
+     "allies"
+    ],
+    "code": "OB",
+    "prompt": {
+     "sheet": "objects",
+     "rows": [
+      "GUARDIAN OAK: a small thick oak with a calm old face in the bark and broad crown. Trigger: two branches swing forward like arms.",
+      "HEALING WILLOW: a small silver-green willow with a gentle face, hanging branches with tiny white blossoms. Trigger: the branches lift and spread.",
+      "THORN BUSH: a dense round bush with red berries and long thorns, two eyes between the leaves. Trigger: the thorns shoot outwards on all sides, still attached."
+     ]
+    }
+   },
+   {
+    "id": "ally_devices",
+    "kind": "allies",
+    "title": "Geschütz, Gerät und Vulkan",
+    "only": [
+     "allies"
+    ],
+    "code": "OG",
+    "prompt": {
+     "sheet": "objects",
+     "rows": [
+      "TURRET: a small wooden and brass crossbow turret on a tripod, a round lens as its eye. Trigger: it recoils, the bow snaps forward (no bolt).",
+      "SPARK DEVICE: a brass coil on a small box with a dial and two cables. Trigger: the coil stands tall, the dial jumps (no lightning).",
+      "VOLCANO: a knee-high round volcano of dark rock with two sleepy eyes and a glowing orange rim. Trigger: it puffs its cheeks and opens the crater wide (no lava flying)."
+     ]
+    }
+   },
+   {
+    "id": "ally_stones",
+    "kind": "allies",
+    "title": "Kristall, Geode und Fels",
+    "only": [
+     "allies"
+    ],
+    "code": "OK",
+    "prompt": {
+     "sheet": "objects",
+     "rows": [
+      "CRYSTAL: a cluster of clear light-blue crystals on a stone foot. Trigger: the crystals stretch and shine at the edges.",
+      "GEODE: a round grey stone cut open, violet crystals inside. Trigger: the halves open wider.",
+      "ROCK: a heavy rounded boulder with moss and one friendly carved rune. Trigger: it tilts forward and back."
+     ]
+    }
+   },
+   {
+    "id": "ally_floating",
+    "kind": "allies",
+    "title": "Seele, Klinge und Gewitterwolke",
+    "only": [
+     "allies"
+    ],
+    "code": "OS",
+    "prompt": {
+     "sheet": "objects",
+     "rows": [
+      "SOUL: a small floating flame-shaped spirit, pale blue, two calm eyes, a short wispy tail of solid pixels. Trigger: it stretches forward with open mouth.",
+      "LIVING BLADE: a floating short sword, point to the lower right, a single eye in the guard. Trigger: it swings forward and is horizontal.",
+      "STORM CLOUD: a small round dark-blue cloud with a cheeky face. Trigger: it puffs up and opens its mouth (no lightning)."
+     ]
     }
    }
   ]
