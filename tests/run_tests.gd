@@ -1874,6 +1874,17 @@ func _check_comparison() -> void:
 		_check(Loc.t("say." + d.id) != "say." + d.id, "condition '%s' has a sentence" % d.id)
 	for d in BattleRules.TARGETS:
 		_check(Loc.t("say.to." + d.id) != "say.to." + d.id, "target '%s' has a sentence" % d.id)
+	# Skills from the supply: the next free place, then one that only holds a suggestion, with a fitting rule.
+	var skills_page: GDScript = load("res://src/presentation/team/team_skills.gd")
+	var limit := int(DB.get_entry("classes", "warrior").active_slots)
+	c.slots_by_class["warrior"] = [{"skill": "slash"}, {"skill": "fire_slash"}]
+	_check(skills_page.next_place(c) == 2, "a skill goes to the next free place")
+	while c.active_slots().size() < limit:
+		c.active_slots().append({"skill": "slash"})
+	_check(skills_page.next_place(c) == 1, "a full bar gives up a skill nobody knows yet")
+	c.active_slots()[1] = {"skill": "slash"}
+	_check(skills_page.next_place(c) == -1, "known skills stay")
+	_check(skills_page.rule_for(c, "slash").has_all(["skill", "condition", "value", "target"]), "every skill comes with a rule")
 	# Places in the formation: kept per team, swapped, and the same row in another formation.
 	state.set_team_formation(0, "triangle")
 	_check(state.places_of(0) == [0, 1, 2], "without a choice the order of the team counts")

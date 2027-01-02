@@ -171,7 +171,7 @@ G1 und G2 hat Den am 30.12.2026 zugesagt. Den Stil für G3 hat er am 31.12.2026 
 
 | Nr. | Aufgabe | Stand | Wer | Ändert vor allem |
 |---|---|---|---|---|
-| G1 | Skills anlegen über Leiste und Vorrat | offen | frei | `src/presentation/team/team_skills.gd`, `team_view.gd` |
+| G1 | Skills anlegen über Leiste und Vorrat | fertig | Stadt-Agent | `src/presentation/team/team_skills.gd`, `team_view.gd` |
 | G2 | Klassenrad mit Baum | fertig | Stadt-Agent | `src/presentation/team/class_ring.gd`, `team_view.gd` |
 | G3 | Neuer Menüstil für das ganze Spiel | fertig, Kampf folgt mit E3 | Stadt-Agent | `src/presentation/town/paper_box.gd`, `src/presentation/main/nav_bar.gd`, `src/presentation/ui/` |
 | G4 | Weltkarte mit reisenden Teams | später, nach G3 | Stadt-Agent | `src/presentation/main/`, `src/meta/game_state.gd`, `data/areas/` |
@@ -181,6 +181,7 @@ G1 und G2 hat Den am 30.12.2026 zugesagt. Den Stil für G3 hat er am 31.12.2026 
 
 - [Skizze](entwuerfe/skills_und_klassenbaum.png), Teile A und B: oben die Leiste mit den belegten Plätzen, darunter der Vorrat. Antippen legt auf den nächsten freien Platz, Ziehen tauscht. Einzelheiten nur zum gewählten Skill.
 - Passive Skills genauso bedienen. Was noch zu lernen oder zu verschmelzen ist, steht im eigenen Reiter „Lernen“.
+- So gebaut: Der Grundskill liegt grau am rechten Ende der Leiste, weil er kommt, wenn kein Platz bereit ist. „Auffüllen“ belegt nur freie Plätze und ändert keine Regeln.
 - Eigene Symbole je Skill kommen später. Bis dahin Waffensymbole.
 
 ### G2 Klassenrad mit Baum
