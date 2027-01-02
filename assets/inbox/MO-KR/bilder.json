@@ -41,7 +41,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "b16d3468b37db987688fdefc9c45cba41c28167d95f8b4fa5609633ca081a6d8",
-  "size": 858752
+  "size": 858752,
+  "moved": "assets/sprites/monsters/source/ai_gull.jpg",
+  "imported": true
  },
  {
   "file": "MO-KR4.3_gull_base_2.jpg",

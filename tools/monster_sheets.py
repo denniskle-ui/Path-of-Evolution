@@ -31,6 +31,15 @@ MONSTERS = {
     "dust_moth": (34, {}),
     "root_horror": (46, {}),
     "rubble_golem": (44, {"attack_front": "2m.3m.4m"}),
+    "storm_ram": (40, {**LEFT, "walk_front": "2m.3.4.5", "death_front": "3m.4"}),
+    "stone_basilisk": (30, {}),
+    "field_hippogriff": (50, {}),
+    "cliff_harpy": (44, {}),
+    "drowned": (48, {"death_front": "4.5"}),
+    "gull": (30, {}),
+    "rock_crab": (38, {**LEFT, "walk_front": "2m.3m.4.5"}),
+    "sand_crab": (30, {**LEFT, "idle_back": "1m", "walk_front": "2m.3m.4m.5m", "walk_back": "2m.3m.4m.5m"}),
+    "angler_sahuagin": (46, {"idle_back": "1m", "walk_back": "2m.3m.4m.5m", "attack_back": "2m.3m.4m"}),
 }
 
 

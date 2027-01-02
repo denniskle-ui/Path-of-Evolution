@@ -30,7 +30,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "b7504ce3b9967efba3723ebfa04b38ef3f829c16a820b79ce7cc996fa77ec573",
-  "size": 1060055
+  "size": 1060055,
+  "moved": "assets/sprites/monsters/source/ai_cliff_harpy.jpg",
+  "imported": true
  },
  {
   "file": "MO-HA1.3_cliff_harpy_base_2.jpg",
