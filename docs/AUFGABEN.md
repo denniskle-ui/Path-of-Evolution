@@ -31,13 +31,14 @@ Für alle gilt:
 | A2 | Gasthaus innen | offen | Stadt-Agent | `data/interiors/`, `assets/town/interior/` (tavern, guild, healer) |
 | A3 | Bücherei mit Kräuterhaus innen | offen | Stadt-Agent | `data/interiors/`, `assets/town/interior/` (library, herbalist) |
 | A4 | Handwerkerhof innen | offen | Stadt-Agent | `data/interiors/`, `assets/town/interior/` (smithy, workshop) |
-| A5 | Altstadt: weiterer Häuserring, Gebäude passend zur Umgebung | offen, vor A1 | Stadt-Agent | Stadtbild |
+| A5 | Altstadt: weiterer Häuserring, Gebäude passend zur Umgebung | fertig | Stadt-Agent | Stadtbild |
 
 „Stadt-Agent“ ist der Claude-Agent, der die Stadt bisher gebaut hat. Bei ihm liegen die Bauskripte und ausgeschnittenen Einzelteile. Solange B1 offen ist, macht er A1 bis A5.
 
 ### A1 Offener Markt
 
-- Das neue Bild ersetzt die jetzige Markthalle: `assets/terrain/source/town_market_court.jpg` mit drei Ausbaustufen. Grundriss: `guide_market_court.png` im selben Ordner, 8 × 4 Felder.
+- Stufe 2 des offenen Marktes steht seit A5 im Stadtbild, mit Figuren an allen vier Plätzen. Antippen öffnet noch die alten Innenräume. Es fehlen die Bedienung direkt in der Stadt und die Stufen 1 und 3.
+- Das Bild dafür: `assets/terrain/source/town_market_court.jpg` mit drei Ausbaustufen. Grundriss: `guide_market_court.png` im selben Ordner, 8 × 4 Felder.
 - Vier Plätze: Laden, Nähstube und Gerberei sind ansprechbar, dazu ein fahrender Händler nur fürs Auge. Als Figuren genügen vorhandene.
 - Der Markt hat keinen Innenraum. Antippen öffnet Gespräch, Handel und Ausbau direkt in der Stadt.
 - Nähstube und Gerberei werden einzeln freigeschaltet. Bis dahin ist nur ihr Platz abgedeckt.
