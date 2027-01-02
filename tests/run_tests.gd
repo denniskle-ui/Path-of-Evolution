@@ -1800,7 +1800,7 @@ func _check_bosses() -> void:
 	var gold: int = state.gold
 	var first := [state._boss_reward(won).size(), state.gold - gold]
 	state._note_monsters(won)
-	_check(first[0] > 1 and first[1] == 200 and state._boss_reward(won).is_empty(), "boss reward only once (%s)" % [first])
+	_check(first[0] > 1 and first[1] == int(DB.get_entry("areas", "green_forest").boss.first.gold) and state._boss_reward(won).is_empty(), "boss reward only once (%s)" % [first])
 	state.free()
 
 
