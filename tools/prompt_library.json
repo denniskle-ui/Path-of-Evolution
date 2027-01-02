@@ -8919,6 +8919,11 @@
     ],
     "code": "PA",
     "guide": "assets/terrain/source/guide_people_inn.png",
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/people_inn.jpg"
+     ]
+    },
     "prompt": {
      "what": "4 people who work in an INN with an adventurers guild",
      "grid": "4 columns x 4 rows",
@@ -8936,6 +8941,11 @@
     ],
     "code": "PB",
     "guide": "assets/terrain/source/guide_people_crafts.png",
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/people_crafts.jpg"
+     ]
+    },
     "prompt": {
      "what": "4 people who work in a LIBRARY, a HERB HOUSE and a CRAFT YARD",
      "grid": "4 columns x 4 rows",
@@ -8953,6 +8963,11 @@
     ],
     "code": "PC",
     "guide": "assets/terrain/source/guide_people_market.png",
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/people_market.jpg"
+     ]
+    },
     "prompt": {
      "what": "4 people who work on a MARKET and in a STABLE",
      "grid": "4 columns x 4 rows",
@@ -8970,6 +8985,11 @@
     ],
     "code": "PD",
     "guide": "assets/terrain/source/guide_people_guests.png",
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/people_guests.jpg"
+     ]
+    },
     "prompt": {
      "what": "8 guests who SIT at tables in an inn",
      "grid": "4 columns x 4 rows",

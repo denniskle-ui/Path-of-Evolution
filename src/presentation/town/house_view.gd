@@ -4,6 +4,8 @@ extends InteriorView
 ## house of healing. Every area has its own stages, drawn as pictures that lie over each other, and its
 ## own person to talk to. `entry` is always the area the player looks at.
 
+## Guests who sit at the tables (assets/town/guests), everybody is there only once.
+const SEATED: Array[String] = ["warrior", "knight", "herb_child", "archer", "old_man", "orc", "hooded", "girl"]
 ## Picture pixels from the pillow of a bed up to the mattress a patient sits on.
 const BED_HEIGHT := 7.0
 ## Picture pixels from the feet of a figure up to where the blanket begins.
@@ -15,6 +17,8 @@ var _people := {}
 var _spots: Array[Dictionary] = []
 var _areas := HBoxContainer.new()
 var _patients := ""
+## Everybody in the house, those further down in the picture in front.
+var _crowd: Node2D
 
 
 ## The house in which a place of the town lies, {} = it has its own.
@@ -79,11 +83,16 @@ func _build_house() -> void:
 		d.convert(Image.FORMAT_RGBA8)
 		depth_image.blit_rect_mask(d, d, Rect2i(Vector2i.ZERO, d.get_size()), Vector2i(int(l.at[0]), int(l.at[1])))
 	var depth := ImageTexture.create_from_image(depth_image)
+	_crowd = Node2D.new()
+	_crowd.y_sort_enabled = true
+	_world.add_child(_crowd)
 	var shadow := TownView._shadow_texture()
 	var place := house.merged({"grid": ways(), "doors": [house.door]})
 	var walk := TownWalk.new(place.merged({"origin": [0, 0]}, true))
 	var figures: Array = DB.get_entry("town", "home").walkers.duplicate()
 	figures.shuffle()
+	var seated := SEATED.duplicate()
+	seated.shuffle()
 	_spots.clear()
 	for id in house.names:
 		for s in part(id).spots:
@@ -96,13 +105,18 @@ func _build_house() -> void:
 			w.spots = _spots
 			w.area = id
 			w.start()
-			_world.add_child(w)
+			_crowd.add_child(w)
+		_add_seated(id, seated, depth)
 		for s in part(id).staff:
+			if s.has("person"):
+				var at := Vector2(s.at[0], s.at[1])
+				_make_keeper(s.person, at, TownWalker.ground_height(place, at), place, depth, shadow)[1].queue_free()
+				continue
 			var w := TownWalker.new()
 			w.setup(place, walk, Appearance.resolved_sheet(s.sheet), depth, shadow)
 			w.tile = Vector2(s.at[0], s.at[1])
 			w.stays = true
-			_world.add_child(w)
+			_crowd.add_child(w)
 		if not part(id).keeper.is_empty():
 			_add_person(id, place, depth, shadow)
 		for f in part(id).fires:
@@ -122,6 +136,19 @@ func ways() -> Array:
 					row[x] = "#"
 			out[y] = row
 	return out
+
+
+func _people_layer() -> Node2D:
+	return _crowd
+
+
+func _add_seated(id: String, who: Array[String], depth: Texture2D) -> void:
+	var seats: Array = part(id).seats.duplicate()
+	seats.shuffle()
+	for i in mini(int(part(id).seated), who.size()):
+		var guest := SeatedGuest.new()
+		guest.setup(who.pop_back(), seats[i], depth, Vector2(house.size[0], house.size[1]))
+		_crowd.add_child(guest)
 
 
 func _add_person(id: String, place: Dictionary, depth: Texture2D, shadow: Texture2D) -> void:
@@ -169,7 +196,7 @@ func _update_patients() -> void:
 		s.polygon = PackedVector2Array([Vector2(-16, top - waist), Vector2(16, top - waist), Vector2(16, 8), Vector2(-16, -8)])
 		s.position = (TownView.to_map(house, at) - Vector2(2, TownWalker.ground_height(house, at) + BED_HEIGHT)).round()
 		s.add_to_group("bed_patients")
-		_world.add_child(s)
+		_crowd.add_child(s)
 		i += 1
 
 

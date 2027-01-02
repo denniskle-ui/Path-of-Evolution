@@ -132,13 +132,16 @@ func _add_keeper(place: Dictionary, depth: Texture2D, shadow: Texture2D) -> void
 	_bubble = made[1]
 
 
+## Where people are added to.
+func _people_layer() -> Node2D:
+	return _world
+
+
 ## The figure and its bubble; `height` = picture pixels above the ground floor.
 func _make_keeper(id: String, tile: Vector2, height: float, place: Dictionary, depth: Texture2D, shadow: Texture2D) -> Array[Sprite2D]:
-	var person := Sprite2D.new()
-	person.texture = load("res://assets/town/keepers/%s.png" % id)
-	person.centered = false
+	var person := TownPerson.new()
+	person.setup(id)
 	person.position = (TownView.to_map(place, tile) - Vector2(0, height)).round()
-	person.offset = Vector2(-floorf(person.texture.get_width() / 2.0), 3 - person.texture.get_height())
 	var ground := Sprite2D.new()
 	ground.texture = shadow
 	ground.position = person.position
@@ -151,7 +154,7 @@ func _make_keeper(id: String, tile: Vector2, height: float, place: Dictionary, d
 		m.set_shader_parameter("map_pos", s.position)
 		m.set_shader_parameter("depth", tile.x + tile.y)
 		s.material = m
-		_world.add_child(s)
+		_people_layer().add_child(s)
 	var bubble := Sprite2D.new()
 	bubble.texture = preload("res://assets/town/keepers/bubble.png")
 	bubble.position = person.position + Vector2(0, person.offset.y - 9)
@@ -368,4 +371,4 @@ func _tap(p: Vector2) -> void:
 
 
 static func _hits(s: Sprite2D, p: Vector2) -> bool:
-	return Rect2(s.position + s.offset - Vector2(0, 18), s.texture.get_size() + Vector2(0, 18)).grow(6).has_point(p)
+	return Rect2(s.position + s.offset - Vector2(0, 18), (s as TownPerson).cell() + Vector2(0, 18)).grow(6).has_point(p)

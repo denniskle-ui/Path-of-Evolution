@@ -191,11 +191,16 @@ func _check_shared_houses() -> void:
 			for id in house.names:
 				var s: Dictionary = view.part(id)
 				_check(s.spots.size() >= int(s.guests) or s.guests == 0, name + ": a place for every guest in '%s'" % id)
+				_check(int(s.seated) <= s.seats.size(), name + ": more seated guests than seats in '%s'" % id)
+				for p in s.staff:
+					_check(ResourceLoader.exists("res://assets/town/keepers/%s.png" % p.person) if p.has("person") else DB.has_entry("sprite_layers", p.sheet), name + ": unknown staff in '%s'" % id)
 				for p in s.spots:
 					var at := Vector2(p[0], p[1])
 					_check(walk.nearest(at).distance_to(at) < 0.9, name + ": blocked place %s in '%s'" % [at, id])
 					_check(not walk.path(Vector2(house.door[0], house.door[1]), at).is_empty(), name + ": no way from the door to %s in '%s'" % [at, id])
 			_check(view.part("healer").beds.size() == 3 * mix[house.names.find("healer")] if house.areas.has("healer") else true, name + ": three beds per stage")
+		for guest in view.SEATED:
+			_check(ResourceLoader.exists("res://assets/town/guests/%s.png" % guest), "no picture of the guest '%s'" % guest)
 		view.stages.clear()
 		view.free()
 
