@@ -97,9 +97,9 @@ Festgelegt von Den am 30.12.2026. E1 bis E3 kommen vor den neuen Kampfgebieten (
 
 | Nr. | Aufgabe | Stand | Wer | Ändert vor allem |
 |---|---|---|---|---|
-| E1 | Kampfkarten ruhiger und plastischer | offen | Stadt-Agent | `src/presentation/battle/battle_view.gd`, `explore_view.gd`, `data/areas/`, `src/core/combat/battle_map.gd` |
-| E2 | Wege mit Kurven und Abzweigungen | offen, nach E1 | Stadt-Agent | `src/core/exploration/`, `src/core/combat/battle_map.gd`, `mini_map.gd` |
-| E3 | Bedienung im Kampf im Stil des Spiels | offen | Stadt-Agent | `src/presentation/battle/battle_screen.gd`, `explore_screen.gd` |
+| E1 | Kampfkarten ruhiger und plastischer | Grünwald gebaut, übrige Gebiete nach Dens Zusage | Claude (Thread Monster und Gebiete) | `src/presentation/battle/battle_view.gd`, `explore_view.gd`, `data/areas/`, `src/core/combat/battle_map.gd` |
+| E2 | Wege mit Kurven und Abzweigungen | gebaut, wartet auf Dens Blick | Claude (Thread Monster und Gebiete) | `src/core/exploration/`, `src/core/combat/battle_map.gd`, `mini_map.gd` |
+| E3 | Bedienung im Kampf im Stil des Spiels | Entwurf bei Den, zwei Varianten | Claude (Thread Monster und Gebiete) | `src/presentation/battle/battle_screen.gd`, `explore_screen.gd` |
 | E4 | Statvergleiche nur als Differenz | offen | frei | `src/presentation/ui/paper_page.gd`, `src/core/inventory/gear_diff.gd` |
 | E5 | Langsamerer Fortschritt | offen | frei | `data/balance.json`, `src/core/stats/stat_calculator.gd`, `src/core/learning/` |
 | E6 | Ausrüstung fällt viel seltener | offen | frei, zusammen mit E5 | `data/monsters/`, `data/balance.json`, `src/meta/game_state.gd` |
@@ -113,12 +113,14 @@ E4 bis E7 warten auf nichts und können sofort beginnen.
 - Viele Objekte sind erlaubt, aber nicht viele Einzelheiten auf der Kampffläche. Dichtes gehört in Gruppen an den Rand. Wo gekämpft wird, bleibt der Boden ruhig, mit wenigen Bodenarten je Karte.
 - Figuren, Lebensbalken und Zielfelder heben sich auf dem Handy immer klar vom Untergrund ab.
 - Zuerst nur Grünwald umbauen und Den ein Vorher-Nachher-Bild zeigen. Nach seiner Zusage folgen Steinhügel, Strand, Vulkan und Einsturzschacht.
+- So geht es: Farben des Gebiets in `tools/calm_ground.py` unter `AREAS` eintragen und ausführen, im Gebiet `terrain.calm` anlegen (`as` = was aus welcher Kachel wird), `ground_deco` mit `edge` und `middle`, Hindernisse mit hohem `rim`. Schatten und Kantenlicht kommen dann von selbst. Vorlage: Grünwald in `data/areas/stage1.json`.
 
 ### E2 Wege mit Kurven und Abzweigungen
 
 - Bisher hängt `trail.gd` jede Karte in derselben Richtung an die vorige. Künftig darf der Weg auch abknicken, sich winden und über Höhen führen.
 - Bleibt wie gehabt: höchstens drei Karten gleichzeitig, kein Zurücklaufen, nahtloser Übergang, ebene Startflächen für Formationen und ein garantiert freier Weg. Die Minikarte zeigt die Richtung.
 - Nicht jede Karte braucht eine Kurve. Eine Abzweigung ist hier eine Sackgasse am Weg, zum Beispiel mit Truhe. Eine Wahl der Route durch den Spieler wäre eine neue Regel, dafür erst fragen.
+- Gebaut: `terrain.trail` in `data/areas/` steuert je Gebiet, wie oft eine Karte abbiegt (`turn`), sich windet (`wind`) und eine Sackgasse hat (`branch`). Der Weg führt nach rechts unten oder links unten, nie zurück. Truhen sind weiter selten (1 von 200 Begegnungen); wird eine ausgewürfelt, steht sie nach Möglichkeit am Ende der Sackgasse.
 
 ### E3 Bedienung im Kampf im Stil des Spiels
 

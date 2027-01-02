@@ -293,6 +293,7 @@
 			"minimap": {"land": "#54647c", "high": "#7488a2", "way": "#a9b4bd", "trees": "#3c6a4a", "back": "#0f1a26"},
 			"deploy": [6, 6],
 			"deploy_gap": 8,
+			"trail": {"turn": 0.4, "wind": 0.5, "branch": 0.35},
 			"free_columns": 2,
 			"size": [[26, 30], [14, 17]],
 			"shape": "blob",
