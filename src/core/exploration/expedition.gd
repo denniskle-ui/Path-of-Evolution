@@ -34,6 +34,7 @@ var _formation := ""
 ## with "aside" if the chest stands at the end of a branch.
 var _encounters: Array = []
 var _team: Array = []  # uids in team order
+var _places: Array = []  # place in the formation, in team order
 var _pos := {}  # uid -> Vector2i
 var _health := {}  # uid -> share of the maximum HP, 0..1
 var _max_hp := {}  # uid -> maximum HP
@@ -83,7 +84,8 @@ static func roll_group(area: Dictionary, rng: RandomNumberGenerator) -> Array:
 ## Puts the team (units from CombatantFactory) at the beginning of the first map.
 func start(team: Array) -> Array:
 	var maps := [_roll_map(), _roll_map()]
-	var cells := _stand(5, team.size(), "a", _formation)
+	_places = range(team.size()).map(func(i): return int(team[i].get("slot", i)))
+	var cells := _stand(5, team.size(), "a", _formation, _places)
 	var units := []
 	for i in team.size():
 		var u := _placed(team[i], "a", cells[i])
@@ -140,7 +142,7 @@ func next(team: Array, fight_seed: int) -> Dictionary:
 		return {"events": events, "log": null}
 	var front: int = maxi(e.at - int(_cfg.engage), mini(_progress(_leader()), e.at - 3))
 	_march(front, events)
-	_take_places(_stand(front, _team.size(), "a", _formation), events)
+	_take_places(_stand(front, _team.size(), "a", _formation, _places), events)
 	var closed := {}
 	for other in _encounters:
 		for u in other.get("units", []):
@@ -338,26 +340,18 @@ func _placed(unit: Dictionary, side: String, cell: Vector2i) -> Dictionary:
 
 ## Cells for a formation whose front row is at path number `at`: the wanted places, or the nearest
 ## free ones where trees, water or steep ground are in the way. Units beyond the formation's
-## slots fill rows behind it.
-func _stand(at: int, count: int, side: String, formation_id: String) -> Array:
+## slots fill rows behind it. `places` = the place of every unit, otherwise unit i has place i.
+func _stand(at: int, count: int, side: String, formation_id: String, places := []) -> Array:
 	var anchor := trail.path_at(at)
 	var ahead := trail.heading_at(at) * (1 if side == "a" else -1)
 	var across := Vector2i(ahead.y, ahead.x)
 	var near := trail.arena(at, at, 7, {})
 	var free := near.cells.keys().filter(func(c): return not near.blocked(c))
 	free.sort()
-	var slots: Array = DB.get_entry("formations", formation_id).get("slots", [])
-	var last_rank := 0
-	for s in slots:
-		last_rank = maxi(last_rank, int(s.rank))
 	var out := []
 	for i in count:
-		var rank := last_rank + 1 + (i - slots.size()) / 3
-		var file: int = [0, -1, 1][absi(i - slots.size()) % 3]
-		if i < slots.size():
-			rank = int(slots[i].rank)
-			file = int(slots[i].file)
-		var wish := anchor - ahead * rank + across * file
+		var spot := Formation.spot(formation_id, places[i] if i < places.size() else i)
+		var wish: Vector2i = anchor - ahead * spot.rank + across * spot.file
 		var best := anchor
 		var best_d := INF
 		for c in free:

@@ -1892,6 +1892,55 @@ func _check_comparison() -> void:
 		_check(Loc.t("say." + d.id) != "say." + d.id, "condition '%s' has a sentence" % d.id)
 	for d in BattleRules.TARGETS:
 		_check(Loc.t("say.to." + d.id) != "say.to." + d.id, "target '%s' has a sentence" % d.id)
+	# Skills from the supply: the next free place, then one that only holds a suggestion, with a fitting rule.
+	var skills_page: GDScript = load("res://src/presentation/team/team_skills.gd")
+	var limit := int(DB.get_entry("classes", "warrior").active_slots)
+	c.slots_by_class["warrior"] = [{"skill": "slash"}, {"skill": "fire_slash"}]
+	_check(skills_page.next_place(c) == 2, "a skill goes to the next free place")
+	while c.active_slots().size() < limit:
+		c.active_slots().append({"skill": "slash"})
+	_check(skills_page.next_place(c) == 1, "a full bar gives up a skill nobody knows yet")
+	c.active_slots()[1] = {"skill": "slash"}
+	_check(skills_page.next_place(c) == -1, "known skills stay")
+	_check(skills_page.rule_for(c, "slash").has_all(["skill", "condition", "value", "target"]), "every skill comes with a rule")
+	# Places in the formation: kept per team, swapped, and the same row in another formation.
+	state.set_team_formation(0, "triangle")
+	_check(state.places_of(0) == [0, 1, 2], "without a choice the order of the team counts")
+	var who: Array = state.members(0)
+	state.set_place(0, who[2], 0)
+	_check(state.places_of(0) == [2, 1, 0], "two members change places (%s)" % [state.places_of(0)])
+	state.set_team_formation(0, "diamond")
+	_check(state.places_of(0)[2] == 0 and not state.places_of(0).has(3), "a new formation keeps the rows (%s)" % [state.places_of(0)])
+	state.set_place(0, who[0], 3)
+	state.remove_from_team(0, who[1])
+	_check(state.places_of(0) == [3, 0], "the others stay where they are")
+	state.add_to_team(0, who[1])
+	_check(state.places_of(0) == [3, 0, 1], "who joins takes the first free place")
+	state.set_team_formation(0, "line_across")
+	var taken: Array = state.places_of(0)
+	taken.sort()
+	_check(taken == [0, 1, 2], "everybody has a place of the new formation")
+	state.set_team_formation(0, "triangle")
+	state.set_place(0, who[2], 0)
+	var units: Array = state._team_units([])
+	var placed := CombatSimulator.new().simulate(units, [CombatantFactory.from_monster("slime", 1)], 5, "green_forest", "triangle", "triangle")
+	var start: Dictionary = placed.events[0]
+	var at: int = state.teams[0].members.find(who[2].id)
+	_check(range(3).all(func(i): return start.units[at].pos.x >= start.units[i].pos.x), "the one on the front place starts in front")
+	# The class wheel: every class grows in the tree of a base class, step by step.
+	var ring: Control = load("res://src/presentation/team/class_ring.gd").new()
+	ring.c = c
+	for k in DB.get_all("classes"):
+		ring._stages[k.id] = Archive.KNOWN
+	ring._ids = Archive.roots()
+	for k in DB.get_all("classes"):
+		var way: Array = ring._way_to(k.id)
+		var steps := range(1, way.size()).all(func(i): return ring.followers(way[i - 1]).has(way[i]))
+		_check(way.back() == k.id and ring._ids.has(way[0]) and steps, "class '%s' has a place in the tree (%s)" % [k.id, way])
+	ring._stages["knight"] = Archive.SHADOW
+	ring._stages["weapon_master"] = Archive.HINT
+	_check(not ring.followers("warrior").has("knight") and ring.followers("weapon_master").is_empty(), "the tree shows the next step only")
+	ring.free()
 	state.free()
 
 

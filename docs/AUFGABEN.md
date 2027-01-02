@@ -100,7 +100,7 @@ Festgelegt von Den am 30.12.2026. E1 bis E3 kommen vor den neuen Kampfgebieten (
 | E1 | Kampfkarten ruhiger und plastischer | gebaut: Grünwald (PR 84), übrige fünf Gebiete (PR 86), wartet auf Dens Blick | Claude (Thread Monster und Gebiete) | `src/presentation/battle/battle_view.gd`, `explore_view.gd`, `data/areas/`, `src/core/combat/battle_map.gd` |
 | E2 | Wege mit Kurven und Abzweigungen | gebaut (PR 84) | Claude (Thread Monster und Gebiete) | `src/core/exploration/`, `src/core/combat/battle_map.gd`, `mini_map.gd` |
 | E3 | Bedienung im Kampf im Stil des Spiels | gebaut (Leiste unten), wartet auf Dens Blick | Claude (Thread Monster und Gebiete) | `src/presentation/battle/battle_screen.gd`, `explore_screen.gd` |
-| E4 | Statvergleiche nur als Differenz | offen | frei | `src/presentation/ui/paper_page.gd`, `src/core/inventory/gear_diff.gd` |
+| E4 | Statvergleiche nur als Differenz | fertig | Stadt-Agent | `src/presentation/ui/paper_page.gd`, `src/core/inventory/gear_diff.gd` |
 | E5 | Langsamerer Fortschritt | offen | frei | `data/balance.json`, `src/core/stats/stat_calculator.gd`, `src/core/learning/` |
 | E6 | Ausrüstung fällt viel seltener | offen | frei, zusammen mit E5 | `data/monsters/`, `data/balance.json`, `src/meta/game_state.gd` |
 | E7 | Laden führt immer eine Waffe je Basisklasse | offen | frei, zusammen mit E6 | `src/core/economy/shop_model.gd`, `data/items/`, `tests/` |
@@ -159,11 +159,12 @@ E4 bis E7 warten auf nichts und können sofort beginnen.
 
 | Nr. | Aufgabe | Stand | Wer | Ändert vor allem |
 |---|---|---|---|---|
-| F1 | Bild-Prompts für verbündete Wesen, zum Beispiel den Prismaschleim | offen | Stadt-Agent | Prompt-Tool, danach `data/minions/` |
+| F1 | Bild-Prompts für verbündete Wesen, zum Beispiel den Prismaschleim | Prompts fertig, Bilder fehlen | Stadt-Agent | Prompt-Tool, danach `data/minions/` |
 
 - Gemeint sind die Helfer aller Klassen, die beschwören, zähmen, erwecken oder bauen: Beschwörer, Bestienzähmer, Schleimhirte, Golembeschwörer, Totenbeschwörer, Falkner und weitere. Heute gibt es dafür 36 Einträge in `data/minions/minions.json`.
 - Viele davon sind einfache Platzhalter mit einem einzigen Bild (Golem, Elementar, Wichtel, Totem, Kristall). 14 leihen sich die Bilder feindlicher Monster (Falke, Phönix, Jungdrache, Schleimling, Schimäre, Leibgarde).
-- Verbündete müssen auf einen Blick von Feinden zu unterscheiden sein: freundlicherer Ausdruck, eigene Farben oder ein gemeinsames Zeichen. Den Vorschlag dafür zuerst Den zeigen.
+- Verbündete müssen auf einen Blick von Feinden zu unterscheiden sein: freundlicherer Ausdruck, eigene Farben oder ein gemeinsames Zeichen. Den hat am 02.01.2027 gewählt: Alle tragen ein blaues Band mit goldenem Stern (`ALLY_SIGN` in `tools/prompt_format.py`).
+- Prompts im Werkzeug unter Layout, „Verbündete Wesen“ (`VB`): 6 Referenzen mit je 2 bis 4 verwandten Wesen, 20 Bewegungsbögen, 5 Bögen für Feststehendes und Schwebendes. Das Trugbild braucht keins, es kopiert den Zauberer. Zuerst die Referenz erzeugen, dann die Bewegungen.
 - Bewegliche Wesen brauchen Referenz, Grundbewegungen und Angriff wie die Monster, feststehende wie Totem oder Geschütz nur Ruhe und Auslösen. Verwandte Wesen teilen sich einen Bogen.
 
 ## G. Skills, Klassenwechsel und neuer Menüstil
@@ -172,16 +173,17 @@ G1 und G2 hat Den am 30.12.2026 zugesagt. Den Stil für G3 hat er am 31.12.2026 
 
 | Nr. | Aufgabe | Stand | Wer | Ändert vor allem |
 |---|---|---|---|---|
-| G1 | Skills anlegen über Leiste und Vorrat | offen | frei | `src/presentation/team/team_skills.gd`, `team_view.gd` |
-| G2 | Klassenrad mit Baum | offen | frei, nicht gleichzeitig mit G1 | `src/presentation/team/class_ring.gd`, `team_view.gd` |
+| G1 | Skills anlegen über Leiste und Vorrat | fertig | Stadt-Agent | `src/presentation/team/team_skills.gd`, `team_view.gd` |
+| G2 | Klassenrad mit Baum | fertig | Stadt-Agent | `src/presentation/team/class_ring.gd`, `team_view.gd` |
 | G3 | Neuer Menüstil für das ganze Spiel | fertig, Kampf folgt mit E3 | Stadt-Agent | `src/presentation/town/paper_box.gd`, `src/presentation/main/nav_bar.gd`, `src/presentation/ui/` |
 | G4 | Weltkarte mit reisenden Teams | später, nach G3 | Stadt-Agent | `src/presentation/main/`, `src/meta/game_state.gd`, `data/areas/` |
-| G5 | Figuren den Plätzen der Formation zuordnen | offen, nach G3 | frei | `src/presentation/team/team_view.gd`, `src/meta/game_state.gd`, `src/core/combat/formation.gd` |
+| G5 | Figuren den Plätzen der Formation zuordnen | fertig | Stadt-Agent | `src/presentation/team/team_view.gd`, `src/meta/game_state.gd`, `src/core/combat/formation.gd` |
 
 ### G1 Skills anlegen über Leiste und Vorrat
 
 - [Skizze](entwuerfe/skills_und_klassenbaum.png), Teile A und B: oben die Leiste mit den belegten Plätzen, darunter der Vorrat. Antippen legt auf den nächsten freien Platz, Ziehen tauscht. Einzelheiten nur zum gewählten Skill.
 - Passive Skills genauso bedienen. Was noch zu lernen oder zu verschmelzen ist, steht im eigenen Reiter „Lernen“.
+- So gebaut: Der Grundskill liegt grau am rechten Ende der Leiste, weil er kommt, wenn kein Platz bereit ist. „Auffüllen“ belegt nur freie Plätze und ändert keine Regeln.
 - Eigene Symbole je Skill kommen später. Bis dahin Waffensymbole.
 
 ### G2 Klassenrad mit Baum
@@ -191,6 +193,7 @@ G1 und G2 hat Den am 30.12.2026 zugesagt. Den Stil für G3 hat er am 31.12.2026 
 - Der Wechsel in jede freigeschaltete Klasse geht direkt, ohne Umweg über die Basisklasse. Das können die Regeln schon.
 - Es gilt die Regel des Archivs: Nur die nächste Stufe wird mit Hinweisen gezeigt, alles dahinter bleibt schwarz mit Fragezeichen.
 - Klassen mit zwei Eltern stehen in beiden Bäumen.
+- So gebaut: Jede Reihe zeigt nur die Folgeklassen der Klasse, die in der Reihe darüber gewählt ist. Breite Bäume (Naturmagier hat elf Folgeklassen) bleiben so lesbar und lassen sich seitlich wischen.
 
 ### G3 Neuer Menüstil für das ganze Spiel
 
