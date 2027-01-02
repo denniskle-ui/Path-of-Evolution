@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cts2fk6dgpw74"
-path="res://.godot/imported/waitress_portrait.png-62dbcc6dca9c56a2786bb2d233e241fd.ctex"
+uid="uid://ql1gwu3qj881"
+path="res://.godot/imported/gem_cutter.png-13ef99cc7a09f2f8669fe97d6327515a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/town/keepers/waitress_portrait.png"
-dest_files=["res://.godot/imported/waitress_portrait.png-62dbcc6dca9c56a2786bb2d233e241fd.ctex"]
+source_file="res://assets/town/keepers/gem_cutter.png"
+dest_files=["res://.godot/imported/gem_cutter.png-13ef99cc7a09f2f8669fe97d6327515a.ctex"]
 
 [params]
 

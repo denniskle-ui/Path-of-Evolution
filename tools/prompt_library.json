@@ -8986,6 +8986,11 @@
     ],
     "code": "PE",
     "guide": "assets/terrain/source/guide_people_helpers.png",
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/people_helpers.jpg"
+     ]
+    },
     "prompt": {
      "what": "4 helpers who work in the houses of a town",
      "grid": "4 columns x 4 rows",

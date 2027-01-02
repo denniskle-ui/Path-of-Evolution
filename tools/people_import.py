@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cuts the people sheets (assets/terrain/source/people_*.jpg, prompts IN-PA to IN-PD) into game pictures.
+"""Cuts the people sheets (assets/terrain/source/people_*.jpg, prompts IN-PA to IN-PE) into game pictures.
 
 assets/town/keepers/<id>.png           three pictures side by side: standing, two of the working motion
 assets/town/keepers/<id>_portrait.png  head and shoulders for the talk window
@@ -14,7 +14,10 @@ from scipy import ndimage as nd
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SOURCE = os.path.join(ROOT, "assets/terrain/source/people_%s.jpg")
 KEEPERS = {"inn": ["tavern", "guild", "healer", "waitress"], "crafts": ["library", "herbalist", "smithy", "workshop"],
-           "market": ["shop", "tailor", "tannery", "stable"]}
+           "market": ["shop", "tailor", "tannery", "stable"],
+           "helpers": ["cook", "gardener", "apprentice", "gem_cutter"]}
+# Nobody talks to them, so they need no portrait.
+HELPERS = ["cook", "gardener", "apprentice", "gem_cutter", "waitress"]
 GUESTS = ["warrior", "knight", "herb_child", "archer", "old_man", "orc", "hooded", "girl"]
 PIXEL = 8  # one game pixel is this big in the sheets
 SEATED = 9  # guests on chairs are drawn a little too large
@@ -29,7 +32,7 @@ def key(image):
     return a, pink < 70
 
 
-def small(a, q, factor=PIXEL):
+def small(a, q, factor=PIXEL, loose=False):
     h, w = q.shape[0] // factor, q.shape[1] // factor
     a, q = a[:h * factor, :w * factor], q[:h * factor, :w * factor]
     boxes = lambda m: m.reshape(h, factor, w, factor, -1).swapaxes(1, 2).reshape(h, w, factor * factor, -1)
@@ -44,7 +47,7 @@ def small(a, q, factor=PIXEL):
     lab, k = nd.label(alpha, np.ones((3, 3)))
     if k:
         sizes = nd.sum(alpha, lab, range(1, k + 1))
-        alpha &= np.isin(lab, 1 + np.nonzero(sizes >= 3)[0])
+        alpha &= np.isin(lab, 1 + np.nonzero(sizes >= (1 if loose else 3))[0])
     return np.dstack([col * alpha[..., None], alpha * 255]).clip(0, 255).astype(np.uint8)
 
 
@@ -55,7 +58,7 @@ def cells(name, factor=PIXEL):
         out = []
         for col in range(4):
             a, q = key(image.crop((col * w, row * h, col * w + w, row * h + h)))
-            out.append(small(a, q, factor))
+            out.append(small(a, q, factor, name == "helpers" and row == 1))
         yield out
 
 
@@ -113,7 +116,8 @@ def main():
     for sheet, names in KEEPERS.items():
         for name, row in zip(names, cells(sheet)):
             strip(row[:3]).save(os.path.join(keepers, name + ".png"), optimize=True)
-            portrait(row[3], name).save(os.path.join(keepers, name + "_portrait.png"), optimize=True)
+            if name not in HELPERS:
+                portrait(row[3], name).save(os.path.join(keepers, name + "_portrait.png"), optimize=True)
     for i, row in enumerate(cells("guests", SEATED)):
         for k in range(2):
             strip(row[k * 2:k * 2 + 2], body).save(os.path.join(guests, GUESTS[i * 2 + k] + ".png"), optimize=True)
