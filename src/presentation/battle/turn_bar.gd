@@ -5,16 +5,18 @@ extends Control
 
 signal tapped(uid: int)
 
-const HEIGHT := 39.0
+const HEIGHT := 42.0
 const SLOT_MIN := 25.0
 const HANDOFF := 0.26
 const ACTION_CUE := 0.18
 const LAND := 0.78  # portion of the handoff spent travelling
 const INK := Color("#090f21")
-const GOLD := Color("#ffda79")
-const ICE := Color("#97eaff")
-const SILVER := Color("#bacdef")
-const WHITE := Color("#fff9e6")
+const GOLD := Color("#e0a42c")
+const ICE := Color("#2f6f96")
+const SILVER := PaperBox.SOFT
+const WHITE := PaperBox.TEXT
+const TITLE := PaperBox.ACCENT
+const PAPER := Color("#efe2bf")
 
 var view: BattleView
 var selected := -1:
@@ -37,6 +39,7 @@ var _shown := {}  # UID -> portrait, negative beat number -> marker, plus the ac
 var _from := {}
 var _phase := 1.0
 var _cue := 1.0
+var _paper := BattleBar.paper("strip", 16)
 
 
 func _ready() -> void:
@@ -210,7 +213,7 @@ func _draw() -> void:
 	var title := Loc.t("ui.order.now").to_upper()
 	now_w = minf(now_w + spare, maxf(140, 45 + _width(title, 13) + longest))
 	if next >= 0:
-		next_w = minf(next_w + spare, maxf(96, 39 + longest))
+		next_w = minf(next_w + spare, maxf(96, 44 + longest))
 	var slot := clampf(floorf((space - now_w - next_w) / maxi(1, slots)), SLOT_MIN, 30)
 	var fit := mini(slots, floori((space - now_w - next_w) / slot))
 	var w := now_w + next_w + fit * slot
@@ -247,7 +250,7 @@ func _draw() -> void:
 	var divider := current_x + now_w
 	if next >= 0:
 		divider = _upcoming(divider, next_w, pending[next], pending[next - 1].beat if next > 0 else 0)
-	draw_rect(Rect2(divider, 7, 1, HEIGHT - 15), Color("#536889"))
+	draw_rect(Rect2(divider, 7, 1, HEIGHT - 15), PaperBox.RIM)
 	_current(current_x, now_w, title, divider)
 
 
@@ -256,20 +259,13 @@ func _panel(x: float, w: float, now_w: float) -> void:
 	var old: Vector3 = _from.get("panel", goal)
 	var panel := old.lerp(goal, smoothstep(0, LAND, _phase))
 	_shown["panel"] = panel
-	var r := Rect2(panel.x - 4, 1, panel.y + 8, HEIGHT - 3)
-	draw_rect(r.grow_individual(-2, 0, -2, 0), INK)
-	draw_rect(r.grow_individual(0, -2, 0, -2), INK)
-	draw_rect(r.grow(-1), Color("#536889"))
-	_surface(r.grow(-2))
-	draw_rect(Rect2(panel.x - 2, 2, panel.z + 1, 1), GOLD)
+	var r := Rect2(panel.x - 4, 0, panel.y + 8, HEIGHT - 1)
+	draw_style_box(_paper, r)
 
 
-## Blend a departing portrait back into the same gradient as the panel.
+## Blend a departing portrait back into the same paper as the panel.
 func _surface(r: Rect2, opacity := 1.0) -> void:
-	var top := Color("#233555", opacity)
-	var bottom := Color("#10172d", opacity)
-	draw_polygon([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)],
-		[top, top, bottom, bottom])
+	draw_rect(r, Color(PAPER, opacity))
 
 
 func _current(x: float, w: float, title: String, divider: float) -> void:
@@ -293,7 +289,7 @@ func _current(x: float, w: float, title: String, divider: float) -> void:
 		_shown["current"] = r
 		var pulse := sin(_cue * PI)
 		r.position.y -= pulse
-		_portrait(_actor, r, GOLD.lerp(WHITE, pulse))
+		_portrait(_actor, r, GOLD.lerp(Color.WHITE, pulse))
 		x = r.position.x - 3
 		_targets[Rect2(x, 1, maxf(31, divider - x), HEIGHT - 2)] = _actor
 		actor_name = UnitIcon.short_name(view.units[_actor])
@@ -307,9 +303,9 @@ func _current(x: float, w: float, title: String, divider: float) -> void:
 	var fade := smoothstep(0.45, 0.83, (divider - x) / w)
 	if _actor < 0:
 		fade *= smoothstep(0, 0.34, _phase)
-	_text(title, x + 36, 16, label_w, 13, Color(GOLD, fade), false, divider)
+	_text(title, x + 36, 16, label_w, 13, Color(TITLE, fade), false, divider)
 	_text(actor_name, x + 40 + label_w, 16, w - 45 - label_w, 17, Color(WHITE, fade), false, divider)
-	var tone := GOLD if _state == "windup" else SILVER
+	var tone := TITLE if _state == "windup" else SILVER
 	_text(_action, x + 36, 31 + 2 * (1.0 - _cue), w - 41, 16, Color(tone, fade * lerpf(0.65, 1, _cue)), false, divider)
 
 
@@ -352,7 +348,7 @@ func _queued(e: Dictionary, goal: Rect2, frame: Color, lead := false) -> Rect2:
 	if casting:
 		_hourglass(r.position + Vector2(4, 5))
 	var track := Rect2(r.position.x, 30, r.size.x, 2)
-	draw_rect(track, Color("#405170"))
+	draw_rect(track, Color("#c9ae7c"))
 	var progress := _progress(e)
 	var key := "fill%d" % e.uid
 	var fill := lerpf(_from.get(key, progress), progress, smoothstep(0, LAND, _phase))

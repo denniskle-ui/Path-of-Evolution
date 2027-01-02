@@ -58,7 +58,6 @@
 	{"id": "ui.trip.state", "en": "{team} is here: map {map}, {won} fights won, {gold} gold, {found} finds", "de": "{team} ist hier: Karte {map}, {won} Siege, {gold} Gold, {found} Funde"},
 	{"id": "ui.trip.watch", "en": "Watch", "de": "Zuschauen"},
 	{"id": "ui.trip.call", "en": "Call home", "de": "Heimholen"},
-	{"id": "ui.trip.leave", "en": "‹ Leave", "de": "‹ Verlassen"},
 	{"id": "ui.trip.ill", "en": "recovering", "de": "erholt sich"},
 	{"id": "ui.trip.ready", "en": "ready", "de": "bereit"},
 	{"id": "ui.trip.empty", "en": "empty", "de": "leer"},

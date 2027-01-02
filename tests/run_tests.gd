@@ -1596,6 +1596,7 @@ func _check_explore_areas() -> void:
 	_check(joined and long_way._index_of.size() == long_way._path.size(), "maps join without overlapping, branches are open")
 	_check(turns >= 2 and branches >= 2, "the way turns (%d) and has dead ends (%d)" % [turns, branches])
 	_check_chest_aside()
+	_check_battle_controls()
 
 
 ## A chest at the end of a branch: somebody fetches it, then the team walks on.
@@ -1620,6 +1621,23 @@ func _check_chest_aside() -> void:
 		break
 	_check(found, "a chest stands at the end of a dead end")
 	area.explore.chest_chance = chance
+
+
+## The controls of a fight: speed, the pages behind the seal, leaving.
+func _check_battle_controls() -> void:
+	var screen: CanvasLayer = load("res://src/presentation/battle/explore_screen.gd").new()
+	root.add_child(screen)
+	_check(screen._bar.items[-1] == "more" and screen._more_items().map(func(r): return r[0]) == ["log", "leave", "home"], "rare functions wait behind the seal")
+	screen._use("speed")
+	_check(screen.view.time_scale == 2.0, "the strip changes the speed")
+	screen.toast("loot")
+	screen._use("loot")
+	_check(screen._loot.is_inside_tree() and screen._loot.get_parsed_text().contains("loot"), "the loot of the trip can be read again")
+	screen._use("log")
+	_check(screen.log_label.is_inside_tree() and screen._loot.get_parent() == null, "one page at a time")
+	screen._close_sheet()
+	_check(screen.log_label.get_parent() == null, "the log outlives its page")
+	screen.free()
 
 
 func _member(class_id: String, weapon: String) -> Dictionary:

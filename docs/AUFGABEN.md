@@ -97,9 +97,9 @@ Festgelegt von Den am 30.12.2026. E1 bis E3 kommen vor den neuen Kampfgebieten (
 
 | Nr. | Aufgabe | Stand | Wer | Ändert vor allem |
 |---|---|---|---|---|
-| E1 | Kampfkarten ruhiger und plastischer | Grünwald gebaut, übrige Gebiete nach Dens Zusage | Claude (Thread Monster und Gebiete) | `src/presentation/battle/battle_view.gd`, `explore_view.gd`, `data/areas/`, `src/core/combat/battle_map.gd` |
-| E2 | Wege mit Kurven und Abzweigungen | gebaut, wartet auf Dens Blick | Claude (Thread Monster und Gebiete) | `src/core/exploration/`, `src/core/combat/battle_map.gd`, `mini_map.gd` |
-| E3 | Bedienung im Kampf im Stil des Spiels | Entwurf bei Den, zwei Varianten | Claude (Thread Monster und Gebiete) | `src/presentation/battle/battle_screen.gd`, `explore_screen.gd` |
+| E1 | Kampfkarten ruhiger und plastischer | Grünwald gebaut (PR 84), übrige Gebiete in Arbeit | Claude (Thread Monster und Gebiete) | `src/presentation/battle/battle_view.gd`, `explore_view.gd`, `data/areas/`, `src/core/combat/battle_map.gd` |
+| E2 | Wege mit Kurven und Abzweigungen | gebaut (PR 84) | Claude (Thread Monster und Gebiete) | `src/core/exploration/`, `src/core/combat/battle_map.gd`, `mini_map.gd` |
+| E3 | Bedienung im Kampf im Stil des Spiels | gebaut (Leiste unten), wartet auf Dens Blick | Claude (Thread Monster und Gebiete) | `src/presentation/battle/battle_screen.gd`, `explore_screen.gd` |
 | E4 | Statvergleiche nur als Differenz | offen | frei | `src/presentation/ui/paper_page.gd`, `src/core/inventory/gear_diff.gd` |
 | E5 | Langsamerer Fortschritt | offen | frei | `data/balance.json`, `src/core/stats/stat_calculator.gd`, `src/core/learning/` |
 | E6 | Ausrüstung fällt viel seltener | offen | frei, zusammen mit E5 | `data/monsters/`, `data/balance.json`, `src/meta/game_state.gd` |
@@ -127,6 +127,7 @@ E4 bis E7 warten auf nichts und können sofort beginnen.
 - Die Knöpfe am oberen Rand sind auf dem Handy schlecht erreichbar und passen nicht zum übrigen Spiel.
 - Ersatz mit den Formen und Farben der übrigen Oberfläche, im Bereich des Daumens, ohne Figuren, Leisten und Zugfolge zu verdecken. Seltene Funktionen nicht dauerhaft zeigen.
 - Vor dem Einbau einen Entwurf zeigen, da er für Einzelkampf und Erkundung gilt.
+- Gebaut nach Dens Wahl „Leiste unten“: `battle_bar.gd` (Leiste), `battle_sheet.gd` (Menü hinter dem Siegel, Kampfbericht, Beute), Bilder aus `tools/battle_ui.py`. Wenn G3 gemeinsame Bausteine bringt, diese Bilder dadurch ersetzen.
 
 ### E4 Statvergleiche nur als Differenz
 
