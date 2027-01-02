@@ -2014,7 +2014,10 @@ func _check_trips() -> void:
 	_check(not gs.trips.has("green_forest") and gs.is_recovering(0) and not gs.is_recovering(1) and gs.ill_team() == 0 and gs.trips.size() == 1, "every team has its own way home")
 	gs.save_game()
 	gs.load_game()
-	_check(gs.trips.is_empty() and gs.is_recovering(0), "after loading everybody is home, the ill are still ill")
+	_check(gs.trips.size() == 1 and gs.team_in("collapsed_shaft") == 1 and gs.is_recovering(0), "after loading the ill are still ill, the other team waits in its area")
+	gs._process(0.1)
+	_check(gs.trips.collapsed_shaft.exp != null and gs._team_units().size() == 3, "and explores again")
+	_check_travel(gs)
 	var page: GDScript = load("res://src/presentation/battle/hunt_panel.gd")
 	var hunt: Control = page.new()
 	root.add_child(hunt)
@@ -2023,9 +2026,52 @@ func _check_trips() -> void:
 		hunt.open(only)
 		hunt._rebuild()
 		_check(page.areas_of(hunt.place).any(func(a): return a.id == gs.area_id), "an area of the place is chosen")
-	_check(page.areas_of("hole").map(func(a): return a.id) == ["collapsed_shaft", "waterfall_grotto"] and page.areas_of("land").size() == 4, "the hole leads only to what lies in it")
+		for a in page.areas_of(hunt.place):
+			hunt._choose(a.id)
+			hunt._rebuild()
+			_check(hunt._window == a.id and hunt._window_list.get_child_count() >= 6, "the window of '%s' shows team, monsters and finds" % a.id)
+	_check(page.areas_of("hole").map(func(a): return a.id) == ["collapsed_shaft", "waterfall_grotto", "volcano"] and page.areas_of("land").size() == 3, "the hole leads only to what lies in it")
 	hunt.free()
 	gs.new_game(7)
+
+
+## The way into an area and back takes its time, also while the game is closed.
+func _check_travel(gs: Node) -> void:
+	gs.new_game(7)
+	gs.area_id = "beach"
+	gs.depart()
+	var trip: Dictionary = gs.trips.beach
+	gs._process(0.1)
+	_check(gs.travel_time() == 10.0 and trip.exp == null and gs.way_done(trip) < 0.2 and gs.way_left(trip) >= 9, "the team walks to the beach")
+	trip.from -= 4.0
+	trip.until -= 4.0
+	gs.call_home("beach")
+	_check(not gs.trips.has("beach") and trip.home and gs.way_left(trip) <= 5 and is_equal_approx(snappedf(gs.way_done(trip), 0.1), 0.4) and gs.is_away(), "called back halfway it returns from there")
+	trip.until -= 20.0
+	gs._process(0.1)
+	_check(gs.trips.is_empty(), "and is home at last")
+	gs.depart()
+	gs.trips.beach.from -= 20.0
+	gs.trips.beach.until -= 20.0
+	gs.save_game()
+	gs.load_game()
+	_check(gs.trips.has("beach") and gs.trips.beach.exp == null and gs.way_done(gs.trips.beach) == 1.0, "with the game closed it arrives and waits")
+	gs._process(0.1)
+	_check(gs.trips.beach.exp != null, "then it starts to explore")
+	for area in DB.get_all("areas"):
+		_check(area.has("map_at") and area.has("way") and gs.travel_time(area.id) > 0.0 and ResourceLoader.exists("res://assets/ui/style/area_%s.png" % area.id), "area '%s' lies on a map" % area.id)
+	gs.call_home("beach")
+	var at_home: Dictionary = gs.trips.values()[0]
+	at_home.until = 1.0
+	gs.save_game()
+	gs.load_game()
+	gs._process(0.1)
+	_check(gs.trips.is_empty(), "the way home goes on with the game closed")
+	_check(gs.finds.is_empty(), "nothing found yet")
+	gs._now = {"area": "beach", "items": {}}
+	gs._note("wild_herb")
+	gs._now = {}
+	_check(gs.finds.beach.has("wild_herb"), "finds are noted for their area")
 
 
 ## Hidden places: found on the way, reachable, and the wall is gone afterwards.

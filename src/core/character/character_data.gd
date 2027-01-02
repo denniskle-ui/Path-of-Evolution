@@ -127,6 +127,16 @@ func plan() -> Dictionary:
 		"basic": basic_slots.duplicate(true), "passives": passives.duplicate()}
 
 
+## A plan from a save: keys come back as texts.
+static func read_plan(d: Dictionary) -> Dictionary:
+	var p := d.duplicate(true)
+	p.set = int(p.set)
+	p.others = {}
+	for i in d.others:
+		p.others[int(i)] = d.others[i].duplicate(true)
+	return p
+
+
 func follow_plan(p: Dictionary) -> void:
 	active_class_id = p["class"]
 	set_index = p["set"]

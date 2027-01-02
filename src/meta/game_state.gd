@@ -31,6 +31,8 @@ var meal: Dictionary:
 var forge_fails: Dictionary = {}
 ## Monster book: monster id -> how often it was beaten.
 var known_monsters: Dictionary = {}
+## What has been found in an area so far: area id -> { item id: true }.
+var finds: Dictionary = {}
 var area_id: String = ""
 var battle_counter: int = 0
 var base_seed: int = 0
@@ -105,6 +107,7 @@ func new_game(seed_value: int = -1) -> void:
 	supplies = {}
 	forge_fails = {}
 	known_monsters = {}
+	finds = {}
 	battle_counter = 0
 	base_seed = seed_value if seed_value >= 0 else randi()
 	teams = [{"members": roster.slice(0, team_slots()).map(func(c): return c.id), "formation": "triangle"}]
@@ -313,7 +316,7 @@ func _as_out(c: CharacterData, what: Callable) -> Variant:
 
 ## From now on the chosen team is in the chosen area and fights as it is; changes wait for come_home().
 func set_out() -> void:
-	var trip := {"area": area_id, "out": {}, "formation": formation_id, "places": {}, "supplies": [], "exp": null, "watched": true, "wait": 0.0, "won": 0, "gold": 0, "items": {}}
+	var trip := {"area": area_id, "out": {}, "formation": formation_id, "places": {}, "supplies": [], "exp": null, "watched": true, "wait": 0.0, "won": 0, "gold": 0, "items": {}, "from": 0.0, "until": 0.0, "home": false, "start": 0.0}
 	trips.erase(area_id)
 	_keep_places(team_index)
 	trip.places = teams[team_index].places.duplicate()
@@ -323,14 +326,67 @@ func set_out() -> void:
 	trips[area_id] = trip
 
 
+## Seconds on the way from the town into an area.
+func travel_time(area := area_id) -> float:
+	return float(DataRegistry.bal("travel/" + area, 0))
+
+
+## The chosen team sets out for the chosen area and explores it by itself as soon as it is there. The way
+## takes its time also while the game is closed.
+func depart() -> void:
+	var used := _use_supplies()
+	set_out()
+	var trip: Dictionary = trips[area_id]
+	trip.supplies = used
+	trip.watched = false
+	trip.from = Time.get_unix_time_from_system()
+	trip.until = trip.from + travel_time()
+	_after_change()
+
+
+## Calls a team home; it walks back from where it is. Returns news if it is home at once.
+func call_home(area := area_id) -> Array:
+	var trip: Dictionary = trips.get(area, {})
+	if trip.is_empty() or trip.home:
+		return []
+	var there := way_done(trip)
+	var time := travel_time(area) * there
+	if time <= 0.0:
+		return come_home(area)
+	trips.erase(area)  # another team may go there now
+	trips["home:" + String(trip.out.keys()[0])] = trip
+	trip.merge({"home": true, "watched": false, "exp": null, "start": there, "from": Time.get_unix_time_from_system()}, true)
+	trip.until = trip.from + time
+	_after_change()
+	return []
+
+
+## Where a team is between the town (0) and its area (1).
+func way_done(trip: Dictionary) -> float:
+	if not trip.home and (trip.exp != null or trip.until <= 0.0):
+		return 1.0
+	var now := Time.get_unix_time_from_system()
+	if now < trip.from:  # the device clock was set back: start this way over
+		trip.until += now - trip.from
+		trip.from = now
+	var share := clampf((now - trip.from) / maxf(0.001, trip.until - trip.from), 0.0, 1.0)
+	return trip.start * (1.0 - share) if trip.home else share
+
+
+## Seconds until a team is where it walks to.
+func way_left(trip: Dictionary) -> int:
+	return 0 if trip.exp != null else ceili(maxf(0.0, trip.until - Time.get_unix_time_from_system()))
+
+
 ## The team of an area is back in town: from now on all its changes count.
 func come_home(area := area_id) -> Array:
 	var who: Array = trips[area].out.keys().map(character) if trips.has(area) else roster
+	var at: String = trips[area].area if trips.has(area) else area
 	trips.erase(area)
 	if trips.is_empty():
 		quests.arrive()
 	else:
-		quests.arrive(area)
+		quests.arrive(at)
 	var messages := []
 	for c in who:
 		for id in c.planned_fusions:
@@ -683,6 +739,7 @@ func _boss_reward(battle_log: BattleLog) -> Array:
 	for id in boss.first.get("items", {}):
 		var n := int(boss.first["items"][id])
 		add_item(id, n, false)
+		_note(id)
 		out.append(Loc.msg("msg.loot", {"item": Loc.name_of("items", id) + (" x%d" % n if n > 1 else "")}))
 	return out
 
@@ -919,7 +976,7 @@ func _after_change() -> void:
 func send_home(team := team_index) -> void:
 	var now := Time.get_unix_time_from_system()
 	var home := now + float(DataRegistry.bal("exploration/way_home", 25))
-	teams[team]["recovery"] = {"from": now, "home": home, "well": home + float(DataRegistry.bal("exploration/healing", 45)) * _healing_share()}
+	teams[team]["recovery"] = {"area": team_trip(team).get("area", teams[team].get("recovery", {}).get("area", "")), "from": now, "home": home, "well": home + float(DataRegistry.bal("exploration/healing", 45)) * _healing_share()}
 	save_game()
 
 
@@ -1036,11 +1093,19 @@ func _hunt() -> Dictionary:
 func start_expedition() -> Array:
 	var used := _use_supplies()
 	set_out()
-	var trip: Dictionary = trips[area_id]
-	trip.supplies = used
-	trip.exp = Expedition.new(area_id, hash([base_seed, battle_counter]), formation_id)
+	trips[area_id].supplies = used
+	return _begin(area_id)
+
+
+## The team of an area has arrived and starts to explore.
+func _begin(area: String) -> Array:
+	var trip: Dictionary = trips[area]
+	trip.exp = Expedition.new(area, hash([base_seed, battle_counter]), trip.formation)
 	trip.exp.keen = Expedition.finds_secrets(trip.out.values().map(func(p): return p["class"]))
-	return trip.exp.start(_team_units())
+	_now = trip
+	var events: Array = trip.exp.start(_team_units())
+	_now = {}
+	return events
 
 
 ## The next piece of the way with one encounter; its rewards are applied at once and announced in a
@@ -1067,7 +1132,20 @@ func next_stretch(area := area_id) -> Array:
 func _process(delta: float) -> void:
 	for area in trips.keys():
 		var trip: Dictionary = trips[area]
-		if trip.watched or trip.exp == null:
+		if trip.home:
+			if way_left(trip) == 0:
+				var text := Loc.t("ui.trip.ended", {"team": team_name(_team_of_trip(trip)), "area": Loc.name_of("areas", trip.area)})
+				trip_ended.emit(trip.area, "\n".join([text] + come_home(area)))
+				return
+			continue
+		if trip.watched:
+			continue
+		if trip.exp == null:
+			if way_left(trip) == 0:
+				battle_counter += 1
+				trip.wait = Expedition.seconds(_begin(area))
+				trip_news.emit(area, [Loc.msg("msg.arrived", {"team": team_name(team_in(area))})])
+				return
 			continue
 		trip.wait -= delta
 		if trip.wait > 0.0:
@@ -1087,6 +1165,10 @@ func _end_trip(area: String) -> void:
 	var place := Loc.name_of("areas", area)
 	come_home(area)
 	trip_ended.emit(area, Loc.t("ui.trip.beaten" if beaten else "ui.trip.ended", {"team": team_name(team), "area": place}))
+
+
+func _team_of_trip(trip: Dictionary) -> int:
+	return range(teams.size()).filter(func(i): return is_same(team_trip(i), trip)).reduce(func(_a, i): return i, 0)
 
 
 ## The screen of a hunt opens or closes; closing leaves `rest` = the events not shown yet to the clock.
@@ -1156,6 +1238,7 @@ func _apply_results(battle_log: BattleLog, rng: RandomNumberGenerator) -> Array:
 	for s in battle_log.stolen:
 		var item_id := Loot.steal(DataRegistry.get_entry("monsters", s.monster_id), rng)
 		if item_id != "" and add_item(item_id, 1, false) > 0:
+			_note(item_id)
 			messages.append(Loc.msg("msg.stolen", {"item": Loc.name_of("items", item_id)}))
 	xp = ceili(xp * float(DataRegistry.bal("progress/character", 1)))
 	class_xp = ceili(class_xp * float(DataRegistry.bal("progress/class", 1)))
@@ -1175,6 +1258,8 @@ func _apply_results(battle_log: BattleLog, rng: RandomNumberGenerator) -> Array:
 
 ## Remembers what this hunt has brought in.
 func _note(item_id: String) -> void:
+	if item_id != "":
+		finds.get_or_add(_area(), {})[item_id] = true
 	if item_id != "" and not _now.is_empty():
 		_now["items"][item_id] = int(_now["items"].get(item_id, 0)) + 1
 
@@ -1201,12 +1286,39 @@ func save_game() -> void:
 	var chars := []
 	for c in roster:
 		chars.append(c.to_dict())
-	var data := {"version": SAVE_VERSION, "roster": chars, "inventory": inventory, "gold": gold, "houses": houses, "supplies": supplies, "forge_fails": forge_fails, "monster_book": known_monsters, "quests": quests.state, "granted": DataRegistry.bal("new_game/inventory", {}).keys(), "area": area_id,
+	var data := {"version": SAVE_VERSION, "roster": chars, "inventory": inventory, "gold": gold, "houses": houses, "supplies": supplies, "forge_fails": forge_fails, "monster_book": known_monsters, "finds": finds, "trips": _trips_to_save(), "quests": quests.state, "granted": DataRegistry.bal("new_game/inventory", {}).keys(), "area": area_id,
 		"battle_counter": battle_counter, "seed": base_seed, "teams": teams, "team": team_index, "language": Loc.language(),
 		"settings": {"ai_characters": Appearance.use_ai_sprites, "ai_monsters": CombatantFactory.use_ai_monsters}}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(data))
+
+
+## Teams on their way or in an area; beaten ones are home after loading.
+func _trips_to_save() -> Dictionary:
+	var out := {}
+	for key in trips:
+		var t: Dictionary = trips[key]
+		if (t.exp == null and t.until <= 0.0) or (t.exp != null and t.exp.over):
+			continue
+		out[key] = t.duplicate()
+		out[key].exp = null
+		out[key].watched = false
+	return out
+
+
+## A team that was exploring waits in its area and starts there anew.
+func _read_trips(data: Dictionary) -> void:
+	for key in data:
+		var t: Dictionary = data[key]
+		if not DataRegistry.has_entry("areas", t.get("area", "")) or t.out.keys().any(func(id): return not roster.any(func(c): return c.id == id)):
+			continue
+		for id in t.out:
+			t.out[id] = CharacterData.read_plan(t.out[id])
+		for name in ["won", "gold"]:
+			t[name] = int(t[name])
+		t.until = maxf(1.0, t.until)
+		trips[key] = t
 
 
 func load_game() -> bool:
@@ -1250,6 +1362,7 @@ func load_game() -> bool:
 			supplies.erase(house)
 	forge_fails = data.get("forge_fails", {})
 	known_monsters = data.get("monster_book", {})
+	finds = data.get("finds", {})
 	quests.restore(data.get("quests", {}))
 	if not data.has("quests"):
 		_quests_of_old_save()
@@ -1266,7 +1379,8 @@ func load_game() -> bool:
 	team_index = clampi(int(data.get("team", 0)), 0, teams.size() - 1)
 	trips = {}
 	_now = {}
-	for c in roster:  # the game was closed on the way: the team is home
+	_read_trips(data.get("trips", {}))
+	for c in roster.filter(func(x): return not is_away(x)):
 		for id in c.planned_fusions:
 			LearningSystem.fuse(c, id)
 		c.planned_fusions = []

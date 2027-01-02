@@ -2,7 +2,7 @@
 	{
 		"id": "beach",
 		"level_range": [8, 12],
-		"map_at": [0.21, 0.69],
+		"map_at": [0.165, 0.557], "way": [[0.736, 0.670], [0.505, 0.682], [0.319, 0.636]],
 		"element": "water",
 		"explore": {
 			"_info": "Siehe stage1.json, green_forest. Startwerte.",
