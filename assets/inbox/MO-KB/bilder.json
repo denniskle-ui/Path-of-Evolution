@@ -96,7 +96,9 @@
   "width": 1790,
   "height": 2240,
   "sha256": "98148250ea99e4e689d973bd36cd43e1d780b4299afb70d44cbb85e3e564ff42",
-  "size": 1084978
+  "size": 1084978,
+  "moved": "assets/sprites/monsters/source/ai_rock_crab.jpg",
+  "imported": true
  },
  {
   "file": "MO-KB1.3_rock_crab_base_2.jpg",
@@ -217,7 +219,9 @@
   "width": 1790,
   "height": 2240,
   "sha256": "984962d2e8cb6f38cf52c2214c611eeaa8d5d4758f8fa749a78adb55cd9c97ce",
-  "size": 1087823
+  "size": 1087823,
+  "moved": "assets/sprites/monsters/source/ai_sand_crab.jpg",
+  "imported": true
  },
  {
   "file": "MO-KB4.3_sand_crab_base_2.jpg",

@@ -536,6 +536,20 @@ func _check_monster_skills() -> void:
 	var rng := RandomNumberGenerator.new()
 	var wood := {"level_range": [1, 3], "explore": {"group_size": [[4, 1]], "monsters": [["boar", 1, {"levels": [7, 8], "off": ["boar_rush"]}]]}}
 	_check(Expedition.roll_group(wood, rng).all(func(u): return u.level in [7, 8] and u.slots.is_empty()), "own levels and skills in an area")
+	# Mountains and coast: every new monster uses its skill, the sailor gets up once, his hook pulls.
+	var coast := func(id: String, hp: int) -> Array:
+		var mon := CombatantFactory.from_monster(id, 6)
+		mon.hp = hp
+		mon.max_hp = 9999
+		var foe := CombatantFactory.from_monster("goblin_archer", 6)
+		foe.hp = 9999
+		foe.max_hp = 9999
+		return CombatSimulator.new().simulate([foe], [mon], 11).events
+	for id in ["storm_ram", "stone_basilisk", "field_hippogriff", "cliff_harpy", "drowned", "gull", "rock_crab", "sand_crab", "angler_sahuagin"]:
+		var skill: String = CombatantFactory.from_monster(id, 6).slots[0].skill.id
+		_check(coast.call(id, 9999).any(func(e): return e.type == "action" and e.get("skill", "") == skill), "%s uses %s" % [id, skill])
+	_check(coast.call("drowned", 60).filter(func(e): return e.type == "rise").size() == 1, "a drowned sailor gets up again once")
+	_check(coast.call("drowned", 9999).any(func(e): return e.type == "push" and e.uid == 0), "the boarding hook pulls")
 	# Statuses change stats only while active and never below 0; the same one does not stack.
 	var sim := CombatSimulator.new()
 	sim._log = BattleLog.new()

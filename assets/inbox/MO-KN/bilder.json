@@ -206,7 +206,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "4fb731ebacadd631b3ffdb33a7172207ab3fbde5e0887faaabd410d7f57d900d",
-  "size": 945969
+  "size": 945969,
+  "moved": "assets/sprites/monsters/source/ai_drowned.jpg",
+  "imported": true
  },
  {
   "file": "MO-KN4.3_drowned_base_2.jpg",

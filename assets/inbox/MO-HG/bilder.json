@@ -30,7 +30,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "2bd61f1d8c48924d23a37d78ed1ee1731a8196198cbb6e7c041387977365293b",
-  "size": 1036680
+  "size": 1036680,
+  "moved": "assets/sprites/monsters/source/ai_field_hippogriff.jpg",
+  "imported": true
  },
  {
   "file": "MO-HG1.3_field_hippogriff_base_2.jpg",

@@ -30,7 +30,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "a736cbe10c75042b1ae8d24987640ce0474eb15dc5b91b00541ef3c605509b2d",
-  "size": 948871
+  "size": 948871,
+  "moved": "assets/sprites/monsters/source/ai_stone_basilisk.jpg",
+  "imported": true
  },
  {
   "file": "MO-BL1.3_stone_basilisk_base_2.jpg",

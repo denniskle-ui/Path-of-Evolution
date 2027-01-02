@@ -30,7 +30,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "471be707afa7f3deeb0a150ebd6f61fd45a2e9e2de9d510e01dc6562b0f26eac",
-  "size": 1109283
+  "size": 1109283,
+  "moved": "assets/sprites/monsters/source/ai_angler_sahuagin.jpg",
+  "imported": true
  },
  {
   "file": "MO-SA2.3_angler_sahuagin_base_2.jpg",
