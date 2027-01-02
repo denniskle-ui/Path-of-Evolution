@@ -30,7 +30,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "f712c2a3279e9c68c479887b9a3f539e3d17f70c637e022a6ede34d4df41ea36",
-  "size": 919609
+  "size": 919609,
+  "moved": "assets/sprites/monsters/source/ai_boar.jpg",
+  "imported": true
  },
  {
   "file": "MO-HT1.3_boar_base_2.jpg",

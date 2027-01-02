@@ -30,7 +30,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "217c55f72d3d253997d2195932d5d1c72d5e2f08c983e4c1e8ccf8423ab450ff",
-  "size": 1006228
+  "size": 1006228,
+  "moved": "assets/sprites/monsters/source/ai_horn_beetle.jpg",
+  "imported": true
  },
  {
   "file": "MO-KF1.3_horn_beetle_base_2.jpg",

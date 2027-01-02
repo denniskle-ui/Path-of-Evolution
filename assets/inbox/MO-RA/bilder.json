@@ -96,7 +96,9 @@
   "width": 1790,
   "height": 2240,
   "sha256": "0b9abdb909aa9289c5a53c78a4d7eb633130f20c12f07ce66cd65dadf0823d34",
-  "size": 1040006
+  "size": 1040006,
+  "moved": "assets/sprites/monsters/source/ai_root_horror.jpg",
+  "imported": true
  },
  {
   "file": "MO-RA3.3_root_horror_base_2.jpg",

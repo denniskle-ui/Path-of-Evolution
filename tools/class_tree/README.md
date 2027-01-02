@@ -37,7 +37,7 @@ alle anderen aktiven Skills als `medium` (`weightOf`). Dauern und Abklingzeiten 
 `game` = Stand in `data/areas/`, `null` = Gebiet noch nicht gebaut. `monsters.suggest` = Claudes Gebietsvorschlag (`area`, `why`).
 
 - Übernehmen ins Spiel nur, wenn Den „Gebiete übernehmen“ schreibt: `areas` auslesen, mit `data/areas/` vergleichen, Vorher und Nachher in den PR. Nach dem Merge `game` nachtragen.
-- Eigene Stufen und abgeschaltete Skills kennt das Spiel noch nicht (`Expedition.roll_group`, `CombatantFactory.from_monster`).
+- Eigene Stufen und abgeschaltete Skills: dritter Wert in `explore.monsters`, siehe [data/README.md](../../data/README.md). Stand aller Gebiete: [docs/MONSTER_GEBIETE.md](../../docs/MONSTER_GEBIETE.md).
 - `monsters.webp` kommt aus den Spielbildern und `assets/inbox/MO-*`. „Nur Referenzbild“ heißt, dass die Grundbewegungen noch fehlen.
 
 ## Navigation

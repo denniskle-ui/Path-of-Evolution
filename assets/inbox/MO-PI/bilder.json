@@ -173,7 +173,9 @@
   "width": 1790,
   "height": 2240,
   "sha256": "262cf937a63076d3a856c80752f3a7d24be5af2ef092d3e99cf504f7c6226ae2",
-  "size": 874867
+  "size": 874867,
+  "moved": "assets/sprites/monsters/source/ai_gill_mushroom.jpg",
+  "imported": true
  },
  {
   "file": "MO-PI4.3_gill_mushroom_base_2.jpg",

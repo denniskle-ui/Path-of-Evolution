@@ -30,7 +30,9 @@
   "width": 2688,
   "height": 1512,
   "sha256": "9cb8a078fc561b1ecc7daf2483e2e3fa674692161afe70f82b71712a58ee09a7",
-  "size": 877998
+  "size": 877998,
+  "moved": "assets/sprites/monsters/source/ai_rubble_golem.jpg",
+  "imported": true
  },
  {
   "file": "MO-ST1.3_rubble_golem_base_2.jpg",

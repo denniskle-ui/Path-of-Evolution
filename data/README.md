@@ -58,6 +58,11 @@ Monster-Skills (`skills/monsters.json`, `kind: monster`, nicht lernbar): `monste
 | `center: "self"` | Fläche liegt um den Angreifer statt um das Ziel |
 | `status` | `{ "id", "rounds", "stat", "pct" oder "add" }` ändert einen Wert, `{ "id", "rounds", "damage": 0.25 }` kostet pro Takt 25 % des Skill-Werts (z. B. STR) an LP. `rounds` = Dauer in Takten, gleicher Status stapelt nicht. Name: `i18n` → `status.<id>` |
 
+`passives` eines Monsters: `{ "<name>": { "rules", "mods" } }`, immer aktive Eigenheiten, Format wie bei Klassen.
+
+Gebiet `explore.monsters`: `[ID, Gewicht]` oder `[ID, Gewicht, { "levels": [min, max], "off": [Skills oder Eigenheiten] }]`.
+`levels` ersetzt für dieses Monster die Stufen des Gebiets, `off` schaltet etwas nur in diesem Gebiet ab.
+
 `slot_rule` (`condition`, `value`, `target`) = Regel, mit der ein Skill beim Anlegen des Items in einen freien Slot gesetzt wird.
 Klassen-Skills stehen in `skills/stage1_class.json`; `teaches` wirkt bei Waffen und Nebenhand-Items (Giftköcher).
 

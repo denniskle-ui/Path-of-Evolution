@@ -161,7 +161,7 @@ test("skill sheets: every class and monster has known animation types, only the 
 
 test("monsters: every monster has prompts and uploads of its own, stars name its most important animations", async () => {
   const { lib, refs } = await (await post({ action: "config", password: PW })).json();
-  const inGame = JSON.parse(readFileSync(path.join(root, "data/monsters/stage1.json"), "utf8")).map(m => m.id);
+  const inGame = ["stage1", "stage2"].flatMap(f => JSON.parse(readFileSync(path.join(root, `data/monsters/${f}.json`), "utf8"))).map(m => m.id);
   const all = lib.monsters.flatMap(k => k.monsters), entries = monsterEntries(lib);
   assert.deepEqual(all.filter(m => m.game).map(m => m.id).sort(), inGame.sort());
   assert.equal(new Set(entries.map(e => e.id)).size, entries.length);
