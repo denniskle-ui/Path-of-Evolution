@@ -384,5 +384,45 @@
 		"projectile": "fireball",
 		"status": {"id": "burning", "rounds": 2, "damage": 0.2},
 		"impact": "fire_burst"
+	},
+	{
+		"id": "tongue_pull",
+		"kind": "monster",
+		"damage_type": "physical",
+		"element": "water",
+		"scaling": {"stat": "str", "base": 0.7, "per_level": 0.0},
+		"range": [2, 3],
+		"area": "single",
+		"cooldown": 3,
+		"anim": "attack",
+		"on_hit": [{"do": "pull", "n": 2}],
+		"impact": "water_splash"
+	},
+	{
+		"id": "claw_sweep",
+		"kind": "monster",
+		"damage_type": "physical",
+		"element": "earth",
+		"scaling": {"stat": "str", "base": 0.75, "per_level": 0.0},
+		"range": [1, 1],
+		"area": "sweep",
+		"cooldown": 3,
+		"weight": "heavy",
+		"anim": "attack",
+		"on_hit": [{"do": "push", "n": 1}],
+		"impact": "dust_ring"
+	},
+	{
+		"id": "spine_burst",
+		"kind": "monster",
+		"damage_type": "physical",
+		"element": "water",
+		"scaling": {"stat": "str", "base": 0.65, "per_level": 0.0},
+		"range": [1, 1],
+		"area": "sweep",
+		"cooldown": 3,
+		"anim": "attack",
+		"status": {"id": "bleeding", "rounds": 2, "damage": 0.15},
+		"impact": "blood_spark"
 	}
 ]

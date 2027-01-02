@@ -545,7 +545,7 @@ func _check_monster_skills() -> void:
 		foe.hp = 9999
 		foe.max_hp = 9999
 		return CombatSimulator.new().simulate([foe], [mon], 11).events
-	for id in ["storm_ram", "stone_basilisk", "field_hippogriff", "cliff_harpy", "drowned", "gull", "rock_crab", "sand_crab", "angler_sahuagin", "ember_lizard", "fire_newt"]:
+	for id in ["storm_ram", "stone_basilisk", "field_hippogriff", "cliff_harpy", "drowned", "gull", "rock_crab", "sand_crab", "angler_sahuagin", "ember_lizard", "fire_newt", "cave_newt", "tower_chimera", "puffer_sahuagin"]:
 		var skill: String = CombatantFactory.from_monster(id, 6).slots[0].skill.id
 		_check(coast.call(id, 9999).any(func(e): return e.type == "action" and e.get("skill", "") == skill), "%s uses %s" % [id, skill])
 	_check(coast.call("drowned", 60).filter(func(e): return e.type == "rise").size() == 1, "a drowned sailor gets up again once")
@@ -1861,7 +1861,7 @@ func _check_trips() -> void:
 		hunt.open(only)
 		hunt._rebuild()
 		_check(page.areas_of(hunt.place).any(func(a): return a.id == gs.area_id), "an area of the place is chosen")
-	_check(page.areas_of("hole").map(func(a): return a.id) == ["collapsed_shaft"] and page.areas_of("land").size() == 4, "the hole leads only to what lies in it")
+	_check(page.areas_of("hole").map(func(a): return a.id) == ["collapsed_shaft", "waterfall_grotto"] and page.areas_of("land").size() == 4, "the hole leads only to what lies in it")
 	hunt.free()
 	gs.new_game(7)
 
@@ -1870,7 +1870,7 @@ func _check_trips() -> void:
 func _check_secrets() -> void:
 	_check(Expedition.finds_secrets(["trapper"]) and Expedition.finds_secrets(["tracker"]) and not Expedition.finds_secrets(["warrior"]), "trappers and what grows out of them have an eye for switches")
 	var gs: Node = root.get_node("GameState")
-	for area_id in ["green_forest", "collapsed_shaft", "stone_hills", "beach", "volcano"]:
+	for area_id in ["green_forest", "collapsed_shaft", "waterfall_grotto", "stone_hills", "beach", "volcano"]:
 		var area := DB.get_entry("areas", area_id)
 		var chance: float = area.explore.secret_chance
 		_check(is_equal_approx(chance, 0.005) and is_equal_approx(area.explore.secret_chance_keen, 0.00667), "1 of 200, with the right class 1 of 150")

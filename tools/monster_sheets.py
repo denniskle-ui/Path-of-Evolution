@@ -42,6 +42,9 @@ MONSTERS = {
     "angler_sahuagin": (46, {"idle_back": "1m", "walk_back": "2m.3m.4m.5m", "attack_back": "2m.3m.4m"}),
     "ember_lizard": (36, {}),
     "fire_newt": (34, {**LEFT, "walk_front": "2m.3m.4m.5m"}),
+    "cave_newt": (30, {**LEFT, "walk_front": "2m.3m.4m.5m", "death_front": "3.4"}),
+    "tower_chimera": (54, {}),
+    "puffer_sahuagin": (46, {**LEFT, "walk_front": "2m.3m.4m.5m", "attack_front": "2.3.4m", "death_front": "3.4"}),
 }
 
 

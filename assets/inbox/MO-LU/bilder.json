@@ -30,7 +30,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "17c20b3b2dd8bc70d8d1572ccb3815b84f8a2e95268db275b9066237d11729ae",
-  "size": 928970
+  "size": 928970,
+  "moved": "assets/sprites/monsters/source/ai_cave_newt.jpg",
+  "imported": true
  },
  {
   "file": "MO-LU1.3_cave_newt_base_2.jpg",

@@ -63,7 +63,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "41266a98707e0206638110d269ba7a924e24bcfa1d080eb7f5c2a9e3b3d2d862",
-  "size": 1097608
+  "size": 1097608,
+  "moved": "assets/sprites/monsters/source/ai_tower_chimera.jpg",
+  "imported": true
  },
  {
   "file": "MO-CH3.3_tower_chimera_base_2.jpg",
