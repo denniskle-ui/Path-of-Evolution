@@ -7,7 +7,7 @@
 			"_info": "Siehe stage1.json, green_forest. Startwerte.",
 			"groups": [1, 3],
 			"group_size": [[2, 3], [3, 4], [4, 2], [5, 1]],
-			"monsters": [["bat", 5], ["goblin_shaman", 3], ["goblin_brute", 3], ["wolf", 2], ["goblin", 2]],
+			"monsters": [["bat", 5], ["goblin_shaman", 3], ["goblin_brute", 3], ["wolf", 2], ["goblin", 2], ["ember_lizard", 3], ["fire_newt", 3]],
 			"chest_chance": 0.005,
 			"chest_items": [2, 4],
 			"secret_chance": 0.005,

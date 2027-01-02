@@ -96,7 +96,9 @@
   "width": 1790,
   "height": 2240,
   "sha256": "f211d82d8a566e3d5abf3ee359ac3f03dd81803221c63502d03a3fd891272aac",
-  "size": 1246772
+  "size": 1246772,
+  "moved": "assets/sprites/monsters/source/ai_ember_lizard.jpg",
+  "imported": true
  },
  {
   "file": "MO-DR1.3_ember_lizard_base_2.jpg",
