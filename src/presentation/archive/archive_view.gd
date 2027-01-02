@@ -120,7 +120,7 @@ func _class_picture(id: String, side: float, shadow: bool) -> Control:
 	pic.modulate = DARK if shadow else Color.WHITE
 	if not shadow:
 		pic.rim = PaperBox.LIGHT
-	return framed(pic, side, "#d9c69c" if shadow else "#4a3322")
+	return framed(pic, side, "field_empty" if shadow else "field_plain")
 
 
 ## A card to tap: picture on the left, lines [text, size, colour] beside it. Returns the text column.
@@ -159,7 +159,7 @@ func _build_classes() -> void:
 	for id in all:
 		stages[id] = _stage(id)
 	var head := row_in(_list, 8)
-	label(head, Loc.t("archive.family", {"class": Loc.name_of("classes", _family)}), 26, PaperBox.ACCENT).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title(head, Loc.t("archive.family", {"class": Loc.name_of("classes", _family)}), 27).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(PaperBox.label(Loc.t("archive.count", {"n": all.filter(func(id): return stages[id] == Archive.KNOWN).size()}), z(18), PaperBox.SOFT))
 	var who := row_in(_list, 8)
 	who.add_child(PaperBox.label(Loc.t("archive.progress_of"), z(18), PaperBox.SOFT))
@@ -407,4 +407,4 @@ func _monster_picture(id: String) -> Control:
 			var src := UnitIcon.crop(sheet, tex)
 			var s := minf(pic.size.x / src.size.x, pic.size.y / src.size.y)
 			pic.draw_texture_rect_region(tex, Rect2((pic.size - src.size * s) / 2.0, src.size * s), src))
-	return framed(pic, 58, "#4a3322")
+	return framed(pic, 58, "field_jewel")

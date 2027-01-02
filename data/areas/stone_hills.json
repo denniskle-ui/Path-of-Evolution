@@ -2,6 +2,7 @@
 	{
 		"id": "stone_hills",
 		"level_range": [4, 8],
+		"map_at": [0.64, 0.155],
 		"element": "earth",
 		"explore": {
 			"_info": "Siehe stage1.json, green_forest. Startwerte.",

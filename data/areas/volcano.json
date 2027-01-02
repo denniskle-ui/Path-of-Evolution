@@ -2,6 +2,7 @@
 	{
 		"id": "volcano",
 		"level_range": [12, 16],
+		"map_at": [0.21, 0.195],
 		"element": "fire",
 		"explore": {
 			"_info": "Siehe stage1.json, green_forest. Startwerte.",

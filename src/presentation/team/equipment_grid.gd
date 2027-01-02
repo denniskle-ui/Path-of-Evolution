@@ -1,15 +1,17 @@
 class_name EquipmentGrid
 extends Control
-## The equipment as framed tiles, all of the same size with the same gaps, ordered as on the body: jewels
+## The equipment as round places, all of the same size with the same gaps, ordered as on the body: jewels
 ## and head in a row of four, below it both hands beside the armor, then gloves, belt and shoes. Quivers and capes count as the second hand's item.
 
 signal slot_tapped(slot: String)
 
+## Places by kind: red for what strikes and guards, blue for clothes, green for jewels.
+const KINDS := {"weapon": "weapon", "offhand": "weapon", "ear1": "jewel", "ear2": "jewel", "neck": "jewel", "belt": "jewel"}
 ## The three rows, each centred.
 const TILES := [["ear1", "head", "neck", "ear2"], ["weapon", "armor", "offhand"], ["hands", "belt", "feet"]]
 ## Side of a tile, its caption and the gap, in design units.
-const TILE := 84.0
-const CAPTION := 20.0
+const TILE := 94.0
+const CAPTION := 22.0
 const GAP := 12.0
 const DESIGN := Vector2(4 * TILE + 3 * GAP, 3 * (TILE + CAPTION) + 2 * GAP)
 
@@ -85,10 +87,7 @@ func _draw_tile(slot: String, what: Dictionary) -> void:
 	var r := _rect(slot)
 	var u := maxf(1.0, roundf(2.0 * k))
 	var off: bool = what.state != ""
-	var worn: bool = what.item != "" and not off
-	InventoryGrid.draw_field(self, r, PaperBox.GOLD if worn else Color("#7d8ab5"))
-	if off:
-		draw_rect(r.grow(-u * 3), Color("#1a2033", 0.55))
+	StyleArt.stamp(self, "round_" + KINDS.get(slot, "armor"), r, Color(0.6, 0.56, 0.5) if off else Color.WHITE)
 	var room := r.grow(-6 * u)
 	if what.state == "none":
 		var m := room.get_center()
@@ -99,5 +98,5 @@ func _draw_tile(slot: String, what: Dictionary) -> void:
 	else:
 		InventoryGrid.draw_type(self, what.types[0], room, true)
 	var font := PaperBox.font()
-	var fs := maxi(8, roundi(17.0 * k))
-	draw_string(font, Vector2(r.position.x, r.end.y + CAPTION * k * 0.8), caption(slot), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, PaperBox.TEXT)
+	var fs := maxi(8, roundi(18.0 * k))
+	draw_string(font, Vector2(r.position.x - GAP * k / 2.0, r.end.y + CAPTION * k * 0.8), caption(slot), HORIZONTAL_ALIGNMENT_CENTER, r.size.x + GAP * k, fs, PaperBox.TEXT)

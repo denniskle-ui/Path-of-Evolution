@@ -10,8 +10,7 @@ signal slot_selected(index: int)
 var cell := 56
 const PAD := 1
 ## Free cells.
-const EMPTY := Color("#cdb078")
-const EMPTY_LINE := Color("#b8975c")
+const EMPTY := Color("#8a6b42", 0.16)
 ## Marks of items somebody wears, and of items that wait in a set nobody has on right now.
 const WORN := Color("#ffd75e")
 const RESTING := Color("#ff9a5e")
@@ -92,13 +91,12 @@ func _draw() -> void:
 				return
 			var r := Rect2(col * cell + PAD, row * cell + PAD, cell - 2 * PAD, cell - 2 * PAD)
 			if i >= slots.size():
-				draw_rect(r, EMPTY_LINE)
-				draw_rect(r.grow(-maxf(1.0, roundf(cell / 28.0))), EMPTY)
+				draw_rect(r, EMPTY)
 				continue
 			var s: Dictionary = slots[i]
 			var u := cell / 28.0  # the marks grow with the cell
 			var line := maxf(1.0, roundf(u))
-			draw_field(self, r, Color(String(InventoryModel.category_value(s.item, "color", "#888888"))).lightened(0.25))
+			draw_field(self, r, kind_of(InventoryModel.type_of(s.item)))
 			draw_item(self, s.item, r.grow(-3.0 * u))
 			if int(s.count) > 1:
 				var at := Vector2(r.position.x, r.end.y - 2.0 * u)
@@ -265,24 +263,21 @@ static func _draw_icon(ci: CanvasItem, icon: String, c: Vector2, col: Color, fon
 
 
 ## Dark field behind items on the light paper windows.
-const FIELD := Color("#2c3550")
-const FIELD_LIGHT := Color("#46527a")
+const FIELD := Color("#2a1c12")
+## Kind of place by category, see draw_field.
+const KINDS := {"weapon": "weapon", "offhand": "weapon", "head": "armor", "body": "armor", "hands": "armor", "feet": "armor", "accessory": "jewel"}
 
 
-## Cool field with a lighter middle, so wood, leather and steel all stand out; `rim` = colour of the frame.
-static func draw_field(ci: CanvasItem, rect: Rect2, rim := Color("#c79a55")) -> void:
-	var u := maxf(1.0, roundf(rect.size.y / 40.0))
-	ci.draw_rect(rect, PaperBox.EDGE)
-	ci.draw_rect(rect.grow(-u), rim)
-	ci.draw_rect(rect.grow(-2.0 * u), PaperBox.EDGE)
-	ci.draw_rect(rect.grow(-3.0 * u), FIELD)
-	var room := rect.grow(-3.0 * u)
-	var glow := Rect2(room.get_center(), Vector2.ZERO)
-	for i in 3:  # steps instead of a gradient, like the pixel art
-		var half := room.size * (0.42 - 0.1 * i)
-		var r := Rect2(glow.position - half, half * 2.0)
-		ci.draw_rect(Rect2(r.position + Vector2(u * 2, 0), r.size - Vector2(u * 4, 0)), FIELD.lerp(FIELD_LIGHT, (i + 1) / 3.0))
-		ci.draw_rect(Rect2(r.position + Vector2(0, u * 2), r.size - Vector2(0, u * 4)), FIELD.lerp(FIELD_LIGHT, (i + 1) / 3.0))
+## The place behind a thing. The colour tells its kind: weapons red, armor blue, jewels green (kind_of).
+static func draw_field(ci: CanvasItem, rect: Rect2, kind := "plain") -> void:
+	StyleArt.stamp(ci, "field_" + kind, rect)
+
+
+static func kind_of(type: String) -> String:
+	for id in InventoryModel.path_of_type(type):
+		if KINDS.has(id):
+			return KINDS[id]
+	return "plain"
 
 
 ## Quality of improved equipment as golden points in the corner, set gems in their own colour.
@@ -326,7 +321,7 @@ static func draw_type(ci: CanvasItem, type: String, rect: Rect2, dim := false, i
 	if shape != null:
 		var room := minf(rect.size.x / shape.get_width(), rect.size.y / shape.get_height())
 		var sz := shape.get_size() * (floorf(room * 2.0) / 2.0 if room >= 1.0 else room)
-		ci.draw_texture_rect(shape, Rect2((rect.get_center() - sz / 2).round(), sz), false, Color("#8fa0d0", 0.75) if dim else Color("#d5dcf2"))
+		ci.draw_texture_rect(shape, Rect2((rect.get_center() - sz / 2).round(), sz), false, Color("#160d08", 0.38) if dim else Color("#d5dcf2"))
 		return
 	var icon := ""
 	var tint := "#888888"

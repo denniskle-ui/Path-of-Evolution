@@ -12,8 +12,9 @@ var _tab_index := {}  # "team" -> number of the page
 
 func _ready() -> void:
 	theme = _make_theme()
+	StyleArt.fit(size)
 	var bg := ColorRect.new()
-	bg.color = NavBar.EDGE
+	bg.color = PaperBox.EDGE
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	GameState.language_changed.connect(_rebuild.call_deferred)
@@ -93,6 +94,7 @@ func tell(text: String) -> void:
 func _layout() -> void:
 	if _bar == null:
 		return
+	StyleArt.fit(size)
 	var h := NavBar.height(size)
 	_tabs.offset_bottom = -h
 	_bar.position = Vector2(0, size.y - h)

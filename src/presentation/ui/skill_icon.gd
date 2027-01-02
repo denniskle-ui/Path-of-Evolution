@@ -3,7 +3,8 @@ extends Control
 ## Picture of a skill: the item that teaches it or the weapon it needs, framed in the colour of its
 ## element. "shadow" = only a hint of it; an empty id is a free place.
 
-const PLAIN := Color("#b98d4a")
+## Colour of the place by element.
+const FIELDS := {"fire": "weapon", "water": "armor", "wind": "jewel", "earth": "jewel"}
 
 static var _teachers := {}
 
@@ -37,13 +38,12 @@ func _draw() -> void:
 	var all := Rect2(Vector2.ZERO, size)
 	var s := DB.get_entry("skills", id)
 	if shadow or id == "":
-		draw_rect(all, PaperBox.RIM)
-		draw_rect(all.grow(-u), Color("#d9c69c"))
+		StyleArt.stamp(self, "field_empty", all)
 	else:
-		InventoryGrid.draw_field(self, all, UnitIcon.ELEMENT_COLORS.get(s.get("element", ""), PLAIN))
+		InventoryGrid.draw_field(self, all, FIELDS.get(s.get("element", ""), "plain"))
 	var inner := all.grow(-u * 3.0)
 	if id == "":
-		_letter("+", PaperBox.SOFT)
+		_letter("+", PaperBox.LINE)
 		return
 	var item := teacher(id)
 	var kinds: Array = s.get("requires_weapon", []) + s.get("requires_offhand", [])
@@ -52,9 +52,9 @@ func _draw() -> void:
 	elif not kinds.is_empty():
 		InventoryGrid.draw_type(self, kinds[0], inner)
 		if shadow:
-			draw_rect(all.grow(-u), Color("#d9c69c", 0.6))
+			draw_rect(all.grow(-u), Color("#241812", 0.5))
 	else:
-		_letter(Loc.name_of("skills", id).substr(0, 1), PaperBox.SOFT if shadow else PaperBox.CARD)
+		_letter(Loc.name_of("skills", id).substr(0, 1), PaperBox.LINE if shadow else PaperBox.CARD)
 
 
 func _letter(text: String, color: Color) -> void:
