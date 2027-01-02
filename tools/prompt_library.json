@@ -6679,6 +6679,68 @@
      "walls": "wet dark rock wall, rock wall with moss curtains, rock wall with a row of dripstones, corner piece, wall with a ledge and ferns, wall with a dark cave hole, wall with a small waterfall that ends in foam, wall with a WIDE waterfall over the whole front."
     }
    },
+   "glow_garden": {
+    "name": "Leuchtgarten",
+    "plan": "Zone 4",
+    "style": "assets/terrain/source/green_forest_ground.jpg",
+    "ref": "",
+    "code": "LG",
+    "entries": [
+     "ground_blocks",
+     "path_tiles",
+     "transitions",
+     "water",
+     "shore_corners",
+     "walls",
+     "ground_deco",
+     "plants",
+     "trees",
+     "props",
+     "special"
+    ],
+    "desc": "a glowing garden deep underground: dark teal moss and violet-brown soil, giant glowing mushrooms in turquoise, soft green and bluish violet, thick tree roots hanging down from the forest far above, calm dark blue shade between the lights",
+    "ground": "\n- Rows 1 and 2, CALM ground for most of the map, few details, low contrast: dark teal moss, dark moss with slightly lighter spots, short dark grass, violet-brown soil, soil with fine moss, packed soil, moss with a few root ends, smooth dark rock with moss.\n- Row 3, for the deeper part of the area: moss with fine glowing threads, soil crossed by pale mushroom threads, wet dark soil, thick tangled roots.\n- Row 4, rare accents: moss with tiny glowing mushrooms, a ring of glowing moss, soil with fallen glowing petals, a flat slab with a carved round sign of eight points, overgrown.",
+    "transition": "dark teal moss to violet-brown soil, and dark teal moss to smooth dark rock",
+    "water": "a still dark pond with a turquoise glow from below, glowing water plants, large flat mushroom caps as stepping stones, a bridge grown from thick roots",
+    "small": "tiny glowing mushrooms in three colors, moss tufts, fallen glowing petals, root tips, curled fern tips, glowing seeds, small snail shells, an empty cocoon, dewdrops, a spider thread ball, dark pebbles, small puffballs, a beetle wing case, thin pale mushroom threads, a lost garden glove, a small clay pot shard",
+    "plants": "glowing ferns, bell flowers with light inside, curled violet ferns, a cluster of thin glowing mushrooms, a thorny vine, a closed big flower bud, moss cushions, dark broad leaves with bright veins",
+    "trees": "a giant mushroom with a wide turquoise cap, a giant mushroom with a tall violet cap, two giant mushrooms grown together, a slender giant mushroom with hanging glowing threads, a giant mushroom with a flat stepped cap, a young giant mushroom, a withered grey giant mushroom, a thick hanging root that dives into the ground, a tree of twisted roots with glowing moss, a giant mushroom with a hollow in its stem",
+    "props": "an old garden bench overgrown with moss, a rusty watering can, a broken greenhouse frame without glass, a wooden flower trellis, a lantern with glowing moss inside, a stone plant trough, a basket of mushrooms, a wheelbarrow with soil, a small garden gate that stands alone, a stone bowl with glowing water, a camp with a blanket under a mushroom cap, a wooden sign with a carved arrow that points back",
+    "special": "a cluster of head-high glowing mushrooms, a huge closed flower with thorns, a cocoon as tall as a character, a thick spider web between two roots, an arch of roots, a boulder covered with glowing moss, a giant puffball, a garden statue of a robed keeper overgrown with mushrooms, a hedge of thorn vines, a pillar stone with a carved round sign of eight points and glowing moss",
+    "items": {
+     "path_tiles": "a narrow path of trampled pale soil with moss at its edges: straight along each of the two diagonals (2 each, slight variation), 4 curves (one per corner), a T-crossing, a cross, a dead end and a wide open patch.",
+     "walls": "dark rock wall with moss, earth wall full of thick roots, rock wall with a curtain of hanging roots, corner piece, wall with a ledge and glowing mushrooms, wall with a dark round burrow hole closed by spider webs, wall with flat stepped mushrooms growing on it, wall with a thin trickle of glowing water."
+    }
+   },
+   "crystal_cave": {
+    "name": "Kristallhöhle",
+    "plan": "Zone 5",
+    "style": "assets/terrain/source/green_forest_ground.jpg",
+    "ref": "",
+    "code": "KS",
+    "entries": [
+     "ground_blocks",
+     "path_tiles",
+     "transitions",
+     "chasm",
+     "walls",
+     "ground_deco",
+     "stones",
+     "props",
+     "special"
+    ],
+    "desc": "a wide crystal cave deep underground: smooth blue-grey rock, polished floor that mirrors soft light, tall crystal columns in pale blue, mint and bluish violet, dark deep clefts",
+    "ground": "\n- Rows 1 and 2, CALM ground for most of the map, few details, low contrast: smooth blue-grey rock, blue-grey rock with fine cracks, slightly lighter smooth rock, rock with fine gravel, grey gravel, polished dark rock, polished dark rock with one soft pale reflection, flat natural stone plates.\n- Row 3, for the deeper part of the area: rock with thin crystal veins, polished floor with broad pale blue reflections, rock with crystal splinters, rock with a wide dark crack.\n- Row 4, rare accents: a floor of clear crystal, a six-sided crystal plate, rock with mint crystal tips, a flat slab with a carved round sign of eight points.",
+    "transition": "smooth blue-grey rock to polished dark floor, and smooth blue-grey rock to grey gravel",
+    "small": "tiny crystal splinters in blue, mint and violet, grey pebbles, crystal dust, small crystal tips, a broken pickaxe head, chisel, candle stub on a stone, rope end, small gravel piles, a shed beetle shell, a geode half, flat stone chips, a lost lantern glass, a small bone, a coin, thin cracks",
+    "props": "a miner's lamp on a pole, a wooden cart filled with crystals, a pickaxe leaning on a crate, a coil of rope, a wooden ladder on a short frame, a broken bridge post with torn ropes, a stack of planks, a folding stool with a magnifying lens, a sack of crystal splinters, a small tent of grey cloth, a cold campfire, a wooden sign with a carved arrow that points back",
+    "special": "a tall pale blue crystal column, a leaning mint crystal column, a fan of violet crystals, three crystal columns of different height, a broken crystal column with its tip on the floor, a large open geode, a crystal that grows around an old lantern, a mirror-smooth crystal slab standing upright, a boulder split by a crystal, a pillar stone with a carved round sign of eight points and crystals at its foot",
+    "items": {
+     "path_tiles": "a path of worn flat stone plates and fine gravel: straight along each of the two diagonals (2 each, slight variation), 4 curves (one per corner), a T-crossing, a cross, a dead end and a wide open patch.",
+     "walls": "blue-grey rock wall, rock wall with thin crystal veins, rock wall with a row of big crystal tips, corner piece, wall with a ledge and small crystals, wall with a dark cave hole, wall made almost completely of dense crystals, wall with old wooden mine beams.",
+     "stones": "sorted from small to large.\n- Row 1: small grey stones with a few crystal tips (half a tile wide, knee-high).\n- Row 2: medium crystal groups, one color each (one tile, waist-high).\n- Row 3: large boulders with crystals growing out of them (one full tile, as tall as a character).\n- Row 4: special shapes (split geode, stacked rock plates, crystal arch, flat rock ledge with crystals)."
+    }
+   },
    "volcano": {
     "name": "Gluthöhlen",
     "plan": "Zone 6, Stufe 20 bis 26, früher Vulkan",
@@ -6694,6 +6756,66 @@
     "special": "obsidian spikes, glowing fire crystals, a smoking vent, a lava fountain rock, a basalt column cluster, a dragon skull",
     "code": "VU",
     "floor": "black basalt slabs, cracked obsidian paving, ash-covered cobbles, slabs with glowing cracks drawn as solid pixels, scorched flagstones, broken paving with cinders, rough lava rock floor, a mosaic piece"
+   },
+   "city_of_shades": {
+    "name": "Stadt der Schemen",
+    "plan": "Zone 7",
+    "style": "assets/terrain/source/town_ground_blocks.jpg",
+    "ref": "",
+    "code": "SS",
+    "entries": [
+     "ground_blocks",
+     "transitions",
+     "floor",
+     "walls",
+     "ground_deco",
+     "props",
+     "ruins",
+     "special",
+     "landmarks"
+    ],
+    "desc": "a silent abandoned city deep underground, built by a banished people: slate-grey and dark violet stone, tall narrow forms, dusty streets, pale blue shadow lanterns, no ruin of a war but left in a hurry and long ago",
+    "ground": "\n- Rows 1 and 2, CALM ground for most of the map, few details, low contrast: slate-grey paving, slate-grey paving slightly lighter, paving with dust, paving with worn edges, large plain grey slabs, packed grey dust, packed dust with a few paving stones, dark earth.\n- Row 3, for the deeper part of the area: paving with dark violet stains like shadows, cracked slabs, paving with a sunken row, slabs with drifted ash.\n- Row 4, rare accents: a slab with an inlaid round sign of eight points, a street drain of carved stone, paving with a faded mosaic band, a slab with pale blue inlay lines.",
+    "transition": "slate-grey paving to packed grey dust, and slate-grey paving to dark earth",
+    "floor": "dark polished stone floor inside a house, the same floor with dust, old dark floor boards, floor boards with a hole, a worn violet carpet laid flat, small grey and violet tiles in a checker pattern, tiles with missing pieces, a floor with an inlaid round sign of eight points",
+    "small": "grey dust piles, broken roof tiles, a shattered cup, a child's wooden toy, a key, a fallen book, loose sheets of paper without readable letters, candle stubs, a torn violet ribbon, a shoe, dry leaves of stone-grey ivy, lantern glass pieces, small bones, a black feather, paving pieces, a comb",
+    "props": "a tall street lantern with a pale blue flame, the same lantern extinguished, a lantern hanging from a curved post, a stone bench, a small handcart with packed bags, a table still laid for dinner, two chairs, one toppled, a wooden wardrobe with open doors, a shelf with jars, a market table with an empty cloth, a travel chest left open and empty, a loom with unfinished violet cloth",
+    "special": "a robed stone statue without a face, the same statue broken at the waist, a dark fountain without water, a monument of eight narrow pillars with one broken out, a barricade of furniture, a wrought iron gate standing ajar, a tall grave stone with a carved round sign of eight points, a big cracked bell on the ground, a dead black tree in a stone ring, a group of shadow lanterns on the ground",
+    "landmarks": "\n- 1) a narrow two-storey house of slate-grey stone with a steep dark roof, dark empty windows and an open door.\n- 2) a wide house with a collapsed roof corner, curtains still in the windows and a round sign of eight points painted on the wall.\n- 3) a small workshop with an open front, empty shelves and a pale blue lantern over the counter.\n- 4) a slim bell tower with an open top, as wide as the houses at its foot and twice as tall as a house.",
+    "items": {
+     "walls": "house wall of slate-grey stone with a closed door, house wall with two dark windows, house wall with a boarded-up window, corner piece of a house, wall with a narrow balcony, garden wall with stone-grey ivy, rough cave rock with a wall built into it, wall with a large painted round sign of eight points.",
+     "ruins": "a slim intact pillar with a violet stone band, a broken pillar, a low broken wall corner, wall piece along each diagonal (2), a narrow pointed arch, a broken stair of four steps that leads nowhere, a small house altar with cold candles, a stone well with a cover, a fallen roof gable."
+    }
+   },
+   "seal_hall": {
+    "name": "Siegelhalle",
+    "plan": "Zone 8, Ende der Geschichte",
+    "style": "assets/terrain/source/town_ground_blocks.jpg",
+    "ref": "",
+    "code": "SE",
+    "entries": [
+     "ground_blocks",
+     "transitions",
+     "floor",
+     "walls",
+     "ground_deco",
+     "props",
+     "ruins",
+     "special",
+     "landmarks"
+    ],
+    "desc": "a bright ancient temple at the deepest point of the world: pale cream marble, warm gold inlays, soft white light, wide quiet floors, very clean and solemn, with a few dark violet cracks that spread from the seal",
+    "ground": "\n- Rows 1 and 2, CALM ground for most of the map, few details, low contrast: plain cream marble slabs, marble slabs slightly warmer, marble with soft grey veins, large undivided marble plate, marble with fine joints, pale sandstone slabs, sandstone with fine joints, worn marble.\n- Row 3, for the deeper part of the area: marble with one thin dark violet crack, marble with a wide dark violet crack, marble with broken edges, marble covered with fine dust.\n- Row 4, rare accents: marble with a straight gold inlay line, marble with a gold corner inlay, a slab with a golden round sign of eight points, the same sign with one point dark and empty.",
+    "transition": "cream marble to pale sandstone, and cream marble to cracked marble with dark violet gaps",
+    "floor": "marble with a gold line along the down-right diagonal, marble with a gold line along the up-right diagonal, marble with a gold corner, marble with a gold crossing, a deep blue carpet with a gold edge laid flat along the down-right diagonal, the same carpet along the up-right diagonal, a mosaic piece in cream, gold and blue, a slab of pale glass with light from below",
+    "small": "marble splinters, gold flakes, candle stubs, white petals, a fallen gold leaf ornament, a broken incense bowl, pale feathers, small dark violet crystal tips, dust piles, a torn blue ribbon, a prayer bead chain, a small bell, melted wax, a cracked tile with gold, a folded blue cloth, tiny spots of light drawn as solid pixels",
+    "props": "a tall golden candle stand with lit candles, a low bowl of white fire, a marble bench, a book stand with an open book without readable letters, a hanging incense bowl on a stand, a stone vase with white branches, a folded standard with blue cloth and no symbol, an offering table with bowls, a round kneeling cushion, a small statue of a kneeling keeper, a golden bell on a frame, a broken chain as thick as an arm, fixed to a ring in a stone",
+    "special": "a robed guardian statue with a spear, the same statue with a shield, a guardian statue fallen to its knees, a tall standing mirror in a golden frame, a marble block with a golden round sign of eight points, a cluster of dark violet crystals that breaks through marble, two thick broken chains fixed in a round stone ring, a marble basin with glowing water, a toppled candle stand with a marble block, a low marble barrier with gold edge",
+    "landmarks": "\n- 1) the SEAL: a round marble platform, one step high, with a golden ring of eight round fields, seven with different simple carved patterns and one empty.\n- 2) a tall closed double gate of marble and gold in its frame, without writing.\n- 3) a high altar with three steps, a golden sun disc behind it and two white fire bowls.\n- 4) a throne-like stone seat of the last keeper, half broken by dark violet crystals.",
+    "items": {
+     "walls": "plain marble wall with a gold band, marble wall with two half pillars, marble wall with a tall narrow window of white light, corner piece, wall with a niche and a keeper statue, wall with a relief of eight figures in a row, one scratched out, wall with a wide dark violet crack, wall with a closed marble door.",
+     "ruins": "a tall marble pillar with a gold band, the same pillar with a different simple pattern on its foot, a pillar with an empty smooth foot where a name is missing, a pillar with a dark violet crack, a broken pillar, a fallen pillar segment, wall piece along each diagonal (2), a marble arch, a fallen capital with gold leaves."
+    }
    },
    "stone_hills": {
     "name": "Berge",
@@ -6726,6 +6848,66 @@
     "special": "coral rocks, a giant shell, a whale skeleton, a ship wreck piece, a sea stack rock, a message in a bottle",
     "code": "ST",
     "floor": "sandy stone slabs, shell-inlaid paving, weathered planks on sand, coral stone floor, cobbles with sand, cracked sandstone, slabs with seaweed, a mosaic piece"
+   },
+   "plains": {
+    "name": "Flachland",
+    "plan": "Nebengebiet",
+    "style": "assets/terrain/source/green_forest_tiles.jpg",
+    "ref": "",
+    "code": "FL",
+    "entries": [
+     "ground_blocks",
+     "path_tiles",
+     "transitions",
+     "ground_deco",
+     "plants",
+     "props",
+     "fences",
+     "special",
+     "landmarks"
+    ],
+    "desc": "wide open farmland behind a forest on a bright windy day: fresh yellow-green meadows, golden grain fields, brown ploughed earth, wooden fences, soft warm colors",
+    "ground": "\n- Rows 1 and 2, CALM ground for most of the map, few details, low contrast: yellow-green meadow, meadow slightly lighter, meadow with short dry grass, mown hay meadow, brown earth, packed earth, earth with sparse grass, meadow with clover.\n- Row 3, for the deeper part of the area: ploughed field with furrows along the down-right diagonal, ploughed field with furrows along the up-right diagonal, stubble field, field with young green rows.\n- Row 4, rare accents: meadow with many small flowers, meadow with a patch of trampled grass, earth with wheel tracks, muddy ground with hoof prints.",
+    "transition": "yellow-green meadow to brown earth, and yellow-green meadow to ploughed field",
+    "small": "grass tufts, clover, daisies, poppies, dandelions, pebbles, straw bundles, hoof prints, a horseshoe, a cow bell, a lost scarf, wool tufts on a thorn twig, a molehill, a feather, grain ears, small turnips",
+    "plants": "ripe grain in a dense block, grain half cut, cabbages in a row, pumpkins with leaves, cornflowers, lavender, healing herbs with small white flowers, a berry bush, meadow grass that bends in the wind, thistles",
+    "props": "a hay cart with a broken wheel, a round hay bale, a pile of hay with a fork, a scarecrow with a straw hat, a wooden water trough, a beehive made of straw, milk cans, a sack of grain, a hand plough, a wooden signpost with two arrows without letters, a shepherd's camp with a blanket and a kettle, a cart full of turnips",
+    "special": "a standing stone with a carved round sign of eight points in the meadow, a shrine for the harvest with grain and ribbons, a big hay stack, an old stone well with a wooden roof, a thick thorn hedge, a fallen scarecrow on broken fence posts, a goblin lookout made of stolen fence wood, a cage cart of cattle thieves, a burrow mound with a dark hole, a huge old ox skull",
+    "landmarks": "\n- 1) a windmill with a round stone base, a wooden shingle cap and four sails with cream cloth.\n- 2) a wide red-brown barn with open doors and hay inside.\n- 3) a low farmhouse with a thick straw roof, a bench and firewood at the wall.\n- 4) an old round watchtower of field stones with a broken top and ivy.",
+    "items": {
+     "path_tiles": "a country lane of packed earth with two shallow wheel tracks and grass in the middle: straight along each of the two diagonals (2 each, slight variation), 4 curves (one per corner), a T-crossing, a cross, a dead end and a wide open patch."
+    }
+   },
+   "frost_cave": {
+    "name": "Frosthöhle",
+    "plan": "Nebengebiet in den Bergen",
+    "style": "assets/terrain/source/green_forest_ground.jpg",
+    "ref": "",
+    "code": "FR",
+    "entries": [
+     "ground_blocks",
+     "path_tiles",
+     "transitions",
+     "water",
+     "shore_corners",
+     "walls",
+     "ground_deco",
+     "stones",
+     "props",
+     "special"
+    ],
+    "desc": "an ice cave high in the mountains: packed snow, pale blue ice, dark frozen rock, long icicles, cold clear light and a few warm lamps",
+    "ground": "\n- Rows 1 and 2, CALM ground for most of the map, few details, low contrast: packed snow, packed snow with a soft blue shade, snow with fine wind ripples, smooth pale blue ice, ice slightly darker, frozen grey rock, frozen rock with thin snow, gravel with frost.\n- Row 3, for the deeper part of the area: ice with white cracks, dark deep ice, rock with a thick ice crust, snow with blue ice lumps.\n- Row 4, rare accents: ice with a frozen leaf inside, ice with a frozen fish inside, snow with hoof prints, a flat slab with a carved round sign of eight points under thin ice.",
+    "transition": "packed snow to pale blue ice, and packed snow to frozen grey rock",
+    "water": "dark blue ice-cold water with a rim of thin ice, drifting flat ice plates, flat ice floes as stepping stones, a bridge of thick ice, an old wooden plank bridge with snow",
+    "small": "small snow heaps, tiny icicles, frost flowers, grey pebbles with snow, ice splinters, hoof prints, paw prints, frozen twigs, a shed antler, a fish bone, a lost mitten, a frozen berry twig, a rope end, a broken ice pick, snow-covered moss, small bones",
+    "props": "a sled with packed bundles, a lantern on an iron hook, a pair of snowshoes, a tent half covered with snow, a campfire ringed with stones, a stack of firewood with snow, a frozen barrel, a fishing stool next to a round ice hole, a coil of rope with an ice pick, furs hung on a frame, a chest frozen into a block of ice, a wooden sign with a carved arrow that points back",
+    "special": "a thick ice pillar, a group of pointed ice stalagmites, a curtain of icicles on a rock, a beast skeleton half frozen in ice, a big snow drift, a frozen waterfall piece, a traveller's statue made of ice, a giant footprint frozen into a raised ice plate, an arch of ice, a pillar stone with a carved round sign of eight points and frost",
+    "items": {
+     "path_tiles": "a trodden path in packed snow that shows grey gravel: straight along each of the two diagonals (2 each, slight variation), 4 curves (one per corner), a T-crossing, a cross, a dead end and a wide open patch.",
+     "walls": "wall of pale blue ice, frozen grey rock wall with snow on top, rock wall with long icicles, corner piece, wall with a ledge and snow, wall with a dark cave hole rimmed with ice, wall with a wide frozen waterfall, wall of clear ice with a dark shape of a huge beast inside.",
+     "stones": "sorted from small to large.\n- Row 1: small frozen stones and ice lumps (half a tile wide, knee-high).\n- Row 2: medium rocks with snow caps and ice blocks (one tile, waist-high).\n- Row 3: large boulders with snow and icicles (one full tile, as tall as a character).\n- Row 4: special shapes (split ice block, stacked ice plates, rock frozen into ice, flat ice ledge)."
+    }
    },
    "all": {
     "name": "Überall",
@@ -6937,6 +7119,21 @@
     }
    },
    {
+    "id": "chasm",
+    "kind": "tiles",
+    "title": "Spalten und Brücken (12)",
+    "only": [
+     "crystal_cave"
+    ],
+    "code": "SP",
+    "prompt": {
+     "what": "12 isometric pieces for a deep CLEFT in the cave floor",
+     "grid": "4 columns x 3 rows",
+     "items": "\n- Row 1, edges: rock floor on one half, the cleft on the other half, cut along each of the 4 diamond edges (4).\n- Row 2, corners: the cleft only in one corner of the top (4, one per corner).\n- Row 3: open cleft without any floor, a rope bridge with planks along the down-right diagonal, the same bridge along the up-right diagonal, a broken bridge end with hanging planks.",
+     "shape": "All pieces have the same diamond footprint as one ground block, the rock floor matches Image 1. The cleft is an OPAQUE very dark blue surface, lower than the floor, with a few faint crystal lights, without bright border lines, so that neighbouring cleft pieces join without a visible seam. The bridges span the whole piece and reach both diamond edges."
+    }
+   },
+   {
     "id": "walls",
     "kind": "tiles",
     "title": "Randwände und Klippen (8)",
@@ -7134,6 +7331,21 @@
     }
    },
    {
+    "id": "fences",
+    "kind": "obstacles",
+    "title": "Zäune und Feldmauern (8)",
+    "only": [
+     "plains"
+    ],
+    "code": "ZA",
+    "prompt": {
+     "what": "8 FENCE and low WALL pieces",
+     "grid": "4 columns x 2 rows",
+     "items": "\n- Row 1, wooden fence with two rails: one length along the down-right diagonal, one length along the up-right diagonal, a corner piece, a broken length.\n- Row 2: an open gate along the down-right diagonal, a low dry stone wall along the down-right diagonal, the same stone wall along the up-right diagonal, a fallen tree along the down-right diagonal.",
+     "shape": "Every length is one ground tile long, reaches to a character's hip and ends exactly at the middle of the diamond edges, so that neighbouring pieces join without gaps. The fallen tree covers two tiles in a row. Every piece stands directly on the plain background: NO ground tile and NO grass under it."
+    }
+   },
+   {
     "id": "ruins",
     "kind": "obstacles",
     "title": "Ruinen und Bauwerke (10)",
@@ -7186,6 +7398,23 @@
      "grid": "5 columns x 2 rows",
      "items": "{special}. Add variations of the most striking ones.",
      "shape": "Every piece blocks one ground tile and is waist-high to character-high."
+    }
+   },
+   {
+    "id": "landmarks",
+    "kind": "obstacles",
+    "title": "Große Bauwerke (4)",
+    "only": [
+     "city_of_shades",
+     "seal_hall",
+     "plains"
+    ],
+    "code": "LM",
+    "prompt": {
+     "what": "4 different large LANDMARKS",
+     "grid": "2 columns x 2 rows",
+     "items": "{landmarks}",
+     "shape": "Every piece is seen from the same side, its front faces down-right, and covers 3 x 3 ground tiles of Image 1. Doors are a bit taller than a character. Nothing sticks out over the footprint except roofs and sails. It stands directly on the plain background: NO ground tile, NO grass and NO street under it. NO written signs."
     }
    },
    {
@@ -7290,7 +7519,9 @@
     "title": "Ufer-Ecken für Flussbiegungen (8)",
     "only": [
      "town",
-     "waterfall_grotto"
+     "waterfall_grotto",
+     "glow_garden",
+     "frost_cave"
     ],
     "code": "UC",
     "like": "water",

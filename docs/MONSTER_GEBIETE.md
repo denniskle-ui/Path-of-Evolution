@@ -24,6 +24,19 @@ Von Den am 02.01.2027 im Klassenbaum (Reiter „Gebiete“) festgelegt und freig
 3. Gluthöhlen.
 4. Die übrigen Gebiete, sobald es ihre Karten gibt.
 
+## Gebiete ohne Karte
+
+Für sechs Gebiete fehlen noch die Kartenbilder. Die Prompts stehen im Prompt-Tool unter „Layout“. Zuerst entsteht der Bogen mit den Bodenblöcken (`-BB`), alle anderen nutzen ihn als Vorlage.
+
+| Gebiet | Kürzel | Bögen |
+|---|---|---|
+| Leuchtgarten (`glow_garden`) | LG | 11 |
+| Kristallhöhle (`crystal_cave`) | KS | 9 |
+| Stadt der Schemen (`city_of_shades`) | SS | 9 |
+| Siegelhalle (`seal_hall`) | SE | 9 |
+| Flachland (`plains`) | FL | 9 |
+| Frosthöhle (`frost_cave`) | FR | 10 |
+
 ## Ein Monster einbauen
 
 1. Bogen „Grundbewegungen“ aus `assets/inbox/MO-*/` mit `git mv` nach `assets/sprites/monsters/source/ai_<id>.jpg` verschieben, `moved` und `imported` in `bilder.json` setzen.
