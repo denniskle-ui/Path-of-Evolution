@@ -311,7 +311,14 @@ func _cell_pictures(cell: Vector2i, tile: String) -> Array:
 			# a bit darker further down so cliffs read as depth.
 			var shade := 0.78 + 0.07 * j
 			var piece: String = w[1] if j == h and w[1] != "" else w[0]
-			out.append(_item_picture(_terrain.cliffs, piece, base - Vector2(0, LEVEL_PX * j), 0, false, Color(shade, shade, shade)))
+			var at := base - Vector2(0, LEVEL_PX * j)
+			var block := _item_picture(_terrain.cliffs, piece, at, 0, false, Color(shade, shade, shade))
+			if _terrain.has("calm") and not _stairs.has(cell) and _terrain.calm.as.has(tile) and not block.is_empty():
+				# Only its two sides: the rough rim of its top would show as seams in the calm ground.
+				var cut: float = at.y - block[1].position.y
+				block[1] = block[1].grow_side(SIDE_TOP, -cut)
+				block[2] = Rect2(block[2]).grow_side(SIDE_TOP, -cut)
+			out.append(block)
 	# Higher ground slightly brighter (like FFTA's light from above).
 	var light := 1.0 + HEIGHT_LIGHT * h
 	if _terrain.has("calm") and not _stairs.has(cell):
@@ -343,6 +350,8 @@ func _calm_pictures(cell: Vector2i, tile: String, at: Vector2, color: Color) -> 
 	var row := CALM_KINDS.find(kind)
 	if row >= 0:
 		var shape := 0
+		if not _ground.has(cell):
+			shape = 15  # scenery around the map: whole cells
 		for i in CALM_SIDES.size():
 			var other: String = calm.as.get(_ground.get(cell + CALM_SIDES[i], ""), "")
 			if other == kind or (kind == "water" and other.begins_with("bridge")) or (kind == "way" and other.begins_with("bridge")):

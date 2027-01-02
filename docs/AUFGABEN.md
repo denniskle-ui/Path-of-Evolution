@@ -97,7 +97,7 @@ Festgelegt von Den am 30.12.2026. E1 bis E3 kommen vor den neuen Kampfgebieten (
 
 | Nr. | Aufgabe | Stand | Wer | Ändert vor allem |
 |---|---|---|---|---|
-| E1 | Kampfkarten ruhiger und plastischer | Grünwald gebaut (PR 84), übrige Gebiete in Arbeit | Claude (Thread Monster und Gebiete) | `src/presentation/battle/battle_view.gd`, `explore_view.gd`, `data/areas/`, `src/core/combat/battle_map.gd` |
+| E1 | Kampfkarten ruhiger und plastischer | gebaut: Grünwald (PR 84), übrige fünf Gebiete (PR 86), wartet auf Dens Blick | Claude (Thread Monster und Gebiete) | `src/presentation/battle/battle_view.gd`, `explore_view.gd`, `data/areas/`, `src/core/combat/battle_map.gd` |
 | E2 | Wege mit Kurven und Abzweigungen | gebaut (PR 84) | Claude (Thread Monster und Gebiete) | `src/core/exploration/`, `src/core/combat/battle_map.gd`, `mini_map.gd` |
 | E3 | Bedienung im Kampf im Stil des Spiels | gebaut (Leiste unten), wartet auf Dens Blick | Claude (Thread Monster und Gebiete) | `src/presentation/battle/battle_screen.gd`, `explore_screen.gd` |
 | E4 | Statvergleiche nur als Differenz | offen | frei | `src/presentation/ui/paper_page.gd`, `src/core/inventory/gear_diff.gd` |
