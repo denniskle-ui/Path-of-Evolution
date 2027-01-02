@@ -71,7 +71,8 @@ func _start_page() -> void:
 	for id in GameState.quests_at(_house) if _house != "" else []:
 		rows.append(_row("quest", Loc.t("ui.quest.row", {"name": Loc.name_of("quests", id)}), _show_quest.bind(id)))
 	for a in _actions + ["leave"]:
-		rows.append(_row(a))
+		var at_stall: bool = a == "extend" and DB.get_entry("interiors", _house).get("outside", false)
+		rows.append(_row(a, Loc.t("ui.talk.extend_stall") if at_stall else ""))
 	_fill(rows)
 	_say(0)
 

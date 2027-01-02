@@ -48,6 +48,8 @@
 	{"id": "ui.ring.step", "en": "Step {n}", "de": "{n}. Stufe"},
 	{"id": "ui.house.look", "en": "See what it would look like", "de": "Ansehen, wie es wird"},
 	{"id": "ui.house.preview_end", "en": "Back to today", "de": "Zurück zu heute"},
+	{"id": "ui.stall.closed", "en": "This place at the market is still covered.", "de": "Dieser Platz am Markt ist noch abgedeckt."},
+	{"id": "ui.talk.extend_stall", "en": "Extend the stall", "de": "Stand ausbauen"},
 	{"id": "ui.talk.extend", "en": "Extend the house", "de": "Haus ausbauen"},
 	{"id": "ui.hunt.place_land", "en": "Around the town", "de": "Umland"},
 	{"id": "ui.hunt.place_hole", "en": "In the hole", "de": "Im Loch"},
