@@ -1,0 +1,79 @@
+[
+ {
+  "file": "MO-MT_moth_designs_0.jpg",
+  "code": "MO-MT",
+  "key": "moth_designs/0",
+  "title": "Bogen mit 4 Designs, Bogen 1: 4 Designs",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "4206b184681a1d90e52ef6c34fc73330a3e4db60ec729ac08adce4cdc4348b6d",
+  "size": 667426
+ },
+ {
+  "file": "MO-MT1.1_dust_moth_base_0.jpg",
+  "code": "MO-MT1.1",
+  "key": "dust_moth_base/0",
+  "title": "Staubmotte, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "5a3b9297f5f58127137b1d5b2a856e770daa4dc2b6bbdc3e5a799117b0ce272f",
+  "size": 731305
+ },
+ {
+  "file": "MO-MT1.2_dust_moth_base_1.jpg",
+  "code": "MO-MT1.2",
+  "key": "dust_moth_base/1",
+  "title": "Staubmotte, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "07c85d15eb6cda49772ca24e64b6c8c0ceaba3e6a41c78fc0625f461488e1c4c",
+  "size": 1053111
+ },
+ {
+  "file": "MO-MT1.3_dust_moth_base_2.jpg",
+  "code": "MO-MT1.3",
+  "key": "dust_moth_base/2",
+  "title": "Staubmotte, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "20a1551e183fe971eb9b6d927f359e74d368fcdd39609f7a7d840cf792f3c118",
+  "size": 1158088
+ },
+ {
+  "file": "MO-MT2.1_moth_knight_base_0.jpg",
+  "code": "MO-MT2.1",
+  "key": "moth_knight_base/0",
+  "title": "Mottenritter, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "8462d624e0b358a6620ceb845e675f6f46bd01d6a409ea2417e6aeb04fb79ab8",
+  "size": 682404
+ },
+ {
+  "file": "MO-MT2.2_moth_knight_base_1.jpg",
+  "code": "MO-MT2.2",
+  "key": "moth_knight_base/1",
+  "title": "Mottenritter, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "f1b65b53d4eadfd98b2cc6d414f61f0c2870dcd5daefe57c2c82a08f5af3e0aa",
+  "size": 987600
+ },
+ {
+  "file": "MO-MT2.3_moth_knight_base_2.jpg",
+  "code": "MO-MT2.3",
+  "key": "moth_knight_base/2",
+  "title": "Mottenritter, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "20dc0d6f3d31386c75a9c4791b82f41c1aad84d150f37d2607ef424c5a7d852e",
+  "size": 1103961
+ }
+]

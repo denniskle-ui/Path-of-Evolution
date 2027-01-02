@@ -1,0 +1,57 @@
+[
+ {
+  "file": "MO-KR_crow_designs_0.jpg",
+  "code": "MO-KR",
+  "key": "crow_designs/0",
+  "title": "Bogen mit 4 Designs, Bogen 1: 4 Designs",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "d5d37f6037142c9ff5b48f4f89831b4f1ce2f9aa6a2689c3952c39e9ec9dd968",
+  "size": 540531
+ },
+ {
+  "file": "MO-KR1.3_crow_base_2.jpg",
+  "code": "MO-KR1.3",
+  "key": "crow_base/2",
+  "title": "Krähe, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "04dc695d1079b7d1544fd77e87e0091b8ac45e1d904312586019ac38c05b66f8",
+  "size": 714556
+ },
+ {
+  "file": "MO-KR4.1_gull_base_0.jpg",
+  "code": "MO-KR4.1",
+  "key": "gull_base/0",
+  "title": "Sturmmöwe, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "17a11482d79a2f6498623322efacc49bc5de02e23d862888463d27a38ed5f680",
+  "size": 547464
+ },
+ {
+  "file": "MO-KR4.2_gull_base_1.jpg",
+  "code": "MO-KR4.2",
+  "key": "gull_base/1",
+  "title": "Sturmmöwe, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "b16d3468b37db987688fdefc9c45cba41c28167d95f8b4fa5609633ca081a6d8",
+  "size": 858752
+ },
+ {
+  "file": "MO-KR4.3_gull_base_2.jpg",
+  "code": "MO-KR4.3",
+  "key": "gull_base/2",
+  "title": "Sturmmöwe, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "108cddd4e67c569f193e069f0270fb553f6c1500eed00bc987b5cb5902006c47",
+  "size": 925887
+ }
+]

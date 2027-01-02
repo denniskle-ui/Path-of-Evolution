@@ -1,0 +1,145 @@
+[
+ {
+  "file": "MO-LU_newt_designs_0.jpg",
+  "code": "MO-LU",
+  "key": "newt_designs/0",
+  "title": "1. Designs: Molche, Bogen 1: 4 Designs",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "bc3928a492af57e267942ebf040fbcfe5f5ed1a1806b7e6be02fb6e38dd7dd1b",
+  "size": 528780
+ },
+ {
+  "file": "MO-LU1.1_cave_newt_base_0.jpg",
+  "code": "MO-LU1.1",
+  "key": "cave_newt_base/0",
+  "title": "Grottenmolch, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "815210fe3ccdfdf0fc90bd22c9dab60924fb80660514e793143cc319404fa3c4",
+  "size": 531352
+ },
+ {
+  "file": "MO-LU1.2_cave_newt_base_1.jpg",
+  "code": "MO-LU1.2",
+  "key": "cave_newt_base/1",
+  "title": "Grottenmolch, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "17c20b3b2dd8bc70d8d1572ccb3815b84f8a2e95268db275b9066237d11729ae",
+  "size": 928970
+ },
+ {
+  "file": "MO-LU1.3_cave_newt_base_2.jpg",
+  "code": "MO-LU1.3",
+  "key": "cave_newt_base/2",
+  "title": "Grottenmolch, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "c73d680a4789a173e986b3c645fe60a4a6b1c5ab6c7dafbf4b1b1d2d80cdb58d",
+  "size": 1012953
+ },
+ {
+  "file": "MO-LU2.1_mire_newt_base_0.jpg",
+  "code": "MO-LU2.1",
+  "key": "mire_newt_base/0",
+  "title": "Moormolch, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "ebedb27bd1a337f14c54f3abb76624955866aada3e0b40fa32b6a0ffbfeec1d8",
+  "size": 603566
+ },
+ {
+  "file": "MO-LU2.2_mire_newt_base_1.jpg",
+  "code": "MO-LU2.2",
+  "key": "mire_newt_base/1",
+  "title": "Moormolch, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "58121a5a39506252d2ac24d553f6589e8ed6e7399905bbc0c2b823c0658d1576",
+  "size": 938126
+ },
+ {
+  "file": "MO-LU2.3_mire_newt_base_2.jpg",
+  "code": "MO-LU2.3",
+  "key": "mire_newt_base/2",
+  "title": "Moormolch, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "2d2ff46f39a2d2874bd5257872d95f99aee62639aa0c4f5364dbabfd8e47d706",
+  "size": 1017712
+ },
+ {
+  "file": "MO-LU3.1_frost_newt_base_0.jpg",
+  "code": "MO-LU3.1",
+  "key": "frost_newt_base/0",
+  "title": "Frostmolch, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "0c381419b94b16b72eccbbc4cc3ce79defca303b1dc1adc2098e543e38abe191",
+  "size": 639022
+ },
+ {
+  "file": "MO-LU3.2_frost_newt_base_1.jpg",
+  "code": "MO-LU3.2",
+  "key": "frost_newt_base/1",
+  "title": "Frostmolch, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "7f42aff6e8feb45fdea3baaf88b8588209a23b753bf93f439d570d1f5e3804b9",
+  "size": 983063
+ },
+ {
+  "file": "MO-LU3.3_frost_newt_base_2.jpg",
+  "code": "MO-LU3.3",
+  "key": "frost_newt_base/2",
+  "title": "Frostmolch, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "6b6e8845a5a5ab04af541a9498827734304f05d7d46ae217af77af13a074456f",
+  "size": 1073215
+ },
+ {
+  "file": "MO-LU4.1_fire_newt_base_0.jpg",
+  "code": "MO-LU4.1",
+  "key": "fire_newt_base/0",
+  "title": "Feuermolch, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "08115648575b3a4286e39dd7b6d472e627e2e8ac21190609dbd2ec8b2ea2632e",
+  "size": 644509
+ },
+ {
+  "file": "MO-LU4.2_fire_newt_base_1.jpg",
+  "code": "MO-LU4.2",
+  "key": "fire_newt_base/1",
+  "title": "Feuermolch, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "1e317f78fdfaa2b9e12537714394cca2e037fe5b78fbc6b43cfc16e3b8484784",
+  "size": 1002432
+ },
+ {
+  "file": "MO-LU4.3_fire_newt_base_2.jpg",
+  "code": "MO-LU4.3",
+  "key": "fire_newt_base/2",
+  "title": "Feuermolch, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "06028b4ecbb59bb1afb25c9d435ef19e74646a2f0111266adb9fa1dc3862f412",
+  "size": 1082922
+ }
+]

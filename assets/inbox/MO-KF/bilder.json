@@ -1,0 +1,46 @@
+[
+ {
+  "file": "MO-KF_beetle_designs_0.jpg",
+  "code": "MO-KF",
+  "key": "beetle_designs/0",
+  "title": "Bogen mit 4 Designs, Bogen 1: 4 Designs",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "d2e0f84cf835c1cb4200e136b62020d0ea2da5e1dd18e7b7cc29263a0ca13e0a",
+  "size": 575462
+ },
+ {
+  "file": "MO-KF1.1_horn_beetle_base_0.jpg",
+  "code": "MO-KF1.1",
+  "key": "horn_beetle_base/0",
+  "title": "Hornkäfer, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "5465c32af1e10c2f0fd7d75c7e97d961b82e85a1427794ef976196e39b09cb13",
+  "size": 666359
+ },
+ {
+  "file": "MO-KF1.2_horn_beetle_base_1.jpg",
+  "code": "MO-KF1.2",
+  "key": "horn_beetle_base/1",
+  "title": "Hornkäfer, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "217c55f72d3d253997d2195932d5d1c72d5e2f08c983e4c1e8ccf8423ab450ff",
+  "size": 1006228
+ },
+ {
+  "file": "MO-KF1.3_horn_beetle_base_2.jpg",
+  "code": "MO-KF1.3",
+  "key": "horn_beetle_base/2",
+  "title": "Hornkäfer, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "a7243037df97f6d442339e2b65aa804132d38d106ef78b980e0b0d3b5120ba0b",
+  "size": 1081831
+ }
+]

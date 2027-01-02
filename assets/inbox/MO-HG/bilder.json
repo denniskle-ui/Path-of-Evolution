@@ -1,0 +1,79 @@
+[
+ {
+  "file": "MO-HG_hippogriff_designs_0.jpg",
+  "code": "MO-HG",
+  "key": "hippogriff_designs/0",
+  "title": "Bogen mit 4 Designs, Bogen 1: 4 Designs",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "f9e26a6a66c571acecf9267b692dfb8418b0bafaabf81aff88b1a37569e8005c",
+  "size": 765546
+ },
+ {
+  "file": "MO-HG1.1_field_hippogriff_base_0.jpg",
+  "code": "MO-HG1.1",
+  "key": "field_hippogriff_base/0",
+  "title": "Feldhippogreif, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "eca1e4d8c4008fd4f21c0995f045507e5bdcdfb875d538f7b786dac478c88461",
+  "size": 709979
+ },
+ {
+  "file": "MO-HG1.2_field_hippogriff_base_1.jpg",
+  "code": "MO-HG1.2",
+  "key": "field_hippogriff_base/1",
+  "title": "Feldhippogreif, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "2bd61f1d8c48924d23a37d78ed1ee1731a8196198cbb6e7c041387977365293b",
+  "size": 1036680
+ },
+ {
+  "file": "MO-HG1.3_field_hippogriff_base_2.jpg",
+  "code": "MO-HG1.3",
+  "key": "field_hippogriff_base/2",
+  "title": "Feldhippogreif, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "39612a1a31561a78d3cbdc396ec20c7816f23066e99649d9a0c8fa089f86623e",
+  "size": 1118193
+ },
+ {
+  "file": "MO-HG2.1_stag_hippogriff_base_0.jpg",
+  "code": "MO-HG2.1",
+  "key": "stag_hippogriff_base/0",
+  "title": "Hirschgreif, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "3d6fe652c2acb9b8616e58b79dd6d60872d4264c66463cce234330d19f66c32e",
+  "size": 703945
+ },
+ {
+  "file": "MO-HG2.2_stag_hippogriff_base_1.jpg",
+  "code": "MO-HG2.2",
+  "key": "stag_hippogriff_base/1",
+  "title": "Hirschgreif, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "d8066148f85302257f62c2db1c4144447f78739673ad2bc598cb645f703a2326",
+  "size": 1022730
+ },
+ {
+  "file": "MO-HG2.3_stag_hippogriff_base_2.jpg",
+  "code": "MO-HG2.3",
+  "key": "stag_hippogriff_base/2",
+  "title": "Hirschgreif, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "3a018bdcca763f79834d035493f6513ad0a610fb22602702649e9e35a8db851d",
+  "size": 1064287
+ }
+]

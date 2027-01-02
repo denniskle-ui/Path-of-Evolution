@@ -196,5 +196,38 @@
   "height": 2240,
   "sha256": "0ceb63775f3fe02955dffbef01f7dc4bd72a1f4dffa968839aedcbe41b8f0b78",
   "size": 1096061
+ },
+ {
+  "file": "BO-VD.1_volcano_dragon_base_0.jpg",
+  "code": "BO-VD.1",
+  "key": "volcano_dragon_base/0",
+  "title": "Vulkandrache, Zonenboss, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "c96c8d297dfdb9544ebebba3d8454e633172d1159f49258ac7b24dfd122679a4",
+  "size": 625239
+ },
+ {
+  "file": "BO-VD.2_volcano_dragon_base_1.jpg",
+  "code": "BO-VD.2",
+  "key": "volcano_dragon_base/1",
+  "title": "Vulkandrache, Zonenboss, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "bad593f347054f9bc21ee7c45aa32dbfcaac043fe5206216c48781b6eddd70a8",
+  "size": 879992
+ },
+ {
+  "file": "BO-VD.3_volcano_dragon_base_2.jpg",
+  "code": "BO-VD.3",
+  "key": "volcano_dragon_base/2",
+  "title": "Vulkandrache, Zonenboss, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "766c4bf8601e800296657bcc7cf10425c220d0f93a3196bee196528d8e52bc80",
+  "size": 981525
  }
 ]

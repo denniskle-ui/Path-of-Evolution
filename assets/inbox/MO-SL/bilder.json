@@ -11,6 +11,17 @@
   "size": 281929
  },
  {
+  "file": "MO-SL-2_slime_designs_1.jpg",
+  "code": "MO-SL-2",
+  "key": "slime_designs/1",
+  "title": "Bogen mit 4 Designs, Bogen 2: weitere 4 Designs",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "0e0ab53a43c59e40536bdba3a1d6febefe9ae102cd785df48ee299392027ddc4",
+  "size": 592172
+ },
+ {
   "file": "MO-SL2-B.1_slime_teal_boss_0.jpg",
   "code": "MO-SL2-B.1",
   "key": "slime_teal_boss/0",

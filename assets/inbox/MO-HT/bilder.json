@@ -1,0 +1,79 @@
+[
+ {
+  "file": "MO-HT_horn_designs_0.jpg",
+  "code": "MO-HT",
+  "key": "horn_designs/0",
+  "title": "Bogen mit 4 Designs, Bogen 1: 4 Designs",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "e50b8af5283dcff996ff26bf3431419b06ba158cde13849f5026e0703faa17a5",
+  "size": 578916
+ },
+ {
+  "file": "MO-HT1.1_boar_base_0.jpg",
+  "code": "MO-HT1.1",
+  "key": "boar_base/0",
+  "title": "Keiler, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "9c49099cab3aabdce1173976a52247aefd71e34d50a10b1a95b3b5f8f4f0bda6",
+  "size": 576942
+ },
+ {
+  "file": "MO-HT1.2_boar_base_1.jpg",
+  "code": "MO-HT1.2",
+  "key": "boar_base/1",
+  "title": "Keiler, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "f712c2a3279e9c68c479887b9a3f539e3d17f70c637e022a6ede34d4df41ea36",
+  "size": 919609
+ },
+ {
+  "file": "MO-HT1.3_boar_base_2.jpg",
+  "code": "MO-HT1.3",
+  "key": "boar_base/2",
+  "title": "Keiler, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "e20ad37b5a44ab67149afc19c5222589c1231592c50d909643b4b8f171f3076a",
+  "size": 1008047
+ },
+ {
+  "file": "MO-HT2.1_storm_ram_base_0.jpg",
+  "code": "MO-HT2.1",
+  "key": "storm_ram_base/0",
+  "title": "Blitzwidder, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "3b85d76ae70c2f543f1dd7b5aff5ed35a494e9abdbe14413ed65507f58e5fe33",
+  "size": 631154
+ },
+ {
+  "file": "MO-HT2.2_storm_ram_base_1.jpg",
+  "code": "MO-HT2.2",
+  "key": "storm_ram_base/1",
+  "title": "Blitzwidder, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "96435691afd58e86a86b9d15c6a1588d729f79acdf271044d550d8435e645cf4",
+  "size": 1003337
+ },
+ {
+  "file": "MO-HT2.3_storm_ram_base_2.jpg",
+  "code": "MO-HT2.3",
+  "key": "storm_ram_base/2",
+  "title": "Blitzwidder, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "8d6310079973fcfa27e97c33beedf4599edabb0ff5fca7b8b278e567da23a105",
+  "size": 1060494
+ }
+]

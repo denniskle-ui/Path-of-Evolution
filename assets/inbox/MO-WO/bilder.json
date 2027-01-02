@@ -1,0 +1,90 @@
+[
+ {
+  "file": "MO-WO_wolf_designs_0.jpg",
+  "code": "MO-WO",
+  "key": "wolf_designs/0",
+  "title": "Bogen mit 4 Designs, Bogen 1: 4 Designs",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "591039a143a8944dc3d00f6ced7f2de23f0f61675c6e44c44c8e505d6498b1af",
+  "size": 517098
+ },
+ {
+  "file": "MO-WO1.3_wolf_base_2.jpg",
+  "code": "MO-WO1.3",
+  "key": "wolf_base/2",
+  "title": "Wolf, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "aa459d2f64983dc151e0aad4ca84ff5f940abcd2d179a626287e78f882006e85",
+  "size": 732370
+ },
+ {
+  "file": "MO-WO2.1_steppe_wolf_base_0.jpg",
+  "code": "MO-WO2.1",
+  "key": "steppe_wolf_base/0",
+  "title": "Steppenwolf, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "be6c7540df6937ecf02e7b43dca404d2c548564524ed44960156b7292a1f8db6",
+  "size": 560385
+ },
+ {
+  "file": "MO-WO2.2_steppe_wolf_base_1.jpg",
+  "code": "MO-WO2.2",
+  "key": "steppe_wolf_base/1",
+  "title": "Steppenwolf, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "6c29ebb5ee0083f7e237b0768acdefacd09f4056497d395d5dce1e163a5ab6cb",
+  "size": 891451
+ },
+ {
+  "file": "MO-WO2.3_steppe_wolf_base_2.jpg",
+  "code": "MO-WO2.3",
+  "key": "steppe_wolf_base/2",
+  "title": "Steppenwolf, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "48293056cce1ce921099a62fa11db343704ddb2fbd3506c9509fbb1d8d8fd345",
+  "size": 946372
+ },
+ {
+  "file": "MO-WO4.1_maned_wolf_base_0.jpg",
+  "code": "MO-WO4.1",
+  "key": "maned_wolf_base/0",
+  "title": "Mähnenwolf, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "c394379732cdc00c39c3f800c49894557c7bb6b7ed18c873d6a421d808b7ba3a",
+  "size": 551523
+ },
+ {
+  "file": "MO-WO4.2_maned_wolf_base_1.jpg",
+  "code": "MO-WO4.2",
+  "key": "maned_wolf_base/1",
+  "title": "Mähnenwolf, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "aafcd8fbf527030837ead2edb4695685b8007d539a4f96e5a8662f82d1a8bd2a",
+  "size": 905536
+ },
+ {
+  "file": "MO-WO4.3_maned_wolf_base_2.jpg",
+  "code": "MO-WO4.3",
+  "key": "maned_wolf_base/2",
+  "title": "Mähnenwolf, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "9be9881988e9ab6dedc656949dab12a93bbdd399f727f9dac1103d56523d9f27",
+  "size": 947990
+ }
+]
