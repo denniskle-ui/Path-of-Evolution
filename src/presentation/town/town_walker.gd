@@ -21,6 +21,8 @@ var paddock := {}
 var tile := Vector2.ZERO
 ## 0 = day, 1 = evening.
 var evening := 0.0
+## Works at one place and never walks.
+var stays := false
 
 var _sprite := Sprite2D.new()
 var _shadow := Sprite2D.new()
@@ -63,7 +65,9 @@ func setup(p_town: Dictionary, p_walk: TownWalk, p_sheet: Dictionary, depth_map:
 
 func _process(delta: float) -> void:
 	_clock += delta
-	if _inside > 0.0:
+	if stays:
+		_wait = 1.0
+	elif _inside > 0.0:
 		_inside -= delta
 		if _inside <= 0.0:
 			_wait = 0.2
@@ -150,7 +154,7 @@ func _update() -> void:
 	var time := WALK_FRAME if walking else float(sheet.get("idle_time", 0.3))
 	var cell := Vector2(float(sheet.cell[0]), float(sheet.cell[1]))
 	_sprite.region_rect = Rect2(Vector2(int(_clock / time) % n, maxi(sheet.rows.find(row), 0)) * cell, cell)
-	position = (TownView.to_map(town, tile) - Vector2(0, _bridge_height())).round()
+	position = (TownView.to_map(town, tile) - Vector2(0, _bridge_height() + ground_height(town, tile))).round()
 	for m in _materials:
 		m.set_shader_parameter("map_pos", position)
 		m.set_shader_parameter("depth", tile.x + tile.y)
@@ -160,6 +164,15 @@ func _update() -> void:
 		_light = light_at(town, position)
 	_sprite.modulate = Color(Color.WHITE.lerp(_light, evening), _alpha)
 	_shadow.modulate.a = 0.3 * _alpha
+
+
+## Upper floors, steps and stairs of a house: "levels" [x0, y0, x1, y1, height at the low end, height at
+## the high end, axis along which it changes] (data/houses), in picture pixels.
+static func ground_height(place: Dictionary, at: Vector2) -> float:
+	for l in place.get("levels", []):
+		if at.x >= l[0] and at.x < l[2] and at.y >= l[1] and at.y < l[3]:
+			return lerpf(l[4], l[5], inverse_lerp(l[0], l[2], at.x) if l[6] == "x" else inverse_lerp(l[1], l[3], at.y))
+	return 0.0
 
 
 ## Arched bridges carry people higher: data/town "bridges" [x, y, half size along x, along y].

@@ -380,8 +380,13 @@ func _enter(b: Dictionary) -> void:
 	_glide.parallel().tween_property(self, "_zoom", from * 3.0, ENTER_TIME)
 	_glide.parallel().tween_property(_curtain, "color:a", 1.0, ENTER_TIME * 0.4).set_delay(ENTER_TIME * 0.6)
 	_glide.tween_callback(func():
-		_interior = InteriorView.new()
-		_interior.setup(DB.get_entry("interiors", b.id))
+		var house := HouseView.of(b.id)
+		if house.is_empty():
+			_interior = InteriorView.new()
+			_interior.setup(DB.get_entry("interiors", b.id))
+		else:
+			_interior = HouseView.new()
+			_interior.setup_area(house, b.id)
 		_interior.left.connect(_leave.bind(from))
 		_interior.open_requested.connect(func(tab: String): open_requested.emit(tab))
 		_interior.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

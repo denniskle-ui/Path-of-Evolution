@@ -36,6 +36,7 @@ func _run() -> void:
 	_check_town(registry)
 	_check_town_pictures()
 	_check_interiors(registry)
+	_check_shared_houses()
 	_check_houses(root.get_node("GameState"))
 	_check_shop(root.get_node("GameState"))
 	_check_quests(root.get_node("GameState"))
@@ -144,9 +145,11 @@ func _check_interiors(registry: Node) -> void:
 			_check(load("res://src/presentation/town/talk_window.gd").ICONS.has(a) and Loc.t("ui.talk." + a) != "ui.talk." + a, "interior '%s': unknown action '%s'" % [house.id, a])
 		for o in house.get("options", []):
 			_check(Loc.t("dish." + o.id) != "dish." + o.id, "interior '%s': no name for '%s'" % [house.id, o.id])
-			_check(int(o.stage) < house.stages.size(), "interior '%s': unknown stage of '%s'" % [house.id, o.id])
+			_check(int(o.stage) <= house.costs.size(), "interior '%s': unknown stage of '%s'" % [house.id, o.id])
 		if house.get("outside", false):
 			_check(registry.get_entry("town", "home").market.keepers.has(house.id), "interior '%s': no place at the market" % house.id)
+			continue
+		if registry.get_all("houses").any(func(h): return h.areas.has(house.id)):
 			continue
 		for i in house.stages.size():
 			var name := "interior '%s', stage %d" % [house.id, i]
@@ -167,10 +170,40 @@ func _check_interiors(registry: Node) -> void:
 				_check(not walk.path(Vector2(s.doors[0][0], s.doors[0][1]), at).is_empty(), name + ": no way to room '%s'" % v)
 
 
+## Houses that several places share: every mix of stages is one house in which everybody gets everywhere.
+func _check_shared_houses() -> void:
+	for house in DB.get_all("houses"):
+		_check(Loc.t("house." + house.id) != "house." + house.id, "house '%s' has no name" % house.id)
+		var view: Control = load("res://src/presentation/town/house_view.gd").new()
+		for id in house.names:
+			_check(DB.has_entry("interiors", id) and house.areas[id].size() == DB.get_entry("interiors", id).costs.size() + 1, "house '%s': stages of '%s'" % [house.id, id])
+			for i in range(1, house.areas[id].size()):
+				for l in house.areas[id][i].layers:
+					for file in [l.file, l.file + "_depth"]:
+						_check(ResourceLoader.exists("res://assets/town/houses/%s.png" % file), "house '%s': no picture '%s'" % [house.id, file])
+		for mix in [[1, 1, 1], [2, 2, 2], [3, 3, 3], [1, 3, 2], [3, 1, 1], [1, 1, 3]]:
+			view.house = house
+			view.stages.clear()
+			for i in house.names.size():
+				view.stages[house.names[i]] = mix[i]
+			var walk := TownWalk.new({"grid": view.ways(), "cell": house.cell, "origin": [0, 0]})
+			var name := "house '%s' %s" % [house.id, mix]
+			for id in house.names:
+				var s: Dictionary = view.part(id)
+				_check(s.spots.size() >= int(s.guests) or s.guests == 0, name + ": a place for every guest in '%s'" % id)
+				for p in s.spots:
+					var at := Vector2(p[0], p[1])
+					_check(walk.nearest(at).distance_to(at) < 0.9, name + ": blocked place %s in '%s'" % [at, id])
+					_check(not walk.path(Vector2(house.door[0], house.door[1]), at).is_empty(), name + ": no way from the door to %s in '%s'" % [at, id])
+			_check(view.part("healer").beds.size() == 3 * mix[house.names.find("healer")] if house.areas.has("healer") else true, name + ": three beds per stage")
+		view.stages.clear()
+		view.free()
+
+
 ## Houses are extended with gold and material, dishes strengthen the team for a hunt; both are saved.
 func _check_houses(gs: Node) -> void:
 	for house in DB.get_all("interiors"):
-		_check(house.costs.size() == (MARKET_LAST if house.get("outside", false) else house.stages.size() - 1), "interior '%s': a price for every stage" % house.id)
+		_check(house.costs.size() == (house.stages.size() - 1 if house.has("stages") else MARKET_LAST), "interior '%s': a price for every stage" % house.id)
 		for i in house.costs.size():
 			_check(Loc.t("house.%s.%d" % [house.id, i + 1]) != "house.%s.%d" % [house.id, i + 1], "interior '%s': no text for stage %d" % [house.id, i + 1])
 			_check((house.costs[i] == null) == (i < maxi(int(house.start_stage), 1 if gs.house_quest(house.id) != "" else 0)), "interior '%s': price of stage %d" % [house.id, i + 1])

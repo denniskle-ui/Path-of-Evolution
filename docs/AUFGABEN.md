@@ -28,7 +28,7 @@ Für alle gilt:
 | Nr. | Aufgabe | Stand | Wer | Ändert vor allem |
 |---|---|---|---|---|
 | A1 | Offener Markt | fertig | Stadt-Agent | Stadtbild, `src/presentation/town/`, `data/interiors/` (shop, tailor, tannery) |
-| A2 | Gasthaus innen | offen | Stadt-Agent | `data/interiors/`, `assets/town/interior/` (tavern, guild, healer) |
+| A2 | Gasthaus innen | fertig | Stadt-Agent | `data/interiors/`, `assets/town/interior/` (tavern, guild, healer), `data/houses/`, `assets/town/houses/` |
 | A3 | Bücherei mit Kräuterhaus innen | offen | Stadt-Agent | `data/interiors/`, `assets/town/interior/` (library, herbalist) |
 | A4 | Handwerkerhof innen | offen | Stadt-Agent | `data/interiors/`, `assets/town/interior/` (smithy, workshop) |
 | A5 | Altstadt: weiterer Häuserring, Gebäude passend zur Umgebung | fertig | Stadt-Agent | Stadtbild |
@@ -53,6 +53,7 @@ Gilde, Taverne und Heilhaus als ein zusammenhängendes Bild über zwei Ebenen, n
 - Seitlich führt eine Treppe über die ganze Wandhöhe hinauf. Dort schließen die Schlafräume direkt an, mit 3, 6 und 9 Betten je Ausbaustufe.
 - Rechts von der Gilde geht es in die Taverne, die größer ist als die Küche. Die Küche liegt dahinter und ist über einen kleinen Durchgang seitlich in der Rückwand erreichbar.
 - Neue Bilder dafür im Prompt-Tool: IN-TR, IN-EG, IN-RT und IN-SG. Der Umbau geht auch ohne sie.
+- Gebaut: `data/houses/inn.json` beschreibt das Haus, `HouseView` zeigt es. Jeder Bereich hat eigene Bilder je Ausbaustufe, die übereinander liegen. A3 und A4 können denselben Weg nutzen. Barkeeper ist vorerst die Schneiderfigur, bis die Bilder zu IN-PA da sind.
 
 ### A3 Bücherei mit Kräuterhaus innen
 
