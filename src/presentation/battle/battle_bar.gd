@@ -2,7 +2,7 @@ class_name BattleBar
 extends Control
 ## The controls of a fight on a strip of paper at the bottom, within reach of the thumb. Rare ones wait
 ## behind the red seal. Lying screens get a short strip without captions beside the order bar.
-## Pictures: tools/battle_ui.py.
+## Icons: tools/battle_ui.py, paper and seal: StyleArt.
 
 signal chosen(id: String)
 
@@ -12,7 +12,6 @@ const SHORT_WIDTH := 50.0  # per button
 const ICONS := ["speed", "team", "loot", "auto", "more", "log", "leave", "home"]
 const CELL := 40.0
 const SHEET: Texture2D = preload("res://assets/ui/battle/icons.png")
-const SEAL: Texture2D = preload("res://assets/ui/battle/seal.png")
 
 ## Shown from left to right; the last one is the seal.
 var items: Array = ["speed", "team", "more"]
@@ -20,8 +19,7 @@ var short := false
 var _buttons := {}
 var _captions := {}
 var _lit := {}
-var _paper := paper("bar", 26)
-var _strip := paper("strip", 16)
+var _paper := StyleArt.make("strip", 0, Color("#efe0b8"))
 var _on := StyleBoxFlat.new()
 
 
@@ -70,22 +68,13 @@ func _place() -> void:
 	queue_redraw()
 
 
-## Style box with one of the papers; `edge` = the part of the picture that is never stretched.
-static func paper(file: String, edge: float, margin := 0.0) -> StyleBoxTexture:
-	var box := StyleBoxTexture.new()
-	box.texture = load("res://assets/ui/battle/%s.png" % file)
-	box.set_texture_margin_all(edge)
-	box.set_content_margin_all(margin)
-	return box
-
-
 static func draw_icon(on: CanvasItem, id: String, centre: Vector2, tint := Color.WHITE) -> void:
 	var at := (centre - Vector2(CELL, CELL) / 2).round()
 	on.draw_texture_rect_region(SHEET, Rect2(at, Vector2(CELL, CELL)), Rect2(ICONS.find(id) * CELL, 0, CELL, CELL), tint)
 
 
 func _draw() -> void:
-	draw_style_box(_strip if short else _paper, Rect2(Vector2.ZERO, size))
+	draw_style_box(_paper, Rect2(Vector2.ZERO, size))
 	for id in items:
 		var b: Button = _buttons[id]
 		var x := b.position.x + b.size.x / 2
@@ -93,7 +82,7 @@ func _draw() -> void:
 		var seal: bool = id == items[-1]
 		if seal:
 			var s := 38.0 if short else 54.0
-			draw_texture_rect(SEAL, Rect2((Vector2(x - s / 2, (0.0 if short else -14.0) + down)).round(), Vector2(s, s)), false)
+			StyleArt.stamp(self, "seal", Rect2((Vector2(x - s / 2, (0.0 if short else -14.0) + down)).round(), Vector2(s, s)))
 			draw_icon(self, id, Vector2(x, (19.0 if short else 13.0) + down))
 		else:
 			if _lit.get(id, false):

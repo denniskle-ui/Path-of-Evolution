@@ -39,7 +39,7 @@ var _shown := {}  # UID -> portrait, negative beat number -> marker, plus the ac
 var _from := {}
 var _phase := 1.0
 var _cue := 1.0
-var _paper := BattleBar.paper("strip", 16)
+var _paper := StyleArt.make("strip", 0, Color("#efe0b8"))
 
 
 func _ready() -> void:

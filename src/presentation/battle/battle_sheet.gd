@@ -14,7 +14,7 @@ var _box: PanelContainer
 func _init() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_box = PanelContainer.new()
-	_box.add_theme_stylebox_override("panel", BattleBar.paper("sheet", 24, 10))
+	_box.add_theme_stylebox_override("panel", StyleArt.make("sheet", 10, PaperBox.PAPER))
 	add_child(_box)
 
 
