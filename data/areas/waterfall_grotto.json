@@ -178,8 +178,8 @@
 			},
 			"chest": "chest",
 			"heights": {"hills": [1, 2], "size": [10, 22], "peak_chance": 0.4, "max": 2},
-			"ground": [["rock", 10], ["rock_smooth", 3], ["rock_shine", 1]],
-			"patches": [{"tiles": [["sand", 1]], "count": [1, 2], "size": [10, 20]}, {"tiles": [["moss", 1]], "count": [1, 2], "size": [5, 10]}],
+			"ground": [["rock", 1]],
+			"patches": [{"tiles": [["sand", 1]], "count": [1, 2], "size": [10, 20]}, {"tiles": [["moss", 1]], "count": [1, 2], "size": [6, 14]}],
 			"path": {"pieces": {"UL+LR": [["gravel", 1]]}, "tiles": [["gravel", 5], ["gravel_shells", 1]], "wiggle": 2.0},
 			"water": {
 				"chance": 1.0,
@@ -189,46 +189,8 @@
 				"size": [6, 16],
 				"tiles": [["water", 8], ["water_lilies", 1], ["water_stones", 1]],
 				"bridge_x": "bridge_x",
-				"bridge_y": "bridge_y",
-				"shore": {
-					"LR": [["s_lr", 1]],
-					"LL": [["s_ll", 1]],
-					"UL": [["s_ul", 1]],
-					"UR": [["s_ur", 1]],
-					"LR+LL": [["s_lr_ll", 1]],
-					"UL+LL": [["s_ul_ll", 1]],
-					"UL+UR": [["s_ul_ur", 1]],
-					"UR+LR": [["s_ur_lr", 1]],
-					"front": [["c_front", 1]],
-					"left": [["c_left", 1]],
-					"back": [["c_back", 1]],
-					"right": [["c_right", 1]]
-				}
+				"bridge_y": "bridge_y"
 			},
-			"fringe": [
-				{
-					"_info": "Sand und Moos laufen weich in den Fels aus.",
-					"chance": 1.0,
-					"from": ["sand"],
-					"onto": ["rock", "rock_smooth", "rock_shine"],
-					"pieces": {
-						"UL": [["t_sand_ul", 1]],
-						"UR": [["t_sand_ur", 1]],
-						"LL": [["t_sand_ll", 1]],
-						"LR": [["t_sand_lr", 1]],
-						"LR+LL": [["t_sand_lr_ll", 1]],
-						"UL+LL": [["t_sand_ul_ll", 1]],
-						"UL+UR": [["t_sand_ul_ur", 1]],
-						"UR+LR": [["t_sand_ur_lr", 1]]
-					}
-				},
-				{
-					"chance": 1.0,
-					"from": ["moss"],
-					"onto": ["rock", "rock_smooth", "rock_shine"],
-					"pieces": {"UL": [["t_moss_ul", 1]], "UR": [["t_moss_ur", 1]], "LL": [["t_moss_ll", 1]], "LR": [["t_moss_lr", 1]]}
-				}
-			],
 			"obstacles": {
 				"count": [7, 11],
 				"items": [
@@ -246,24 +208,15 @@
 			},
 			"spans": {"boat": "y", "column_fallen": "y"},
 			"ground_deco": {
-				"chance": 0.07,
-				"path_factor": 0.2,
-				"items": [
-					["pebbles", 4],
-					["stones_wet", 3],
-					["moss_patch", 3],
-					["puddle", 2],
-					["puddle_round", 1],
-					["snails", 1],
-					["pebbles_shells", 1],
-					["dripstones", 1],
-					["mushrooms_small", 1],
-					["driftwood", 1]
-				]
+				"chance": 0.3,
+				"path_factor": 0,
+				"items": [["pebbles", 4], ["stones_wet", 4], ["moss_patch", 3], ["mushrooms_small", 2], ["dripstones", 1], ["pebbles_shells", 1]],
+				"edge": 2,
+				"middle": 0.06
 			},
 			"surroundings": {
 				"_info": "Siehe collapsed_shaft. falls = Felssäulen direkt hinter der Karte, über die Wasser stürzt, falls_chance = ihr Anteil (nur wo eine Seite frei zu sehen ist).",
-				"tiles": [["rock", 9], ["rock_smooth", 2], ["rock_moss", 1]],
+				"tiles": [["rock", 9], ["rock_smooth", 2]],
 				"light": 0.78,
 				"light_far": 0.14,
 				"bank": 4,
@@ -312,23 +265,9 @@
 						"size": [6, 16],
 						"tiles": [["water", 8], ["water_lilies", 1], ["water_stones", 1]],
 						"bridge_x": "bridge_x",
-						"bridge_y": "bridge_y",
-						"shore": {
-							"LR": [["s_lr", 1]],
-							"LL": [["s_ll", 1]],
-							"UL": [["s_ul", 1]],
-							"UR": [["s_ur", 1]],
-							"LR+LL": [["s_lr_ll", 1]],
-							"UL+LL": [["s_ul_ll", 1]],
-							"UL+UR": [["s_ul_ur", 1]],
-							"UR+LR": [["s_ur_lr", 1]],
-							"front": [["c_front", 1]],
-							"left": [["c_left", 1]],
-							"back": [["c_back", 1]],
-							"right": [["c_right", 1]]
-						}
+						"bridge_y": "bridge_y"
 					},
-					"patches": [{"tiles": [["sand", 1]], "count": [2, 3], "size": [8, 18]}],
+					"patches": [{"tiles": [["sand", 1]], "count": [1, 2], "size": [10, 20]}],
 					"obstacles": {
 						"count": [7, 10],
 						"items": [
@@ -349,7 +288,7 @@
 					"weight": 2,
 					"shape": "ellipse",
 					"size": [[26, 30], [16, 19]],
-					"patches": [{"tiles": [["lime", 4], ["lime_ripple", 1]], "count": [1, 2], "size": [16, 34]}],
+					"patches": [{"tiles": [["sand", 1]], "count": [1, 2], "size": [10, 20]}],
 					"water": {
 						"chance": 1.0,
 						"stream": 0.0,
@@ -358,21 +297,7 @@
 						"size": [4, 9],
 						"tiles": [["water", 8], ["water_lilies", 1], ["water_stones", 1]],
 						"bridge_x": "bridge_x",
-						"bridge_y": "bridge_y",
-						"shore": {
-							"LR": [["s_lr", 1]],
-							"LL": [["s_ll", 1]],
-							"UL": [["s_ul", 1]],
-							"UR": [["s_ur", 1]],
-							"LR+LL": [["s_lr_ll", 1]],
-							"UL+LL": [["s_ul_ll", 1]],
-							"UL+UR": [["s_ul_ur", 1]],
-							"UR+LR": [["s_ur_lr", 1]],
-							"front": [["c_front", 1]],
-							"left": [["c_left", 1]],
-							"back": [["c_back", 1]],
-							"right": [["c_right", 1]]
-						}
+						"bridge_y": "bridge_y"
 					},
 					"obstacles": {
 						"count": [9, 13],
@@ -385,7 +310,7 @@
 							["pillar_stone", 1],
 							["crystals", 1]
 						],
-						"rim": 0.75
+						"rim": 0.8
 					},
 					"heights": {"hills": [0, 1], "size": [8, 14], "peak_chance": 0.3, "max": 2}
 				},
@@ -394,10 +319,7 @@
 					"weight": 2,
 					"shape": "ellipse",
 					"size": [[26, 30], [16, 19]],
-					"patches": [
-						{"tiles": [["sand", 1]], "count": [1, 2], "size": [14, 26]},
-						{"tiles": [["planks", 3], ["planks_moss", 1]], "count": [1, 2], "size": [4, 8]}
-					],
+					"patches": [{"tiles": [["sand", 1]], "count": [1, 2], "size": [10, 20]}],
 					"obstacles": {
 						"count": [8, 12],
 						"items": [
@@ -413,14 +335,13 @@
 							["shrine", 0.3],
 							["boulder_moss", 2]
 						],
-						"rim": 0.7
+						"rim": 0.8
 					},
 					"heights": {"hills": [0, 1], "size": [8, 14], "peak_chance": 0.2, "max": 1},
 					"ground_deco": {
-						"chance": 0.09,
-						"path_factor": 0.2,
+						"chance": 0.35,
+						"path_factor": 0,
 						"items": [
-							["pebbles", 3],
 							["driftwood", 2],
 							["driftwood_moss", 1],
 							["fish_bones", 1],
@@ -430,11 +351,67 @@
 							["crab_claws", 1],
 							["shells", 2],
 							["snails", 1],
-							["moss_patch", 2]
-						]
+							["pebbles", 4],
+							["stones_wet", 4],
+							["moss_patch", 3],
+							["mushrooms_small", 2],
+							["dripstones", 1],
+							["pebbles_shells", 1]
+						],
+						"edge": 2,
+						"middle": 0.06
 					}
 				}
-			]
+			],
+			"calm": {
+				"_info": "Ruhiger Boden aus tools/calm_ground.py statt einzelner Kacheln. as = was aus welcher Kachel wird. Kacheln, die hier fehlen, bleiben wie sie sind.",
+				"file": "res://assets/terrain/waterfall_grotto_calm.png",
+				"as": {
+					"rock": "ground",
+					"rock_shine": "ground",
+					"rock_puddle": "ground",
+					"rock_smooth": "ground",
+					"gravel": "way",
+					"gravel_shells": "way",
+					"sand": "soil",
+					"rock_moss": "moss",
+					"moss": "moss",
+					"rock_algae": "moss",
+					"rock_cracked": "ground",
+					"lime": "ground",
+					"lime_ripple": "ground",
+					"t_sand_ul": "ground",
+					"t_sand_ur": "ground",
+					"t_sand_ll": "ground",
+					"t_sand_lr": "ground",
+					"t_sand_lr_ll": "ground",
+					"t_sand_ul_ll": "ground",
+					"t_sand_ul_ur": "ground",
+					"t_sand_ur_lr": "ground",
+					"t_moss_ul": "ground",
+					"t_moss_ur": "ground",
+					"t_moss_ll": "ground",
+					"t_moss_lr": "ground",
+					"water": "water",
+					"s_lr": "ground",
+					"s_ll": "ground",
+					"s_ul": "ground",
+					"s_lr_ll": "ground",
+					"s_ul_ur": "ground",
+					"bridge_x": "bridge_x",
+					"bridge_y": "bridge_y",
+					"water_stones": "water",
+					"water_rings": "water",
+					"water_lilies": "water",
+					"c_front": "ground",
+					"c_left": "ground",
+					"c_back": "ground",
+					"c_right": "ground",
+					"s_ul_ll": "ground",
+					"s_ur_lr": "ground",
+					"s_ur": "ground"
+				}
+			}
 		},
 		"encounters": [
 			{"monsters": ["slime_blue", "slime_teal", "cave_newt"], "weight": 3},

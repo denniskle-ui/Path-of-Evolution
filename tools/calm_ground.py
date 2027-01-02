@@ -33,6 +33,61 @@ AREAS = {
         "water": ["#2f6f88", "#3a8098", "#4891a6"], "water_edge": "#8ec3c4",
         "planks": ["#7d5a3c", "#8c6644", "#5b402b"],
     },
+    # soil = wet sand, moss = light dry sand
+    "beach": {
+        "ground": ["#dfb679", "#e3bb7e", "#e7c084", "#ebc58a"],
+        "blades": ["#d3a86c", "#f3d5a2"],
+        "side": ["#c2955c", "#a97e4c"],
+        "way": ["#bd9661", "#c49c67", "#cba36d"], "way_edge": "#a98353",
+        "soil": ["#c09a68", "#c8a270", "#cfa977"], "soil_edge": "#ae8858",
+        "moss": ["#eecb93", "#f1d09b", "#f4d6a5"], "moss_edge": "",
+        "water": ["#4f9fa8", "#62aeb0", "#83c2b9"], "water_edge": "#d8efdc",
+        "planks": ["#8a6a48", "#9c7a54", "#62482f"],
+    },
+    # soil = scorched ground, moss = cooled lava, water = lava
+    "volcano": {
+        "ground": ["#47414a", "#4c464e", "#524b52", "#575056"],
+        "blades": ["#3d3841", "#676066"],
+        "side": ["#39323b", "#2d2730"],
+        "way": ["#766d70", "#7e7577", "#877e7f"], "way_edge": "#5f5659",
+        "soil": ["#383139", "#3d353d", "#423a42"], "soil_edge": "#2c262e",
+        "moss": ["#5c3a3d", "#663e40", "#704343"], "moss_edge": "",
+        "water": ["#cf4a22", "#dd6029", "#ec8638"], "water_edge": "#ffc45c",
+        "planks": ["#5f5a63", "#6d6770", "#3a353e"],
+    },
+    # soil = bare rock, moss = dry grass
+    "stone_hills": {
+        "ground": ["#5f7a38", "#66813c", "#6d8840", "#748e45"],
+        "blades": ["#566f35", "#84994f"],
+        "side": ["#77736a", "#605c56"],
+        "way": ["#96704a", "#9f794f", "#a88257"], "way_edge": "#745639",
+        "soil": ["#7f7c72", "#88857a", "#918e82"], "soil_edge": "#5f5c55",
+        "moss": ["#82904a", "#8b974e", "#949f54"], "moss_edge": "",
+        "water": ["#4d8a8c", "#5b9898", "#6ba7a3"], "water_edge": "#a8d0c4",
+        "planks": ["#7d5f42", "#8d6c4b", "#58422e"],
+    },
+    # way = old street, soil = rubble, moss = damp earth
+    "collapsed_shaft": {
+        "ground": ["#7c5038", "#82553c", "#885a40", "#8e5f44"],
+        "blades": ["#704733", "#a06f50"],
+        "side": ["#5f3c2b", "#4b2f23"],
+        "way": ["#85807a", "#8e8982", "#98928a"], "way_edge": "#5d534c",
+        "soil": ["#6f6159", "#786a61", "#817369"], "soil_edge": "#52443c",
+        "moss": ["#6a4431", "#6f4834", "#744c37"], "moss_edge": "",
+        "water": ["#3a5f6b", "#456e79", "#548089"], "water_edge": "#8db0b0",
+        "planks": ["#7d5a3c", "#8c6644", "#5b402b"],
+    },
+    # way and soil = sand
+    "waterfall_grotto": {
+        "ground": ["#3d4d61", "#425368", "#48596e", "#4e6075"],
+        "blades": ["#36455a", "#5d7188"],
+        "side": ["#334154", "#283445"],
+        "way": ["#8a8574", "#938e7c", "#9c9785"], "way_edge": "#5f5f5c",
+        "soil": ["#766f62", "#7f786a", "#888172"], "soil_edge": "#4b4d52",
+        "moss": ["#3f6a58", "#45735d", "#4c7c63"], "moss_edge": "",
+        "water": ["#1f6f83", "#2a8294", "#3d9aa8"], "water_edge": "#8fd6d4",
+        "planks": ["#6f5a48", "#7f6853", "#4b3c31"],
+    },
 }
 
 

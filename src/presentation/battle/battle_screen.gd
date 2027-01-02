@@ -2,8 +2,8 @@ class_name BattleScreen
 extends CanvasLayer
 ## Full-screen battle: the field fills the whole screen (BattleView frames all living units by
 ## itself), unit icons, controls and the order bar lie on top of it. Replays the event list given
-## to play(); a result card closes the fight. Portrait phones also get the last log lines in the
-## empty space below the field.
+## to play(); a result card closes the fight. The controls lie at the bottom (BattleBar), rare ones
+## and the log behind its seal (BattleSheet).
 
 ## A battle is wanted right after this one ("Next battle" button or Auto).
 signal next_requested
@@ -14,12 +14,11 @@ signal defeated(now: bool)
 signal event_played(event: Dictionary)
 
 const SPEEDS := [1.0, 2.0, 4.0]
-const TOP := 32.0
+const TOP := 4.0
 ## Interface pixels the screen should have: across when upright, from top to bottom when lying.
 const PORTRAIT_WIDTH := 360.0
 const LANDSCAPE_HEIGHT := 250.0
-## Share of an upright screen used by the log lines.
-const PORTRAIT_LOG := 0.2
+const GAP := 4.0
 const AUTO_PAUSE := 1.6
 
 var view: BattleView
@@ -27,10 +26,10 @@ var log_label: RichTextLabel
 var _root: Control
 var _columns: Array[UnitColumn] = []
 var _order_bar: TurnBar
-var _auto: CheckButton
-var _speed_btn: Button
-var _controls: HBoxContainer
-var _close_btn: Button
+var _bar: BattleBar
+var _sheet: BattleSheet
+## The next fight starts by itself.
+var _auto := false
 ## Text of the button that goes on from the result card.
 var next_key := "ui.battle.next"
 ## The shown fight is lost; the result card then leads to the house of healing.
@@ -68,13 +67,7 @@ func _ready() -> void:
 	view = _make_view()
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(view)
-	log_label = RichTextLabel.new()
-	log_label.bbcode_enabled = true
-	log_label.scroll_following = true
-	log_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	log_label.add_theme_font_size_override("normal_font_size", 7)
-	log_label.add_theme_font_size_override("bold_font_size", 7)
-	_root.add_child(log_label)
+	log_label = BattleSheet.new_page()
 	for team in ["a", "b"]:
 		var column := UnitColumn.new()
 		column.view = view
@@ -87,7 +80,11 @@ func _ready() -> void:
 	_order_bar.tapped.connect(_show_info)
 	event_played.connect(_order_bar.on_event)
 	_root.add_child(_order_bar)
-	_build_controls()
+	_bar = BattleBar.new()
+	_bar.items = _bar_items()
+	_bar.chosen.connect(_use)
+	_root.add_child(_bar)
+	_bar.set_caption("speed", Loc.t("ui.hunt.speed", {"n": 1}))
 	_build_info()
 	_build_result()
 	_root.resized.connect(func():
@@ -109,27 +106,65 @@ func _exit_tree() -> void:
 	if visible:
 		hide()
 		_update_scale()
+	if log_label.get_parent() == null:
+		log_label.free()
 
 
-func _build_controls() -> void:
-	_close_btn = _button(_root, "×", close)
-	_close_btn.add_theme_font_size_override("font_size", 12)
-	_close_btn.custom_minimum_size = Vector2(28, 26)
-	_close_btn.position = Vector2(3, 2)
-	var right := HBoxContainer.new()
-	_root.add_child(right)
-	_auto = CheckButton.new()
-	_auto.text = Loc.t("ui.hunt.auto")
-	_auto.tooltip_text = Loc.t("ui.hunt.auto_tooltip")
-	right.add_child(_auto)
-	_speed_btn = _button(right, Loc.t("ui.hunt.speed", {"n": 1}), _cycle_speed)
-	_controls = right
-	_button(right, Loc.t("ui.tab.team"), _open_team)
-	right.resized.connect(_layout)
+func _bar_items() -> Array:
+	return ["speed", "team", "auto", "more"]
+
+
+## The rows behind the seal: [id, title, explanation].
+func _more_items() -> Array:
+	return [_row("log"), _row("leave", "fight")]
+
+
+func _row(id: String, kind := "") -> Array:
+	return [id, Loc.t("ui.battle.more." + id), Loc.t("ui.battle.more.%s_info%s" % [id, "_" + kind if kind != "" else ""])]
+
+
+func _use(id: String) -> void:
+	match id:
+		"speed": _cycle_speed()
+		"team": _open_team()
+		"auto":
+			_auto = not _auto
+			_bar.light("auto", _auto)
+		"more":
+			var sheet := _open_sheet()
+			sheet.chosen.connect(_use)
+			var above := _order_bar.position.y if _bar.short else _bar.position.y - 16
+			sheet.show_menu(_more_items(), Vector2(_bar.position.x + _bar.size.x, above))
+		"log": _show_page("log", log_label)
+		"leave": close()
+
+
+func _open_sheet() -> BattleSheet:
+	_close_sheet()
+	_sheet = BattleSheet.new()
+	_root.add_child(_sheet)
+	return _sheet
+
+
+func _close_sheet() -> void:
+	if is_instance_valid(_sheet) and not _sheet.is_queued_for_deletion():
+		_sheet.free()
+	_sheet = null
+
+
+func _show_page(id: String, page: RichTextLabel) -> void:
+	if page.get_parent() != null:
+		_close_sheet()  # still on its way out
+	var high := minf(_root.size.y * 0.6, 420)
+	var wide := minf(_root.size.x - 2 * GAP, 420)
+	var bottom := _order_bar.position.y - GAP
+	high = minf(high, bottom - GAP)
+	_open_sheet().show_page(Loc.t("ui.battle.more." + id), page, Rect2((_root.size.x - wide) / 2, bottom - high, wide, high))
 
 
 ## The team can be looked at and changed at any time; the fight waits meanwhile.
 func _open_team() -> void:
+	_close_sheet()
 	_team = TeamView.new()
 	_team.overlay = true
 	_team.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -145,17 +180,9 @@ func _close_team() -> void:
 		view.process_mode = Node.PROCESS_MODE_INHERIT
 
 
-func _panel_style() -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(0.07, 0.09, 0.17, 0.9)
-	box.set_corner_radius_all(2)
-	box.set_content_margin_all(4)
-	return box
-
-
 func _build_info() -> void:
 	_info = Label.new()
-	_info.add_theme_stylebox_override("normal", _panel_style())
+	_info.add_theme_stylebox_override("normal", BattleSheet.dark(4))
 	_info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_info.hide()
 	_root.add_child(_info)
@@ -163,14 +190,15 @@ func _build_info() -> void:
 
 func _build_result() -> void:
 	_result = PanelContainer.new()
-	_result.add_theme_stylebox_override("panel", _panel_style())
+	_result.add_theme_stylebox_override("panel", BattleSheet.dark(6))
 	_result.hide()
 	_root.add_child(_result)
 	var box := VBoxContainer.new()
 	_result.add_child(box)
-	_result_text = RichTextLabel.new()
-	_result_text.bbcode_enabled = true
-	_result_text.custom_minimum_size = Vector2(200, 80)
+	_result_text = BattleSheet.new_page()
+	_result_text.scroll_following = false
+	_result_text.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	_result_text.custom_minimum_size = Vector2(230, 96)
 	box.add_child(_result_text)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -183,6 +211,7 @@ func _button(parent: Control, text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.pressed.connect(cb)
+	PaperBox.style_button(b, PaperBox.CARD, 18)
 	parent.add_child(b)
 	return b
 
@@ -201,23 +230,20 @@ func _layout() -> void:
 		return
 	var s := _root.size
 	var portrait := s.y > s.x
-	var log_height := s.y * PORTRAIT_LOG if portrait else 0.0
-	var bar_top := s.y - TurnBar.HEIGHT
-	_controls.position = Vector2(s.x - _controls.size.x - 3, 2)
-	view.cast_bounds = Rect2(36, 4, _controls.position.x - 40, EnemyCast.HEIGHT)
-	if view.cast_bounds.size.x < EnemyCast.MIN_WIDTH:
-		view.cast_bounds = Rect2(36, TOP, s.x - 72, EnemyCast.HEIGHT)
+	view.cast_bounds = Rect2(36, 4, s.x - 72, EnemyCast.HEIGHT)
+	# Upright: the order of turns above the controls. Lying: beside them.
+	_bar.short = not portrait
+	_bar.size = Vector2(minf(s.x - 2 * GAP, 420), BattleBar.HEIGHT) if portrait else Vector2(_bar.short_width(), BattleBar.SHORT_HEIGHT)
+	_bar.position = Vector2((s.x - _bar.size.x) / 2 if portrait else s.x - _bar.size.x - GAP, s.y - _bar.size.y - (GAP if portrait else 1.0)).round()
+	var bar_top := _bar.position.y - TurnBar.HEIGHT - 12 if portrait else s.y - TurnBar.HEIGHT
 	_order_bar.position = Vector2(0, bar_top)
-	_order_bar.size = Vector2(s.x, TurnBar.HEIGHT)
-	log_label.visible = portrait
-	log_label.position = Vector2(4, bar_top - log_height)
-	log_label.size = Vector2(s.x - 8, log_height - 2)
+	_order_bar.size = Vector2(s.x if portrait else _bar.position.x, TurnBar.HEIGHT)
 	for i in 2:
-		_columns[i].size = Vector2(UnitColumn.WIDTH, bar_top - log_height - TOP - 2)
+		_columns[i].size = Vector2(UnitColumn.WIDTH, bar_top - TOP - 2)
 		_columns[i].position = Vector2(2 if i == 0 else s.x - UnitColumn.WIDTH - 2, TOP)
 	_info.position = Vector2(UnitColumn.WIDTH + 6, TOP)
-	view.inset_begin = Vector2(UnitColumn.WIDTH + 4, TOP if portrait else 4.0)
-	view.inset_end = Vector2(UnitColumn.WIDTH + 4, TurnBar.HEIGHT + log_height + 4)
+	view.inset_begin = Vector2(UnitColumn.WIDTH + 4, 30.0 if portrait else 4.0)
+	view.inset_end = Vector2(UnitColumn.WIDTH + 4, s.y - bar_top + 4)
 	_place_result()
 
 
@@ -282,7 +308,9 @@ func close() -> void:
 		_idx += 1
 		event_played.emit(e)
 	_auto_delay = -1.0
-	_auto.button_pressed = false
+	_auto = false
+	_bar.light("auto", false)
+	_close_sheet()
 	hide()
 	get_tree().root.size_changed.disconnect(_update_scale)
 	_update_scale()
@@ -294,7 +322,7 @@ func close() -> void:
 
 func _cycle_speed() -> void:
 	_speed_idx = (_speed_idx + 1) % SPEEDS.size()
-	_speed_btn.text = Loc.t("ui.hunt.speed", {"n": int(SPEEDS[_speed_idx])})
+	_bar.set_caption("speed", Loc.t("ui.hunt.speed", {"n": int(SPEEDS[_speed_idx])}))
 	view.time_scale = SPEEDS[_speed_idx]
 
 
@@ -312,7 +340,7 @@ func _process(delta: float) -> void:
 				_show_info(-1)
 		if not is_replaying():
 			_finish()
-	elif _auto.button_pressed and not lost:
+	elif _auto and not lost:
 		if _auto_delay < 0.0:
 			_auto_delay = AUTO_PAUSE
 		_auto_delay -= delta * SPEEDS[_speed_idx]
@@ -325,6 +353,7 @@ func _process(delta: float) -> void:
 
 
 func _finish() -> void:
+	_close_sheet()
 	_result_text.text = "\n".join(_result_lines)
 	_next_btn.text = Loc.t("ui.recovery.go" if lost else next_key)
 	_result.show()
