@@ -239,7 +239,7 @@ Freigegeben. Alle Bilder liegen unverarbeitet unter `assets/inbox/`, ein Ordner 
 
 | Nr. | Paket | Ordner | Bilder | Stand | Wer |
 |---|---|---|---|---|---|
-| D1 | Wasserfallgrotte | `assets/inbox/WF/` | 9 | wartet auf E1 bis E3 | Bilder-Agent |
+| D1 | Wasserfallgrotte | `assets/terrain/source/waterfall_grotto_*.jpg` | 9 | gebaut, von Den am 02.01.2027 vorgezogen | Claude |
 | D2 | Berge | `assets/inbox/SH/` | 14 | wartet auf E1 bis E3 | Bilder-Agent |
 | D3 | Gluthöhlen | `assets/inbox/VU/` | 14 | wartet auf E1 bis E3 | Bilder-Agent |
 | D4 | Küste | `assets/inbox/ST/` | 14 | wartet auf E1 bis E3 | Bilder-Agent |
@@ -268,14 +268,14 @@ Freigegeben. Alle Bilder liegen unverarbeitet unter `assets/inbox/`, ein Ordner 
 | D27 | Sahuagin | `assets/inbox/MO-SA/` | 7 | offen | Bilder-Agent |
 | D28 | Mottenartige | `assets/inbox/MO-MT/` | 7 | offen | Bilder-Agent |
 
-- **Zuerst Truhe, Monster und Zonenbosse** (D5 bis D28). Die Gebiete D1 bis D4 warten auf E1 bis E3. Pro Paket ein PR.
+- **Zuerst Truhe, Monster und Zonenbosse** (D5 bis D28). D1 ist gebaut, mit ruhigem Boden und Dichtem am Rand wie in E1 beschrieben (`data/areas/waterfall_grotto.json`, `tools/grotto_tiles.py`). Die Gebiete D2 bis D4 warten auf E1 bis E3. Pro Paket ein PR.
 - **Nach dem Einbau:** das Original mit `git mv` an seinen Platz verschieben und beim Eintrag in `bilder.json` `"moved": "<neuer Pfad>"` und `"imported": true` setzen. Das Prompt-Tool zeigt es dann als eingebaut.
 - **Gebiete:** Originale nach `assets/terrain/source/<gebiet>_<art>.jpg`. Der Name steht in `bilder.json` als Schlüssel, zum Beispiel `waterfall_grotto_plants/0`. Vorlage zum Zuschneiden: `tools/shaft_tiles.py` mit `data/areas/collapsed_shaft.json`.
 - **Monster:** Vorlage ist `tools/monster_sheets.py`. Jedes Monster hat Referenz, Grundbewegungen und Skills, dazu eigene Bilder als seltene Form und als Sub-Boss. Die Skill-Bogen kann das Spiel noch nicht abspielen (C3), sie werden vorerst nur abgelegt. Bogen mit vier Designs sind Entwürfe und kommen nicht ins Spiel.
 - **Prompt-Tool nachführen:** gelieferte Bogen in `tools/prompt_library.json` unter `sources` eintragen.
 - **Noch unvollständig:** Von Knochenfahne (KN22), Knochenschild (KN23) und Knochenhexer (KN24) gibt es erst die Referenz. Bei Wolf, Krähe und Spinne ist der Skill-Bogen neu, die Grundbewegungen sind schon im Spiel.
 - **Hinweise von Den:** Bei der Löwenchimäre (CH1.3) fehlt in manchen Posen der zweite Kopf (Ziege), nur Posen mit Ziegenkopf verwenden. Bei der Turmchimäre (CH3.2) sind in manchen Posen die Hände vertauscht oder der Schild fehlt, diese Posen auslassen.
-- **Schon eingebaut:** Keiler (HT1), Hornkäfer (KF1), Lamellenpilz (PI4), Pfützenschleim (SL5), Staubmotte (MT1), Wurzelschreck (RA3), Geröllwesen (ST1), Blitzwidder (HT2), Steinblick-Basilisk (BL1), Feldhippogreif (HG1), Klippenharpyie (HA1), Ertrunkener Matrose (KN4), Sturmmöwe (KR4), Felskrabbe (KB1), Sandkrabbe (KB4), Anglerpriester (SA2), Glutechse (DR1) und Feuermolch (LU4), jeweils die normale Form. Zuordnung, Reihenfolge und Anleitung: [MONSTER_GEBIETE.md](MONSTER_GEBIETE.md). Den hat diese Zuordnung am 02.01.2027 freigegeben.
+- **Schon eingebaut:** Keiler (HT1), Hornkäfer (KF1), Lamellenpilz (PI4), Pfützenschleim (SL5), Staubmotte (MT1), Wurzelschreck (RA3), Geröllwesen (ST1), Blitzwidder (HT2), Steinblick-Basilisk (BL1), Feldhippogreif (HG1), Klippenharpyie (HA1), Ertrunkener Matrose (KN4), Sturmmöwe (KR4), Felskrabbe (KB1), Sandkrabbe (KB4), Anglerpriester (SA2), Glutechse (DR1), Feuermolch (LU4), Grottenmolch (LU1), Turmchimäre (CH3) und Kugelfischwache (SA3), jeweils die normale Form. Zuordnung, Reihenfolge und Anleitung: [MONSTER_GEBIETE.md](MONSTER_GEBIETE.md). Den hat diese Zuordnung am 02.01.2027 freigegeben.
 - **Umfang:** zuschneiden, ablegen und testen. Neue Gebiete, Werte und Beute erst nach Rückfrage freischalten.
 - Ist ein Bild unbrauchbar, im PR das Kürzel und den Grund nennen. Dann wird es neu erzeugt.
 

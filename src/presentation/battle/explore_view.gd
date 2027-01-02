@@ -372,6 +372,10 @@ func _make_cell(cell: Vector2i) -> Array:
 					top = maxi(top, _level(cell + d))
 			_heights[cell] = top + (1 if low else int(s.get("bank", 1)))
 			_walls[cell] = [BattleMap.pick(_pick, _terrain.cliffs.walls), BattleMap.pick(_pick, _terrain.cliffs.edges)]
+			if s.has("falls") and _heights[cell] >= 3 and (_cells.has(cell + Vector2i(1, 0)) or _cells.has(cell + Vector2i(0, 1))) and _pick.randf() < float(s.falls_chance):
+				tile = BattleMap.pick(_pick, s.falls)  # a waterfall over the whole height
+				_walls[cell][1] = tile
+				bare = true
 		if not bare and _pick.randf() < float(s.low_chance if low else s.tree_chance):
 			thing = BattleMap.pick(_pick, s.low if low else s.trees)
 	var pics := _cell_pictures(cell, tile)

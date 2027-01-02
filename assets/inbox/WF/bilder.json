@@ -8,7 +8,9 @@
   "width": 2048,
   "height": 2048,
   "sha256": "a2b497d12d401742ad79aef4289937818aa27fb6954c4c21b9ed41416d20e19e",
-  "size": 813495
+  "size": 813495,
+  "moved": "assets/terrain/source/waterfall_grotto_ground_blocks.jpg",
+  "imported": true
  },
  {
   "file": "WF-BD_waterfall_grotto_ground_deco_0.jpg",
@@ -19,7 +21,9 @@
   "width": 2496,
   "height": 1664,
   "sha256": "e231e855c8a65747403b75574530e9860a3b6e095128260fe468d3451d927afd",
-  "size": 654086
+  "size": 654086,
+  "moved": "assets/terrain/source/waterfall_grotto_ground_deco.jpg",
+  "imported": true
  },
  {
   "file": "WF-GL_waterfall_grotto_props_0.jpg",
@@ -30,7 +34,9 @@
   "width": 2304,
   "height": 1728,
   "sha256": "0c2d03b07d691463848a507c54dce25c448fd6438ea16f97c7d4147a3645062e",
-  "size": 695210
+  "size": 695210,
+  "moved": "assets/terrain/source/waterfall_grotto_props.jpg",
+  "imported": true
  },
  {
   "file": "WF-GT_waterfall_grotto_special_0.jpg",
@@ -41,7 +47,9 @@
   "width": 2986,
   "height": 1280,
   "sha256": "e84ecde7542ce03a8d1f71e03867acbcc6a53dfbc659aca6c7b87294ad38c182",
-  "size": 740273
+  "size": 740273,
+  "moved": "assets/terrain/source/waterfall_grotto_special.jpg",
+  "imported": true
  },
  {
   "file": "WF-PF_waterfall_grotto_plants_0.jpg",
@@ -52,7 +60,9 @@
   "width": 2048,
   "height": 2048,
   "sha256": "ac4b7255440749b00aea285e92cfceb0dcd88cd1a0eb3667169066e43a083305",
-  "size": 724702
+  "size": 724702,
+  "moved": "assets/terrain/source/waterfall_grotto_plants.jpg",
+  "imported": true
  },
  {
   "file": "WF-UC_waterfall_grotto_shore_corners_0.jpg",
@@ -63,7 +73,9 @@
   "width": 2688,
   "height": 1512,
   "sha256": "d9d35afa9f420a6f2f7f52b524c07870ff3b4edad2e5e7f25768966a2b568bcc",
-  "size": 797875
+  "size": 797875,
+  "moved": "assets/terrain/source/waterfall_grotto_shore_corners.jpg",
+  "imported": true
  },
  {
   "file": "WF-UE_waterfall_grotto_transitions_0.jpg",
@@ -74,7 +86,9 @@
   "width": 2048,
   "height": 2048,
   "sha256": "5abd6f9be23c8c4c81a2a489f54f3757805c3ea52bd44a77e1af3a061af80777",
-  "size": 806929
+  "size": 806929,
+  "moved": "assets/terrain/source/waterfall_grotto_transitions.jpg",
+  "imported": true
  },
  {
   "file": "WF-WA_waterfall_grotto_water_0.jpg",
@@ -85,7 +99,9 @@
   "width": 2304,
   "height": 1728,
   "sha256": "cab892bb67778ff277f7fcc68629fad90c1ac2fca71d9a9096985c8cf0a6ef41",
-  "size": 907587
+  "size": 907587,
+  "moved": "assets/terrain/source/waterfall_grotto_water.jpg",
+  "imported": true
  },
  {
   "file": "WF-WD_waterfall_grotto_walls_0.jpg",
@@ -96,6 +112,8 @@
   "width": 2688,
   "height": 1512,
   "sha256": "bdcfb12500c05f07a0bf10bce986e1409226e62c4185c1df8b2cc9d8ad161663",
-  "size": 848384
+  "size": 848384,
+  "moved": "assets/terrain/source/waterfall_grotto_walls.jpg",
+  "imported": true
  }
 ]

@@ -25,13 +25,15 @@ extends RefCounted
 ## - "water": a stream across the map (from top to bottom between the pads) or ponds. Water
 ##   blocks walking (flyers pass, but can't stop on it). Where the path crosses straight, it
 ##   gets a bridge; where it turns, the stream leaves a dry ford. Land at level 0 next to water
-##   gets a shore piece if "shore" has one for exactly those water sides. Never on pads; if the
+##   gets a shore piece if "shore" has one for exactly those water sides ("front", "left", "back",
+##   "right" = no side, only the water cell beyond that corner). Never on pads; if the
 ##   water would cut off any free tile, it is dropped again.
 ## - obstacles listed in "spans" ({name: "x" or "y"}) cover two cells along that grid axis
 ##   (mirrored: the other axis); the front cell holds the picture, the back cell [""...].
 ## Every object may be mirrored (flip), which gives a second orientation for free.
 
 const DIRS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+const CORNER_NAMES := {Vector2i(1, 1): "front", Vector2i(-1, 1): "left", Vector2i(-1, -1): "back", Vector2i(1, -1): "right"}
 const SIDE_NAMES := {Vector2i(-1, 0): "UL", Vector2i(0, -1): "UR", Vector2i(1, 0): "LR", Vector2i(0, 1): "LL"}
 
 var width := 10
@@ -697,7 +699,11 @@ func _make_shore(shore: Dictionary, rng: RandomNumberGenerator) -> void:
 			if water.has(c + d):
 				sides.append(SIDE_NAMES[d])
 		var key := _side_key(sides)
-		if not sides.is_empty() and shore.has(key):
+		if sides.is_empty():
+			for d in CORNER_NAMES:
+				if water.has(c + d):
+					key = CORNER_NAMES[d]
+		if shore.has(key):
 			ground[c] = pick(rng, shore[key])
 
 

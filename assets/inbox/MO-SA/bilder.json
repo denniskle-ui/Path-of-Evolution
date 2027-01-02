@@ -65,7 +65,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "c5462166fbc7aa04f4048d17daa58899238dc563251c4ced82dda853d28aba8b",
-  "size": 1163674
+  "size": 1163674,
+  "moved": "assets/sprites/monsters/source/ai_puffer_sahuagin.jpg",
+  "imported": true
  },
  {
   "file": "MO-SA3.3_puffer_sahuagin_base_2.jpg",
