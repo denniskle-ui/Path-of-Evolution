@@ -109,7 +109,9 @@
   "width": 1790,
   "height": 2240,
   "sha256": "5e5643d6adeeab72b05ce861ba227124b880b29542eed660fb8227bf70a78c28",
-  "size": 1193977
+  "size": 1193977,
+  "moved": "assets/sprites/monsters/source/ai_rock_crab_skills.jpg",
+  "imported": true
  },
  {
   "file": "MO-KB2.1_pond_crab_base_0.jpg",
@@ -232,6 +234,8 @@
   "width": 1790,
   "height": 2240,
   "sha256": "c1e1d09ef332d61dbf9eaf3239972d5cfbb9b3d5deab561e707f5e3953c59c86",
-  "size": 1225726
+  "size": 1225726,
+  "moved": "assets/sprites/monsters/source/ai_sand_crab_skills.jpg",
+  "imported": true
  }
 ]

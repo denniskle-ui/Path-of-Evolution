@@ -43,7 +43,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "20a1551e183fe971eb9b6d927f359e74d368fcdd39609f7a7d840cf792f3c118",
-  "size": 1158088
+  "size": 1158088,
+  "moved": "assets/sprites/monsters/source/ai_dust_moth_skills.jpg",
+  "imported": true
  },
  {
   "file": "MO-MT2.1_moth_knight_base_0.jpg",

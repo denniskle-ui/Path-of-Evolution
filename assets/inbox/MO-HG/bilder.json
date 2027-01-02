@@ -43,7 +43,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "39612a1a31561a78d3cbdc396ec20c7816f23066e99649d9a0c8fa089f86623e",
-  "size": 1118193
+  "size": 1118193,
+  "moved": "assets/sprites/monsters/source/ai_field_hippogriff_skills.jpg",
+  "imported": true
  },
  {
   "file": "MO-HG2.1_stag_hippogriff_base_0.jpg",

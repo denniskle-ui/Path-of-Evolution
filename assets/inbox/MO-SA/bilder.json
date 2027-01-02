@@ -43,7 +43,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "81928b1fb03b14cbed901b355dbff82f039dc763b1a1051441141d4f7fe2520b",
-  "size": 1180345
+  "size": 1180345,
+  "moved": "assets/sprites/monsters/source/ai_angler_sahuagin_skills.jpg",
+  "imported": true
  },
  {
   "file": "MO-SA3.1_puffer_sahuagin_base_0.jpg",
@@ -78,6 +80,8 @@
   "width": 1728,
   "height": 2304,
   "sha256": "35e90e4c69a74d51ba9e84481559361136770b598141dbf80a8fbd435bca47bc",
-  "size": 1290175
+  "size": 1290175,
+  "moved": "assets/sprites/monsters/source/ai_puffer_sahuagin_skills.jpg",
+  "imported": true
  }
 ]

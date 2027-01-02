@@ -109,7 +109,9 @@
   "width": 1790,
   "height": 2240,
   "sha256": "94cbf475ae09f813a59fa6205e3037d3dc9d3b8e79119e8d2e16430d421eb95e",
-  "size": 1360110
+  "size": 1360110,
+  "moved": "assets/sprites/monsters/source/ai_ember_lizard_skills.jpg",
+  "imported": true
  },
  {
   "file": "MO-DR4-B.1_spiny_drake_boss_0.jpg",

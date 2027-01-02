@@ -164,9 +164,10 @@ def shared_palette(frames: list) -> list:
     return out
 
 
-def cut_frames(src_path: str, rows_spec: list, bg: str = "magenta") -> tuple:
+def cut_frames(src_path: str, rows_spec: list, bg: str = "magenta", split: bool = False) -> tuple:
     """Returns ([(row name, [(rgb, mask), ...]), ...], height of the first frame) at source
-    resolution, frames tight to their content."""
+    resolution, frames tight to their content. `split`: one pair of frames in a row may touch, it is
+    divided at its emptiest column."""
     rgb = np.array(Image.open(src_path).convert("RGB")).astype(np.int16)
     fg = ~(flat_background_mask(rgb) if bg == "flat" else magenta_mask(rgb, edge_only=bg == "magenta-edge"))
     row_bands = runs(fg.sum(1) > 2, 20)
@@ -176,6 +177,12 @@ def cut_frames(src_path: str, rows_spec: list, bg: str = "magenta") -> tuple:
     first_h = 0
     for (y0, y1), (name, count, keep) in zip(row_bands, rows_spec):
         cols = runs(fg[y0:y1].sum(0) > 2, 20)
+        if split and len(cols) == abs(count) - 1:
+            i = max(range(len(cols)), key=lambda n: cols[n][1] - cols[n][0])
+            x0, x1 = cols[i]
+            third = (x1 - x0) // 3
+            at = x0 + third + int(np.argmin(fg[y0:y1, x0 + third:x1 - third].sum(0)))
+            cols[i:i + 1] = [(x0, at), (at, x1)]
         if len(cols) < abs(count) if count < 0 else len(cols) != count:
             sys.exit(f"{src_path} row '{name}': expected {abs(count)} frames, found {len(cols)}: {cols}")
         frames = []

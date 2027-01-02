@@ -43,7 +43,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "c73d680a4789a173e986b3c645fe60a4a6b1c5ab6c7dafbf4b1b1d2d80cdb58d",
-  "size": 1012953
+  "size": 1012953,
+  "moved": "assets/sprites/monsters/source/ai_cave_newt_skills.jpg",
+  "imported": true
  },
  {
   "file": "MO-LU2.1_mire_newt_base_0.jpg",
@@ -144,6 +146,8 @@
   "width": 1728,
   "height": 2304,
   "sha256": "06028b4ecbb59bb1afb25c9d435ef19e74646a2f0111266adb9fa1dc3862f412",
-  "size": 1082922
+  "size": 1082922,
+  "moved": "assets/sprites/monsters/source/ai_fire_newt_skills.jpg",
+  "imported": true
  }
 ]

@@ -19,7 +19,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "04dc695d1079b7d1544fd77e87e0091b8ac45e1d904312586019ac38c05b66f8",
-  "size": 714556
+  "size": 714556,
+  "moved": "assets/sprites/monsters/source/ai_crow_skills.jpg",
+  "imported": true
  },
  {
   "file": "MO-KR4.1_gull_base_0.jpg",
@@ -54,6 +56,8 @@
   "width": 1728,
   "height": 2304,
   "sha256": "108cddd4e67c569f193e069f0270fb553f6c1500eed00bc987b5cb5902006c47",
-  "size": 925887
+  "size": 925887,
+  "moved": "assets/sprites/monsters/source/ai_gull_skills.jpg",
+  "imported": true
  }
 ]

@@ -219,6 +219,8 @@
   "width": 1728,
   "height": 2304,
   "sha256": "54ab0ca6f49c05d12732d9c21964335d9476d4c54da707ecde6bda2fdff13874",
-  "size": 978330
+  "size": 978330,
+  "moved": "assets/sprites/monsters/source/ai_drowned_skills.jpg",
+  "imported": true
  }
 ]

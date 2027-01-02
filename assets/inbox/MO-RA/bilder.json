@@ -109,7 +109,9 @@
   "width": 1790,
   "height": 2240,
   "sha256": "1ec9da45616073db2e068676ac68221facb6c450b4f09fef55981f02979e5176",
-  "size": 1117332
+  "size": 1117332,
+  "moved": "assets/sprites/monsters/source/ai_root_horror_skills.jpg",
+  "imported": true
  },
  {
   "file": "MO-RA4.1_ivy_being_base_0.jpg",

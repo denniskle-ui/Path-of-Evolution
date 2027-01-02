@@ -35,6 +35,7 @@ func _run() -> void:
 	_check_signs()
 	_check_town(registry)
 	_check_town_pictures()
+	_check_monster_sheets(registry)
 	_check_interiors(registry)
 	_check_shared_houses()
 	_check_houses(root.get_node("GameState"))
@@ -413,6 +414,21 @@ func _check_shop(gs: Node) -> void:
 	gs.load_game()
 	_check(gs.gold == 77, "gold survives save and load")
 	gs.gold = before
+
+
+## Monster sheets hold every row their data names, drawn skill moves from the front and from behind.
+func _check_monster_sheets(registry: Node) -> void:
+	for m in registry.get_all("monsters"):
+		var sprite: Dictionary = m.get("sprite", {})
+		if not sprite.has("rows"):
+			continue
+		_check(sprite.rows.size() == sprite.frames.size() and sprite.rows.all(func(row): return sprite.frames.has(row)), "monster '%s': rows and frames differ" % m.id)
+		if sprite.has("file"):
+			var size := (load(sprite.file) as Texture2D).get_size()
+			_check(size.y >= sprite.rows.size() * sprite.cell[1] and size.x >= sprite.frames.values().max() * sprite.cell[0], "monster '%s': sheet too small" % m.id)
+		for s in m.get("skills", []):
+			var skill: String = s if s is String else s.skill
+			_check(sprite.frames.has(skill + "_front") == sprite.frames.has(skill + "_back"), "monster '%s': '%s' is drawn from one side only" % [m.id, skill])
 
 
 ## A second, lossy compression pass bleeds the festival colours into the paving.

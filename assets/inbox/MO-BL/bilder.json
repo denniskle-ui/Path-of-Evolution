@@ -43,7 +43,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "3ea065d91b20377e1991ff674e1b48705756450cc35c900bfa362ba7cad35d48",
-  "size": 1054542
+  "size": 1054542,
+  "moved": "assets/sprites/monsters/source/ai_stone_basilisk_skills.jpg",
+  "imported": true
  },
  {
   "file": "MO-BL2.1_cock_basilisk_base_0.jpg",

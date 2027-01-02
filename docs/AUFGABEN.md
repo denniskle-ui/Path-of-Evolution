@@ -88,7 +88,7 @@ Hier fehlt noch die Zusage oder eine Entscheidung. Wer eine Aufgabe übernehmen 
 |---|---|---|
 | C1 | Häuser zeigen außen ihren Ausbau, jeder Teil eines Hauses für sich | fertig |
 | C2 | Zweite Bedingung pro Skill-Platz, freigeschaltet durch Handwerksklassen | Welche Klassen, ab wann |
-| C3 | Gezeichnete Skill-Bewegungen im Spiel abspielen | Zugesagt am 02.01.2027, kommt nach C1 |
+| C3 | Gezeichnete Skill-Bewegungen im Spiel abspielen | fertig für die 26 Monster im Spiel, deren Skill-Bogen geliefert ist (`tools/monster_skills.py`). Für Helden gibt es noch keine Bilder |
 | C4 | Gebiete ausbalancieren | Zielwerte |
 
 ## E. Kampfansicht überarbeiten, vor den neuen Gebieten
@@ -97,9 +97,9 @@ Festgelegt von Den am 30.12.2026. E1 bis E3 kommen vor den neuen Kampfgebieten (
 
 | Nr. | Aufgabe | Stand | Wer | Ändert vor allem |
 |---|---|---|---|---|
-| E1 | Kampfkarten ruhiger und plastischer | gebaut: Grünwald (PR 84), übrige fünf Gebiete (PR 86), wartet auf Dens Blick | Claude (Thread Monster und Gebiete) | `src/presentation/battle/battle_view.gd`, `explore_view.gd`, `data/areas/`, `src/core/combat/battle_map.gd` |
+| E1 | Kampfkarten ruhiger und plastischer | fertig: Grünwald (PR 84), übrige fünf Gebiete (PR 86) | Claude (Thread Monster und Gebiete) | `src/presentation/battle/battle_view.gd`, `explore_view.gd`, `data/areas/`, `src/core/combat/battle_map.gd` |
 | E2 | Wege mit Kurven und Abzweigungen | gebaut (PR 84) | Claude (Thread Monster und Gebiete) | `src/core/exploration/`, `src/core/combat/battle_map.gd`, `mini_map.gd` |
-| E3 | Bedienung im Kampf im Stil des Spiels | gebaut (Leiste unten), wartet auf Dens Blick | Claude (Thread Monster und Gebiete) | `src/presentation/battle/battle_screen.gd`, `explore_screen.gd` |
+| E3 | Bedienung im Kampf im Stil des Spiels | fertig (Leiste unten, PR 86) | Claude (Thread Monster und Gebiete) | `src/presentation/battle/battle_screen.gd`, `explore_screen.gd` |
 | E4 | Statvergleiche nur als Differenz | fertig | Stadt-Agent | `src/presentation/ui/paper_page.gd`, `src/core/inventory/gear_diff.gd` |
 | E5 | Langsamerer Fortschritt | fertig | Stadt-Agent | `data/balance.json`, `src/core/stats/stat_calculator.gd`, `src/core/learning/` |
 | E6 | Ausrüstung fällt viel seltener | fertig | Stadt-Agent | `data/monsters/`, `data/balance.json`, `src/meta/game_state.gd` |
@@ -232,8 +232,8 @@ Den möchte beides bald einplanen. Der Weg wartet noch auf seine Zusage. Heute h
 
 | Nr. | Aufgabe | Stand | Wer |
 |---|---|---|---|
-| H1 | Tonausgabe im Spiel: Musik je Ort mit weichem Übergang, Effekte, Lautstärke getrennt einstellbar | zugesagt, kommt nach C3 | offen |
-| H2 | Reiter „Klang“ im Prompt-Tool: Liste aller Stücke und Effekte, Prompt zum Kopieren, Stand | zugesagt, kommt nach C3 | Stadt-Agent |
+| H1 | Tonausgabe im Spiel: Musik je Ort mit weichem Übergang, Effekte, Lautstärke getrennt einstellbar | zugesagt, als Nächstes | offen |
+| H2 | Reiter „Klang“ im Prompt-Tool: Liste aller Stücke und Effekte, Prompt zum Kopieren, Stand | zugesagt, als Nächstes | Stadt-Agent |
 | H3 | Audioprüfung Gemini: Darf Musik aus Gemini im öffentlichen Repository liegen und mit dem Spiel weitergegeben werden? Nutzungsbedingungen lesen, Ergebnis mit Link hier eintragen | geprüft am 02.01.2027: Google [beansprucht kein Eigentum](https://policies.google.com/terms) an erzeugten Inhalten, ein Verbot der Weitergabe wurde nicht gefunden, eine ausdrückliche Erlaubnis für Musik aus der App auch nicht. Den entscheidet vor der ersten Datei | Stadt-Agent |
 
 - Das Artefakt nimmt keine Audiodateien an. Deshalb Upload direkt auf GitHub nach `assets/inbox/klang/`, benannt nach dem Kürzel aus dem Tool.
@@ -278,7 +278,7 @@ Freigegeben. Alle Bilder liegen unverarbeitet unter `assets/inbox/`, ein Ordner 
 - **Zuerst Truhe, Monster und Zonenbosse** (D5 bis D28). D1 ist gebaut, mit ruhigem Boden und Dichtem am Rand wie in E1 beschrieben (`data/areas/waterfall_grotto.json`, `tools/grotto_tiles.py`). Die Gebiete D2 bis D4 warten auf E1 bis E3. Pro Paket ein PR.
 - **Nach dem Einbau:** das Original mit `git mv` an seinen Platz verschieben und beim Eintrag in `bilder.json` `"moved": "<neuer Pfad>"` und `"imported": true` setzen. Das Prompt-Tool zeigt es dann als eingebaut.
 - **Gebiete:** Originale nach `assets/terrain/source/<gebiet>_<art>.jpg`. Der Name steht in `bilder.json` als Schlüssel, zum Beispiel `waterfall_grotto_plants/0`. Vorlage zum Zuschneiden: `tools/shaft_tiles.py` mit `data/areas/collapsed_shaft.json`.
-- **Monster:** Vorlage ist `tools/monster_sheets.py`. Jedes Monster hat Referenz, Grundbewegungen und Skills, dazu eigene Bilder als seltene Form und als Sub-Boss. Die Skill-Bogen kann das Spiel noch nicht abspielen (C3), sie werden vorerst nur abgelegt. Bogen mit vier Designs sind Entwürfe und kommen nicht ins Spiel.
+- **Monster:** Vorlage ist `tools/monster_sheets.py`. Jedes Monster hat Referenz, Grundbewegungen und Skills, dazu eigene Bilder als seltene Form und als Sub-Boss. Die Skill-Bogen schneidet `tools/monster_skills.py` zu: Dort eintragen, welche der drei Bewegungen zum Skill gehört. Das Spiel spielt sie dann von selbst ab. Bogen mit vier Designs sind Entwürfe und kommen nicht ins Spiel.
 - **Prompt-Tool nachführen:** gelieferte Bogen in `tools/prompt_library.json` unter `sources` eintragen.
 - **Noch unvollständig:** Von Knochenfahne (KN22), Knochenschild (KN23) und Knochenhexer (KN24) gibt es erst die Referenz. Bei Wolf, Krähe und Spinne ist der Skill-Bogen neu, die Grundbewegungen sind schon im Spiel.
 - **Hinweise von Den:** Bei der Löwenchimäre (CH1.3) fehlt in manchen Posen der zweite Kopf (Ziege), nur Posen mit Ziegenkopf verwenden. Bei der Turmchimäre (CH3.2) sind in manchen Posen die Hände vertauscht oder der Schild fehlt, diese Posen auslassen.
