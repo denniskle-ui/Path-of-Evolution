@@ -9,6 +9,8 @@
 		"xp_first_level": 30,
 		"xp_growth": 1.5
 	},
+	"progress": {"_info": "Tempo: Anteil der Punkte aus data/monsters (xp, class_xp), den jede Figur bekommt. Weniger = langsamer, erreichte Stufen bleiben. Messen: tools/measure_progress.gd", "character": 0.5, "class": 0.12},
+	"loot": {"_info": "gear_chance = Chance auf ein Ausrüstungsstück je besiegtem Monster (die chance-Werte in data/monsters sind nur noch Gewichte untereinander). Material, Kräuter und Edelsteine würfeln weiter einzeln, Bosse auch bei Ausrüstung.", "gear_chance": 0.045},
 	"economy": {
 		"_info": "Startwerte. price = Grundpreis x Statsumme ^ Exponent, Skill-Items kosten teach_bonus mehr. sell = Anteil beim Verkaufen. gold_per_level = Gold je besiegtem Gegner und Stufe. shop_limit = teuerstes Item je Ausbaustufe des Ladens.",
 		"start_gold": 300,
@@ -90,8 +92,8 @@
 		"healing": 45, "_healing_stage": "Anteil der Heilzeit je Ausbaustufe des Heilerhauses (0 bis 3).", "healing_stage": [1, 1, 0.6, 0.3]
 	},
 	"learning": {
-		"_info": "Skill-Lernen: uses/count steht beim Skill. Hier: XP pro Einsatz und XP pro Skillstufe je Skill-Rang.",
-		"xp_per_use": 1,
+		"_info": "Skill-Lernen: uses/count steht beim Skill. uses_factor = Vielfaches davon, das Skills aus Gegenständen wirklich brauchen. Hier: XP pro Einsatz und XP pro Skillstufe je Skill-Rang.",
+		"xp_per_use": 0.5, "uses_factor": 2.0,
 		"skill_xp_first_level": { "base": 6, "fusion_1": 12 },
 		"skill_xp_growth": 1.3,
 		"fusion_xp_inherit": 0.5

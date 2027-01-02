@@ -56,15 +56,20 @@ static func about(m: Dictionary) -> Array:
 	if weak != "" and weak != element:
 		lines[0] += ", " + Loc.t("ui.book.weak", {"element": Loc.name_of("elements", weak)})
 	if n >= KNOWN_WELL:
-		var loot: Array = m.get("loot", [])
-		var stuff := loot.filter(func(l): return not ItemForge.is_equipment(l.item))
-		var parts: Array = stuff.map(func(l): return "%s %d %%" % [Loc.name_of("items", l.item), roundi(float(l.chance) * 100)])
-		if loot.size() > stuff.size():
-			parts.append(Loc.t("ui.book.equipment", {"n": loot.size() - stuff.size()}))
+		var gear := Loot.gear(m)
+		var parts: Array = Loot.stuff(m).map(func(l): return "%s %d %%" % [Loc.name_of("items", l.item), roundi(float(l.chance) * 100)])
+		if not gear.is_empty():
+			parts.append(Loc.t("ui.book.equipment", {"n": gear.size(), "chance": _percent(Loot.gear_chance(m))}))
 		lines.append(Loc.t("ui.book.loot", {"list": ", ".join(parts)}))
 	else:
 		lines.append(Loc.t("ui.book.loot_later", {"n": KNOWN_WELL - n}))
 	return ["%s (%d)" % [Loc.name_of("monsters", m.id), n], "\n".join(lines)]
+
+
+## 0.045 as "4.5" or "4,5".
+static func _percent(share: float) -> String:
+	var text := str(snappedf(share * 100, 0.1)).trim_suffix(".0")
+	return text.replace(".", ",") if Loc.language() == "de" else text
 
 
 ## Fusions of open classes somebody already knows a part of, without the result.

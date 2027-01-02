@@ -168,12 +168,14 @@ static func _progress(c: CharacterData, skill_id: String, count: int, xp_per_use
 	var state := c.skill_state(skill_id)
 	if state.learned:
 		var before := skill_level(c, skill_id)
-		state.xp += maxi(1, roundi(count * xp_per_use * efficiency))
+		var gained: float = count * xp_per_use * efficiency + float(state.get("rest", 0.0))
+		state.xp += int(gained)
+		state["rest"] = gained - int(gained)  # parts of a point wait for the next battle
 		var after := skill_level(c, skill_id)
 		if after > before:
 			messages.append(Loc.msg("msg.skill_level_up", {"name": c.display_name, "skill": Loc.name_of("skills", skill_id), "level": after}))
 	elif granted_skill_ids(c).has(skill_id) or s.get("learn", {}).get("type", "") == "deed":
-		var needed := int(s.get("learn", {}).get("count", 10))
+		var needed := uses_needed(s)
 		state.progress = mini(needed, int(state.progress) + maxi(1, roundi(count * efficiency)))
 		if state.progress >= needed:
 			state.learned = true
@@ -189,8 +191,14 @@ static func _progress(c: CharacterData, skill_id: String, count: int, xp_per_use
 
 ## Learning progress 0..count for an unlearned skill.
 static func learn_progress(c: CharacterData, skill_id: String) -> Vector2i:
-	var needed := int(skill_data(skill_id).get("learn", {}).get("count", 10))
-	return Vector2i(int(c.skill_state(skill_id).progress), needed)
+	return Vector2i(int(c.skill_state(skill_id).progress), uses_needed(skill_data(skill_id)))
+
+
+## Uses until a skill is learned for good; deeds and critical hits are rare enough as they are.
+static func uses_needed(s: Dictionary) -> int:
+	var learn: Dictionary = s.get("learn", {})
+	var factor := 1.0 if ["deed", "crit"].has(learn.get("type", "")) else float(DB.bal("learning/uses_factor", 1))
+	return roundi(int(learn.get("count", 10)) * factor)
 
 
 ## Recipes the character can fuse right now (active class matches, both inputs learned).

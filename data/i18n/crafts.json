@@ -107,5 +107,5 @@
 	{"id": "ui.forge.title", "en": "Improve", "de": "Aufwerten"},
 	{"id": "ui.gem.title", "en": "Gems", "de": "Edelsteine"},
 	{"id": "ui.book.title", "en": "Books", "de": "Bücher"},
-	{"id": "ui.book.equipment", "en": "{n} kinds of equipment", "de": "{n} Arten Ausrüstung"}
+	{"id": "ui.book.equipment", "en": "equipment {chance} % ({n} kinds)", "de": "Ausrüstung {chance} % ({n} Arten)"}
 ]

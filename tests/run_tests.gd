@@ -41,6 +41,7 @@ func _run() -> void:
 	_check_shop(root.get_node("GameState"))
 	_check_quests(root.get_node("GameState"))
 	_check_crafts(root.get_node("GameState"))
+	_check_loot()
 
 	if _failures.is_empty():
 		print("All checks passed.")
@@ -366,10 +367,34 @@ func _check_crafts(gs: Node) -> void:
 	gs.new_game(7)
 
 
+## Equipment is rare however long a monster's list is; the other things roll on their own.
+func _check_loot() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	for id in ["goblin_brute", "boar"]:
+		var m: Dictionary = DB.get_entry("monsters", id)
+		var gear := 0
+		var herbs := 0
+		for i in 4000:
+			for item in Loot.roll(m, rng):
+				if ItemForge.is_equipment(item):
+					gear += 1
+				elif item == "wild_herb" or item == "scrap_iron":
+					herbs += 1
+		_check(gear > 120 and gear < 240, "%s: about 4.5 %% leave equipment (got %d of 4000)" % [id, gear])
+		_check(herbs > 400, "%s: materials fall as often as before (got %d)" % [id, herbs])
+	var boss: Dictionary = DB.get_entry("monsters", "goblin_king")
+	_check(Loot.gear_chance(boss) > 0.3, "bosses carry equipment far more often")
+	var stolen := range(1000).map(func(_i): return Loot.steal(DB.get_entry("monsters", "goblin"), rng))
+	_check(not stolen.has("") and stolen.filter(ItemForge.is_equipment).size() < 100, "a theft yields something, seldom equipment")
+
+
 func _check_shop(gs: Node) -> void:
 	_check(ShopModel.price("steel_sword") > ShopModel.price("old_sword"), "better swords cost more")
 	_check(ShopModel.sell_price("steel_sword") < ShopModel.price("steel_sword"), "selling brings less than buying costs")
 	_check(ShopModel.stock(0).is_empty() and ShopModel.stock(1).size() < ShopModel.stock(3).size(), "the shop offers more when it grows")
+	for c in DB.get_all("classes").filter(func(k): return k.get("parents", []).is_empty()):
+		_check(ShopModel.stock(1).any(func(id): return c.weapon_types.has(DB.get_entry("items", id).get("weapon_type", ""))), "the first shop sells a weapon for '%s'" % c.id)
 	var listed := 0
 	for g in ShopModel.groups(ShopModel.stock(3)):
 		listed += g.items.size()
@@ -802,7 +827,7 @@ func _check_follow_up_classes(gs: Node) -> void:
 	_check(c.active_class_id == "warrior", "a locked class cannot be chosen")
 	c.class_xp["warrior"] = 130
 	_check(c.class_level("warrior") == 5, "130 class XP are level 5")
-	LearningSystem.apply_usage(c, {"uses": {"slash": 10}, "deeds": {"one_hit": 9}})
+	LearningSystem.apply_usage(c, {"uses": {"slash": LearningSystem.uses_needed(LearningSystem.skill_data("slash"))}, "deeds": {"one_hit": 9}})
 	_check(not ClassRules.is_unlocked(c, "greatswordsman"), "one deed is still missing")
 	LearningSystem.apply_usage(c, {"deeds": {"one_hit": 1}})
 	c.skill_state("slash").learned = false
@@ -1018,7 +1043,7 @@ func _check_new_classes() -> void:
 	_check(log2.stolen.size() == 1 and log2.stolen[0].monster_id == "goblin", "a monster can be robbed only once (got %d)" % log2.stolen.size())
 	var gs: Node = root.get_node("GameState")
 	var rng := RandomNumberGenerator.new()
-	_check(DB.has_entry("items", gs._pick_loot(DB.get_entry("monsters", "goblin").loot, rng)), "a theft yields an item from the loot table")
+	_check(DB.has_entry("items", Loot.steal(DB.get_entry("monsters", "goblin"), rng)), "a theft yields an item from the loot table")
 	# Riposte strikes back at melee attackers, and one counter never triggers another.
 	var fencer := _make_char("fencer", "duelist_rapier")
 	fencer.slots_by_class["fencer"] = [{"skill": "riposte", "condition": "always", "value": 0, "target": "nearest"}]
@@ -1220,10 +1245,13 @@ func _check_stats() -> void:
 func _check_learning() -> void:
 	var c := _make_char("mage", "burnt_wand")
 	_check(LearningSystem.can_use(c, "fireball"), "wand grants Feuerball before it is learned")
+	var uses := LearningSystem.uses_needed(LearningSystem.skill_data("fireball"))
+	LearningSystem.apply_usage(c, {"uses": {"fireball": uses - 1}})
 	_check(not c.is_learned("fireball"), "Feuerball not learned yet")
-	LearningSystem.apply_usage(c, {"uses": {"fireball": 10}})
-	_check(c.is_learned("fireball"), "Feuerball learned after 10 uses")
-	LearningSystem.apply_usage(c, {"uses": {"fireball": 20}})
+	c.skill_state("fireball").progress = 0
+	LearningSystem.apply_usage(c, {"uses": {"fireball": uses}})
+	_check(c.is_learned("fireball"), "Feuerball learned after %d uses" % uses)
+	LearningSystem.apply_usage(c, {"uses": {"fireball": uses * 2}})
 	var fb_level := LearningSystem.skill_level(c, "fireball")
 	_check(fb_level > 1, "Feuerball levels up with use")
 	# Warrior: learn Hieb, then fuse.
@@ -1231,7 +1259,7 @@ func _check_learning() -> void:
 	c.weapon_id = "old_sword"
 	_check(LearningSystem.can_use(c, "fireball"), "learned Feuerball is universal")
 	_check(LearningSystem.available_fusions(c).is_empty(), "no fusion without Hieb")
-	LearningSystem.apply_usage(c, {"uses": {"slash": 10}})
+	LearningSystem.apply_usage(c, {"uses": {"slash": uses}})
 	LearningSystem.apply_usage(c, {"uses": {"slash": 10}})
 	var fusions := LearningSystem.available_fusions(c)
 	_check(fusions.size() == 1 and fusions[0].result == "fire_slash", "Hieb + Feuerball fusion available for Krieger")
@@ -1247,7 +1275,7 @@ func _check_learning() -> void:
 	# Relearn remembers level.
 	c.active_class_id = "mage"
 	c.weapon_id = "burnt_wand"
-	LearningSystem.apply_usage(c, {"uses": {"fireball": 10}})
+	LearningSystem.apply_usage(c, {"uses": {"fireball": uses}})
 	_check(c.is_learned("fireball") and LearningSystem.skill_level(c, "fireball") == fb_level, "relearned Feuerball remembers its level")
 	# Passive via crits.
 	var a := _make_char("archer", "crooked_bow")
