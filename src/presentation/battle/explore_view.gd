@@ -279,10 +279,23 @@ func _draw_world(offset: Vector2) -> void:
 		for c in marks.get(row, []):
 			if _cells.has(c):
 				_draw_highlight(c)
+		if _terrain.has("calm"):
+			for o in standing:
+				_draw_cast_shadow(o, offset)
 		for o in standing:
 			draw_texture_rect_region(o[0], o[1], o[2], Color(1, 1, 1, 0.5) if _covers_unit(o[1], row, boxes) else o[3])
 		for uid in by_row.get(row, []):
 			_draw_unit(uid, units[uid], offset)
+
+
+## The outline of a tree or rock laid on the ground, away from a low light on the left.
+func _draw_cast_shadow(o: Array, offset: Vector2) -> void:
+	var rect: Rect2 = o[1]
+	var foot := Vector2(rect.position.x + absf(rect.size.x) / 2.0, rect.end.y - 5)
+	var lay := Transform2D(Vector2(1, 0), Vector2(-0.42, 0.34), Vector2.ZERO)
+	draw_set_transform_matrix(Transform2D(0.0, Vector2(_z, _z), 0.0, (offset + foot) * _z) * lay)
+	draw_texture_rect_region(o[0], Rect2(rect.position - foot, rect.size), o[2], Color(0, 0.03, 0.08, 0.3))
+	_xf(offset)
 
 
 ## A picture that has gone into the ground by a share of its height.

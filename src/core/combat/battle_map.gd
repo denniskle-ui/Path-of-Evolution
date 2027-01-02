@@ -21,7 +21,8 @@ extends RefCounted
 ##   most combat/jump_down per step. Every free tile stays reachable both ways.
 ## - "obstacles": bulky objects (trees, logs, rocks) that block walking; flying units pass over.
 ##   Never in start zones, on the path or next to each other. "rim" = share placed at the edge.
-## - "ground_deco": small objects without effect; units stand on them.
+## - "ground_deco": small objects without effect; units stand on them. With "edge" they gather within
+##   that many cells of the outline and around obstacles, only the share "middle" stays elsewhere and the sides of the path are free.
 ## - "water": a stream across the map (from top to bottom between the pads) or ponds. Water
 ##   blocks walking (flyers pass, but can't stop on it). Where the path crosses straight, it
 ##   gets a bridge; where it turns, the stream leaves a dry ford. Land at level 0 next to water
@@ -373,6 +374,8 @@ func _generate(t: Dictionary, rng: RandomNumberGenerator) -> void:
 	for cell in all:
 		var chance := float(gd.get("chance", 0)) * (float(gd.get("path_factor", 0.3)) if path.has(cell) else 1.0)
 		if not obstacles.has(cell) and not water.has(cell) and not bridges.has(cell) and rng.randf() < chance:
+			if gd.has("edge") and (DIRS.any(func(d): return path.has(cell + d)) or (not _near_edge(cell, int(gd.edge)) and rng.randf() >= float(gd.get("middle", 0.1)))):
+				continue
 			deco.append([cell, pick(rng, gd.items), rng.randf() < 0.5])
 	_make_border(t.get("border", {}), rng)
 	var cliffs: Dictionary = t.get("cliffs", {})
@@ -551,6 +554,11 @@ func _place_obstacles(cfg: Dictionary, rng: RandomNumberGenerator, spans: Dictio
 func _obstacle_ok(cell: Vector2i) -> bool:
 	return cells.has(cell) and not obstacles.has(cell) and not path.has(cell) and not start_zone(cell) \
 		and not water.has(cell) and not bridges.has(cell) and not _near_obstacle(cell)
+
+
+## True within `steps` cells of the map's outline or right next to an obstacle.
+func _near_edge(cell: Vector2i, steps: int) -> bool:
+	return _near_obstacle(cell) or DIRS.any(func(d): return not cells.has(cell + d * steps))
 
 
 func _near_obstacle(cell: Vector2i) -> bool:
