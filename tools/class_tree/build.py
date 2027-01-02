@@ -3,7 +3,7 @@
 
   python3 tools/class_tree/build.py <out dir> [--figures-only]
 
-Writes index.html + figures.png (publish both) and seed/<collection>.json.
+Writes index.html + figures.png + monsters.webp (publish all three) and seed/<collection>.json.
 Use --figures-only to update the page and its sprites from game data without generating a seed.
 The seed is only for an EMPTY database of the page. Den edits the live data there,
 so never write the seed over it; read the live data with db_list instead.
@@ -261,6 +261,43 @@ def figures(out, class_ids=None):
     return names
 
 
+def monster_pictures(out):
+    """monsters.webp: front view of every monster, from the game sheets and the delivered references.
+    Returns id -> [place, 2 in the game / 1 reference and basic movements delivered / 0 reference only]."""
+    size, cols, cells, place = 80, 10, [], {}
+
+    def add(mid, im, state):
+        im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox())
+        f = min((size - 4) / im.width, (size - 4) / im.height)
+        im = im.resize((max(1, round(im.width * f)), max(1, round(im.height * f))), Image.NEAREST if f > 1 else Image.LANCZOS)
+        place[mid] = [len(cells), state]
+        cells.append(im)
+
+    for f in sorted((DATA / "monsters").glob("*.json")):
+        if f.stem != "bosses":
+            for m in load(f):
+                s = m["sprite"]
+                add(m["id"], Image.open(ROOT / s["file"].removeprefix("res://")).convert("RGBA").crop((0, 0, *s["cell"])), 2)
+    for lst in sorted((ROOT / "assets/inbox").glob("MO-*/bilder.json")):
+        files = {e["key"]: ROOT / e["moved"] if e.get("moved") else lst.parent / e["file"] for e in json.loads(lst.read_text(encoding="utf-8"))}
+        for key, path in files.items():
+            mid = key.removesuffix("_base/0")
+            if mid == key or mid in place:
+                continue
+            im = Image.open(path).convert("RGB")
+            im = im.crop((0, 0, im.width // 2, im.height)).resize((im.width // 8, im.height // 4), Image.BOX)
+            key_out = [0 if min(r, b) - g > 70 and abs(r - b) < 90 and min(r, b) > 110 else 255 for r, g, b in zip(*[iter(im.tobytes())] * 3)]
+            alpha = Image.new("L", im.size)
+            alpha.putdata(key_out)
+            im.putalpha(alpha)
+            add(mid, im, int(mid + "_base/1" in files))
+    sheet = Image.new("RGBA", (cols * size, -(-len(cells) // cols) * size))
+    for i, im in enumerate(cells):
+        sheet.paste(im, (i % cols * size + (size - im.width) // 2, (i // cols + 1) * size - 2 - im.height))
+    sheet.save(out / "monsters.webp", quality=85)
+    return place
+
+
 def main():
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
@@ -272,7 +309,8 @@ def main():
         data = seed()
         names = figures(out, [*data["classes"], *data["monsters"]])
     html = (HERE / "index.html").read_text(encoding="utf-8")
-    (out / "index.html").write_text(html.replace("/*FIGURES*/[]", json.dumps(names)), encoding="utf-8")
+    (out / "index.html").write_text(html.replace("/*FIGURES*/[]", json.dumps(names))
+                                   .replace("/*MONSTERS*/{}", json.dumps(monster_pictures(out))), encoding="utf-8")
     for name, docs in data.items():
         (out / "seed" / f"{name}.json").write_text(json.dumps(docs, ensure_ascii=False, indent=1), encoding="utf-8")
     print({k: len(v) for k, v in data.items()}, "figures:", len(names))

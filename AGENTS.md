@@ -12,4 +12,4 @@ Nach einem erfolgreichen Build auf `main` veröffentlicht GitHub Pages das Spiel
 
 Halte `catalog-v1.json` mit installierten Versionen kompatibel. Auf Pages gehören nur Daten aus dem öffentlichen Repository. Erhalte im Claude-Artefakt die Assets, die Sammlungen `images` und `monsters` sowie die Funktionen `assets`, `db` und `downloads`. Markiere einen Upload erst nach dem Import als `taken`. Der optionale Gemini-Server (`--site`) bleibt getrennt.
 
-Bei neuen Klassenbildern auch den [Klassenbaum](tools/class_tree/README.md) mit `python3 tools/class_tree/build.py build/tree --figures-only` prüfen. Veröffentliche dort `index.html` und `figures.png` zusammen. Spiele keine Startdaten über die vorhandene Datenbank. Den Abgleich von `tools/skill_anims.json` separat mit Den abstimmen.
+Bei neuen Klassenbildern auch den [Klassenbaum](tools/class_tree/README.md) mit `python3 tools/class_tree/build.py build/tree --figures-only` prüfen. Veröffentliche dort `index.html`, `figures.png` und `monsters.webp` zusammen. Spiele keine Startdaten über die vorhandene Datenbank. Den Abgleich von `tools/skill_anims.json` separat mit Den abstimmen.

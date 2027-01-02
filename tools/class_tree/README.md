@@ -3,10 +3,10 @@
 Seite: https://claude.ai/artifact/XSpgMrd96ZwCbuKKMV4Nsr
 
 Den sortiert dort Klassen, legt Skills, Fusionen, Waffen und Bedingungen fest. Die Daten liegen in der Datenbank der Seite
-(Sammlungen `classes`, `skills`, `weapons`, `monsters`, `mskills`, `elements`, ein Dokument je Eintrag). IDs aus `data/` sind dieselben wie im Spiel,
+(Sammlungen `classes`, `skills`, `weapons`, `monsters`, `mskills`, `elements`, `areas`, ein Dokument je Eintrag). IDs aus `data/` sind dieselben wie im Spiel,
 neu angelegte Einträge haben zufällige IDs (`n…`) und brauchen beim Übernehmen ins Spiel eine sprechende.
 
-- Für neue Figuren mit `python3 tools/class_tree/build.py <Ordner> --figures-only` die Seite und den Bildstreifen aus den Spieldaten bauen. Dann `index.html` und `figures.png` zusammen veröffentlichen.
+- Für neue Figuren mit `python3 tools/class_tree/build.py <Ordner> --figures-only` die Seite und den Bildstreifen aus den Spieldaten bauen. Dann `index.html`, `figures.png` und `monsters.webp` zusammen veröffentlichen.
 - Ohne `--figures-only` baut das Skript zusätzlich die Startdaten.
 - `seed/` ist nur für eine leere Datenbank. Nie über Dens Stand schreiben.
 - Das Tool ändert das Spiel nicht. Übernehmen heißt: Sammlungen auslesen und `data/` anpassen.
@@ -29,6 +29,16 @@ alle anderen aktiven Skills als `medium` (`weightOf`). Dauern und Abklingzeiten 
 
 `elements`: `vs` = Schadensfaktor gegen andere Elemente (fehlt = 1), entspricht `elements.matrix` in `data/balance.json`.
 `mix` = Ausgangselemente eines Mischelements. Leeres `element` an Skills und Monstern = neutral oder physisch.
+
+## Jagdgebiete
+
+`areas`: ein Dokument je Gebiet. `levels` = Stufen des Gebiets, `spawns` = Monster darin: `m` Monster, `w` Gewicht (wie in `explore.monsters`),
+`levels` eigene Stufen oder `null`, `off` hier abgeschaltete Skills, `src` Herkunft (`plan`, `platz`, `claude`, `den`), `why` Grund. `log` = Verlauf.
+`game` = Stand in `data/areas/`, `null` = Gebiet noch nicht gebaut. `monsters.suggest` = Claudes Gebietsvorschlag (`area`, `why`).
+
+- Übernehmen ins Spiel nur, wenn Den „Gebiete übernehmen“ schreibt: `areas` auslesen, mit `data/areas/` vergleichen, Vorher und Nachher in den PR. Nach dem Merge `game` nachtragen.
+- Eigene Stufen und abgeschaltete Skills kennt das Spiel noch nicht (`Expedition.roll_group`, `CombatantFactory.from_monster`).
+- `monsters.webp` kommt aus den Spielbildern und `assets/inbox/MO-*`. „Nur Referenzbild“ heißt, dass die Grundbewegungen noch fehlen.
 
 ## Navigation
 
