@@ -395,6 +395,8 @@ func _check_shop(gs: Node) -> void:
 	_check(ShopModel.stock(0).is_empty() and ShopModel.stock(1).size() < ShopModel.stock(3).size(), "the shop offers more when it grows")
 	for c in DB.get_all("classes").filter(func(k): return k.get("parents", []).is_empty()):
 		_check(ShopModel.stock(1).any(func(id): return c.weapon_types.has(DB.get_entry("items", id).get("weapon_type", ""))), "the first shop sells a weapon for '%s'" % c.id)
+	_check(ShopModel._first_weapons().all(func(id): return ShopModel.price(id) >= 100 and ShopModel.price(id) <= 200), "weapons for beginners cost 100 to 200 gold")
+	_check(ShopModel.price("iron_cap") < ShopModel.price("crooked_bow") and ShopModel.price("green_robe") < ShopModel.price("old_sword"), "other equipment is a little cheaper")
 	var listed := 0
 	for g in ShopModel.groups(ShopModel.stock(3)):
 		listed += g.items.size()

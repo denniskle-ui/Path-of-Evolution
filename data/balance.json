@@ -12,14 +12,16 @@
 	"progress": {"_info": "Tempo: Anteil der Punkte aus data/monsters (xp, class_xp), den jede Figur bekommt. Weniger = langsamer, erreichte Stufen bleiben. Messen: tools/measure_progress.gd", "character": 0.5, "class": 0.12},
 	"loot": {"_info": "gear_chance = Chance auf ein Ausrüstungsstück je besiegtem Monster (die chance-Werte in data/monsters sind nur noch Gewichte untereinander). Material, Kräuter und Edelsteine würfeln weiter einzeln, Bosse auch bei Ausrüstung.", "gear_chance": 0.045},
 	"economy": {
-		"_info": "Startwerte. price = Grundpreis x Statsumme ^ Exponent, Skill-Items kosten teach_bonus mehr. sell = Anteil beim Verkaufen. gold_per_level = Gold je besiegtem Gegner und Stufe. shop_limit = teuerstes Item je Ausbaustufe des Ladens.",
+		"_info": "Startwerte. Waffe = price_start + price_base x Statsumme ^ Exponent (Beginnerwaffen 100 bis 200 Gold, Den 02.01.2027). Andere Ausrüstung kostet gear_share davon, mit Skill teach_bonus mehr. sell = Anteil beim Verkaufen. gold_per_level = Gold je besiegtem Gegner und Stufe. shop_limit = teuerstes Item je Ausbaustufe des Ladens.",
 		"start_gold": 300,
-		"price_base": 20,
+		"price_start": 76,
+		"price_base": 24,
 		"price_exponent": 1.5,
-		"teach_bonus": 60,
+		"gear_share": 0.75,
+		"teach_bonus": 25,
 		"sell": 0.4,
-		"gold_per_level": 4,
-		"shop_limit": [0, 150, 400, 99999]
+		"gold_per_level": 2,
+		"shop_limit": [0, 150, 440, 99999]
 	},
 	"forge": {
 		"_info": "Aufwerten: Listen je Schritt oder je Qualität (0 Gewöhnlich bis 3 Vollendet). chance = Grundchance je Schritt, per_level = mehr je Klassenstufe des besten Handwerkers, per_fail = mehr nach jedem Fehlschlag. stats = Zuschlag auf die Werte, der Hauptwert steigt mindestens um 1 je Schritt. places = Plätze für Edelsteine, gem_power = Wirkung der Edelsteine. gold + gold_share x Ladenpreis = Preis.",

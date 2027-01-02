@@ -25,9 +25,11 @@ static func price(item_id: String) -> int:
 	var sum := 0.0
 	for v in item.get("stat_bonus", {}).values():
 		sum += maxf(float(v), 0.0) + minf(float(v), 0.0) / 2.0
-	var p := float(DB.bal("economy/price_base", 20)) * pow(maxf(sum, 1.0), float(DB.bal("economy/price_exponent", 1.5)))
-	if not item.get("teaches", []).is_empty():
-		p += float(DB.bal("economy/teach_bonus", 0))
+	var p := float(DB.bal("economy/price_start", 76)) + float(DB.bal("economy/price_base", 24)) * pow(maxf(sum, 1.0), float(DB.bal("economy/price_exponent", 1.5)))
+	if not item.has("weapon_type"):
+		p *= float(DB.bal("economy/gear_share", 0.75))
+		if not item.get("teaches", []).is_empty():
+			p += float(DB.bal("economy/teach_bonus", 0))
 	return maxi(5, int(roundf(p / 5.0)) * 5)
 
 

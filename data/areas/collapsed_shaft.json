@@ -19,7 +19,7 @@
 			"secret_doors": [["rubble_heap", 3], ["block_corner", 2], ["barricade", 2], ["wall_x", 1]],
 			"engage": 5
 		},
-		"boss": {"monster": "goblin_king", "level": 5, "map": 5, "first": {"gold": 350, "items": {"ruby": 1, "scrap_iron": 6}}},
+		"boss": {"monster": "goblin_king", "level": 5, "map": 5, "first": {"gold": 175, "items": {"ruby": 1, "scrap_iron": 6}}},
 		"terrain": {
 			"tiles": {
 				"file": "res://assets/terrain/collapsed_shaft_tiles.png",
