@@ -448,6 +448,11 @@ func _check_town(registry: Node) -> void:
 			_check(registry.get_entry("sprite_layers", id).has("battle_sheet"), "town: unknown figure '%s'" % id)
 		for id in town.animals:
 			_check(registry.has_entry("monsters", id), "town: unknown animal '%s'" % id)
+		for part in town.outside:
+			_check(DB.has_entry("interiors", part.id), "town: unknown house outside '%s'" % part.id)
+			for kind in ["day.webp", "evening.webp", "depth.png"]:
+				var file := "res://assets/town/outside/%s_%s" % [part.id, kind]
+				_check(ResourceLoader.exists(file) and (load(file) as Texture2D).get_size() == Vector2(part.size[0] * (4 - part.first), part.size[1]), "town: picture of the house outside, " + file)
 		for id in town.market.keepers:
 			_check(DB.get_entry("interiors", id).get("outside", false) and town.market.keepers[id].size() == MARKET_LAST, "town: market place '%s'" % id)
 		for i in range(1, MARKET_LAST + 1):

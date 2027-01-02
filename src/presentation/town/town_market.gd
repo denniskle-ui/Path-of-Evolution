@@ -13,6 +13,7 @@ var _bays := {}  # house id -> [day, evening]
 var _keepers := {}  # house id -> {person, shadow, bubble}
 var _depth_image: Image
 var _depth: ImageTexture
+var changed := false  # the last update() brought another building
 var _trader: TownVendor
 var _building := 0
 var _clock := 0.0
@@ -26,14 +27,15 @@ func setup(town: Dictionary, pictures: Array[Sprite2D], depth_image: Image, dept
 	for id in town.market.bays:
 		_bays[id] = []
 	for p in pictures:
-		var whole := _part(p, Vector2(town.market.at[0], town.market.at[1]))
+		var whole := part_of(p, Vector2(town.market.at[0], town.market.at[1]))
 		_pictures.append(whole)
 		for id in _bays:
 			var at: Array = town.market.bays[id]
-			_bays[id].append(_part(whole, Vector2(at[0], at[1])))
+			_bays[id].append(part_of(whole, Vector2(at[0], at[1])))
 
 
-static func _part(parent: Sprite2D, at: Vector2) -> Sprite2D:
+## A piece of a picture that lies over `parent`.
+static func part_of(parent: Sprite2D, at: Vector2) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.centered = false
 	s.region_enabled = true
@@ -71,7 +73,8 @@ func update(preview := {}) -> void:
 	var stage := func(id: String) -> int: return preview.get(id, GameState.house_stage(id))
 	var building := clampi(stage.call("shop"), 1, LAST)
 	var size := Vector2(_town.market.size[0], _town.market.size[1])
-	if building != _building:
+	changed = building != _building
+	if changed:
 		_building = building
 		for i in 2:
 			var texture: Texture2D = load("res://assets/town/market/%s_%d.webp" % [["day", "evening"][i], building])
@@ -79,10 +82,6 @@ func update(preview := {}) -> void:
 			_pictures[i].region_rect = Rect2(Vector2.ZERO, size)
 			for id in _bays:
 				_bays[id][i].texture = texture
-		var depth: Image = (load("res://assets/town/market/depth_%d.png" % building) as Texture2D).get_image()
-		depth.convert(_depth_image.get_format())
-		_depth_image.blit_rect(depth, Rect2i(Vector2i.ZERO, depth.get_size()), Vector2i(int(_town.market.at[0]), int(_town.market.at[1])))
-		_depth.update(_depth_image)
 		var at: Array = _town.market.trader.at[building - 1]
 		_trader.tile = Vector2(at[0], at[1])
 	var y := size.y
@@ -99,6 +98,13 @@ func update(preview := {}) -> void:
 		person.position = TownView.to_map(_town, tile).round()
 		person.material.set_shader_parameter("map_pos", person.position)
 		person.material.set_shader_parameter("depth", tile.x + tile.y)
+
+
+## The building in the depth picture of the town.
+func draw_depth() -> void:
+	var depth: Image = (load("res://assets/town/market/depth_%d.png" % _building) as Texture2D).get_image()
+	depth.convert(_depth_image.get_format())
+	_depth_image.blit_rect(depth, Rect2i(Vector2i.ZERO, depth.get_size()), Vector2i(int(_town.market.at[0]), int(_town.market.at[1])))
 
 
 func process(delta: float, evening: float, talking: bool) -> void:

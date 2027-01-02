@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the town and the houses from the originals: build.py town|inn|lib|craft|all [--repo target folder]
+"""Builds the town and the houses from the originals: build.py town|outside|inn|lib|craft|all [--repo target folder]
 Everything in between lies in build/town_build and is made again when it is missing."""
 import argparse, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -24,6 +24,14 @@ def town(repo):
         list(pool.map(lambda s: run('town/bake.py', PART='map', SHELL_=s), ['2', '3']))
     run('town/bake.py', PART='map', SHELL_='1')
     run('town/togame.py', repo)
+    outside(repo)
+
+
+def outside(repo):
+    "the three open houses at every stage of their parts"
+    with ThreadPoolExecutor(2) as pool:
+        list(pool.map(lambda h: run('town/bake.py', PART='outside', HOUSE=h), ['Gasthaus', 'Bücherei', 'Handwerkerhof']))
+    run('town/outside_togame.py', repo)
 
 
 def houses(names, repo):
@@ -36,10 +44,12 @@ def houses(names, repo):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('what', choices=['town', 'inn', 'lib', 'craft', 'all'])
+    p.add_argument('what', choices=['town', 'outside', 'inn', 'lib', 'craft', 'all'])
     p.add_argument('--repo', default=paths.ROOT, help='write the result there instead of into the game')
     a = p.parse_args()
     if a.what in ('town', 'all'):
         town(a.repo)
-    if a.what != 'town':
+    elif a.what == 'outside':
+        outside(a.repo)
+    if a.what not in ('town', 'outside'):
         houses(['inn', 'lib', 'craft'] if a.what == 'all' else [a.what], a.repo)

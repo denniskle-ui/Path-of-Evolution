@@ -86,9 +86,9 @@ Hier fehlt noch die Zusage oder eine Entscheidung. Wer eine Aufgabe übernehmen 
 
 | Nr. | Aufgabe | Was noch fehlt |
 |---|---|---|
-| C1 | Häuser zeigen außen ihren wirklichen Ausbau (Stufe 1 bis 3 sind gezeichnet) | Zusage |
+| C1 | Häuser zeigen außen ihren Ausbau, jeder Teil eines Hauses für sich | fertig |
 | C2 | Zweite Bedingung pro Skill-Platz, freigeschaltet durch Handwerksklassen | Welche Klassen, ab wann |
-| C3 | Gezeichnete Skill-Bewegungen im Spiel abspielen | Zusage, welche Figuren zuerst |
+| C3 | Gezeichnete Skill-Bewegungen im Spiel abspielen | Zugesagt am 02.01.2027, kommt nach C1 |
 | C4 | Gebiete ausbalancieren | Zielwerte |
 
 ## E. Kampfansicht überarbeiten, vor den neuen Gebieten
@@ -232,9 +232,9 @@ Den möchte beides bald einplanen. Der Weg wartet noch auf seine Zusage. Heute h
 
 | Nr. | Aufgabe | Stand | Wer |
 |---|---|---|---|
-| H1 | Tonausgabe im Spiel: Musik je Ort mit weichem Übergang, Effekte, Lautstärke getrennt einstellbar | wartet auf Zusage | offen |
-| H2 | Reiter „Klang“ im Prompt-Tool: Liste aller Stücke und Effekte, Prompt zum Kopieren, Stand | wartet auf Zusage | Stadt-Agent |
-| H3 | Audioprüfung Gemini: Darf Musik aus Gemini im öffentlichen Repository liegen und mit dem Spiel weitergegeben werden? Nutzungsbedingungen lesen, Ergebnis mit Link hier eintragen | offen, vor der ersten Musikdatei | Stadt-Agent |
+| H1 | Tonausgabe im Spiel: Musik je Ort mit weichem Übergang, Effekte, Lautstärke getrennt einstellbar | zugesagt, kommt nach C3 | offen |
+| H2 | Reiter „Klang“ im Prompt-Tool: Liste aller Stücke und Effekte, Prompt zum Kopieren, Stand | zugesagt, kommt nach C3 | Stadt-Agent |
+| H3 | Audioprüfung Gemini: Darf Musik aus Gemini im öffentlichen Repository liegen und mit dem Spiel weitergegeben werden? Nutzungsbedingungen lesen, Ergebnis mit Link hier eintragen | geprüft am 02.01.2027: Google [beansprucht kein Eigentum](https://policies.google.com/terms) an erzeugten Inhalten, ein Verbot der Weitergabe wurde nicht gefunden, eine ausdrückliche Erlaubnis für Musik aus der App auch nicht. Den entscheidet vor der ersten Datei | Stadt-Agent |
 
 - Das Artefakt nimmt keine Audiodateien an. Deshalb Upload direkt auf GitHub nach `assets/inbox/klang/`, benannt nach dem Kürzel aus dem Tool.
 - Das Repository ist öffentlich. Es dürfen nur Dateien hinein, die einzeln weitergegeben werden dürfen. Quelle und Lizenz je Datei notieren.
