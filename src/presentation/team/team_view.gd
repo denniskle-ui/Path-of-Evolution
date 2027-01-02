@@ -596,15 +596,14 @@ func _team_card(i: int) -> void:
 	list.add_child(stage)
 	_seen_in_team[i] = ids
 	var form := _band(list, Color("#e8cf9a"))
-	var places := Control.new()
-	places.custom_minimum_size = Vector2(z(54), z(40))
-	places.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	places.draw.connect(func(): _draw_formation(places, i, who.size()))
-	form.add_child(places)
 	var word := PaperBox.label(Loc.t("ui.team.formation"), z(19))
 	word.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	form.add_child(word)
 	option(form, Formation.ids_for("team").map(func(id): return [id, Loc.name_of("formations", id)]), GameState.teams[i].formation, func(id): GameState.set_team_formation(i, id))
+	if not who.is_empty():
+		var board := FormationBoard.new()
+		board.setup(i, who, z)
+		list.add_child(board)
 
 
 ## A coloured strip across the card with things side by side.
@@ -643,22 +642,6 @@ func _draw_pennant(at: Control, team: int) -> void:
 	var along := Vector2(1, -1).normalized()
 	at.draw_line(tip + along * z(5), tip + along * z(18), Color("#fff3d6"), z(5))
 	at.draw_colored_polygon(PackedVector2Array([tip, tip + along * z(5) + along.orthogonal() * z(2.5), tip + along * z(5) - along.orthogonal() * z(2.5)]), PaperBox.GOLD)
-
-
-## Small picture of the formation seen from above, front to the right.
-func _draw_formation(at: Control, team: int, count: int) -> void:
-	at.draw_rect(Rect2(Vector2.ZERO, at.size), Color("#4a2d1c"))
-	var slots: Array = DB.get_entry("formations", GameState.teams[team].formation).get("slots", [])
-	if slots.is_empty():
-		return
-	var ranks: Array = slots.map(func(s): return float(s.rank))
-	var files: Array = slots.map(func(s): return float(s.file))
-	var centre := Vector2((ranks.max() + ranks.min()) / 2.0, (files.max() + files.min()) / 2.0)
-	var step := minf(z(13), minf((at.size.x - z(12)) / maxf(1.0, ranks.max() - ranks.min() + 0.4), (at.size.y - z(12)) / maxf(1.0, files.max() - files.min() + 0.4)))
-	for i in slots.size():
-		var p := at.size / 2.0 + Vector2(centre.x - ranks[i], files[i] - centre.y) * step
-		at.draw_circle(p, step * 0.42, Color("#1f120b"))
-		at.draw_circle(p, step * 0.32, TeamStage.color_of(team).lightened(0.25) if i < count else Color("#8d7460"))
 
 
 func _rename(team: int) -> void:

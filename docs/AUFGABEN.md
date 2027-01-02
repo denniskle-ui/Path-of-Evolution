@@ -175,7 +175,7 @@ G1 und G2 hat Den am 30.12.2026 zugesagt. Den Stil für G3 hat er am 31.12.2026 
 | G2 | Klassenrad mit Baum | fertig | Stadt-Agent | `src/presentation/team/class_ring.gd`, `team_view.gd` |
 | G3 | Neuer Menüstil für das ganze Spiel | fertig, Kampf folgt mit E3 | Stadt-Agent | `src/presentation/town/paper_box.gd`, `src/presentation/main/nav_bar.gd`, `src/presentation/ui/` |
 | G4 | Weltkarte mit reisenden Teams | später, nach G3 | Stadt-Agent | `src/presentation/main/`, `src/meta/game_state.gd`, `data/areas/` |
-| G5 | Figuren den Plätzen der Formation zuordnen | offen, nach G3 | frei | `src/presentation/team/team_view.gd`, `src/meta/game_state.gd`, `src/core/combat/formation.gd` |
+| G5 | Figuren den Plätzen der Formation zuordnen | fertig | Stadt-Agent | `src/presentation/team/team_view.gd`, `src/meta/game_state.gd`, `src/core/combat/formation.gd` |
 
 ### G1 Skills anlegen über Leiste und Vorrat
 
