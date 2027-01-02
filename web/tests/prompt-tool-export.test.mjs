@@ -19,7 +19,7 @@ const figures = new Map(lib.characters.map(c => [c.id, c]));
 test("Pages, the update feed and the Claude ZIP all deliver the same copy page and images", () => {
   const pages = path.join(out, "pages");
   execFileSync("python3", [path.join(root, "tools/prompt_tool.py"), "--pages", pages]);
-  assert.deepEqual(readdirSync(pages).sort(), ["bild-prompts.zip", "catalog-v1.json", "index.html", "refs"]);
+  assert.deepEqual(readdirSync(pages).sort(), ["bild-prompts.zip", "catalog-v1.json", "index.html", "refs", "sounds"]);
   const page = readFileSync(path.join(pages, "index.html"), "utf8");
   const feed = JSON.parse(readFileSync(path.join(pages, "catalog-v1.json")));
   assert.ok(Number.isFinite(Date.parse(feed.published)));
@@ -71,6 +71,15 @@ test("Claude reads newer data on open and keeps its installed copy if the update
     assert.equal(calls[0].opts.body, undefined);
     if (!result || result.data === "broken") assert.equal(ui.online.hidden, false);
   }
+});
+
+test("every sound in the tab Klang has its file, every place its two prompts", () => {
+  const files = readdirSync(path.join(out, "pages", "sounds"));
+  for (const e of lib.sounds.effects) for (const f of e.files) assert.ok(files.includes(f), f);
+  for (const p of lib.sounds.places) { assert.equal(p.prompts.length, 2); for (const t of p.prompts) assert.match(t, /\{style\}/); }
+  const codes = [...lib.sounds.places, ...lib.sounds.effects].map(x => x.code);
+  assert.equal(new Set(codes).size, codes.length);
+  assert.ok(files.every(f => lib.sounds.effects.some(e => e.files.includes(f))), "only effects are public, never music");
 });
 
 test("class and race figures with a full set of sources appear as built", () => {

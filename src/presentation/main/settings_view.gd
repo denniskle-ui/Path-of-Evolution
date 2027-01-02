@@ -4,6 +4,8 @@ extends PaperPage
 
 signal closed
 
+const VOLUMES := {"off": 0.0, "low": 0.35, "middle": 0.7, "high": 1.0}
+
 var _help := false
 
 
@@ -37,6 +39,15 @@ func _build_settings(list: Control) -> void:
 	heading(list, Loc.t("ui.settings.language"))
 	option(list, Loc.LANGUAGES.map(func(l): return [l.code, l.label]), Loc.language(), GameState.set_language)
 	label(list, Loc.t("ui.settings.language_note"), 17, PaperBox.SOFT)
+	heading(list, Loc.t("ui.settings.sound"))
+	for kind in ["music", "effects"]:
+		var line := row_in(list, 6)
+		label(line, Loc.t("ui.settings." + kind), 20).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for step in VOLUMES:
+			var on: bool = is_equal_approx(Sound.get(kind), VOLUMES[step])
+			button(line, Loc.t("ui.settings.volume_" + step), func():
+				GameState.set_volume(kind, VOLUMES[step])
+				_queue(), 18, on).custom_minimum_size = Vector2(z(76), z(42))
 	heading(list, Loc.t("ui.settings.graphics"))
 	var switches := {"characters": Appearance.use_ai_sprites, "monsters": CombatantFactory.use_ai_monsters}
 	for id in switches:

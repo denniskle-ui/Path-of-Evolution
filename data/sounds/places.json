@@ -1,0 +1,15 @@
+[
+	{"id": "town_day", "kind": "place", "piece": "", "like": "", "ambience": "amb_town"},
+	{"id": "town_evening", "kind": "place", "piece": "", "like": "town_day", "ambience": "amb_town"},
+	{"id": "house", "kind": "place", "piece": "", "like": "town_day", "ambience": ""},
+	{"id": "tavern", "kind": "place", "piece": "", "like": "house", "ambience": "amb_tavern"},
+	{"id": "map", "kind": "place", "piece": "", "like": "", "ambience": ""},
+	{"id": "hole", "kind": "place", "piece": "", "like": "map", "ambience": "amb_shaft"},
+	{"id": "green_forest", "kind": "place", "piece": "", "like": "", "ambience": "amb_forest"},
+	{"id": "beach", "kind": "place", "piece": "", "like": "green_forest", "ambience": "amb_beach"},
+	{"id": "stone_hills", "kind": "place", "piece": "", "like": "green_forest", "ambience": "amb_hills"},
+	{"id": "volcano", "kind": "place", "piece": "", "like": "stone_hills", "ambience": "amb_lava"},
+	{"id": "collapsed_shaft", "kind": "place", "piece": "", "like": "stone_hills", "ambience": "amb_shaft"},
+	{"id": "waterfall_grotto", "kind": "place", "piece": "", "like": "beach", "ambience": "amb_water"},
+	{"id": "boss", "kind": "place", "piece": "", "like": "", "ambience": ""}
+]

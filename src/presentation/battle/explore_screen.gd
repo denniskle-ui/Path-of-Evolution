@@ -125,6 +125,8 @@ func toast(line: String) -> void:
 		_found = true
 	_loot.append_text(line + "\n")
 	_toasts.append([line, TOAST_TIME])
+	if visible:
+		Sound.play("loot")
 	if _toasts.size() > TOAST_LINES:
 		_toasts.pop_front()
 	_show_toasts()

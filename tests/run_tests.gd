@@ -36,6 +36,7 @@ func _run() -> void:
 	_check_town(registry)
 	_check_town_pictures()
 	_check_monster_sheets(registry)
+	_check_sounds(registry)
 	_check_interiors(registry)
 	_check_shared_houses()
 	_check_houses(root.get_node("GameState"))
@@ -414,6 +415,30 @@ func _check_shop(gs: Node) -> void:
 	gs.load_game()
 	_check(gs.gold == 77, "gold survives save and load")
 	gs.gold = before
+
+
+## Places, pieces and effects of data/sounds belong together and their files are there; music without an entry
+## would be public without having been released.
+func _check_sounds(registry: Node) -> void:
+	var sounds: Array = registry.get_all("sounds")
+	for s in sounds:
+		match s.kind:
+			"place":
+				for key in ["piece", "like", "ambience"]:
+					_check(s[key] == "" or registry.has_entry("sounds", s[key]), "sound of %s: unknown %s" % [s.id, key])
+			"effect":
+				for f in s.files:
+					_check(ResourceLoader.exists("res://assets/sounds/" + f), "missing sound " + f)
+			"piece":
+				_check(ResourceLoader.exists("res://assets/music/" + s.file), "missing music " + s.file)
+	for a in registry.get_all("areas"):
+		_check(registry.has_entry("sounds", a.id), "area without an entry for its music: " + a.id)
+	var listed := sounds.filter(func(s): return s.kind == "piece").map(func(s): return s.file)
+	for f in (DirAccess.get_files_at("res://assets/music") if DirAccess.dir_exists_absolute("res://assets/music") else []):
+		_check(f.ends_with(".import") or listed.has(f), "music that is not released: " + f)
+	for s in registry.get_all("skills"):
+		for id in load("res://src/presentation/sound/sound.gd").of_action(s.get("anim", ""), s.get("element", "")):
+			_check(id == "" or registry.has_entry("sounds", id), "skill %s: unknown sound %s" % [s.id, id])
 
 
 ## Monster sheets hold every row their data names, drawn skill moves from the front and from behind.

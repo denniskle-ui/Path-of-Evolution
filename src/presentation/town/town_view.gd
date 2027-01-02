@@ -382,6 +382,7 @@ func _enter(b: Dictionary) -> void:
 	_outside_zoom = from
 	if _glide:
 		_glide.kill()
+	Sound.play("door")
 	_curtain.show()
 	_curtain.color.a = 0.0
 	_glide = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
@@ -406,9 +407,17 @@ func _enter(b: Dictionary) -> void:
 	_glide.tween_callback(_curtain.hide)
 
 
+## Where we are for the music (data/sounds).
+func sound_place() -> String:
+	if _interior:
+		return "tavern" if _interior.entry.get("id", "") == "tavern" else "house"
+	return "town_evening" if _is_evening() else "town_day"
+
+
 func _leave(zoom: float) -> void:
 	if _curtain.visible:
 		return
+	Sound.play("door")
 	_curtain.show()
 	_glide = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_glide.tween_property(_curtain, "color:a", 1.0, ENTER_TIME * 0.4)

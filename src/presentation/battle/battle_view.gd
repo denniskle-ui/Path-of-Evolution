@@ -59,6 +59,7 @@ var actor_uid := -1
 ## Order of the next turns and beats, see CombatSimulator._timeline().
 var timeline: Array = []
 var _clock := 0.0
+var _sounds: Array = []  # of [time, effect], waiting for the move they belong to
 var _highlight: Array = []
 var _highlight_color := Color(1, 1, 0.6, 0.4)
 var _highlight_until := 0.0
@@ -537,6 +538,8 @@ func apply_event(e: Dictionary) -> float:
 			return 0.05
 		"windup":
 			units[e.uid].casting = e.skill_name
+			if units[e.uid].boss:
+				_hear("windup")
 			if units[e.uid].team == "b" and not skip_fx:
 				cast.start(e.uid, e.skill_name, timeline)
 			elif not skip_fx:
@@ -544,6 +547,7 @@ func apply_event(e: Dictionary) -> float:
 			return 0.4
 		"interrupt":
 			units[e.uid].casting = ""
+			_hear("interrupt")
 			if units[e.uid].team == "b" and not skip_fx:
 				cast.finish(Loc.t("battle.interrupted"))
 			elif not skip_fx:
@@ -552,6 +556,8 @@ func apply_event(e: Dictionary) -> float:
 		"move", "leap":
 			var u: Dictionary = units[e.uid]
 			u.leap = e.type == "leap"
+			if u.leap:
+				_hear("leap")
 			u.leap_anim = e.get("skill", "") if not u.msprite.is_empty() and _sheet_has(u.msprite, e.get("skill", "")) else "attack"
 			_face(u, e.to - e.from)
 			u.from = Vector2(e.from)
@@ -572,6 +578,8 @@ func apply_event(e: Dictionary) -> float:
 			var u: Dictionary = units[e.uid]
 			u.before_hit = u.hp
 			u.hp = e.hp
+			if not e.has("status"):
+				_hear("crit" if e.crit else "hit")
 			if not u.msprite.is_empty() and _sheet_has(u.msprite, "hit") and u.alive:
 				u.anim = "hit"
 				u.frame_time = FRAME_TIME
@@ -588,6 +596,7 @@ func apply_event(e: Dictionary) -> float:
 			return 0.3 if e.has("status") else 0.12
 		"heal":
 			units[e.uid].hp = e.hp
+			_hear("heal")
 			if not skip_fx:
 				_float(units[e.uid].pos, "+%d" % e.amount, Color(0.5, 1, 0.5))
 			return 0.12
@@ -667,25 +676,30 @@ func apply_event(e: Dictionary) -> float:
 			return 0.1
 		"trap":
 			_traps.erase(e.pos)
+			_hear("trap")
 			if not skip_fx:
 				_float(e.pos, e.skill_name, Color("#ffd75e"), 0.9)
 				_burst(e.pos, e.get("impact", ""))
 			return 0.25
 		"steal":
+			_hear("steal")
 			if not skip_fx:
 				_float(units[e.uid].pos, Loc.t("battle.steal"), Color("#ffd75e"))
 			return 0.2
 		"block":
+			_hear("block")
 			if not skip_fx:
 				_float(units[e.uid].pos, Loc.t("battle.block"), Color("#a8d0ff"))
 				_floaters[-1]["lift"] = 14.0  # the damage number follows right below
 			return 0.05
 		"miss":
+			_hear("miss")
 			if not skip_fx:
 				_float(units[e.uid].pos, Loc.t("battle.miss"), Color(0.85, 0.85, 0.85))
 			return 0.12
 		"defeat":
 			var u: Dictionary = units[e.uid]
+			_hear("down")
 			u.alive = false
 			u.casting = ""
 			if e.uid == cast.uid:
@@ -700,6 +714,11 @@ func apply_event(e: Dictionary) -> float:
 		"wait":
 			return 0.05
 	return 0.1
+
+
+func _hear(effect: String) -> void:
+	if not skip_fx and is_visible_in_tree():
+		Sound.play(effect)
 
 
 func _clear_fields() -> void:
@@ -730,6 +749,7 @@ func _apply_action(e: Dictionary) -> float:
 	var anim: String = e.get("anim", "")
 	if anim == "":
 		anim = u.attack_anim
+	var heard := Sound.of_action(anim, e.get("element", ""))
 	if anim == "" or u.sprite.is_empty():
 		anim = "lunge" if u.sprite.is_empty() else "slash"
 	var frames: int = LayeredSprite.ANIM_FRAMES.get(anim, 5)
@@ -763,6 +783,9 @@ func _apply_action(e: Dictionary) -> float:
 	_highlight = e.tiles
 	_hostile_area = u.team == "b" and e.tiles.size() > 1 and DB.get_entry("skills", e.skill).get("targets", "enemies") == "enemies"
 	_impact_at = impact_t
+	_sounds.append([_clock + maxf(0.0, hit_t - 0.1), heard[0]])
+	if heard[1] != "":
+		_sounds.append([impact_t, heard[1]])
 	_highlight_until = impact_t + (0.22 if _hostile_area else 0.1)
 	_highlight_color = Color(1, 0.5, 0.15, 0.55) if e.get("element", "") == "fire" else Color(1, 1, 0.6, 0.35)
 	if not proj.is_empty():
@@ -844,6 +867,9 @@ func _process(delta: float) -> void:
 		_z = _z_target
 	if _clock >= _cam_manual_until:
 		_focus = _focus.lerp(_focus_target(), 1.0 - exp(-delta * 3.0 * time_scale))
+	for s in _sounds.filter(func(x): return x[0] <= _clock):
+		_sounds.erase(s)
+		_hear(s[1])
 	_fx = _fx.filter(func(f): return _clock < f.t0 + f.dur + 0.05)
 	_floaters = _floaters.filter(func(f): return _clock - f.t0 < 0.8)
 	queue_redraw()

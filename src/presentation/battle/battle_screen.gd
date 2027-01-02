@@ -353,6 +353,8 @@ func _process(delta: float) -> void:
 
 
 func _finish() -> void:
+	if visible:
+		Sound.play("defeat" if lost else "victory")
 	_close_sheet()
 	_result_text.text = "\n".join(_result_lines)
 	_next_btn.text = Loc.t("ui.recovery.go" if lost else next_key)

@@ -226,19 +226,19 @@ Von Den am 31.12.2026 gewünscht, ausdrücklich für später. Im gemeinsamen Ent
 - Die Zuordnung wird je Team gespeichert. Beim Wechsel der Formation oder eines Mitglieds behalten die übrigen möglichst ihre Reihe. Alte Spielstände übernehmen die bisherige Reihenfolge.
 - Boni eines Platzes (`bonus.slots`) dort anzeigen, sobald es welche gibt. Für ein Team, das unterwegs ist, gilt eine Änderung erst nach der Rückkehr.
 
-## H. Musik und Soundeffekte, Vorschlag
+## H. Musik und Soundeffekte
 
-Den möchte beides bald einplanen. Der Weg wartet noch auf seine Zusage. Heute hat das Spiel keinen Ton.
+Alle Orte, Effekte und Prompts stehen in `tools/sound_library.json`. Dens Auswahl und die Steckbriefe seiner Stücke liegen in der Sammlung `sounds` des Prompt-Tools.
 
 | Nr. | Aufgabe | Stand | Wer |
 |---|---|---|---|
-| H1 | Tonausgabe im Spiel: Musik je Ort mit weichem Übergang, Effekte, Lautstärke getrennt einstellbar | zugesagt, als Nächstes | offen |
-| H2 | Reiter „Klang“ im Prompt-Tool: Liste aller Stücke und Effekte, Prompt zum Kopieren, Stand | zugesagt, als Nächstes | Stadt-Agent |
-| H3 | Audioprüfung Gemini: Darf Musik aus Gemini im öffentlichen Repository liegen und mit dem Spiel weitergegeben werden? Nutzungsbedingungen lesen, Ergebnis mit Link hier eintragen | geprüft am 02.01.2027: Google [beansprucht kein Eigentum](https://policies.google.com/terms) an erzeugten Inhalten, ein Verbot der Weitergabe wurde nicht gefunden, eine ausdrückliche Erlaubnis für Musik aus der App auch nicht. Den entscheidet vor der ersten Datei | Stadt-Agent |
+| H1 | Tonausgabe im Spiel: Musik je Ort mit weichem Übergang, Effekte, Lautstärke getrennt einstellbar | fertig am 02.01.2027: 46 von 48 Effekten mit freien CC0-Dateien belegt, nach Dateinamen und Länge gewählt, Den hört sie im Reiter „Klang“ durch. Musik bleibt stumm, bis Stücke freigegeben sind. Auf dem Handy noch nicht getestet | Stadt-Agent |
+| H2 | Reiter „Klang“ im Prompt-Tool: Liste aller Stücke und Effekte, Prompt zum Kopieren, Stand | fertig am 02.01.2027: Musik nach Ort mit Prompts, Effekte zum Anhören und Bewerten, Steckbriefe für Dens Stücke mit Stammbaum | Stadt-Agent |
+| H3 | Audioprüfung Gemini: Darf Musik aus Gemini im öffentlichen Repository liegen und mit dem Spiel weitergegeben werden? Nutzungsbedingungen lesen, Ergebnis mit Link hier eintragen | geprüft am 02.01.2027: Google [beansprucht kein Eigentum](https://policies.google.com/terms) an erzeugten Inhalten, ein Verbot der Weitergabe wurde nicht gefunden, eine ausdrückliche Erlaubnis für Musik aus der App auch nicht. Den entschied am 02.01.2027: Seine MP3s bleiben privat im Projektordner und kommen erst nach geklärter Rechtslage und seiner Zusage ins Repository | Stadt-Agent |
 
-- Das Artefakt nimmt keine Audiodateien an. Deshalb Upload direkt auf GitHub nach `assets/inbox/klang/`, benannt nach dem Kürzel aus dem Tool.
+- Das Artefakt nimmt keine Audiodateien an. Dens MP3s liegen privat im Projektordner. Nach der Freigabe kommen sie nach `assets/music/`, mit Eintrag unter `pieces` in `tools/sound_library.json`, danach `python3 tools/sounds.py`.
 - Das Repository ist öffentlich. Es dürfen nur Dateien hinein, die einzeln weitergegeben werden dürfen. Quelle und Lizenz je Datei notieren.
-- Der Browser spielt Ton erst nach der ersten Berührung ab. Musik als OGG und erst bei Bedarf laden, damit der Start schnell bleibt.
+- Der Browser spielt Ton erst nach der ersten Berührung ab. Die Webversion lädt Musik erst bei Bedarf als eigene Datei (`MusicDeck`), damit der Start schnell bleibt.
 
 ## D. Gelieferte Bilder einbaufertig machen
 

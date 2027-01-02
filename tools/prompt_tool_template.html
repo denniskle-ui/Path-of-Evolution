@@ -99,6 +99,7 @@ button:disabled{opacity:.55}
 textarea{width:100%;min-height:9.5em;font:13px/1.45 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical}
 input[type=password]{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;flex:1 1 200px}
 input[type=text],.attach select{display:block;width:100%;box-sizing:border-box;font:inherit;min-height:44px;margin:4px 0 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+.snd{display:grid;gap:4px 10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:8px;font-size:13px;color:var(--mute)}.snd label{display:block}.snd select,.snd textarea{width:100%;color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif}.snd select{min-height:44px;margin:4px 0 8px}.snd textarea{min-height:60px;margin:4px 0 8px}.snd .all{grid-column:1/-1}.snd audio{width:100%;height:36px}
 textarea:focus-visible,input:focus-visible,a.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .ups{display:grid;gap:8px;margin-top:8px}.ups:empty{display:none}
 .up{display:grid;grid-template-columns:96px 1fr;gap:4px 10px;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px;line-height:1.35}
@@ -136,7 +137,7 @@ dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);c
 <select id="aspect" aria-label="Seitenverhältnis"><option>16:9</option><option>3:2</option><option>4:3</option><option>1:1</option><option>3:4</option><option>2:3</option><option>9:16</option><option>21:9</option></select>
 <select id="size" aria-label="Größe"><option value="2K">2K, etwa 5 US-Cent</option><option value="1K">1K, etwa 3,4 US-Cent</option></select>
 <button id="logout">Abmelden</button></div>
-<div class="tabs" role="tablist"><button id="tc" role="tab">Charaktere</button><button id="ti" role="tab">Items</button><button id="tm" role="tab">Monster</button><button id="tl" role="tab">Layout</button><button id="tu" role="tab" hidden>Bilder</button></div>
+<div class="tabs" role="tablist"><button id="tc" role="tab">Charaktere</button><button id="ti" role="tab">Items</button><button id="tm" role="tab">Monster</button><button id="tl" role="tab">Layout</button><button id="ts" role="tab" hidden>Klang</button><button id="tu" role="tab" hidden>Bilder</button></div>
 <div id="bar" hidden></div>
 <div id="filters"></div>
 <p class="count" id="count" aria-live="polite"></p>
@@ -156,7 +157,7 @@ let L;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const STATE = { built: "✓ eingebaut", received: "Bild da, nicht eingebaut", design: "Entwurf da", open: "offen" };
-let st = { tab: "c", view: "race", open: false, cls: "", gender: "m", race: "", status: "", pop: "", rs: "game", cg: "", group: "", sub: "", type: "", kind: "", area: "", mon: "", mv: "all", one: "", form: "base", need: "", alt: "", ds: 0, dn: 1 };
+let st = { tab: "c", view: "race", open: false, cls: "", gender: "m", race: "", status: "", pop: "", rs: "game", cg: "", group: "", sub: "", type: "", kind: "", area: "", mon: "", mv: "all", one: "", form: "base", need: "", alt: "", ds: 0, dn: 1, sv: "places", sn: "" };
 try { st = { ...st, ...JSON.parse(localStorage.getItem("prompts:filter") || "{}") }; } catch (e) {}
 
 const cat = id => CONFIG.cats.find(c => c.id === id);
@@ -739,11 +740,15 @@ function figurePage() {
 
 function render() {
   copyTexts = []; shown = [];
-  for (const t of ["c", "i", "m", "l", "u"]) { $("t" + t).className = st.tab === t ? "on" : ""; $("t" + t).setAttribute("aria-selected", st.tab === t); }
+  $("ts").hidden = !L.sounds;
+  if (st.tab === "s" && !L.sounds) st.tab = "c";
+  for (const t of ["c", "i", "m", "l", "s", "u"]) { $("t" + t).className = st.tab === t ? "on" : ""; $("t" + t).setAttribute("aria-selected", st.tab === t); }
   let f = "", out = "", n = 0, built = 0, text = "", bar = "";
   if (st.tab === "u" && !canUp) st.tab = "c";
   if (st.tab === "u") {
     [out, text] = uploadPage();
+  } else if (st.tab === "s") {
+    [f, out, text] = soundPage();
   } else if (st.tab === "c") {
     if (!L.races.some(r => r.id === st.race)) st.race = "";
     if (!STATUS[st.rs]) st.rs = "game";
@@ -799,7 +804,7 @@ document.addEventListener("click", async e => {
   const pre = e.target.closest("pre");
   if (pre) { pre.classList.toggle("open"); return; }
   if (!b) return;
-  if (b.id === "tc" || b.id === "ti" || b.id === "tm" || b.id === "tl" || b.id === "tu") { st.tab = b.id.slice(1); render(); return; }
+  if (b.id === "tc" || b.id === "ti" || b.id === "tm" || b.id === "tl" || b.id === "ts" || b.id === "tu") { st.tab = b.id.slice(1); render(); return; }
   if ("pick" in b.dataset) { st.race = b.dataset.pick; st.pop = find.race = ""; render(); return; }
   if ("pickcls" in b.dataset) { st.cls = b.dataset.pickcls; st.cg = clsOf(st.cls).groups.includes(st.cg) ? st.cg : clsOf(st.cls).groups[0]; st.pop = find.cls = ""; render(); return; }
   if (b.dataset.pop) { st.pop = st.pop === b.dataset.pop ? "" : b.dataset.pop; find = { race: "", cls: "", mon: "" }; if (st.pop === "race") st.rs = STATUS[raceOf(st.race).status] ? raceOf(st.race).status : "missing"; if (st.pop === "cls") st.cg = clsOf(st.cls).groups.includes(st.cg) ? st.cg : clsOf(st.cls).groups[0]; render(); return; }
@@ -820,6 +825,8 @@ document.addEventListener("click", async e => {
   if ("dropmon" in b.dataset) { dropMonster(b); return; }
   if (b.dataset.trait) { toggleTrait(b.dataset.trait); return; }
   if ("clear" in b.dataset) { $("free").value = ""; savePick({ on: [], free: "" }); return; }
+  if ("newpiece" in b.dataset) { addPiece(); return; }
+  if (b.dataset.droppiece) { dropPiece(b); return; }
   if (b.dataset.up) { pickFiles(b.dataset.up); return; }
   if (b.dataset.pack) { savePack(b.dataset.pack); return; }
   if (b.dataset.updel) { removeUpload(b); return; }
@@ -877,6 +884,114 @@ const uploadRow = (u, where) => `<div class="up" data-id="${esc(u.id)}"><a href=
 const upInner = key => `<div class="row"><button data-up="${esc(key)}"${busy[key] === true ? " disabled" : ""}>${busy[key] === true ? "Lädt hoch …" : key === "free" ? "Anderes Bild hochladen" : "Fertiges Bild hochladen"}</button></div>`
   + (typeof busy[key] === "string" ? `<p class="err" role="alert">${esc(busy[key])}</p>` : "") + (key === "free" ? "" : uploadsOf(key).map(u => uploadRow(u)).join(""));
 const uploadBox = key => LIVE ? "" : `<div class="ups" data-ups="${esc(key)}">${canUp ? upInner(key) : ""}</div>`;
+// ---- Sound: which music plays where, which effects exist, and the profiles of Den's own pieces ----
+// Places, effects and prompts come from tools/sound_library.json. Rows of the collection "sounds": "piece_<n>" {n, name,
+// role, style, parent, length, prompt, state, note}, "style_a" / "style_b" {text}, and per place or effect "for_<id>"
+// {piece, style, want, note}. The files themselves are not here: this storage takes no audio.
+let tones = {}, tonesReady = false, soundErr = "";
+const canTone = () => canUp && tonesReady;  // never save before the stored rows are known
+const ROLES = { melody: "Referenzmelodie", style: "Stil ausgearbeitet", new: "Neue Melodie im Stil", full: "Fassung von 3 Minuten", other: "Anderes" };
+const PSTATE = { draft: "Entwurf", chosen: "Gefällt mir", out: "Verworfen" };
+const WANTS = { "": "Noch nicht angehört", ok: "Passt so", swap: "Bitte ersetzen", off: "Hier kein Ton" };
+const STYLES = { a: "Stil A", b: "Stil B" };
+const pieces = () => Object.entries(tones).filter(([id]) => id.startsWith("piece_")).map(([id, p]) => ({ ...p, id })).sort((a, b) => a.n - b.n);
+const pieceCode = p => "ST-" + String(p.n).padStart(2, "0");
+const pieceName = p => `${pieceCode(p)} ${p.name || "ohne Namen"}`;
+const toneOf = id => tones["for_" + id] || {};
+async function saveTone(id, change) {
+  tones[id] = { ...tones[id], ...change };
+  try { await canUp.db.doc("sounds/" + id).set(tones[id]); soundErr = ""; } catch (e) { soundErr = "Die letzte Änderung wurde nicht gespeichert."; }
+  drawUploads();
+}
+async function addPiece() {
+  const n = 1 + Math.max(0, ...pieces().map(p => p.n));
+  await saveTone("piece_" + n, { n, name: "", role: "new", style: "", parent: "", length: "", prompt: "", state: "draft", note: "" });
+}
+async function dropPiece(b) {
+  if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Wirklich löschen?"; return; }
+  const id = b.dataset.droppiece;
+  try { await canUp.db.doc("sounds/" + id).delete(); delete tones[id]; } catch (e) { soundErr = "Das Stück wurde nicht gelöscht."; }
+  drawUploads();
+}
+const pick = (id, field, value, options, label) => `<label>${label}<select data-snd="${esc(id)}" data-field="${field}">${options.map(([v, n]) => `<option value="${esc(v)}"${v === (value || "") ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>`;
+const line = (id, field, value, label, hint = "") => `<label>${label}<input type="text" data-snd="${esc(id)}" data-field="${field}" maxlength="200" value="${esc(value || "")}" placeholder="${esc(hint)}"></label>`;
+const box = (id, field, value, label, hint = "", max = 500) => `<label class="all">${label}<textarea data-snd="${esc(id)}" data-field="${field}" maxlength="${max}" placeholder="${esc(hint)}">${esc(value || "")}</textarea></label>`;
+// Files that are public already; the installed page opens them on the web version.
+const listen = files => !files.length ? "" : PUBLISHED && !window.claude?.use && location.protocol !== "file:"
+  ? `<div class="snd">${files.map(f => `<audio controls preload="none" src="sounds/${esc(f)}"></audio>`).join("")}</div>`
+  : `<div class="row">${files.map((f, i) => `<a class="btn" href="${esc(PAGES + "sounds/" + f)}" target="_blank" rel="noopener">▶ Anhören${files.length > 1 ? " " + (i + 1) : ""}</a>`).join("")}</div>`;
+function musicStep(code, title, text, after) {
+  copyTexts.push(text); shown.push({ text });
+  const i = copyTexts.length - 1;
+  return `<div class="step"><h3><span><span class="code">${esc(code)}</span>${esc(title)}</span><button data-copy="${i}">Kopieren</button></h3><div class="attach">${esc(after)}</div><pre tabindex="0" data-i="${i}" title="Tippen zum Aufklappen">${esc(text)}</pre></div>`;
+}
+const placeState = p => p.file ? "built" : pieces().some(x => x.id === toneOf(p.id).piece) ? "got" : "open";
+const fxState = e => toneOf(e.id).want === "swap" ? "swap" : !e.files.length ? toneOf(e.id).want === "off" ? "off" : "open" : toneOf(e.id).want || "new";
+const SOUND_STATES = {
+  places: { open: "Stück fehlt", got: "Stück gewählt", built: "Im Spiel" },
+  effects: { open: "Datei fehlt", new: "Noch nicht angehört", swap: "Ersetzen", ok: "Passt", off: "Kein Ton" },
+};
+function placeCard(p) {
+  const S = L.sounds, t = toneOf(p.id), state = placeState(p), like = S.places.find(x => x.id === p.like), own = pieces().filter(x => x.state !== "out" || x.id === t.piece);
+  const style = tones["style_" + t.style]?.text?.trim().replace(/\s+/g, " ") || "the same sound, instruments and character as the attached piece";
+  const texts = p.prompts.map(x => x.replace("{style}", () => style)), id = "for_" + p.id;
+  const noise = S.effects.find(e => e.id === p.ambience);
+  return `<div class="card"><h2><span class="code">${esc(p.code)}</span>${esc(p.name)} <span class="state ${state === "got" ? "received" : state}">${SOUND_STATES.places[state]}</span></h2>
+    <p class="note">${esc(p.when)}${like && state !== "built" ? ` Ohne eigenes Stück läuft hier das von „${esc(like.name)}“.` : ""}${noise ? ` Dazu leise: ${esc(noise.name)} (${esc(noise.code)}).` : ""}</p>
+    ${canTone() ? `<div class="snd">${pick(id, "piece", t.piece, [["", "Noch keins"], ...own.map(x => [x.id, pieceName(x)])], "Dieses Stück soll hier spielen")}${pick(id, "style", t.style, [["", "wie das angehängte Stück"], ...Object.entries(STYLES)], "Stil für den Prompt")}${box(id, "note", t.note, "Notiz", "z. B. ruhiger als in der Stadt")}</div>` : ""}
+    <details><summary>Prompts für ein neues Stück</summary>
+    ${musicStep(p.code + ".1", "Kurzes Stück mit neuer Melodie", texts[0], "Wenn deine App es erlaubt, ein Stück des gewünschten Stils anhängen. Sonst im selben Chat bleiben, in dem es entstanden ist.")}
+    ${musicStep(p.code + ".2", "Fassung von 3 Minuten", texts[1], "Das Ergebnis aus Schritt 1 anhängen oder im selben Chat weitermachen.")}</details></div>`;
+}
+function effectCard(e) {
+  const t = toneOf(e.id), state = fxState(e), id = "for_" + e.id;
+  const search = "https://opengameart.org/art-search-advanced?keys=" + encodeURIComponent(e.search || "") + "&field_art_type_tid%5B%5D=13&field_art_licenses_tid%5B%5D=4";
+  return `<div class="card"><h2><span class="code">${esc(e.code)}</span>${esc(e.name)} <span class="state ${state === "ok" ? "built" : ["open", "off"].includes(state) ? "open" : "received"}">${SOUND_STATES.effects[state]}</span></h2>
+    <p class="note">${esc(e.when)}${e.authors.length ? ` Von ${esc(e.authors.join(", "))} (CC0, frei verwendbar).` : ""}</p>${listen(e.files)}
+    ${e.search ? `<p class="note"><a href="${esc(search)}" target="_blank" rel="noopener">Freie Dateien suchen</a></p>` : ""}
+    ${canTone() ? `<div class="snd">${pick(id, "want", t.want, Object.entries(WANTS), "Deine Entscheidung")}${line(id, "note", t.note, "Notiz", "z. B. dumpfer und kürzer")}</div>` : ""}</div>`;
+}
+function pieceCard(p, depth) {
+  const all = pieces(), used = L.sounds.places.filter(x => toneOf(x.id).piece === p.id).map(x => x.name);
+  const kids = id => all.filter(x => x.parent === id).flatMap(x => [x.id, ...(x.parent === x.id ? [] : kids(x.id))]);
+  const below = new Set(all.length < 200 ? kids(p.id) : []), from = all.filter(x => x.id !== p.id && !below.has(x.id));
+  return `<div class="card" style="margin-left:${Math.min(depth, 3) * 14}px"><h2><span class="code">${pieceCode(p)}</span>${esc(p.name || "Neues Stück")} <span class="state ${p.state === "chosen" ? "built" : p.state === "out" ? "open" : "received"}">${PSTATE[p.state] || PSTATE.draft}</span></h2>
+    <p class="note">${esc([ROLES[p.role], STYLES[p.style], p.length, used.length ? "Spielt in: " + used.join(", ") : "Noch keinem Ort zugeordnet"].filter(Boolean).join(" · "))}</p>
+    <details data-piece="${esc(p.id)}"${openPieces.has(p.id) ? " open" : ""}><summary>Steckbrief bearbeiten</summary><div class="snd">
+    ${line(p.id, "name", p.name, "Name")}${pick(p.id, "role", p.role, Object.entries(ROLES), "Was ist es?")}
+    ${pick(p.id, "style", p.style, [["", "Kein fester Stil"], ...Object.entries(STYLES)], "Stil")}${pick(p.id, "parent", p.parent, [["", "Keinem, es ist der Anfang"], ...from.map(x => [x.id, pieceName(x)])], "Entstanden aus")}
+    ${line(p.id, "length", p.length, "Länge", "z. B. 3:02")}${pick(p.id, "state", p.state, Object.entries(PSTATE), "Stand")}
+    ${box(p.id, "prompt", p.prompt, "Prompt, wenn du ihn noch hast", "Der Text, mit dem das Stück entstanden ist", 4000)}${box(p.id, "note", p.note, "Notiz", "Was soll es ausdrücken, was gefällt dir, was nicht?", 1000)}
+    </div><div class="row"><button data-droppiece="${esc(p.id)}">Steckbrief löschen</button></div></details></div>`;
+}
+const openPieces = new Set();
+document.addEventListener("toggle", e => { const id = e.target.dataset?.piece; if (id) openPieces[e.target.open ? "add" : "delete"](id); }, true);
+// Family tree: every piece below the one it was made from.
+function pieceTree() {
+  const all = pieces(), seen = new Set(), out = [];
+  const walk = (p, depth) => { if (seen.has(p.id)) return; seen.add(p.id); out.push(pieceCard(p, depth)); all.filter(x => x.parent === p.id).forEach(x => walk(x, depth + 1)); };
+  all.filter(p => !all.some(x => x.id === p.parent)).forEach(p => walk(p, 0));
+  all.forEach(p => walk(p, 0));
+  return out.join("");
+}
+function soundPage() {
+  const S = L.sounds, err = soundErr ? `<p class="err" role="alert">${esc(soundErr)}</p>` : "";
+  let f = chips("Liste", [["places", "Musik nach Ort"], ["effects", "Effekte"], ...(canTone() ? [["pieces", "Meine Stücke"]] : [])], st.sv, "sv");
+  if (st.sv === "pieces" && canTone()) {
+    const styles = `<div class="card"><h2>Deine Stile</h2><p class="note">Diese Beschreibung steht in den Prompts, wenn du bei einem Ort den Stil wählst. Deutsch geht auch.</p><div class="snd">${Object.entries(STYLES).map(([k, n]) => box("style_" + k, "text", tones["style_" + k]?.text, n, "z. B. Folk mit Flöte und Gitarre, verspielt", 1000)).join("")}</div></div>`;
+    return [f, err + styles + pieceTree() + `<div class="row"><button class="go" data-newpiece>Neues Stück anlegen</button></div>`, `${pieces().length} Stücke. Die Dateien liegen privat im Projekt, hier stehen ihre Steckbriefe.`];
+  }
+  const fx = st.sv === "effects", all = fx ? S.effects : S.places, stateOf = fx ? fxState : placeState, names = SOUND_STATES[fx ? "effects" : "places"];
+  if (!names[st.sn]) st.sn = "";
+  f += chips("Stand", Object.entries(names).map(([k, n]) => [k, n, all.filter(x => stateOf(x) === k).length]).filter(x => x[2]).map(([k, n, c]) => [k, `${n} (${c})`]), st.sn, "sn", "Alle");
+  const list = all.filter(x => !st.sn || stateOf(x) === st.sn);
+  const body = fx ? [...new Set(list.map(e => e.group))].map(g => { const part = list.filter(e => e.group === g); return `<h2 class="group">${esc(g)} <span>${part.length}</span></h2>${part.map(effectCard).join("")}`; }).join("") : list.map(placeCard).join("");
+  return [f, err + (body || nothing()), fx ? `${all.filter(e => e.files.length).length} von ${all.length} Effekten haben eine Datei` : `${all.filter(p => p.file).length} von ${all.length} Orten haben Musik im Spiel`];
+}
+document.addEventListener("change", e => {
+  const d = e.target.dataset;
+  if (d.snd) { if (e.target.matches("select")) e.target.blur(); saveTone(d.snd, { [d.field]: e.target.value.trim() }); }
+});
 // ---- Uploads as ZIP: one package per area, kind of monster or all zone bosses, for somebody who cannot open this page ----
 const packs = {};  // package id: text while it is being packed or after an error
 const packId = u => { const c = (u.code || "").split(".")[0].split("-"); return !c[0] ? "frei" : c[0] === "MO" && c[1] ? "MO-" + c[1].replace(/\d+$/, "") : c[0]; };
@@ -947,7 +1062,7 @@ function drawUploads() {
   const n = uploads.filter(isLocal).length;
   $("tu").hidden = !canUp;
   $("tu").textContent = n ? `Bilder (${n})` : "Bilder";
-  if (document.activeElement?.matches("[data-upnote], [data-find], #free, #newname")) { drawUploads.late = true; return; }
+  if (document.activeElement?.matches("[data-upnote], [data-snd], [data-find], #free, #newname")) { drawUploads.late = true; return; }
   drawUploads.late = false;
   render();
 }
@@ -1005,6 +1120,12 @@ async function startUploads() {
     named = snap.docs.map(d => ({ ...d.data(), id: d.id }));
     drawUploads();
   }, lost);
+  store.collection("sounds").onSnapshot(snap => {
+    if (snap.metadata?.fromCache) return;
+    tonesReady = true;
+    tones = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
+    drawUploads();
+  }, () => { soundErr = "Die Auswahl zum Klang ist gerade nicht erreichbar."; drawUploads(); });
 }
 function lost() { busy.free = "Verbindung zum Speicher verloren. Bitte Seite neu öffnen."; drawUploads(); }
 function start(config) {
@@ -1205,7 +1326,7 @@ async function openCopyPage() {
     $("setup").hidden = false;
     $("setupText").textContent = "Bitte aktualisiere mein bestehendes Artefakt „Bild-Prompts“ einmalig mit " + PAGES +
       "bild-prompts.zip. Falls der Download scheitert, kannst du das Paket auf main in denniskle-ui/Path-of-Evolution mit python3 tools/prompt_tool.py --pages build/prompts erstellen. " +
-      "Übernimm index.html und refs/ zusammen. Behalte alle Uploads, die Sammlungen images und monsters und die Funktionen assets, db und downloads. " +
+      "Übernimm index.html und refs/ zusammen. Behalte alle Uploads, die Sammlungen images, monsters und sounds und die Funktionen assets, db und downloads. " +
       "Erlaube der Seite, beim Öffnen den öffentlichen Katalog und Bilder von " + PAGES + " zu lesen. Behalte die bisherigen Freigaben bei. Prüfe, dass meine Bilder noch da sind.";
     $("copySetup").onclick = async () => {
       const ok = await copyText($("setupText").textContent);

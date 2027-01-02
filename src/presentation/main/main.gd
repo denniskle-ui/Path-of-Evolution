@@ -6,6 +6,7 @@ extends Control
 var _tabs: TabContainer
 var _bar: NavBar
 var _hunt: HuntPanel
+var _town: TownView
 var _note: Label  # a line of news on top of any page
 var _tab_index := {}  # "team" -> number of the page
 
@@ -18,7 +19,9 @@ func _ready() -> void:
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	GameState.language_changed.connect(_rebuild.call_deferred)
-	GameState.trip_ended.connect(func(_area, text): tell(text))
+	GameState.trip_ended.connect(func(_area, text):
+		tell(text)
+		Sound.play("team_home"))
 	resized.connect(_layout)
 	_build_pages(0)
 
@@ -39,6 +42,7 @@ func _build_pages(current: int) -> void:
 	_tab_index.clear()
 	var town := TownView.new()
 	town.open_requested.connect(open_page)
+	_town = town
 	_add_page(town, "town")
 	var hunt := HuntPanel.new()
 	hunt.home_requested.connect(func():
@@ -57,7 +61,9 @@ func _build_pages(current: int) -> void:
 	settings.closed.connect(open_page.bind("town"))
 	_add_page(settings, "settings")
 	_bar = NavBar.new()
-	_bar.chosen.connect(open_page)
+	_bar.chosen.connect(func(page):
+		Sound.play("ui_page")
+		open_page(page))
 	add_child(_bar)
 	_tabs.current_tab = current
 	_layout()
@@ -89,6 +95,15 @@ func tell(text: String) -> void:
 	t.tween_interval(5.0)
 	t.tween_property(_note, "modulate:a", 0.0, 0.6)
 	t.tween_callback(_note.queue_free)
+
+
+## Town and hunt have music of their own, the other pages keep what plays.
+func _process(_delta: float) -> void:
+	match _tab_index.find_key(_tabs.current_tab):
+		"town":
+			Sound.place(_town.sound_place())
+		"hunt":
+			Sound.place(_hunt.sound_place())
 
 
 func _layout() -> void:

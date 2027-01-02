@@ -51,6 +51,10 @@ jobs:
           mkdir -p build/web
           godot --headless --import --path .
           godot --headless --path . --export-release "Web" build/web/index.html
+      # The page plays released music itself, it is not inside the game's download (see MusicDeck).
+      - name: Add the music
+        run: |
+          if [ -d assets/music ]; then mkdir -p build/web/music && cp assets/music/*.mp3 build/web/music/; fi
       - name: Build Bild-Prompts and the Claude package
         run: python3 tools/prompt_tool.py --pages build/web/prompts
       - name: Validate Pages build
