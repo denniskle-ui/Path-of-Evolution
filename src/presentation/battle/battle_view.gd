@@ -17,6 +17,9 @@ const HEADROOM := 72
 const LEVEL_PX := 8
 ## Extra brightness of a tile per height level.
 const HEIGHT_LIGHT := 0.07
+## Order of the patches and sides in the pictures of tools/calm_ground.py.
+const CALM_KINDS := ["way", "soil", "moss", "water"]
+const CALM_SIDES := [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1)]
 ## The map keeps one extra row of cells behind the grid (x = -1 and y = -1) for scenery:
 ## raised border blocks with trees and rocks. Not part of the combat grid.
 const RING := 1
@@ -311,6 +314,10 @@ func _cell_pictures(cell: Vector2i, tile: String) -> Array:
 			out.append(_item_picture(_terrain.cliffs, piece, base - Vector2(0, LEVEL_PX * j), 0, false, Color(shade, shade, shade)))
 	# Higher ground slightly brighter (like FFTA's light from above).
 	var light := 1.0 + HEIGHT_LIGHT * h
+	if _terrain.has("calm") and not _stairs.has(cell):
+		var calm := _calm_pictures(cell, tile, base - Vector2(0, LEVEL_PX * h), Color(light, light, light))
+		if not calm.is_empty():
+			return out.filter(func(p): return not p.is_empty()) + calm
 	if _stairs.has(cell):
 		# Stairs fill the cell from its own level up to the next one (towards the back).
 		out.append(_item_picture(_terrain.cliffs, _stairs[cell][0], base - Vector2(0, LEVEL_PX * (h + 1)), 0, _stairs[cell][1], Color(light, light, light)))
@@ -318,6 +325,49 @@ func _cell_pictures(cell: Vector2i, tile: String) -> Array:
 		var sheet: Dictionary = _terrain.tiles if _terrain.tiles.items.has(tile) else _terrain.get("cliffs", _terrain.tiles)
 		out.append(_item_picture(sheet, tile, base - Vector2(0, LEVEL_PX * h), 0, false, Color(light, light, light)))
 	return out.filter(func(p): return not p.is_empty())
+
+
+## The top of a cell where the area has a calm ground (terrain "calm", drawn by tools/calm_ground.py):
+## a piece of the large repeating ground, on it a patch, way or water whose outline depends on the
+## neighbours, then shade below higher cells and light on the edges to lower ones. [] for tiles that
+## "calm" does not know (stone slabs): they stay as they are.
+func _calm_pictures(cell: Vector2i, tile: String, at: Vector2, color: Color) -> Array:
+	var calm: Dictionary = _terrain.calm
+	if not calm.as.has(tile):
+		return []
+	var out := [_calm_picture(posmod(cell.y, 8) * 8 + posmod(cell.x, 8), at, color)]
+	var kind: String = calm.as[tile]
+	var bridge := ["bridge_x", "bridge_y"].find(kind)
+	if bridge >= 0:
+		kind = "water"
+	var row := CALM_KINDS.find(kind)
+	if row >= 0:
+		var shape := 0
+		for i in CALM_SIDES.size():
+			var other: String = calm.as.get(_ground.get(cell + CALM_SIDES[i], ""), "")
+			if other == kind or (kind == "water" and other.begins_with("bridge")) or (kind == "way" and other.begins_with("bridge")):
+				shape |= 1 << i
+		out.append(_calm_picture(64 + row * 16 + shape, at, color))
+	var extra := 64 + CALM_KINDS.size() * 16
+	if bridge >= 0:
+		out.append(_calm_picture(extra + bridge, at, color))
+	var level := _level(cell)
+	for i in 4:
+		if i >= 2 and not _ground.has(cell + CALM_SIDES[i]):
+			continue
+		var other := _level(cell + CALM_SIDES[i])
+		if i < 2 and other > level:
+			out.append(_calm_picture(extra + 2 + i, at, Color.WHITE))
+		elif i >= 2 and other < level and kind != "water":
+			out.append(_calm_picture(extra + (5 if i == 2 else 4), at, Color.WHITE))
+	return out
+
+
+func _calm_picture(index: int, at: Vector2, color: Color) -> Array:
+	var path: String = _terrain.calm.file
+	if not _terrain_tex.has(path):
+		_terrain_tex[path] = load(path)
+	return [_terrain_tex[path], Rect2(at - Vector2(16, 12), Vector2(32, 32)), Rect2(Vector2(index % 8, index / 8) * 32, Vector2(32, 32)), color, 0]
 
 
 ## Draw after the terrain cache, before anything standing on the tile.

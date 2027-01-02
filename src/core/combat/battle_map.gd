@@ -17,11 +17,15 @@ extends RefCounted
 ## - "path": a winding route from the left to the right start zone, never blocked, rising at
 ##   most one level per step. Directional pieces from "pieces" ("UL+LR" etc.: which diamond
 ##   sides the path touches; UL = -x, UR = -y, LR = +x, LL = +y).
+## - "trail": only for maps of an endless trail (Trail): chances that the way "turn"s a corner on a map, that
+##   it "wind"s across it, and that a "branch" leaves it: a short dead end with a landmark (and the
+##   chest, if the map has one). Maps with a corner have their own outline and size.
 ## - "heights": hills like FFTA (levels 0..max). Walking: climb at most combat/jump_up, drop at
 ##   most combat/jump_down per step. Every free tile stays reachable both ways.
 ## - "obstacles": bulky objects (trees, logs, rocks) that block walking; flying units pass over.
 ##   Never in start zones, on the path or next to each other. "rim" = share placed at the edge.
-## - "ground_deco": small objects without effect; units stand on them.
+## - "ground_deco": small objects without effect; units stand on them. With "edge" they gather within
+##   that many cells of the outline and around obstacles, only the share "middle" stays elsewhere and the sides of the path are free.
 ## - "water": a stream across the map (from top to bottom between the pads) or ponds. Water
 ##   blocks walking (flyers pass, but can't stop on it). Where the path crosses straight, it
 ##   gets a bridge; where it turns, the stream leaves a dry ford. Land at level 0 next to water
@@ -59,10 +63,21 @@ var _zone: Dictionary = {}  # Vector2i -> true for start zone cells
 var climb := 1
 var drop := 2
 var _margin := 2
+## How the way comes in and goes out: +x, or +y on maps with a corner.
+var enter := Vector2i(1, 0)
+var leave := Vector2i(1, 0)
+var side_path: Array = []  # dead end, from the path outwards
+var branch_at := -1  # index of the path cell where it leaves
+var _winds := false
 
 
-static func for_area(area_id: String, seed_value: int) -> BattleMap:
+## `way` (see Trail): { "enter", "leave": directions, "wind", "branch": bool }, empty for a single fight.
+static func for_area(area_id: String, seed_value: int, way: Dictionary = {}) -> BattleMap:
 	var m := BattleMap.new()
+	m.enter = way.get("enter", m.enter)
+	m.leave = way.get("leave", m.leave)
+	m._winds = way.get("wind", false)
+	var corner := m.enter != m.leave
 	m.climb = int(DB.bal("combat/jump_up", 1))
 	m.drop = int(DB.bal("combat/jump_down", 2))
 	var terrain: Dictionary = DB.get_entry("areas", area_id).get("terrain", {}) if area_id != "" else {}
@@ -77,6 +92,9 @@ static func for_area(area_id: String, seed_value: int) -> BattleMap:
 	var gw := int(DB.bal("combat/grid_width", 10))
 	var gh := int(DB.bal("combat/grid_height", 7))
 	var size: Array = cfg.get("size", [[gw, gw], [gh, gh]])
+	if corner:
+		size = [[24, 27], [24, 27]]  # long enough that the map after it opens out of sight
+		cfg["shape"] = "bend"
 	if cfg.has("grid"):
 		size = [[cfg.grid[0], cfg.grid[0]], [cfg.grid[1], cfg.grid[1]]]
 	m.width = rng.randi_range(int(size[0][0]), int(size[0][1]))
@@ -91,6 +109,17 @@ static func for_area(area_id: String, seed_value: int) -> BattleMap:
 		var y_right := clampi(y0 + rng.randi_range(-1, 1), 0, m.height - m.deploy.y)
 		m.pad_left = Rect2i(0, y_left, m.deploy.x, m.deploy.y)
 		m.pad_right = Rect2i(m.width - m.deploy.x, y_right, m.deploy.x, m.deploy.y)
+		if corner:
+			# In at the top left, out at the bottom right.
+			var a := rng.randi_range(1, 3)
+			var b := rng.randi_range(1, 3)
+			var turned := Vector2i(m.deploy.y, m.deploy.x)
+			if m.enter.x != 0:
+				m.pad_left = Rect2i(Vector2i(0, a), m.deploy)
+				m.pad_right = Rect2i(Vector2i(m.width, m.height) - turned - Vector2i(b, 0), turned)
+			else:
+				m.pad_left = Rect2i(Vector2i(a, 0), turned)
+				m.pad_right = Rect2i(Vector2i(m.width, m.height) - m.deploy - Vector2i(0, b), m.deploy)
 	m._make_shape(cfg.get("shape", "rect"), rng)
 	m._margin = int(cfg.get("free_columns", 2))
 	if m.deploy != Vector2i.ZERO:
@@ -98,7 +127,7 @@ static func for_area(area_id: String, seed_value: int) -> BattleMap:
 	else:
 		m._make_start_zones()
 	if not terrain.is_empty():
-		m._generate(cfg, rng)
+		m._generate(cfg, rng, way.get("branch", false))
 	return m
 
 
@@ -133,7 +162,11 @@ func deploy_cell(side: String, rank: int, file: int) -> Vector2i:
 	if deploy == Vector2i.ZERO:
 		return Vector2i(-1, -1)
 	if side == "a":
+		if enter.y != 0:
+			return Vector2i(pad_left.position.x + file, pad_left.end.y - 1 - rank)
 		return Vector2i(pad_left.end.x - 1 - rank, pad_left.position.y + file)
+	if leave.y != 0:
+		return Vector2i(pad_right.position.x + file, pad_right.position.y + rank)
 	return Vector2i(pad_right.position.x + rank, pad_right.position.y + file)
 
 
@@ -187,6 +220,14 @@ func _make_shape(shape: String, rng: RandomNumberGenerator) -> void:
 					for dy in ch:
 						for dx in cw:
 							cut[Vector2i(absi(corner.x - dx), absi(corner.y - dy))] = true
+		"bend":
+			# The inner corner of the turn is missing, and a bit of the outer one.
+			var inner := Vector2i(0, height - 1) if enter.x != 0 else Vector2i(width - 1, 0)
+			for part in [[inner, rng.randi_range(10, 13), rng.randi_range(10, 13)], [Vector2i(width - 1, height - 1) - inner, rng.randi_range(4, 7), rng.randi_range(4, 7)]]:
+				for dy in part[2]:
+					for dx in part[1]:
+						if dx * part[2] + dy * part[1] < part[1] * part[2] * 1.3:  # no sharp corner
+							cut[Vector2i(absi(part[0].x - dx), absi(part[0].y - dy))] = true
 		"pass":
 			# Wide ends, a pass of 3-5 rows in the middle third that may drift up or down.
 			var mid := (width - 1) / 2.0
@@ -292,15 +333,14 @@ func _keep_largest_part() -> void:
 func _make_pad_zones() -> void:
 	for side in ["a", "b"]:
 		var list: Array = []
+		var order := {}
+		var mid := (deploy.y - 1) / 2.0
 		for rank in deploy.x:
 			for file in deploy.y:
-				list.append(deploy_cell(side, rank, file))
-		var mid := (deploy.y - 1) / 2.0
-		var key := func(cell: Vector2i) -> float:
-			var pad: Rect2i = pad_left if side == "a" else pad_right
-			var rank: int = pad.end.x - 1 - cell.x if side == "a" else cell.x - pad.position.x
-			return rank * 100.0 + absf(cell.y - pad.position.y - mid) + cell.y * 0.001
-		list.sort_custom(func(p, q): return key.call(p) < key.call(q))
+				var cell := deploy_cell(side, rank, file)
+				list.append(cell)
+				order[cell] = rank * 100.0 + absf(file - mid) + file * 0.001
+		list.sort_custom(func(p, q): return order[p] < order[q])
 		if side == "a":
 			start_left = list
 		else:
@@ -346,7 +386,7 @@ func _make_start_zones() -> void:
 
 # --- Generation ----------------------------------------------------------------------
 
-func _generate(t: Dictionary, rng: RandomNumberGenerator) -> void:
+func _generate(t: Dictionary, rng: RandomNumberGenerator, branch := false) -> void:
 	var all := cells.keys()
 	all.sort()
 	for cell in all:
@@ -364,6 +404,8 @@ func _generate(t: Dictionary, rng: RandomNumberGenerator) -> void:
 		_make_water(t.water, rng)
 	if t.has("heights"):
 		_make_heights(t.heights, rng)
+	if branch:
+		_make_branch(t, rng)
 	var fringe: Variant = t.get("fringe", [])
 	for f in (fringe if fringe is Array else [fringe]):
 		_make_fringe(f, rng)
@@ -371,8 +413,10 @@ func _generate(t: Dictionary, rng: RandomNumberGenerator) -> void:
 		_place_obstacles(t.obstacles, rng, t.get("spans", {}))
 	var gd: Dictionary = t.get("ground_deco", {})
 	for cell in all:
-		var chance := float(gd.get("chance", 0)) * (float(gd.get("path_factor", 0.3)) if path.has(cell) else 1.0)
+		var chance := float(gd.get("chance", 0)) * (float(gd.get("path_factor", 0.3)) if _on_way(cell) else 1.0)
 		if not obstacles.has(cell) and not water.has(cell) and not bridges.has(cell) and rng.randf() < chance:
+			if gd.has("edge") and (DIRS.any(func(d): return _on_way(cell + d)) or (not _near_edge(cell, int(gd.edge)) and rng.randf() >= float(gd.get("middle", 0.1)))):
+				continue
 			deco.append([cell, pick(rng, gd.items), rng.randf() < 0.5])
 	_make_border(t.get("border", {}), rng)
 	var cliffs: Dictionary = t.get("cliffs", {})
@@ -400,6 +444,33 @@ func _make_path(cfg: Dictionary, rng: RandomNumberGenerator) -> void:
 		cost[cell] = 1.0 + rng.randf() * float(cfg.get("wiggle", 2.0))
 	var from: Vector2i = start_left[0]
 	var to: Vector2i = start_right[0]
+	if _winds or enter != leave:
+		path = _winding_way(from, to, cost, rng)
+	if path.is_empty():
+		path = _cheapest_way(from, to, cost)
+	# Extend to the edge of the map, so the path runs from map edge to map edge.
+	while cells.has(path[0] - enter):
+		path.push_front(path[0] - enter)
+	while cells.has(path[-1] + leave):
+		path.append(path[-1] + leave)
+	var pieces: Dictionary = cfg.get("pieces", {})
+	for i in path.size():
+		var sides := []
+		for j in [i - 1, i + 1]:
+			if j >= 0 and j < path.size():
+				sides.append(SIDE_NAMES[path[j] - path[i]])
+		_lay_path(path[i], sides, cfg, rng)
+
+
+func _lay_path(cell: Vector2i, sides: Array, cfg: Dictionary, rng: RandomNumberGenerator) -> void:
+	var key := _side_key(sides)
+	if cfg.get("pieces", {}).has(key):
+		ground[cell] = pick(rng, cfg.pieces[key])
+	elif cfg.has("tiles"):
+		ground[cell] = pick(rng, cfg.tiles)
+
+
+func _cheapest_way(from: Vector2i, to: Vector2i, cost: Dictionary) -> Array:
 	var dist := {from: 0.0}
 	var prev := {}
 	var open: Array = [from]
@@ -423,26 +494,111 @@ func _make_path(cfg: Dictionary, rng: RandomNumberGenerator) -> void:
 				if not open.has(n):
 					open.append(n)
 	var cell := to
-	path = [to]
+	var out := [to]
 	while prev.has(cell):
 		cell = prev[cell]
-		path.push_front(cell)
-	# Extend to the row ends, so the path runs from map edge to map edge.
-	while cells.has(path[0] + Vector2i(-1, 0)):
-		path.push_front(path[0] + Vector2i(-1, 0))
-	while cells.has(path[-1] + Vector2i(1, 0)):
-		path.append(path[-1] + Vector2i(1, 0))
-	var pieces: Dictionary = cfg.get("pieces", {})
-	for i in path.size():
-		var sides := []
-		for j in [i - 1, i + 1]:
-			if j >= 0 and j < path.size():
-				sides.append(SIDE_NAMES[path[j] - path[i]])
-		var key := _side_key(sides)
-		if pieces.has(key):
-			ground[path[i]] = pick(rng, pieces[key])
-		elif cfg.has("tiles"):
-			ground[path[i]] = pick(rng, cfg.tiles)
+		out.push_front(cell)
+	return out
+
+
+## Around the corner, or in one or two sweeps across the map. Long straight legs: every turn costs extra.
+func _winding_way(from: Vector2i, to: Vector2i, cost: Dictionary, rng: RandomNumberGenerator) -> Array:
+	var over: Array = []
+	if enter.x != leave.x:
+		var r := Vector2i(rng.randi_range(0, 4), rng.randi_range(0, 4))
+		over.append(Vector2i(to.x - r.x, from.y + r.y) if enter.x != 0 else Vector2i(from.x + r.x, to.y - r.y))
+	else:
+		var up := rng.randf() < 0.5
+		var sweeps := rng.randi_range(1, 2)
+		for i in sweeps:
+			var x := roundi(lerpf(from.x, to.x, (i + 1.0) / (sweeps + 1.0)))
+			over.append(Vector2i(x, rng.randi_range(2, height / 4) if up else rng.randi_range(height - 1 - height / 4, height - 3)))
+			up = not up
+	var out := [from]
+	var ends := (start_left + start_right).filter(func(c): return c != to)
+	var longest := 1.7 * (absi(to.x - from.x) + absi(to.y - from.y))
+	for goal in over + [to]:
+		while not cells.has(goal) and goal.y != from.y:
+			goal.y += signi(from.y - goal.y)  # towards the middle, onto the map
+		var leg := _straight_legs(out[-1], goal, cost, out + ends)
+		if leg.is_empty() or out.size() + leg.size() > longest:
+			return []  # no room for it, such as in a narrow pass
+		out.append_array(leg)
+	return out
+
+
+## Cheapest way with as few turns as possible, without the cells in `taken` and without `from` itself.
+func _straight_legs(from: Vector2i, to: Vector2i, cost: Dictionary, taken: Array) -> Array:
+	var first := [from, Vector2i.ZERO]
+	var dist := {first: 0.0}
+	var prev := {}
+	var open: Array = [first]
+	while not open.is_empty():
+		var bi := 0
+		for i in open.size():
+			if dist[open[i]] < dist[open[bi]]:
+				bi = i
+		var p: Array = open[bi]
+		open.remove_at(bi)
+		if p[0] == to:
+			var out := []
+			while prev.has(p):
+				out.push_front(p[0])
+				p = prev[p]
+			return out
+		for d in DIRS:
+			var n := [p[0] + d, d]
+			if not cells.has(n[0]) or taken.has(n[0]) or d == -p[1]:
+				continue
+			var nd: float = dist[p] + cost[n[0]] + (4.0 if d != p[1] else 0.0)
+			if nd < float(dist.get(n, INF)):
+				dist[n] = nd
+				prev[n] = p
+				if not open.has(n):
+					open.append(n)
+	return []
+
+
+func _on_way(cell: Vector2i) -> bool:
+	return path.has(cell) or side_path.has(cell)
+
+
+## A dead end beside the way: a few cells away from it, perhaps with a bend, and something big at its end.
+func _make_branch(t: Dictionary, rng: RandomNumberGenerator) -> void:
+	for attempt in 40:
+		var i := rng.randi_range(path.size() / 4, path.size() * 3 / 4)
+		var along: Vector2i = path[i + 1] - path[i]
+		if start_zone(path[i]) or bridges.has(path[i]) or path[i] - path[i - 1] != along:
+			continue
+		var out := Vector2i(along.y, along.x) * (1 if rng.randf() < 0.5 else -1)
+		var walk: Array = []
+		var at: Vector2i = path[i]
+		var straight := rng.randi_range(3, 5)
+		for k in straight + rng.randi_range(0, 3):
+			var n := at + (out if k < straight else along)
+			if blocked(n) or start_zone(n) or bridges.has(n) or absi(level(n) - level(at)) > 1 \
+					or (k > 0 and DIRS.any(func(d): return path.has(n + d))):
+				break
+			walk.append(n)
+			at = n
+		if walk.size() < 4:
+			continue
+		side_path = walk
+		branch_at = i
+		var line: Array = [path[i]] + walk
+		_lay_path(path[i], [SIDE_NAMES[along], SIDE_NAMES[-along], SIDE_NAMES[out]], t.path, rng)
+		for k in range(1, line.size()):
+			var sides := [SIDE_NAMES[line[k - 1] - line[k]]]
+			if k + 1 < line.size():
+				sides.append(SIDE_NAMES[line[k + 1] - line[k]])
+			_lay_path(line[k], sides, t.path, rng)
+		var mark: Vector2i = at + at - line[-2]
+		if t.has("obstacles") and _obstacle_ok(mark):
+			var items: Array = t.obstacles.items.filter(func(o): return not t.get("spans", {}).has(o[0]))
+			obstacles[mark] = [pick(rng, items), rng.randf() < 0.5]
+			if not _free_tiles_connected():
+				obstacles.erase(mark)
+		return
 
 
 static func _side_key(sides: Array) -> String:
@@ -509,8 +665,11 @@ func _smooth_path() -> void:
 ## a ramp. Stairs art rises towards -x; mirrored it rises towards -y. (Climbing towards the
 ## viewer has no stairs art: that side is hidden anyway.)
 func _make_stairs(items: Array, rng: RandomNumberGenerator) -> void:
-	for i in range(1, path.size()):
-		for pair in [[path[i - 1], path[i]], [path[i], path[i - 1]]]:
+	var steps: Array = range(1, path.size()).map(func(i): return [path[i - 1], path[i]])
+	for i in side_path.size():
+		steps.append([side_path[i - 1] if i > 0 else path[branch_at], side_path[i]])
+	for step in steps:
+		for pair in [step, [step[1], step[0]]]:
 			var lo: Vector2i = pair[0]
 			var hi: Vector2i = pair[1]
 			if level(hi) - level(lo) != 1 or bridges.has(lo):
@@ -549,8 +708,13 @@ func _place_obstacles(cfg: Dictionary, rng: RandomNumberGenerator, spans: Dictio
 
 
 func _obstacle_ok(cell: Vector2i) -> bool:
-	return cells.has(cell) and not obstacles.has(cell) and not path.has(cell) and not start_zone(cell) \
+	return cells.has(cell) and not obstacles.has(cell) and not _on_way(cell) and not start_zone(cell) \
 		and not water.has(cell) and not bridges.has(cell) and not _near_obstacle(cell)
+
+
+## True within `steps` cells of the map's outline or right next to an obstacle.
+func _near_edge(cell: Vector2i, steps: int) -> bool:
+	return _near_obstacle(cell) or DIRS.any(func(d): return not cells.has(cell + d * steps))
 
 
 func _near_obstacle(cell: Vector2i) -> bool:
@@ -692,7 +856,7 @@ func _make_shore(shore: Dictionary, rng: RandomNumberGenerator) -> void:
 	var keys := cells.keys()
 	keys.sort()
 	for c in keys:
-		if water.has(c) or bridges.has(c) or path.has(c) or level(c) != 0:
+		if water.has(c) or bridges.has(c) or _on_way(c) or level(c) != 0:
 			continue
 		var sides := []
 		for d in DIRS:
@@ -714,7 +878,7 @@ func _make_fringe(cfg: Dictionary, rng: RandomNumberGenerator) -> void:
 	var keys := cells.keys()
 	keys.sort()
 	for c in keys:
-		if path.has(c) or water.has(c) or bridges.has(c) or not cfg.onto.has(before.get(c, "")):
+		if _on_way(c) or water.has(c) or bridges.has(c) or not cfg.onto.has(before.get(c, "")):
 			continue
 		var sides := []
 		for d in DIRS:

@@ -15,6 +15,7 @@ var _art := MiniMapArt.new()
 var _revision := -1
 var _zoom := 0.38
 var _shift := Vector2.ZERO
+var _ahead := Vector2.ZERO  # where the way leads, on the map; turns smoothly
 
 
 func _ready() -> void:
@@ -51,8 +52,12 @@ func _draw() -> void:
 	var team := view.units.values().filter(func(u): return u.team == "a" and not u.minion)
 	if team.is_empty():
 		return
+	var ahead := Vector2.ZERO
 	for u in team:
 		centre += _unit_position(u) / team.size()
+		ahead += view.ahead_of(u.pos)
+	ahead = Vector2((ahead.x - ahead.y) * view.TILE_W, (ahead.x + ahead.y) * view.TILE_H).normalized()
+	_ahead = ahead if _ahead == Vector2.ZERO else _ahead.lerp(ahead, 0.06)
 
 	if overview:
 		var fit := (size - Vector2(14, 14)) / _art.bounds.size
@@ -60,7 +65,7 @@ func _draw() -> void:
 		_shift = size / 2 - _art.bounds.get_center() * _zoom
 	else:
 		_zoom = 0.38 * size.x / SIZE.x
-		_shift = size * Vector2(0.35, 0.38) - centre * _zoom
+		_shift = size * (Vector2(0.5, 0.48) - _ahead * Vector2(0.17, 0.22)) - centre * _zoom
 	draw_rect(Rect2(Vector2.ZERO, size), _art.back)
 	var dest := Rect2(_art.origin * _zoom + _shift, _art.texture.get_size() * _zoom)
 	draw_texture_rect(_art.texture, dest, false, Color(1.0, 1.14, 1.19))
@@ -141,6 +146,10 @@ func _dot(p: Vector2, color: Color) -> void:
 
 func _party(p: Vector2) -> void:
 	var r := 4.5 if overview else 7.0
+	if _ahead.length() > 0.3:
+		var on := _ahead.normalized()
+		var tip := p + on * (r + 5)
+		draw_colored_polygon([tip, p + on * (r + 1) + on.orthogonal() * 3, p + on * (r + 1) - on.orthogonal() * 3], Color("#ceffff"))
 	draw_circle(p, r, Color("#092646", 0.64), true, -1, true)
 	draw_arc(p, r, 0, TAU, 40, Color("#ceffff", 0.88), 0.65, true)
 	var up := p - Vector2(0, r * 0.88)
