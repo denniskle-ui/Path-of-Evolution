@@ -60,7 +60,11 @@ func _ready() -> void:
 	_exit = _button(self, Loc.t("ui.room.back"), _leave)
 	resized.connect(_layout)
 	_show()
-	_look_at(now().views.keys()[0])
+	_look_at(_first_view())
+
+
+func _first_view() -> String:
+	return now().views.keys()[0]
 
 
 func stage() -> int:
@@ -106,30 +110,43 @@ func _build_house() -> void:
 	if not state.keeper.is_empty():
 		_add_keeper(place, depth, shadow)
 	for f in state.fires:
-		var glow := Sprite2D.new()
-		glow.texture = TownMotion._glow_texture()
-		glow.position = Vector2(f[0], f[1])
-		glow.scale = Vector2.ONE * float(f[2]) * 2.0 / glow.texture.get_width()
-		glow.material = CanvasItemMaterial.new()
-		glow.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-		glow.set_meta("strength", float(f[3]))
-		_world.add_child(glow)
-		_fires.append(glow)
+		_add_fire(f)
+
+
+func _add_fire(f: Array) -> void:
+	var glow := Sprite2D.new()
+	glow.texture = TownMotion._glow_texture()
+	glow.position = Vector2(f[0], f[1])
+	glow.scale = Vector2.ONE * float(f[2]) * 2.0 / glow.texture.get_width()
+	glow.material = CanvasItemMaterial.new()
+	glow.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	glow.set_meta("strength", float(f[3]))
+	_world.add_child(glow)
+	_fires.append(glow)
 
 
 ## The person who works here, standing at their place, with a bubble that asks for a tap.
 func _add_keeper(place: Dictionary, depth: Texture2D, shadow: Texture2D) -> void:
-	var tile := Vector2(now().keeper[0], now().keeper[1])
-	_keeper = Sprite2D.new()
-	_keeper.texture = load("res://assets/town/keepers/%s.png" % entry.keeper)
-	_keeper.centered = false
-	_keeper.position = TownView.to_map(place, tile).round()
-	_keeper.offset = Vector2(-floorf(_keeper.texture.get_width() / 2.0), 3 - _keeper.texture.get_height())
+	var made := _make_keeper(entry.keeper, Vector2(now().keeper[0], now().keeper[1]), 0.0, place, depth, shadow)
+	_keeper = made[0]
+	_bubble = made[1]
+
+
+## Where people are added to.
+func _people_layer() -> Node2D:
+	return _world
+
+
+## The figure and its bubble; `height` = picture pixels above the ground floor.
+func _make_keeper(id: String, tile: Vector2, height: float, place: Dictionary, depth: Texture2D, shadow: Texture2D) -> Array[Sprite2D]:
+	var person := TownPerson.new()
+	person.setup(id)
+	person.position = (TownView.to_map(place, tile) - Vector2(0, height)).round()
 	var ground := Sprite2D.new()
 	ground.texture = shadow
-	ground.position = _keeper.position
+	ground.position = person.position
 	ground.modulate = Color(0, 0, 0, 0.3)
-	for s: Sprite2D in [ground, _keeper]:
+	for s: Sprite2D in [ground, person]:
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://src/presentation/town/town_depth.gdshader")
 		m.set_shader_parameter("depth_map", depth)
@@ -137,16 +154,19 @@ func _add_keeper(place: Dictionary, depth: Texture2D, shadow: Texture2D) -> void
 		m.set_shader_parameter("map_pos", s.position)
 		m.set_shader_parameter("depth", tile.x + tile.y)
 		s.material = m
-		_world.add_child(s)
-	_bubble = Sprite2D.new()
-	_bubble.texture = preload("res://assets/town/keepers/bubble.png")
-	_bubble.position = _keeper.position + Vector2(0, _keeper.offset.y - 9)
-	_bubble.z_index = 1
-	_world.add_child(_bubble)
+		_people_layer().add_child(s)
+	var bubble := Sprite2D.new()
+	bubble.texture = preload("res://assets/town/keepers/bubble.png")
+	bubble.position = person.position + Vector2(0, person.offset.y - 9)
+	bubble.z_index = 1
+	_world.add_child(bubble)
+	return [person, bubble]
 
 
 func _process(delta: float) -> void:
 	_clock += delta
+	if _panel.visible and _panel.size.y > _panel.get_combined_minimum_size().y + 1.0:
+		_layout()  # wrapped texts got their width and need less height now
 	if _bubble:
 		_bubble.visible = _talk == null
 		_bubble.offset.y = roundf(sin(_clock * 3.0) * 1.5)
@@ -201,7 +221,7 @@ func _set_stage(i: int) -> void:
 	else:
 		stages[entry.id] = i
 	_show()
-	_look_at(now().views.keys()[0])
+	_look_at(_first_view())
 
 
 ## The next visit shows the house as it is built.
@@ -346,5 +366,9 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _tap(p: Vector2) -> void:
-	if _keeper and Rect2(_keeper.position + _keeper.offset - Vector2(0, 18), _keeper.texture.get_size() + Vector2(0, 18)).grow(6).has_point(p):
+	if _keeper and _hits(_keeper, p):
 		open_talk()
+
+
+static func _hits(s: Sprite2D, p: Vector2) -> bool:
+	return Rect2(s.position + s.offset - Vector2(0, 18), (s as TownPerson).cell() + Vector2(0, 18)).grow(6).has_point(p)

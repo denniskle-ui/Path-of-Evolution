@@ -527,6 +527,9 @@ def expand_layout(layout: dict, de: dict) -> list:
                 ref = with_file(ref, made["file"])
             text = fmt.map_sheet({**e["prompt"], "items": area.get("items", {}).get(e["id"], e["prompt"]["items"])}, image, "guide" in e)
             refs = [ref] + ([{"name": "Größenvorlage mit Figur", "en": "size guide with a character", "file": e["guide"]}] if "guide" in e else [])
+            if e["kind"] == "people":
+                refs = [{"name": "Personen bisher", "en": "the people as they look so far", "file": e["guide"]}]
+                text = fmt.people_sheet(e["prompt"])
             for key, value in area.items():
                 if not isinstance(value, str) or key in ("code", "name", "plan", "ref", "style"):
                     continue

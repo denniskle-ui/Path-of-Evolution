@@ -48,10 +48,8 @@ static func _part(parent: Sprite2D, at: Vector2) -> Sprite2D:
 func add_people(world: Node2D, trader: TownVendor) -> void:
 	_trader = trader
 	for id in _town.market.keepers:
-		var person := Sprite2D.new()
-		person.texture = load("res://assets/town/keepers/%s.png" % DB.get_entry("interiors", id).keeper)
-		person.centered = false
-		person.offset = Vector2(-floorf(person.texture.get_width() / 2.0), 3 - person.texture.get_height())
+		var person := TownPerson.new()
+		person.setup(DB.get_entry("interiors", id).keeper)
 		person.material = ShaderMaterial.new()
 		person.material.shader = preload("res://src/presentation/town/town_depth.gdshader")
 		person.material.set_shader_parameter("depth_map", _depth)

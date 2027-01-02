@@ -507,6 +507,17 @@ def map_sheet(p: dict, image: str = "area", guide: bool = False) -> str:
         "SIZE": ("height, width and free space as in Image 2" if guide else "same scale as Image 1") + ", the same viewing angle for all objects.", "STYLE": STYLE, "BACKGROUND": BACKGROUND})
 
 
+def people_sheet(p: dict) -> str:
+    """People of the town who stay at their place: one person per row, seen as in the picture of who they are."""
+    return build({
+        "TASK": "Create a sheet of " + p["what"] + " for a fantasy role-playing game.",
+        "IMAGES": images(" (the people as they look so far, from left to right): " + p["ref"]),
+        "CONTENT": p["items"],
+        "SHEET": p["grid"] + ". One figure per cell, feet or seat on one line within a row, lots of empty space between them, figures never touch.",
+        "SHAPE": p["shape"] + " Nobody holds a weapon or wears plate armor. No furniture, no frame, no writing.",
+        "SIZE": "about 3 heads tall, pixel size and proportions as in Image 1, all figures in one scale.", "STYLE": STYLE, "BACKGROUND": BACKGROUND})
+
+
 def class_ideas(p: dict) -> str:
     return finish({
         "TASK": "Design FOUR clearly different NEW original characters of the class %s." % p["title"],

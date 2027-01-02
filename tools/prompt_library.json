@@ -6521,7 +6521,8 @@
   "kinds": {
    "tiles": "Tiles",
    "objects": "Objekte",
-   "obstacles": "Hindernisse"
+   "obstacles": "Hindernisse",
+   "people": "Personen"
   },
   "areas": {
    "town": {
@@ -6606,7 +6607,11 @@
      "house_stairs",
      "house_entrances",
      "house_dividers",
-     "house_guild_rooms"
+     "house_guild_rooms",
+     "people_inn",
+     "people_crafts",
+     "people_market",
+     "people_guests"
     ],
     "desc": "a cozy medieval festival town: light plaster, dark timber, warm grey stone, red and golden cloth, warm torch light"
    },
@@ -8289,7 +8294,7 @@
     "check": {
      "files": {
       "interiors": [
-       "assets/town/interior/tavern_3.png"
+       "assets/terrain/source/guide_interior_style.png"
       ]
      }
     }
@@ -8316,7 +8321,7 @@
     "check": {
      "files": {
       "interiors": [
-       "assets/town/interior/tavern_3.png"
+       "assets/terrain/source/guide_interior_style.png"
       ]
      }
     }
@@ -8343,7 +8348,7 @@
     "check": {
      "files": {
       "interiors": [
-       "assets/town/interior/tavern_3.png"
+       "assets/terrain/source/guide_interior_style.png"
       ]
      }
     }
@@ -8630,7 +8635,7 @@
     "check": {
      "files": {
       "interiors": [
-       "assets/town/interior/tavern_3.png"
+       "assets/terrain/source/guide_interior_style.png"
       ]
      }
     }
@@ -8684,7 +8689,7 @@
     "check": {
      "files": {
       "interiors": [
-       "assets/town/interior/tavern_3.png"
+       "assets/terrain/source/guide_interior_style.png"
       ]
      }
     }
@@ -8711,7 +8716,7 @@
     "check": {
      "files": {
       "interiors": [
-       "assets/town/interior/tavern_3.png"
+       "assets/terrain/source/guide_interior_style.png"
       ]
      }
     }
@@ -8738,7 +8743,7 @@
     "check": {
      "files": {
       "interiors": [
-       "assets/town/interior/tavern_3.png"
+       "assets/terrain/source/guide_interior_style.png"
       ]
      }
     }
@@ -8765,7 +8770,7 @@
     "check": {
      "files": {
       "interiors": [
-       "assets/town/interior/tavern_3.png"
+       "assets/terrain/source/guide_interior_style.png"
       ]
      }
     }
@@ -8792,7 +8797,7 @@
     "check": {
      "files": {
       "interiors": [
-       "assets/town/interior/tavern_3.png"
+       "assets/terrain/source/guide_interior_style.png"
       ]
      }
     }
@@ -8819,7 +8824,7 @@
     "check": {
      "files": {
       "interiors": [
-       "assets/town/interior/tavern_3.png"
+       "assets/terrain/source/guide_interior_style.png"
       ]
      }
     }
@@ -8903,6 +8908,94 @@
      "interiors": [
       "assets/terrain/source/town_house_guild_rooms.jpg"
      ]
+    }
+   },
+   {
+    "id": "people_inn",
+    "kind": "people",
+    "title": "Personen im Gasthaus",
+    "only": [
+     "interiors"
+    ],
+    "code": "PA",
+    "guide": "assets/terrain/source/guide_people_inn.png",
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/people_inn.jpg"
+     ]
+    },
+    "prompt": {
+     "what": "4 people who work in an INN with an adventurers guild",
+     "grid": "4 columns x 4 rows",
+     "items": "\n- Columns: 1) standing relaxed, body turned to the lower right, face visible, 2) and 3) two frames of a small working motion at the same spot, feet unchanged, 4) the same person as a large portrait: head and shoulders, turned slightly to the lower right, friendly look.\n- Row 1, BARKEEPER (first person in Image 1): white shirt with rolled up sleeves, dark purple waistcoat with golden buttons, bow tie, short apron. Motion: polishing a mug with a cloth.\n- Row 2, GUILD MASTER (second person): long dark blue coat with golden trim, leather belt with a key ring, medal on the chest. Motion: turning a page of a small open book in the hand.\n- Row 3, HEALER (third person): long cream robe with green sash, small herb bag, rolled bandage at the belt. Motion: stirring a small cup.\n- Row 4, WAITRESS, a new young woman with brown braids: white blouse, green dress, apron. Motion: carrying a tray with two mugs, the tray moves slightly.",
+     "ref": "keep face, hair, skin, ears, horns, tail and body shape of each person, so that they stay recognizable. Their clothes change: everyone gets the clothes described in CONTENT.",
+     "shape": "The same person has the same look, clothes and colors in all cells of the row."
+    }
+   },
+   {
+    "id": "people_crafts",
+    "kind": "people",
+    "title": "Personen in Bücherei, Kräuterhaus und Handwerkerhof",
+    "only": [
+     "interiors"
+    ],
+    "code": "PB",
+    "guide": "assets/terrain/source/guide_people_crafts.png",
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/people_crafts.jpg"
+     ]
+    },
+    "prompt": {
+     "what": "4 people who work in a LIBRARY, a HERB HOUSE and a CRAFT YARD",
+     "grid": "4 columns x 4 rows",
+     "items": "\n- Columns: 1) standing relaxed, body turned to the lower right, face visible, 2) and 3) two frames of a small working motion at the same spot, feet unchanged, 4) the same person as a large portrait: head and shoulders, turned slightly to the lower right, friendly look.\n- Row 1, LIBRARIAN (first person in Image 1): dark violet robe with star embroidery, round glasses, scarf. Motion: reading in an open book and turning a page.\n- Row 2, HERBALIST (second person): green dungarees with many pockets, gloves, flowers behind the ear. Motion: crushing herbs in a mortar.\n- Row 3, SMITH (third person): heavy leather apron over a bare-armed shirt, thick gloves. Motion: lifting a hammer and striking downward, on no anvil.\n- Row 4, INVENTOR (fourth person): brown work vest, goggles on the forehead, tool belt. Motion: turning a screw on a small brass gear in the hand.",
+     "ref": "keep face, hair, skin, ears, horns, tail and body shape of each person, so that they stay recognizable. Their clothes change: everyone gets the clothes described in CONTENT.",
+     "shape": "The same person has the same look, clothes and colors in all cells of the row."
+    }
+   },
+   {
+    "id": "people_market",
+    "kind": "people",
+    "title": "Personen am Markt und im Stall",
+    "only": [
+     "interiors"
+    ],
+    "code": "PC",
+    "guide": "assets/terrain/source/guide_people_market.png",
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/people_market.jpg"
+     ]
+    },
+    "prompt": {
+     "what": "4 people who work on a MARKET and in a STABLE",
+     "grid": "4 columns x 4 rows",
+     "items": "\n- Columns: 1) standing relaxed, body turned to the lower right, face visible, 2) and 3) two frames of a small working motion at the same spot, feet unchanged, 4) the same person as a large portrait: head and shoulders, turned slightly to the lower right, friendly look.\n- Row 1, SHOPKEEPER (first person in Image 1): red merchant coat with fur collar, coin purse. Motion: weighing a coin in the hand.\n- Row 2, TAILOR (second person): elegant dark vest, measuring tape around the neck, pin cushion at the wrist. Motion: pulling a needle with thread.\n- Row 3, TANNER (third person): brown leather apron, rolled up sleeves. Motion: rubbing a small piece of leather with a cloth.\n- Row 4, STABLE KEEPER (fourth person): straw hat, checked shirt, rubber boots. Motion: shaking a small feed bucket.",
+     "ref": "keep face, hair, skin, ears, horns, tail and body shape of each person, so that they stay recognizable. Their clothes change: everyone gets the clothes described in CONTENT.",
+     "shape": "The same person has the same look, clothes and colors in all cells of the row."
+    }
+   },
+   {
+    "id": "people_guests",
+    "kind": "people",
+    "title": "Sitzende Gäste und Abenteurer",
+    "only": [
+     "interiors"
+    ],
+    "code": "PD",
+    "guide": "assets/terrain/source/guide_people_guests.png",
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/people_guests.jpg"
+     ]
+    },
+    "prompt": {
+     "what": "8 guests who SIT at tables in an inn",
+     "grid": "4 columns x 4 rows",
+     "items": "\n- Two cells per person: first SITTING turned to the lower right, face visible, then the same person SITTING turned to the upper right, seen from behind. Thighs level, lower legs hanging down, back upright, as if on an invisible stool. The stool is NOT drawn.\n- Row 1: a red-haired axeman with fur collar, a mug in the hand; a blond knight in a blue tunic, hands on the thighs.\n- Row 2: a long-eared small mage in a green robe, hands folded; a young woman archer with a brown ponytail, bread in the hand.\n- Row 3: an old sailor with a white beard, a mug in the hand; a broad green-skinned farmer, laughing.\n- Row 4: a hooded traveler in grey, a spoon in the hand; a little halfling woman with curly hair, waving.",
+     "ref": "use them ONLY for size, pixel size, outline and proportions. The guests are the people described in CONTENT.",
+     "shape": "The same person has the same look, clothes and colors in both cells."
     }
    }
   ]

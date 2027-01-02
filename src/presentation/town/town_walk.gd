@@ -37,6 +37,9 @@ func random_point() -> Vector2:
 
 ## The walkable point closest to a tile position.
 func nearest(p: Vector2) -> Vector2:
+	var here := Vector2i(((p - _origin) / _cell).floor())
+	if _astar.is_in_boundsv(here) and not _astar.is_point_solid(here):
+		return _center(here)
 	var best := _cells[0]
 	for c in _cells:
 		if _center(c).distance_squared_to(p) < _center(best).distance_squared_to(p):
