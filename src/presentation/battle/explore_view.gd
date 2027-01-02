@@ -16,7 +16,7 @@ const SINK_TIME := 1.2
 ## How far the ground in front of the maps is worked out row by row (terrain "surroundings/front").
 const FRONT_ROWS := 9
 
-## Active maps, oldest first: { "n", "x0", "x1", "path", "layers" }.
+## Active maps, oldest first: { "n", "rect", "path", "cells", "layers" }.
 var segments: Array = []
 var map_number := 1
 var chests := {}  # Vector2i -> true
@@ -25,6 +25,7 @@ var _sinking := {}  # Vector2i -> [picture, start]: walls and bushes that give w
 ## Changes when maps come or go or a hidden passage opens.
 var revision := 0
 var fighting := false
+var _ahead := {}  # Vector2i -> see ahead_of
 var _cells := {}
 var _water := {}
 var _bridges := {}
@@ -64,7 +65,8 @@ func _layers() -> Dictionary:
 
 func _add_map(map: Dictionary) -> void:
 	segments.append(map)
-	_forget_pictures(func(c): return c.x >= map.x0 - REDO)
+	_ahead.clear()
+	_forget_pictures(func(c): return c.x >= map.rect.position.x - REDO)
 	var layers := _layers()
 	for layer in layers:
 		layers[layer].merge(map.layers[layer])
@@ -78,16 +80,15 @@ func _add_map(map: Dictionary) -> void:
 	revision += 1
 
 
-func _drop_before(x: int) -> void:
-	segments = segments.filter(func(s): return s.x0 >= x)
-	for layer in _layers().values():
-		Trail.drop_columns(layer, x)
-	Trail.drop_columns(chests, x)
-	Trail.drop_columns(switches, x)
-	for uid in units.keys():
-		if units[uid].team == "b" and (units[uid].pos.x < x or not units[uid].alive):
-			units.erase(uid)
-	_forget_pictures(func(c): return c.x < x + REDO)
+func _drop_before(oldest: int) -> void:
+	for gone in segments.filter(func(s): return s.n < oldest):
+		segments.erase(gone)
+		for layer in _layers().values() + [chests, switches]:
+			Trail.drop_cells(layer, gone.cells)
+		for uid in units.keys():
+			if units[uid].team == "b" and (gone.cells.has(units[uid].pos) or not units[uid].alive):
+				units.erase(uid)
+		_forget_pictures(func(c): return c.x < gone.rect.end.x + REDO)
 	revision += 1
 
 
@@ -112,7 +113,7 @@ func apply_event(e: Dictionary) -> float:
 			return MOVE_TIME
 		"map_enter":
 			map_number = e.n
-			_drop_before(e.drop_x)
+			_drop_before(e.oldest)
 			_add_map(e.map)
 			return 0.0
 		"fight_start":
@@ -215,11 +216,31 @@ func _units_box() -> Rect2:
 		if not u.alive or (u.team == "b" and (u.has("waiting") or not fighting)):
 			continue
 		var p := _unit_tile_pos(u)
-		for c in ([p] if fighting else [p, p + Vector2(LOOK_AHEAD, 0)]):
+		for c in ([p] if fighting else [p, p + ahead_of(u.pos)]):
 			var r := Rect2(_iso(c) - Vector2(20, 48 + LEVEL_PX * _level(Vector2i(p.round()))), Vector2(40, 60))
 			box = r if first else box.merge(r)
 			first = false
 	return box
+
+
+## From a cell to where the way leads from there, LOOK_AHEAD cells on.
+func ahead_of(cell: Vector2i) -> Vector2:
+	if _ahead.has(cell):
+		return _ahead[cell]
+	if _ahead.size() > 200:
+		_ahead.clear()
+	var way: Array = []
+	for s in segments:
+		way.append_array(s.path)
+	if way.size() <= LOOK_AHEAD:
+		return Vector2(LOOK_AHEAD, 0)
+	var best := 0
+	for i in way.size():
+		if (way[i] - cell).length_squared() < (way[best] - cell).length_squared():
+			best = i
+	var on := mini(best + LOOK_AHEAD, way.size() - 1)
+	_ahead[cell] = Vector2(way[on] - way[on - LOOK_AHEAD])
+	return _ahead[cell]
 
 
 ## There is no map edge to stop at.
@@ -417,9 +438,9 @@ func _make_cell(cell: Vector2i) -> Array:
 	return pics
 
 
-## True if the cell lies on the viewer's side of the way (the maps run along +x).
+## True if the cell lies on the viewer's side of the way (the maps go down in steps along +x and +y).
 func _is_front(cell: Vector2i) -> bool:
-	var c := Vector2i(clampi(cell.x, segments[0].x0, segments[-1].x1), cell.y)  # beyond both ends: like the end itself
+	var c := Vector2i(clampi(cell.x, segments[0].rect.position.x, segments[-1].rect.end.x - 1), cell.y)  # beyond both ends: like the end itself
 	for k in 40:
 		if _cells.has(c - Vector2i(0, k)):
 			return true

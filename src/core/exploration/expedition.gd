@@ -4,8 +4,8 @@ extends RefCounted
 ## stretch (walk to the next encounter, then the fight or the treasure chest) and returns it as
 ## events in the format of BattleLog, plus:
 ## - "trail_start": { "units", "maps" }, first event of start()
-## - "map_enter": { "n", "map" (the newly rolled coming map, see _roll_map), "drop_x" }: the team
-##   steps onto map n; everything left of column drop_x no longer exists
+## - "map_enter": { "n", "map" (the newly rolled coming map, see _roll_map), "oldest" }: the team
+##   steps onto map n; the maps before number `oldest` no longer exist
 ## - "march": { "moves": { uid: [from, to] } }, all of them at the same time
 ## - "fight_start" / "battle_end": units taking part (from the simulator)
 ## - "recover": { "hp": { uid: [hp, max] } }: after a won fight; fallen members get up again
@@ -30,7 +30,8 @@ var _cfg: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
 var _next_uid := 0
 var _formation := ""
-## Waiting on the trail, in order: { "at" (path number), "units" } or { "at", "chest": cell }.
+## Waiting on the trail, in order: { "at" (path number), "units" } or { "at", "chest": cell },
+## with "aside" if the chest stands at the end of a branch.
 var _encounters: Array = []
 var _team: Array = []  # uids in team order
 var _pos := {}  # uid -> Vector2i
@@ -132,7 +133,9 @@ func next(team: Array, fight_seed: int) -> Dictionary:
 	if e.has("switch"):
 		return _find(e, events)
 	if e.has("chest"):
-		_march(e.at - 1, events)
+		_march(e.at if e.has("aside") else e.at - 1, events)
+		if e.has("aside"):
+			_go(_leader(), e.chest, events)
 		events.append({"turn": 0, "type": "chest", "uid": _leader(), "pos": e.chest})
 		return {"events": events, "log": null}
 	var front: int = maxi(e.at - int(_cfg.engage), mini(_progress(_leader()), e.at - 3))
@@ -198,9 +201,8 @@ func _hide(map: Dictionary, at: int) -> Dictionary:
 		for key in ["chest", "switch", "door"]:
 			if e.has(key):
 				taken[e[key]] = true
-	var pad: int = int(_area.terrain.get("deploy", [6, 6])[0])
 	var free := func(c: Vector2i) -> bool:
-		return not world.blocked(c) and not taken.has(c) and trail.path_index(c) < 0 and c.x >= map.x0 + pad and c.x <= map.x1 - pad
+		return not world.blocked(c) and not taken.has(c) and trail.path_index(c) < 0 and map.cells.has(c) and not map.pads.any(func(r): return r.has_point(c))
 	var here := trail.path_at(at)
 	var places := []
 	for y in range(-4, 5):
@@ -297,8 +299,12 @@ func _roll_map() -> Dictionary:
 			if at > map.last - 2:
 				break
 		if _rng.randf() < float(_cfg.chest_chance) and not (boss and i == count - 1):
-			map.chests.append(trail.path_at(at))
-			_encounters.append({"at": at, "chest": trail.path_at(at)})
+			var chest := {"at": at, "chest": trail.path_at(at)}
+			var before: int = _encounters[-1].at if not _encounters.is_empty() else map.first
+			if not map.branch.is_empty() and map.branch.at > before and map.branch.at < map.first + (i + 1) * length / count:
+				chest = {"at": map.branch.at, "chest": map.branch.end, "aside": true}
+			map.chests.append(chest.chest)
+			_encounters.append(chest)
 			continue
 		if not (boss and i == count - 1) and _rng.randf() < float(_cfg.get("secret_chance_keen" if keen else "secret_chance", 0.0)):
 			var secret := _hide(map, at)
@@ -335,7 +341,8 @@ func _placed(unit: Dictionary, side: String, cell: Vector2i) -> Dictionary:
 ## slots fill rows behind it.
 func _stand(at: int, count: int, side: String, formation_id: String) -> Array:
 	var anchor := trail.path_at(at)
-	var dir := 1 if side == "a" else -1
+	var ahead := trail.heading_at(at) * (1 if side == "a" else -1)
+	var across := Vector2i(ahead.y, ahead.x)
 	var near := trail.arena(at, at, 7, {})
 	var free := near.cells.keys().filter(func(c): return not near.blocked(c))
 	free.sort()
@@ -350,7 +357,7 @@ func _stand(at: int, count: int, side: String, formation_id: String) -> Array:
 		if i < slots.size():
 			rank = int(slots[i].rank)
 			file = int(slots[i].file)
-		var wish := anchor + Vector2i(-rank, file) * dir
+		var wish := anchor - ahead * rank + across * file
 		var best := anchor
 		var best_d := INF
 		for c in free:
@@ -459,11 +466,10 @@ func _open_maps(at: int, events: Array) -> void:
 		return
 	map_number = here[0].n
 	var map := _roll_map()
-	var drop_x: int = trail.segments[0].x0
 	if trail.segments.size() > 3:
-		drop_x = trail.shrink()
+		trail.shrink()
 		_maps.pop_front()
-	events.append({"turn": 0, "type": "map_enter", "n": map_number, "map": map, "drop_x": drop_x})
+	events.append({"turn": 0, "type": "map_enter", "n": map_number, "map": map, "oldest": trail.segments[0].n})
 
 
 ## The simulator numbers its units 0, 1, ...; on the trail everyone keeps their own number.

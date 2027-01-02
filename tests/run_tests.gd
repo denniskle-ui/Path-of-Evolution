@@ -1577,6 +1577,53 @@ func _check_explore_areas() -> void:
 			_check(missing.is_empty(), "area '%s': no pictures for %s" % [area.id, missing.keys()])
 			for k in range(1, trail.path_end() + 1):
 				_check(w.can_step(trail.path_at(k - 1), trail.path_at(k)), "area '%s': the path has a gap at %d" % [area.id, k])
+	# The way turns, maps never lie on top of each other, and dead ends can be walked to.
+	var long_way := Trail.new("green_forest", 903)
+	var turns := 0
+	var branches := 0
+	var joined := true
+	for n in 16:
+		var before := long_way.world.cells.size()
+		var map := long_way.grow()
+		joined = joined and long_way.world.cells.size() == before + map.cells.size()
+		turns += 1 if long_way._heading.y != 0 else 0
+		if not map.branch.is_empty():
+			branches += 1
+			joined = joined and long_way.path_index(map.branch.end) < 0 \
+				and not long_way.route(long_way.path_at(map.branch.at), func(c): return c == map.branch.end).is_empty()
+		if long_way.segments.size() > 3:
+			long_way.shrink()
+	_check(joined and long_way._index_of.size() == long_way._path.size(), "maps join without overlapping, branches are open")
+	_check(turns >= 2 and branches >= 2, "the way turns (%d) and has dead ends (%d)" % [turns, branches])
+	_check_chest_aside()
+
+
+## A chest at the end of a branch: somebody fetches it, then the team walks on.
+func _check_chest_aside() -> void:
+	var area := DB.get_entry("areas", "green_forest")
+	var chance: float = area.explore.chest_chance
+	area.explore.chest_chance = 1.0
+	var found := false
+	for s in 30:
+		var trip := Expedition.new("green_forest", s, "triangle")
+		trip.start([_member("warrior", "old_sword"), _member("mage", "ash_tome")])
+		var aside := trip._encounters.filter(func(e): return e.has("aside"))
+		if aside.is_empty():
+			continue
+		found = true
+		while trip._encounters[0] != aside[0]:
+			trip.next([_member("warrior", "old_sword"), _member("mage", "ash_tome")], 1)
+		var events: Array = trip.next([_member("warrior", "old_sword"), _member("mage", "ash_tome")], 1).events
+		_check(events[-1].type == "chest" and trip._pos[events[-1].uid] == aside[0].chest, "the chest in the dead end is fetched")
+		events = trip.next([_member("warrior", "old_sword"), _member("mage", "ash_tome")], 1).events
+		_check(events[-1].type == "chest", "and the team finds back to the way")
+		break
+	_check(found, "a chest stands at the end of a dead end")
+	area.explore.chest_chance = chance
+
+
+func _member(class_id: String, weapon: String) -> Dictionary:
+	return CombatantFactory.from_character(_make_char(class_id, weapon))
 
 
 ## A race sets the figure (its own per class, else its general one) and is saved; it has no rules yet.
