@@ -216,7 +216,9 @@ func _group(g: Dictionary) -> Control:
 	head.custom_minimum_size.y = 42
 	head.mouse_filter = Control.MOUSE_FILTER_PASS
 	PaperBox.style_button(head, PaperBox.CARD, 22)
-	head.text = "         " + Loc.name_of("item_categories", g.id)
+	for state in ["normal", "hover", "pressed"]:
+		head.get_theme_stylebox(state).content_margin_left = 52  # room for the picture
+	head.text = Loc.name_of("item_categories", g.id)
 	head.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	head.pressed.connect(func():
 		_open[g.id] = not _open[g.id]

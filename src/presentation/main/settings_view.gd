@@ -10,7 +10,7 @@ var _help := false
 func _build() -> void:
 	var head := row_in(_box, 8)
 	button(head, "‹ " + Loc.t("ui.nav.town"), func(): closed.emit(), 21).custom_minimum_size = Vector2(z(120), z(44))
-	label(head, Loc.t("ui.tab.help" if _help else "ui.tab.settings"), 26, PaperBox.ACCENT).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title(head, Loc.t("ui.tab.help" if _help else "ui.tab.settings"), 27).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var tabs := row_in(_box, 6)
 	for help in [false, true]:
 		var t := button(tabs, Loc.t("ui.tab.help" if help else "ui.tab.settings"), func():
@@ -26,6 +26,7 @@ func _build() -> void:
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", z(10))
 	scroll.add_child(list)
+	list = sheet_in(list, 10)
 	if _help:
 		_build_help(list)
 	else:

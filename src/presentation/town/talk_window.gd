@@ -175,7 +175,9 @@ func _row(action: String, text := "", tapped := Callable()) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size.y = 42
 	PaperBox.style_button(b, PaperBox.PAPER, 21, PaperBox.ACCENT if action == "leave" else PaperBox.TEXT)
-	b.text = "      " + (text if text != "" else Loc.t("ui.talk." + action))
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		b.get_theme_stylebox(state).content_margin_left = 40  # room for the picture
+	b.text = text if text != "" else Loc.t("ui.talk." + action)
 	b.clip_text = true
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.pressed.connect(func():

@@ -18,9 +18,7 @@ func _build() -> void:
 	var category := _category()
 	_shown = InventoryModel.filter_slots(_all_slots, category)
 	var head := row_in(_box, 8)
-	var title := PaperBox.label(Loc.t("ui.nav.inventory"), z(26), PaperBox.ACCENT)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(title)
+	title(head, Loc.t("ui.nav.inventory"), 27).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(PaperBox.label(Loc.t("ui.inv.places", {"used": _all_slots.size(), "total": InventoryModel.capacity()}), z(19), PaperBox.SOFT))
 	_build_filters()
 	_scroll = ScrollContainer.new()
@@ -116,7 +114,7 @@ func _show_details(index: int) -> void:
 	pic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	pic.draw.connect(func():
-		InventoryGrid.draw_field(pic, Rect2(Vector2.ZERO, pic.size))
+		InventoryGrid.draw_field(pic, Rect2(Vector2.ZERO, pic.size), InventoryGrid.kind_of(InventoryModel.type_of(s.item)))
 		InventoryGrid.draw_item(pic, s.item, Rect2(Vector2.ZERO, pic.size).grow(-z(8))))
 	row.add_child(pic)
 	var texts := VBoxContainer.new()

@@ -68,7 +68,7 @@ func _build() -> void:
 		GameState.area_id = areas[0].id
 	var head := row_in(_box, 6)
 	if from_hole:
-		label(head, Loc.t("ui.hunt.seals"), 26, PaperBox.ACCENT).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		title(head, Loc.t("ui.hunt.seals"), 27).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button(head, Loc.t("ui.nav.town"), func(): town_requested.emit(), 20).custom_minimum_size = Vector2(z(110), z(42))
 	else:
 		for p in PLACES:
@@ -84,15 +84,23 @@ func _build() -> void:
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_scroll.size_flags_stretch_ratio = 1.9
+	_scroll.size_flags_stretch_ratio = 1.9 if place == "hole" else 1.0 if wide() else 4.4
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	parts.add_child(_scroll)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", z(7))
 	_scroll.add_child(list)
-	for a in areas:
-		_area_card(list, a)
+	if place == "land":
+		var map := WorldMap.make(areas, k)
+		map.fit(Vector2(size.x * (0.5 if wide() else 1.0) - z(44), size.y - z(190 if wide() else 440)))
+		map.chosen.connect(_choose)
+		map.town_chosen.connect(func(): town_requested.emit())
+		list.add_child(map)
+		areas = areas.filter(func(a): return a.id == GameState.area_id)
+	if not (wide() and place == "land"):
+		for a in areas:
+			_area_card(list, a)
 	if place == "hole":
 		var row := row_in(list, 10)
 		row.add_child(UnknownTile.make(z(48)))
@@ -102,6 +110,8 @@ func _build() -> void:
 	lower.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lower.add_theme_constant_override("separation", z(7))
 	parts.add_child(lower)
+	if wide() and place == "land":
+		_area_card(lower, areas[0])
 	_team_row(lower)
 	_recovery = label(lower, "", 19, PaperBox.ACCENT)
 	var row := row_in(lower, 8)
@@ -112,7 +122,7 @@ func _build() -> void:
 	_instant_btn = button(row, Loc.t("ui.hunt.instant"), _run_instant, 19)
 	_instant_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var field := PanelContainer.new()
-	field.add_theme_stylebox_override("panel", _flat(Color("#2b2118"), 8))
+	field.add_theme_stylebox_override("panel", StyleArt.make("leather", z(14), Color("#3a2a1e")))
 	field.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	lower.add_child(field)
 	for key in ["normal_font", "bold_font"]:
@@ -162,17 +172,14 @@ func _team_row(parent: Control) -> void:
 func _area_card(list: Control, a: Dictionary) -> void:
 	var chosen: bool = a.id == GameState.area_id
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", card_box(Color("#f3d77f") if chosen else PaperBox.CARD, 8))
+	card.add_theme_stylebox_override("panel", card_box(Color("#f3d77f") if chosen and place != "land" else PaperBox.CARD, 8))
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	list.add_child(card)
 	var b := Button.new()
 	b.flat = true
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_filter = Control.MOUSE_FILTER_PASS
-	b.pressed.connect(func():
-		GameState.area_id = a.id
-		GameState.save_game()
-		_queue())
+	b.pressed.connect(_choose.bind(a.id))
 	card.add_child(b)
 	var texts := VBoxContainer.new()
 	texts.add_theme_constant_override("separation", 0)
@@ -187,6 +194,12 @@ func _area_card(list: Control, a: Dictionary) -> void:
 		label(texts, Loc.t("ui.hunt.boss_beaten" if won else "ui.hunt.boss", {"boss": Loc.name_of("monsters", a.boss.monster), "map": int(a.boss.map), "level": int(a.boss.level)}), 17, PaperBox.SOFT if won else PaperBox.ACCENT)
 	if GameState.trips.has(a.id) and GameState.trips[a.id].exp != null:
 		_trip_part(texts, a.id)
+
+
+func _choose(id: String) -> void:
+	GameState.area_id = id
+	GameState.save_game()
+	_queue()
 
 
 func _trip_part(parent: Control, area: String) -> void:

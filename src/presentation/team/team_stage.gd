@@ -30,25 +30,6 @@ static func color_of(team: int) -> Color:
 	return Color(COLORS[team % COLORS.size()])
 
 
-## A single figure in front of a piece of the town, for the page of a character.
-static func niche(figure: Control, team: int, edge: float) -> Control:
-	var frame := Control.new()
-	frame.custom_minimum_size = figure.custom_minimum_size
-	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	frame.mouse_filter = Control.MOUSE_FILTER_PASS
-	var scenes: Texture2D = load(SCENES)
-	var row := maxi(0, team) % COLORS.size()
-	frame.draw.connect(func():
-		var inside := Rect2(Vector2.ZERO, frame.size).grow(-edge)
-		var wide := SCENE.y * inside.size.x / inside.size.y
-		frame.draw_rect(Rect2(Vector2.ZERO, frame.size), color_of(team) if team >= 0 else PaperBox.RIM)
-		frame.draw_texture_rect_region(scenes, inside, Rect2((SCENE.x - wide) / 2.0, SCENE.y * row, wide, SCENE.y))
-		frame.draw_rect(inside, Color(NIGHT, 0.35)))
-	figure.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	frame.add_child(figure)
-	return frame
-
-
 ## `scaled` turns units of the page into pixels, `fresh` = ids that have just joined.
 func setup(team: int, who: Array, fresh: Array, scaled: Callable) -> void:
 	_index = team
