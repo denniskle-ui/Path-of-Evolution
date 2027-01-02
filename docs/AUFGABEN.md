@@ -22,7 +22,7 @@ Für alle gilt:
 
 - Jeder Bereich behält seine Person, seine Ausbaustufen, Kosten und Funktionen. Die Kennungen in `data/interiors/` bleiben, sonst passen Spielstände und Nebenquests nicht mehr.
 - Noch nicht freigeschaltete Bereiche sieht man schon, zum Beispiel als abgedeckten Stand.
-- Räume großzügig und zusammenhängend, nicht Zimmer an Zimmer. Treppen und mehrere Ebenen sind willkommen.
+- Räume großzügig und bündig in einem Bild, nicht Zimmer an Zimmer. Die Grundrisse dürfen sich je Haus unterscheiden. Jedes Haus deutet seine Eingangstür an.
 - Der Ausgang bleibt in jeder Stufe sichtbar. Gegenstände versperren keine Türen, und niemand läuft durch sie hindurch.
 
 | Nr. | Aufgabe | Stand | Wer | Ändert vor allem |
@@ -47,15 +47,20 @@ Für alle gilt:
 
 ### A2 Gasthaus innen
 
-Taverne, Gilde und Heilhaus. Unten Schankraum, Küche und Auftragstisch, oben über eine Treppe die Schlafzimmer. Dort sieht man besiegte Teams, die sich erholen.
+Gilde, Taverne und Heilhaus als ein zusammenhängendes Bild über zwei Ebenen, nach Dens Vorgaben vom 2. Januar:
+
+- Die Gilde ist der Haupteingang und der größte Raum, mit mehreren Auftragstafeln, Tischen, Stühlen und Abenteurern.
+- Seitlich führt eine Treppe über die ganze Wandhöhe hinauf. Dort schließen die Schlafräume direkt an, mit 3, 6 und 9 Betten je Ausbaustufe.
+- Rechts von der Gilde geht es in die Taverne, die größer ist als die Küche. Die Küche liegt dahinter und ist über einen kleinen Durchgang seitlich in der Rückwand erreichbar.
+- Neue Bilder dafür im Prompt-Tool: IN-TR, IN-EG, IN-RT und IN-SG. Der Umbau geht auch ohne sie.
 
 ### A3 Bücherei mit Kräuterhaus innen
 
-Unten der Lesesaal mit offenem Wintergarten, oben die Trankküche.
+Alles auf einer Ebene. Vorn die große Bücherei mit dem Eingang, nach hinten erweitert sie sich ins Archiv. Seitlich führt ein breiter Übergang ins Kräuterhaus und von dort in den Garten mit den Kräuterbeeten, der zum Innenraum gehört.
 
 ### A4 Handwerkerhof innen
 
-Schmiede und Werkstatt. Ein halb offener Hof mit gemeinsamem Feuer, darüber das Lager.
+Schmiede, Werkstatt und Schleifraum nebeneinander auf einer Ebene, mit Raumteilern und breiten Durchgängen. Der Eingang führt vom Hof in die Schmiede.
 
 ### A5 Altstadt
 
