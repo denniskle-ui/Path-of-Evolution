@@ -43,7 +43,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "072d39b2bab9b2eddd4790126885370a017b0ef88ed85580d00588ab63490626",
-  "size": 1125739
+  "size": 1125739,
+  "moved": "assets/sprites/monsters/source/ai_cliff_harpy_skills.jpg",
+  "imported": true
  },
  {
   "file": "MO-HA2.1_siren_harpy_base_0.jpg",

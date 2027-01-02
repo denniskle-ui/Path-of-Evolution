@@ -34,6 +34,8 @@ const SPRITE_SCALE := 1.0
 ## The camera never gets closer than this many map pixels.
 const MIN_VISIBLE := Vector2(210, 150)
 const FRAME_TIME := 0.07
+## Moves drawn for one skill show more than the basic attack and stay a little longer.
+const SKILL_FRAME_TIME := 0.1
 const MOVE_TIME := 0.22
 ## Height of a leap's arc (skills with "leap") in pixels.
 const LEAP_PX := 16.0
@@ -57,6 +59,7 @@ var actor_uid := -1
 ## Order of the next turns and beats, see CombatSimulator._timeline().
 var timeline: Array = []
 var _clock := 0.0
+var _sounds: Array = []  # of [time, effect], waiting for the move they belong to
 var _highlight: Array = []
 var _highlight_color := Color(1, 1, 0.6, 0.4)
 var _highlight_until := 0.0
@@ -148,7 +151,7 @@ func _new_unit(u: Dictionary) -> Dictionary:
 		"dir": LayeredSprite.DIR_RIGHT if u.team == "a" else LayeredSprite.DIR_LEFT,
 		"facing": Vector2i(1, 0) if u.team == "a" else Vector2i(-1, 0),
 		"from": Vector2(u.pos), "move_t0": -10.0, "anim": "", "anim_t0": 0.0, "anim_hold": false,
-		"lunge_to": Vector2.ZERO, "leap": false, "statuses": [], "casting": "", "element": u.get("element", "neutral"), "flash_until": 0.0, "shake_until": 0.0}
+		"lunge_to": Vector2.ZERO, "leap": false, "leap_anim": "attack", "frame_time": FRAME_TIME, "statuses": [], "casting": "", "element": u.get("element", "neutral"), "flash_until": 0.0, "shake_until": 0.0}
 
 
 ## Units shown in the icon column of a side.
@@ -535,6 +538,8 @@ func apply_event(e: Dictionary) -> float:
 			return 0.05
 		"windup":
 			units[e.uid].casting = e.skill_name
+			if units[e.uid].boss:
+				_hear("windup")
 			if units[e.uid].team == "b" and not skip_fx:
 				cast.start(e.uid, e.skill_name, timeline)
 			elif not skip_fx:
@@ -542,6 +547,7 @@ func apply_event(e: Dictionary) -> float:
 			return 0.4
 		"interrupt":
 			units[e.uid].casting = ""
+			_hear("interrupt")
 			if units[e.uid].team == "b" and not skip_fx:
 				cast.finish(Loc.t("battle.interrupted"))
 			elif not skip_fx:
@@ -550,6 +556,9 @@ func apply_event(e: Dictionary) -> float:
 		"move", "leap":
 			var u: Dictionary = units[e.uid]
 			u.leap = e.type == "leap"
+			if u.leap:
+				_hear("leap")
+			u.leap_anim = e.get("skill", "") if not u.msprite.is_empty() and _sheet_has(u.msprite, e.get("skill", "")) else "attack"
 			_face(u, e.to - e.from)
 			u.from = Vector2(e.from)
 			u.move_t0 = _clock
@@ -569,8 +578,11 @@ func apply_event(e: Dictionary) -> float:
 			var u: Dictionary = units[e.uid]
 			u.before_hit = u.hp
 			u.hp = e.hp
+			if not e.has("status"):
+				_hear("crit" if e.crit else "hit")
 			if not u.msprite.is_empty() and _sheet_has(u.msprite, "hit") and u.alive:
 				u.anim = "hit"
+				u.frame_time = FRAME_TIME
 				u.anim_t0 = _clock
 				u.anim_hold = false
 			if not skip_fx:
@@ -584,6 +596,7 @@ func apply_event(e: Dictionary) -> float:
 			return 0.3 if e.has("status") else 0.12
 		"heal":
 			units[e.uid].hp = e.hp
+			_hear("heal")
 			if not skip_fx:
 				_float(units[e.uid].pos, "+%d" % e.amount, Color(0.5, 1, 0.5))
 			return 0.12
@@ -663,30 +676,36 @@ func apply_event(e: Dictionary) -> float:
 			return 0.1
 		"trap":
 			_traps.erase(e.pos)
+			_hear("trap")
 			if not skip_fx:
 				_float(e.pos, e.skill_name, Color("#ffd75e"), 0.9)
 				_burst(e.pos, e.get("impact", ""))
 			return 0.25
 		"steal":
+			_hear("steal")
 			if not skip_fx:
 				_float(units[e.uid].pos, Loc.t("battle.steal"), Color("#ffd75e"))
 			return 0.2
 		"block":
+			_hear("block")
 			if not skip_fx:
 				_float(units[e.uid].pos, Loc.t("battle.block"), Color("#a8d0ff"))
 				_floaters[-1]["lift"] = 14.0  # the damage number follows right below
 			return 0.05
 		"miss":
+			_hear("miss")
 			if not skip_fx:
 				_float(units[e.uid].pos, Loc.t("battle.miss"), Color(0.85, 0.85, 0.85))
 			return 0.12
 		"defeat":
 			var u: Dictionary = units[e.uid]
+			_hear("down")
 			u.alive = false
 			u.casting = ""
 			if e.uid == cast.uid:
 				cast.finish()
 			u.anim = "hurt"
+			u.frame_time = FRAME_TIME
 			u.anim_t0 = _clock
 			u.anim_hold = true
 			return 0.3
@@ -695,6 +714,11 @@ func apply_event(e: Dictionary) -> float:
 		"wait":
 			return 0.05
 	return 0.1
+
+
+func _hear(effect: String) -> void:
+	if not skip_fx and is_visible_in_tree():
+		Sound.play(effect)
 
 
 func _clear_fields() -> void:
@@ -725,17 +749,25 @@ func _apply_action(e: Dictionary) -> float:
 	var anim: String = e.get("anim", "")
 	if anim == "":
 		anim = u.attack_anim
+	var heard := Sound.of_action(anim, e.get("element", ""))
 	if anim == "" or u.sprite.is_empty():
 		anim = "lunge" if u.sprite.is_empty() else "slash"
 	var frames: int = LayeredSprite.ANIM_FRAMES.get(anim, 5)
 	var hit_t: float = LayeredSprite.ANIM_HIT_FRAME.get(anim, 2) * FRAME_TIME
+	var landed := 0.0
+	u.frame_time = FRAME_TIME
 	if not u.msprite.is_empty():
-		var special: String = e.get("sheet_anim", "")
-		anim = special if special != "" and _sheet_has(u.msprite, special) else _sheet_anim(u.msprite, anim)
+		# Own rows of the sheet: the one of this skill, one that several skills share, or the usual move.
+		var special: Array = [e.skill, e.get("sheet_anim", "")].filter(func(row): return row != "" and _sheet_has(u.msprite, row))
+		anim = special[0] if not special.is_empty() else _sheet_anim(u.msprite, anim)
 		frames = _sheet_frames(u, anim)
-		hit_t = float(u.msprite.get("hit_frames", {}).get(anim, u.msprite.get("hit_frame", 2))) * FRAME_TIME
+		u.frame_time = SKILL_FRAME_TIME if anim == e.skill else FRAME_TIME
+		hit_t = float(u.msprite.get("hit_frames", {}).get(anim, u.msprite.get("hit_frame", 2))) * u.frame_time
+		if anim == e.skill and u.leap and _clock - u.move_t0 < MOVE_TIME * 2.0:
+			landed = u.frame_time  # the jump itself was seen on the way, go on with its stretched pose
+			hit_t -= landed
 	u.anim = anim
-	u.anim_t0 = _clock
+	u.anim_t0 = _clock - landed
 	u.anim_hold = false
 	u.lunge_to = (_tile_center(Vector2(target)) - _tile_center(Vector2(u.pos))).normalized() if target != u.pos else Vector2.ZERO
 	var travel := 0.0
@@ -751,6 +783,9 @@ func _apply_action(e: Dictionary) -> float:
 	_highlight = e.tiles
 	_hostile_area = u.team == "b" and e.tiles.size() > 1 and DB.get_entry("skills", e.skill).get("targets", "enemies") == "enemies"
 	_impact_at = impact_t
+	_sounds.append([_clock + maxf(0.0, hit_t - 0.1), heard[0]])
+	if heard[1] != "":
+		_sounds.append([impact_t, heard[1]])
 	_highlight_until = impact_t + (0.22 if _hostile_area else 0.1)
 	_highlight_color = Color(1, 0.5, 0.15, 0.55) if e.get("element", "") == "fire" else Color(1, 1, 0.6, 0.35)
 	if not proj.is_empty():
@@ -764,7 +799,7 @@ func _apply_action(e: Dictionary) -> float:
 			"pos": to_px, "radius_mult": radius_mult, "seed": e.uid * 31 + int(_clock * 100)})
 	if e.skill != CombatantFactory.BASIC_ID and not e.get("repeat", false):
 		_float(u.pos, e.skill_name, Color.WHITE, 0.9)
-	var anim_rest := maxf(0.0, frames * FRAME_TIME - hit_t) * 0.3
+	var anim_rest := maxf(0.0, frames * u.frame_time - landed - hit_t) * 0.3
 	return hit_t + travel + anim_rest + 0.04
 
 
@@ -832,6 +867,9 @@ func _process(delta: float) -> void:
 		_z = _z_target
 	if _clock >= _cam_manual_until:
 		_focus = _focus.lerp(_focus_target(), 1.0 - exp(-delta * 3.0 * time_scale))
+	for s in _sounds.filter(func(x): return x[0] <= _clock):
+		_sounds.erase(s)
+		_hear(s[1])
 	_fx = _fx.filter(func(f): return _clock < f.t0 + f.dur + 0.05)
 	_floaters = _floaters.filter(func(f): return _clock - f.t0 < 0.8)
 	queue_redraw()
@@ -1050,7 +1088,7 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 	var frames: int = LayeredSprite.ANIM_FRAMES.get(u.anim, 5)
 	if not u.msprite.is_empty():
 		frames = _sheet_frames(u, u.anim if _sheet_has(u.msprite, u.anim) else "idle")
-	var anim_running: bool = u.anim != "" and (u.anim_hold or anim_age < frames * FRAME_TIME)
+	var anim_running: bool = u.anim != "" and (u.anim_hold or anim_age < frames * u.frame_time)
 	var shake := Vector2.ZERO
 	if _clock < u.shake_until:
 		shake.x = sin(_clock * 120.0) * 1.5
@@ -1060,8 +1098,8 @@ func _draw_unit(uid: int, u: Dictionary, offset: Vector2) -> void:
 		modulate = Color(u.tint)
 	if _ghost > 0.0:
 		modulate.a = _ghost
-	if not u.alive and anim_age > frames * FRAME_TIME:
-		modulate.a = clampf(1.0 - (anim_age - frames * FRAME_TIME) * 0.8, 0.35, 1.0)
+	if not u.alive and anim_age > frames * u.frame_time:
+		modulate.a = clampf(1.0 - (anim_age - frames * u.frame_time) * 0.8, 0.35, 1.0)
 
 	if u.alive and _ghost == 0.0:
 		_xf(offset + Vector2(center.x, tile.end.y - 4), Vector2(1, 0.45))
@@ -1135,7 +1173,7 @@ func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: 
 	elif anim_running and _sheet_has(ms, u.anim):
 		anim = u.anim
 	elif _clock - u.move_t0 < MOVE_TIME:
-		anim = "attack" if u.leap else "walk"
+		anim = u.leap_anim if u.leap else "walk"
 	var row_name := _sheet_row(u, anim)
 	var n := int(ms.frames.get(row_name, 1))
 	var frame := 0
@@ -1146,7 +1184,7 @@ func _draw_sheet_unit(u: Dictionary, tile: Rect2, shake: Vector2, anim_running: 
 	elif u.leap and u.alive and not anim_running:
 		frame = mini(int(ms.get("hit_frames", {}).get("attack", 1)), n - 1)  # stretched pose in the air
 	else:
-		frame = mini(int(anim_age / FRAME_TIME), n - 1)
+		frame = mini(int(anim_age / u.frame_time), n - 1)
 	var row := row_names.find(row_name)
 	var size := cell * scale
 	var foot := float(ms.get("foot", cell.y)) * scale

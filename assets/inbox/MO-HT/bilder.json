@@ -43,7 +43,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "e20ad37b5a44ab67149afc19c5222589c1231592c50d909643b4b8f171f3076a",
-  "size": 1008047
+  "size": 1008047,
+  "moved": "assets/sprites/monsters/source/ai_boar_skills.jpg",
+  "imported": true
  },
  {
   "file": "MO-HT2.1_storm_ram_base_0.jpg",
@@ -78,6 +80,8 @@
   "width": 1728,
   "height": 2304,
   "sha256": "8d6310079973fcfa27e97c33beedf4599edabb0ff5fca7b8b278e567da23a105",
-  "size": 1060494
+  "size": 1060494,
+  "moved": "assets/sprites/monsters/source/ai_storm_ram_skills.jpg",
+  "imported": true
  }
 ]

@@ -2,7 +2,7 @@
 	{
 		"id": "boar",
 		"color": "#8a5a3a",
-		"sprite": {"sheet": "ai_boar", "file": "res://assets/sprites/monsters/ai_boar.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
+		"sprite": {"sheet": "ai_boar", "file": "res://assets/sprites/monsters/ai_boar.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front", "boar_rush_front", "boar_rush_back"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2, "boar_rush_front": 3, "boar_rush_back": 3}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
 		"element": "earth",
 		"stat_scaling": {"str": 0.75, "int": 0.2, "dex": 0.5, "vit": 0.85, "agi": 0.6},
 		"hp_multiplier": 0.95,
@@ -16,7 +16,7 @@
 	{
 		"id": "horn_beetle",
 		"color": "#8a3a20",
-		"sprite": {"sheet": "ai_horn_beetle", "file": "res://assets/sprites/monsters/ai_horn_beetle.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
+		"sprite": {"sheet": "ai_horn_beetle", "file": "res://assets/sprites/monsters/ai_horn_beetle.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front", "toss_up_front", "toss_up_back"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2, "toss_up_front": 3, "toss_up_back": 3}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
 		"element": "nature",
 		"stat_scaling": {"str": 0.7, "int": 0.2, "dex": 0.5, "vit": 0.9, "agi": 0.4},
 		"hp_multiplier": 0.9,
@@ -30,7 +30,7 @@
 	{
 		"id": "gill_mushroom",
 		"color": "#a0623a",
-		"sprite": {"sheet": "ai_gill_mushroom", "file": "res://assets/sprites/monsters/ai_gill_mushroom.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
+		"sprite": {"sheet": "ai_gill_mushroom", "file": "res://assets/sprites/monsters/ai_gill_mushroom.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front", "cap_stomp_front", "cap_stomp_back"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2, "cap_stomp_front": 3, "cap_stomp_back": 3}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
 		"element": "earth",
 		"stat_scaling": {"str": 0.65, "int": 0.3, "dex": 0.4, "vit": 0.9, "agi": 0.35},
 		"hp_multiplier": 0.85,
@@ -44,7 +44,7 @@
 	{
 		"id": "puddle_slime",
 		"color": "#4fae2e",
-		"sprite": {"sheet": "ai_puddle_slime", "file": "res://assets/sprites/monsters/ai_puddle_slime.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
+		"sprite": {"sheet": "ai_puddle_slime", "file": "res://assets/sprites/monsters/ai_puddle_slime.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front", "splat_jump_front", "splat_jump_back"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2, "splat_jump_front": 3, "splat_jump_back": 3}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
 		"element": "nature",
 		"stat_scaling": {"str": 0.55, "int": 0.2, "dex": 0.5, "vit": 0.7, "agi": 0.5},
 		"hp_multiplier": 0.75,
@@ -58,7 +58,7 @@
 	{
 		"id": "dust_moth",
 		"color": "#c9a878",
-		"sprite": {"sheet": "ai_dust_moth", "file": "res://assets/sprites/monsters/ai_dust_moth.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64, "hover": 8},
+		"sprite": {"sheet": "ai_dust_moth", "file": "res://assets/sprites/monsters/ai_dust_moth.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front", "wing_dust_front", "wing_dust_back"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2, "wing_dust_front": 3, "wing_dust_back": 3}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64, "hover": 8},
 		"flying": true,
 		"element": "wind",
 		"stat_scaling": {"str": 0.5, "int": 0.4, "dex": 0.7, "vit": 0.4, "agi": 0.9},
@@ -72,7 +72,7 @@
 	{
 		"id": "root_horror",
 		"color": "#6a4a30",
-		"sprite": {"sheet": "ai_root_horror", "file": "res://assets/sprites/monsters/ai_root_horror.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
+		"sprite": {"sheet": "ai_root_horror", "file": "res://assets/sprites/monsters/ai_root_horror.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front", "grasping_roots_front", "grasping_roots_back"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2, "grasping_roots_front": 3, "grasping_roots_back": 3}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
 		"element": "earth",
 		"stat_scaling": {"str": 0.9, "int": 0.4, "dex": 0.5, "vit": 0.9, "agi": 0.4},
 		"hp_multiplier": 1.1,
@@ -86,7 +86,7 @@
 	{
 		"id": "rubble_golem",
 		"color": "#8a8a80",
-		"sprite": {"sheet": "ai_rubble_golem", "file": "res://assets/sprites/monsters/ai_rubble_golem.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
+		"sprite": {"sheet": "ai_rubble_golem", "file": "res://assets/sprites/monsters/ai_rubble_golem.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front", "boulder_roll_front", "boulder_roll_back"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2, "boulder_roll_front": 3, "boulder_roll_back": 3}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
 		"element": "earth",
 		"stat_scaling": {"str": 0.95, "int": 0.2, "dex": 0.4, "vit": 1.0, "agi": 0.3},
 		"hp_multiplier": 1.2,
@@ -100,7 +100,7 @@
 	{
 		"id": "storm_ram",
 		"color": "#9aa0b0",
-		"sprite": {"sheet": "ai_storm_ram", "file": "res://assets/sprites/monsters/ai_storm_ram.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
+		"sprite": {"sheet": "ai_storm_ram", "file": "res://assets/sprites/monsters/ai_storm_ram.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front", "thunder_horns_front", "thunder_horns_back"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2, "thunder_horns_front": 3, "thunder_horns_back": 3}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
 		"element": "lightning",
 		"stat_scaling": {"str": 0.9, "int": 0.3, "dex": 0.5, "vit": 0.9, "agi": 0.6},
 		"hp_multiplier": 1.05,
@@ -114,7 +114,7 @@
 	{
 		"id": "stone_basilisk",
 		"color": "#b09a6a",
-		"sprite": {"sheet": "ai_stone_basilisk", "file": "res://assets/sprites/monsters/ai_stone_basilisk.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
+		"sprite": {"sheet": "ai_stone_basilisk", "file": "res://assets/sprites/monsters/ai_stone_basilisk.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front", "stone_gaze_front", "stone_gaze_back"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2, "stone_gaze_front": 3, "stone_gaze_back": 3}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
 		"element": "earth",
 		"stat_scaling": {"str": 0.8, "int": 0.5, "dex": 0.6, "vit": 0.85, "agi": 0.45},
 		"hp_multiplier": 1.0,
@@ -128,7 +128,7 @@
 	{
 		"id": "field_hippogriff",
 		"color": "#9a5a2a",
-		"sprite": {"sheet": "ai_field_hippogriff", "file": "res://assets/sprites/monsters/ai_field_hippogriff.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
+		"sprite": {"sheet": "ai_field_hippogriff", "file": "res://assets/sprites/monsters/ai_field_hippogriff.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front", "wing_gust_front", "wing_gust_back"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2, "wing_gust_front": 3, "wing_gust_back": 3}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
 		"element": "wind",
 		"stat_scaling": {"str": 0.9, "int": 0.3, "dex": 0.7, "vit": 0.85, "agi": 0.8},
 		"hp_multiplier": 1.15,
@@ -142,7 +142,7 @@
 	{
 		"id": "cliff_harpy",
 		"color": "#8a4a2a",
-		"sprite": {"sheet": "ai_cliff_harpy", "file": "res://assets/sprites/monsters/ai_cliff_harpy.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
+		"sprite": {"sheet": "ai_cliff_harpy", "file": "res://assets/sprites/monsters/ai_cliff_harpy.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front", "talon_dive_front", "talon_dive_back"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2, "talon_dive_front": 3, "talon_dive_back": 3}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
 		"element": "wind",
 		"stat_scaling": {"str": 0.75, "int": 0.4, "dex": 0.85, "vit": 0.6, "agi": 0.95},
 		"hp_multiplier": 0.85,
@@ -155,7 +155,7 @@
 	{
 		"id": "drowned",
 		"color": "#4a7a90",
-		"sprite": {"sheet": "ai_drowned", "file": "res://assets/sprites/monsters/ai_drowned.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
+		"sprite": {"sheet": "ai_drowned", "file": "res://assets/sprites/monsters/ai_drowned.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front", "boarding_hook_front", "boarding_hook_back"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2, "boarding_hook_front": 3, "boarding_hook_back": 3}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
 		"element": "water",
 		"stat_scaling": {"str": 0.85, "int": 0.3, "dex": 0.7, "vit": 0.7, "agi": 0.5},
 		"hp_multiplier": 0.9,
@@ -169,7 +169,7 @@
 	{
 		"id": "gull",
 		"color": "#d8dce0",
-		"sprite": {"sheet": "ai_gull", "file": "res://assets/sprites/monsters/ai_gull.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64, "hover": 14},
+		"sprite": {"sheet": "ai_gull", "file": "res://assets/sprites/monsters/ai_gull.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front", "gull_snatch_front", "gull_snatch_back"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2, "gull_snatch_front": 3, "gull_snatch_back": 3}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64, "hover": 14},
 		"flying": true,
 		"element": "wind",
 		"stat_scaling": {"str": 0.5, "int": 0.3, "dex": 0.9, "vit": 0.5, "agi": 1.1},
@@ -184,7 +184,7 @@
 	{
 		"id": "rock_crab",
 		"color": "#6a705a",
-		"sprite": {"sheet": "ai_rock_crab", "file": "res://assets/sprites/monsters/ai_rock_crab.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
+		"sprite": {"sheet": "ai_rock_crab", "file": "res://assets/sprites/monsters/ai_rock_crab.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front", "rock_toss_front", "rock_toss_back"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2, "rock_toss_front": 3, "rock_toss_back": 3}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
 		"element": "earth",
 		"stat_scaling": {"str": 0.9, "int": 0.2, "dex": 0.5, "vit": 1.0, "agi": 0.35},
 		"hp_multiplier": 1.15,
@@ -198,7 +198,7 @@
 	{
 		"id": "sand_crab",
 		"color": "#d8b070",
-		"sprite": {"sheet": "ai_sand_crab", "file": "res://assets/sprites/monsters/ai_sand_crab.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
+		"sprite": {"sheet": "ai_sand_crab", "file": "res://assets/sprites/monsters/ai_sand_crab.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front", "sand_spray_front", "sand_spray_back"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2, "sand_spray_front": 3, "sand_spray_back": 3}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
 		"element": "earth",
 		"stat_scaling": {"str": 0.8, "int": 0.2, "dex": 0.6, "vit": 0.8, "agi": 0.6},
 		"hp_multiplier": 0.85,
@@ -212,7 +212,7 @@
 	{
 		"id": "angler_sahuagin",
 		"color": "#4a4a8a",
-		"sprite": {"sheet": "ai_angler_sahuagin", "file": "res://assets/sprites/monsters/ai_angler_sahuagin.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
+		"sprite": {"sheet": "ai_angler_sahuagin", "file": "res://assets/sprites/monsters/ai_angler_sahuagin.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front", "lure_light_front", "lure_light_back"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2, "lure_light_front": 3, "lure_light_back": 3}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
 		"element": "water",
 		"stat_scaling": {"str": 0.4, "int": 1.0, "dex": 0.6, "vit": 0.7, "agi": 0.5},
 		"hp_multiplier": 0.9,
@@ -225,7 +225,7 @@
 	{
 		"id": "ember_lizard",
 		"color": "#d0582a",
-		"sprite": {"sheet": "ai_ember_lizard", "file": "res://assets/sprites/monsters/ai_ember_lizard.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
+		"sprite": {"sheet": "ai_ember_lizard", "file": "res://assets/sprites/monsters/ai_ember_lizard.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front", "ember_breath_front", "ember_breath_back"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2, "ember_breath_front": 3, "ember_breath_back": 3}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
 		"element": "fire",
 		"stat_scaling": {"str": 0.85, "int": 0.5, "dex": 0.6, "vit": 0.8, "agi": 0.6},
 		"hp_multiplier": 1.0,
@@ -239,7 +239,7 @@
 	{
 		"id": "fire_newt",
 		"color": "#e07030",
-		"sprite": {"sheet": "ai_fire_newt", "file": "res://assets/sprites/monsters/ai_fire_newt.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
+		"sprite": {"sheet": "ai_fire_newt", "file": "res://assets/sprites/monsters/ai_fire_newt.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front", "ember_spit_front", "ember_spit_back"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2, "ember_spit_front": 3, "ember_spit_back": 3}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
 		"element": "fire",
 		"stat_scaling": {"str": 0.7, "int": 0.7, "dex": 0.6, "vit": 0.75, "agi": 0.6},
 		"hp_multiplier": 0.95,
@@ -253,7 +253,7 @@
 	{
 		"id": "cave_newt",
 		"color": "#e8d8d8",
-		"sprite": {"sheet": "ai_cave_newt", "file": "res://assets/sprites/monsters/ai_cave_newt.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
+		"sprite": {"sheet": "ai_cave_newt", "file": "res://assets/sprites/monsters/ai_cave_newt.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front", "tongue_pull_front", "tongue_pull_back"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2, "tongue_pull_front": 3, "tongue_pull_back": 3}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
 		"element": "water",
 		"stat_scaling": {"str": 0.75, "int": 0.6, "dex": 0.7, "vit": 0.7, "agi": 0.7},
 		"hp_multiplier": 0.95,
@@ -267,7 +267,7 @@
 	{
 		"id": "tower_chimera",
 		"color": "#6a4a3a",
-		"sprite": {"sheet": "ai_tower_chimera", "file": "res://assets/sprites/monsters/ai_tower_chimera.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
+		"sprite": {"sheet": "ai_tower_chimera", "file": "res://assets/sprites/monsters/ai_tower_chimera.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front", "claw_sweep_front", "claw_sweep_back"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2, "claw_sweep_front": 3, "claw_sweep_back": 3}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
 		"element": "earth",
 		"stat_scaling": {"str": 1.0, "int": 0.3, "dex": 0.5, "vit": 1.0, "agi": 0.35},
 		"hp_multiplier": 1.35,
@@ -281,7 +281,7 @@
 	{
 		"id": "puffer_sahuagin",
 		"color": "#c8a860",
-		"sprite": {"sheet": "ai_puffer_sahuagin", "file": "res://assets/sprites/monsters/ai_puffer_sahuagin.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
+		"sprite": {"sheet": "ai_puffer_sahuagin", "file": "res://assets/sprites/monsters/ai_puffer_sahuagin.png", "cell": [96, 64], "rows": ["idle_front", "idle_back", "walk_front", "walk_back", "attack_front", "attack_back", "hit_front", "death_front", "spine_burst_front", "spine_burst_back"], "frames": {"idle_front": 3, "idle_back": 1, "walk_front": 4, "walk_back": 4, "attack_front": 3, "attack_back": 3, "hit_front": 1, "death_front": 2, "spine_burst_front": 3, "spine_burst_back": 3}, "hit_frames": {"attack": 1}, "idle_time": 0.3, "scale": 1.0, "foot": 64},
 		"element": "water",
 		"stat_scaling": {"str": 0.8, "int": 0.5, "dex": 0.55, "vit": 0.95, "agi": 0.45},
 		"hp_multiplier": 1.15,

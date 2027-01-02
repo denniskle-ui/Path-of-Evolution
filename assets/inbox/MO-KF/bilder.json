@@ -43,6 +43,8 @@
   "width": 1728,
   "height": 2304,
   "sha256": "a7243037df97f6d442339e2b65aa804132d38d106ef78b980e0b0d3b5120ba0b",
-  "size": 1081831
+  "size": 1081831,
+  "moved": "assets/sprites/monsters/source/ai_horn_beetle_skills.jpg",
+  "imported": true
  }
 ]

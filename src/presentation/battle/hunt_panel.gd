@@ -323,6 +323,15 @@ func _trip_part(parent: Control, area: String) -> void:
 	button(row, Loc.t("ui.trip.call"), func(): _tell_home(GameState.call_home(area)), 18).custom_minimum_size = Vector2(z(120), z(46))
 
 
+## Where we are for the music (data/sounds): on the map, in an area, or in front of its boss.
+func sound_place() -> String:
+	if not _screen.visible:
+		return "hole" if place == "hole" else "map"
+	if _screen.view.units.values().any(func(u): return u.boss and u.alive):
+		return "boss"
+	return _area
+
+
 func _process(_delta: float) -> void:
 	if not is_visible_in_tree():
 		return

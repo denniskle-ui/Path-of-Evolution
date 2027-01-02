@@ -96,7 +96,9 @@
   "width": 1790,
   "height": 2240,
   "sha256": "6f7ab9f116387e7890134eebe18d13969f9c577aa177cf7c1d27c0deedc75d72",
-  "size": 738186
+  "size": 738186,
+  "moved": "assets/sprites/monsters/source/ai_slime_teal_skills.jpg",
+  "imported": true
  },
  {
   "file": "MO-SL5-B.1_puddle_slime_boss_0.jpg",
@@ -197,6 +199,8 @@
   "width": 1790,
   "height": 2240,
   "sha256": "e0f8474f4297994e1a342a5dcb0e0ce3d6d63bba7f600c5b47139fd0a65a49cc",
-  "size": 629314
+  "size": 629314,
+  "moved": "assets/sprites/monsters/source/ai_puddle_slime_skills.jpg",
+  "imported": true
  }
 ]

@@ -1,0 +1,818 @@
+{
+ "_info": "Musik und Effekte des Spiels. Orte, Effekte und Prompts stehen hier, tools/sounds.py schneidet die Effekte und schreibt data/sounds/. \"like\" = spielt das Stück dieses Ortes, solange es kein eigenes gibt. \"pieces\" = freigegebene Musikstücke (erst nach Dens Zusage).",
+ "packs": {
+  "RPGsounds_Kenney": {
+   "author": "Kenney",
+   "url": "https://opengameart.org/content/50-rpg-sound-effects",
+   "license": "CC0 1.0"
+  },
+  "kenney_interfaceSounds": {
+   "author": "Kenney",
+   "url": "https://opengameart.org/content/interface-sounds",
+   "license": "CC0 1.0"
+  },
+  "80-CC0-RPG-SFX_0": {
+   "author": "rubberduck",
+   "url": "https://opengameart.org/content/80-cc0-rpg-sfx",
+   "license": "CC0 1.0"
+  },
+  "80-CC0-creature-SFX_0": {
+   "author": "rubberduck",
+   "url": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "license": "CC0 1.0"
+  },
+  "rpg_sound_pack": {
+   "author": "artisticdude",
+   "url": "https://opengameart.org/content/rpg-sound-pack",
+   "license": "CC0 1.0"
+  },
+  "100-CC0-SFX_0": {
+   "author": "rubberduck",
+   "url": "https://opengameart.org/content/100-cc0-sfx",
+   "license": "CC0 1.0"
+  },
+  "sfx_100_v2": {
+   "author": "rubberduck",
+   "url": "https://opengameart.org/content/100-cc0-sfx-2",
+   "license": "CC0 1.0"
+  },
+  "water-splash-slime-sfx": {
+   "author": "rubberduck",
+   "url": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+   "license": "CC0 1.0"
+  },
+  "sfx_breaking_and_falling": {
+   "author": "rubberduck",
+   "url": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "license": "CC0 1.0"
+  },
+  "sword_-_starninjas_1": {
+   "author": "StarNinjas",
+   "url": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+   "license": "CC0 1.0"
+  },
+  "sword_clash_-_starninjas_0": {
+   "author": "StarNinjas",
+   "url": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+   "license": "CC0 1.0"
+  },
+  "smith.wav": {
+   "author": "VishwaJai",
+   "url": "https://opengameart.org/content/blacksmiths-hammer",
+   "license": "CC0 1.0"
+  },
+  "forger.ogg": {
+   "author": "themightyglider",
+   "url": "https://opengameart.org/content/hammer-on-anvil",
+   "license": "CC0 1.0"
+  },
+  "newthing.ogg": {
+   "author": "congusbongus",
+   "url": "https://opengameart.org/content/new-thing-get",
+   "license": "CC0 1.0"
+  },
+  "Forest_Ambience_0.mp3": {
+   "author": "TinyWorlds",
+   "url": "https://opengameart.org/content/forest-ambience",
+   "license": "CC0 1.0"
+  },
+  "jasinski-wave-prev.ogg": {
+   "author": "jasinski",
+   "url": "https://opengameart.org/content/beach-ocean-waves",
+   "license": "CC0 1.0"
+  },
+  "wind.ogg": {
+   "author": "SketchMan3",
+   "url": "https://opengameart.org/content/wind-whoosh-loop",
+   "license": "CC0 1.0"
+  }
+ },
+ "places": [
+  {
+   "id": "town_day",
+   "code": "MU-SD",
+   "name": "Stadt am Tag",
+   "when": "Die Stadt ist offen, auch beim Gespräch am Marktstand.",
+   "ambience": "amb_town",
+   "prompts": [
+    "Create an instrumental piece of music for a fantasy role-playing game. No singing, no spoken words.\nSetting: a lively old town around a mysterious hole in the ground: market stalls, lanes, people of many peoples, warm and welcoming, curious about what lies below.\nInstruments: acoustic guitar, wooden flute, hand drums, light strings.\nTempo: medium, strolling.\nStyle: {style}\nLength: about 1 minute. Start directly with the main melody. Make the melody simple, easy to remember and different from the attached piece; take only sound, instruments and character from it.",
+    "Turn the attached short piece into a full version of about 3 minutes. Keep its melody, instruments, tempo and mood. No singing, no spoken words.\nSetting: a lively old town around a mysterious hole in the ground: market stalls, lanes, people of many peoples, warm and welcoming, curious about what lies below.\nInstruments: acoustic guitar, wooden flute, hand drums, light strings.\nTempo: medium, strolling.\nStyle: {style}\nStructure: main melody, a calmer variation, a second melody that answers the first, then back to the main melody.\nThe piece is played in a loop: no long intro, no fade-out, and let the end lead back to the beginning at the same volume."
+   ]
+  },
+  {
+   "id": "town_evening",
+   "code": "MU-SA",
+   "name": "Stadt am Abend",
+   "when": "Ab dem Abend in der Stadt, wenn die Lichter brennen.",
+   "like": "town_day",
+   "ambience": "amb_town",
+   "prompts": [
+    "Create an instrumental piece of music for a fantasy role-playing game. No singing, no spoken words.\nSetting: the same old town in the evening: lanterns, garlands, a small festival on the square, calm and a little dreamy.\nInstruments: soft guitar, clarinet, music box, warm strings.\nTempo: slow, gentle.\nStyle: {style}\nLength: about 1 minute. Start directly with the main melody. Make the melody simple, easy to remember and different from the attached piece; take only sound, instruments and character from it.",
+    "Turn the attached short piece into a full version of about 3 minutes. Keep its melody, instruments, tempo and mood. No singing, no spoken words.\nSetting: the same old town in the evening: lanterns, garlands, a small festival on the square, calm and a little dreamy.\nInstruments: soft guitar, clarinet, music box, warm strings.\nTempo: slow, gentle.\nStyle: {style}\nStructure: main melody, a calmer variation, a second melody that answers the first, then back to the main melody.\nThe piece is played in a loop: no long intro, no fade-out, and let the end lead back to the beginning at the same volume."
+   ]
+  },
+  {
+   "id": "house",
+   "code": "MU-HA",
+   "name": "In den Häusern",
+   "when": "In Gilde, Schmiede, Bibliothek, Heilerhaus und allen Häusern ohne eigenes Stück.",
+   "like": "town_day",
+   "prompts": [
+    "Create an instrumental piece of music for a fantasy role-playing game. No singing, no spoken words.\nSetting: inside a cosy craftsman's house: work, warm light, quiet talk.\nInstruments: lute, soft bass, light percussion on wood.\nTempo: calm, steady.\nStyle: {style}\nLength: about 1 minute. Start directly with the main melody. Make the melody simple, easy to remember and different from the attached piece; take only sound, instruments and character from it.",
+    "Turn the attached short piece into a full version of about 3 minutes. Keep its melody, instruments, tempo and mood. No singing, no spoken words.\nSetting: inside a cosy craftsman's house: work, warm light, quiet talk.\nInstruments: lute, soft bass, light percussion on wood.\nTempo: calm, steady.\nStyle: {style}\nStructure: main melody, a calmer variation, a second melody that answers the first, then back to the main melody.\nThe piece is played in a loop: no long intro, no fade-out, and let the end lead back to the beginning at the same volume."
+   ]
+  },
+  {
+   "id": "tavern",
+   "code": "MU-TA",
+   "name": "Taverne",
+   "when": "Im Gasthaus.",
+   "like": "house",
+   "ambience": "amb_tavern",
+   "prompts": [
+    "Create an instrumental piece of music for a fantasy role-playing game. No singing, no spoken words.\nSetting: a crowded tavern: good mood, food, stories about adventures, people clapping along.\nInstruments: fiddle, accordion, lute, tambourine.\nTempo: fast, dancing.\nStyle: {style}\nLength: about 1 minute. Start directly with the main melody. Make the melody simple, easy to remember and different from the attached piece; take only sound, instruments and character from it.",
+    "Turn the attached short piece into a full version of about 3 minutes. Keep its melody, instruments, tempo and mood. No singing, no spoken words.\nSetting: a crowded tavern: good mood, food, stories about adventures, people clapping along.\nInstruments: fiddle, accordion, lute, tambourine.\nTempo: fast, dancing.\nStyle: {style}\nStructure: main melody, a calmer variation, a second melody that answers the first, then back to the main melody.\nThe piece is played in a loop: no long intro, no fade-out, and let the end lead back to the beginning at the same volume."
+   ]
+  },
+  {
+   "id": "map",
+   "code": "MU-WK",
+   "name": "Weltkarte",
+   "when": "Auf der Seite Jagen, wenn ein Gebiet gewählt wird.",
+   "prompts": [
+    "Create an instrumental piece of music for a fantasy role-playing game. No singing, no spoken words.\nSetting: setting out: a painted map, teams travelling to far places, longing and courage.\nInstruments: horn, strings, soft frame drum, flute.\nTempo: medium, walking pace.\nStyle: {style}\nLength: about 1 minute. Start directly with the main melody. Make the melody simple, easy to remember and different from the attached piece; take only sound, instruments and character from it.",
+    "Turn the attached short piece into a full version of about 3 minutes. Keep its melody, instruments, tempo and mood. No singing, no spoken words.\nSetting: setting out: a painted map, teams travelling to far places, longing and courage.\nInstruments: horn, strings, soft frame drum, flute.\nTempo: medium, walking pace.\nStyle: {style}\nStructure: main melody, a calmer variation, a second melody that answers the first, then back to the main melody.\nThe piece is played in a loop: no long intro, no fade-out, and let the end lead back to the beginning at the same volume."
+   ]
+  },
+  {
+   "id": "hole",
+   "code": "MU-LO",
+   "name": "Das Loch",
+   "when": "Auf der Karte der Gebiete im Loch.",
+   "like": "map",
+   "ambience": "amb_shaft",
+   "prompts": [
+    "Create an instrumental piece of music for a fantasy role-playing game. No singing, no spoken words.\nSetting: looking down into an enormous dark hole with sealed gates: secret, old, a little threatening, but inviting to explore.\nInstruments: low strings, distant bells, deep drum, wordless hum.\nTempo: slow.\nStyle: {style}\nLength: about 1 minute. Start directly with the main melody. Make the melody simple, easy to remember and different from the attached piece; take only sound, instruments and character from it.",
+    "Turn the attached short piece into a full version of about 3 minutes. Keep its melody, instruments, tempo and mood. No singing, no spoken words.\nSetting: looking down into an enormous dark hole with sealed gates: secret, old, a little threatening, but inviting to explore.\nInstruments: low strings, distant bells, deep drum, wordless hum.\nTempo: slow.\nStyle: {style}\nStructure: main melody, a calmer variation, a second melody that answers the first, then back to the main melody.\nThe piece is played in a loop: no long intro, no fade-out, and let the end lead back to the beginning at the same volume."
+   ]
+  },
+  {
+   "id": "green_forest",
+   "code": "MU-GW",
+   "name": "Grünwald",
+   "when": "Erkundung und Kämpfe im Grünwald (Stufe 1 bis 5).",
+   "ambience": "amb_forest",
+   "prompts": [
+    "Create an instrumental piece of music for a fantasy role-playing game. No singing, no spoken words.\nSetting: a green beginner forest: light between the leaves, small funny monsters, first adventures.\nInstruments: flute, pizzicato strings, light drums, marimba.\nTempo: lively, hopping.\nStyle: {style}\nLength: about 1 minute. Start directly with the main melody. Make the melody simple, easy to remember and different from the attached piece; take only sound, instruments and character from it.",
+    "Turn the attached short piece into a full version of about 3 minutes. Keep its melody, instruments, tempo and mood. No singing, no spoken words.\nSetting: a green beginner forest: light between the leaves, small funny monsters, first adventures.\nInstruments: flute, pizzicato strings, light drums, marimba.\nTempo: lively, hopping.\nStyle: {style}\nStructure: main melody, a calmer variation, a second melody that answers the first, then back to the main melody.\nThe piece is played in a loop: no long intro, no fade-out, and let the end lead back to the beginning at the same volume."
+   ]
+  },
+  {
+   "id": "beach",
+   "code": "MU-KU",
+   "name": "Küste",
+   "when": "Erkundung und Kämpfe an der Küste.",
+   "like": "green_forest",
+   "ambience": "amb_beach",
+   "prompts": [
+    "Create an instrumental piece of music for a fantasy role-playing game. No singing, no spoken words.\nSetting: a wild coast: waves, wrecks, crabs and drowned sailors, wide and adventurous.\nInstruments: accordion, steel-string guitar, shakers, low brass.\nTempo: swinging like a sea shanty.\nStyle: {style}\nLength: about 1 minute. Start directly with the main melody. Make the melody simple, easy to remember and different from the attached piece; take only sound, instruments and character from it.",
+    "Turn the attached short piece into a full version of about 3 minutes. Keep its melody, instruments, tempo and mood. No singing, no spoken words.\nSetting: a wild coast: waves, wrecks, crabs and drowned sailors, wide and adventurous.\nInstruments: accordion, steel-string guitar, shakers, low brass.\nTempo: swinging like a sea shanty.\nStyle: {style}\nStructure: main melody, a calmer variation, a second melody that answers the first, then back to the main melody.\nThe piece is played in a loop: no long intro, no fade-out, and let the end lead back to the beginning at the same volume."
+   ]
+  },
+  {
+   "id": "stone_hills",
+   "code": "MU-SH",
+   "name": "Steinhügel",
+   "when": "Erkundung und Kämpfe in den Steinhügeln.",
+   "like": "green_forest",
+   "ambience": "amb_hills",
+   "prompts": [
+    "Create an instrumental piece of music for a fantasy role-playing game. No singing, no spoken words.\nSetting: barren hills of stone: wind, goblins and rams, rough and brave.\nInstruments: bagpipe-like reed, tom drums, horn, low strings.\nTempo: marching.\nStyle: {style}\nLength: about 1 minute. Start directly with the main melody. Make the melody simple, easy to remember and different from the attached piece; take only sound, instruments and character from it.",
+    "Turn the attached short piece into a full version of about 3 minutes. Keep its melody, instruments, tempo and mood. No singing, no spoken words.\nSetting: barren hills of stone: wind, goblins and rams, rough and brave.\nInstruments: bagpipe-like reed, tom drums, horn, low strings.\nTempo: marching.\nStyle: {style}\nStructure: main melody, a calmer variation, a second melody that answers the first, then back to the main melody.\nThe piece is played in a loop: no long intro, no fade-out, and let the end lead back to the beginning at the same volume."
+   ]
+  },
+  {
+   "id": "volcano",
+   "code": "MU-GH",
+   "name": "Gluthöhlen",
+   "when": "Erkundung und Kämpfe in den Gluthöhlen im Loch.",
+   "like": "stone_hills",
+   "ambience": "amb_lava",
+   "prompts": [
+    "Create an instrumental piece of music for a fantasy role-playing game. No singing, no spoken words.\nSetting: glowing caves deep in the ground: lava, heat, danger on every step.\nInstruments: heavy drums, low brass, metallic percussion, distorted cello.\nTempo: fast, driving.\nStyle: {style}\nLength: about 1 minute. Start directly with the main melody. Make the melody simple, easy to remember and different from the attached piece; take only sound, instruments and character from it.",
+    "Turn the attached short piece into a full version of about 3 minutes. Keep its melody, instruments, tempo and mood. No singing, no spoken words.\nSetting: glowing caves deep in the ground: lava, heat, danger on every step.\nInstruments: heavy drums, low brass, metallic percussion, distorted cello.\nTempo: fast, driving.\nStyle: {style}\nStructure: main melody, a calmer variation, a second melody that answers the first, then back to the main melody.\nThe piece is played in a loop: no long intro, no fade-out, and let the end lead back to the beginning at the same volume."
+   ]
+  },
+  {
+   "id": "collapsed_shaft",
+   "code": "MU-ES",
+   "name": "Eingestürzter Schacht",
+   "when": "Erkundung und Kämpfe im eingestürzten Schacht im Loch.",
+   "like": "stone_hills",
+   "ambience": "amb_shaft",
+   "prompts": [
+    "Create an instrumental piece of music for a fantasy role-playing game. No singing, no spoken words.\nSetting: an abandoned mine: collapsed beams, darkness, something moves behind the stones.\nInstruments: plucked bass, ticking percussion, muted strings, single piano notes.\nTempo: medium, tense.\nStyle: {style}\nLength: about 1 minute. Start directly with the main melody. Make the melody simple, easy to remember and different from the attached piece; take only sound, instruments and character from it.",
+    "Turn the attached short piece into a full version of about 3 minutes. Keep its melody, instruments, tempo and mood. No singing, no spoken words.\nSetting: an abandoned mine: collapsed beams, darkness, something moves behind the stones.\nInstruments: plucked bass, ticking percussion, muted strings, single piano notes.\nTempo: medium, tense.\nStyle: {style}\nStructure: main melody, a calmer variation, a second melody that answers the first, then back to the main melody.\nThe piece is played in a loop: no long intro, no fade-out, and let the end lead back to the beginning at the same volume."
+   ]
+  },
+  {
+   "id": "waterfall_grotto",
+   "code": "MU-WG",
+   "name": "Wasserfallgrotte",
+   "when": "Erkundung und Kämpfe in der Wasserfallgrotte im Loch.",
+   "like": "beach",
+   "ambience": "amb_water",
+   "prompts": [
+    "Create an instrumental piece of music for a fantasy role-playing game. No singing, no spoken words.\nSetting: a hidden grotto with waterfalls and glowing crystals: beautiful and strange, newts and water spirits.\nInstruments: harp, glass bells, soft synthesizer pad, light drums.\nTempo: medium, flowing.\nStyle: {style}\nLength: about 1 minute. Start directly with the main melody. Make the melody simple, easy to remember and different from the attached piece; take only sound, instruments and character from it.",
+    "Turn the attached short piece into a full version of about 3 minutes. Keep its melody, instruments, tempo and mood. No singing, no spoken words.\nSetting: a hidden grotto with waterfalls and glowing crystals: beautiful and strange, newts and water spirits.\nInstruments: harp, glass bells, soft synthesizer pad, light drums.\nTempo: medium, flowing.\nStyle: {style}\nStructure: main melody, a calmer variation, a second melody that answers the first, then back to the main melody.\nThe piece is played in a loop: no long intro, no fade-out, and let the end lead back to the beginning at the same volume."
+   ]
+  },
+  {
+   "id": "boss",
+   "code": "MU-BO",
+   "name": "Zonenboss",
+   "when": "Sobald in der Erkundung der Boss des Gebiets erscheint.",
+   "prompts": [
+    "Create an instrumental piece of music for a fantasy role-playing game. No singing, no spoken words.\nSetting: fighting the ruler of an area: huge, dangerous, heroic, rising again and again.\nInstruments: full orchestra, choir without words, big drums, electric guitar in the background.\nTempo: fast, powerful.\nStyle: {style}\nLength: about 1 minute. Start directly with the main melody. Make the melody simple, easy to remember and different from the attached piece; take only sound, instruments and character from it.",
+    "Turn the attached short piece into a full version of about 3 minutes. Keep its melody, instruments, tempo and mood. No singing, no spoken words.\nSetting: fighting the ruler of an area: huge, dangerous, heroic, rising again and again.\nInstruments: full orchestra, choir without words, big drums, electric guitar in the background.\nTempo: fast, powerful.\nStyle: {style}\nStructure: main melody, a calmer variation, a second melody that answers the first, then back to the main melody.\nThe piece is played in a loop: no long intro, no fade-out, and let the end lead back to the beginning at the same volume."
+   ]
+  }
+ ],
+ "effects": [
+  {
+   "id": "ui_tap",
+   "code": "SE-01",
+   "group": "Bedienung",
+   "name": "Knopf",
+   "when": "Bei jedem Knopf.",
+   "volume": 0.5,
+   "from": [
+    "kenney_interfaceSounds/click_003.ogg",
+    "kenney_interfaceSounds/click_005.ogg"
+   ]
+  },
+  {
+   "id": "ui_page",
+   "code": "SE-02",
+   "group": "Bedienung",
+   "name": "Seite wechseln",
+   "when": "Unten in der Leiste eine andere Seite öffnen.",
+   "volume": 0.6,
+   "from": [
+    "RPGsounds_Kenney/bookFlip1.ogg",
+    "RPGsounds_Kenney/bookFlip2.ogg",
+    "RPGsounds_Kenney/bookFlip3.ogg"
+   ]
+  },
+  {
+   "id": "equip",
+   "code": "SE-03",
+   "group": "Bedienung",
+   "name": "Ausrüsten",
+   "when": "Ein Teil anlegen.",
+   "volume": 0.7,
+   "from": [
+    "RPGsounds_Kenney/clothBelt.ogg",
+    "RPGsounds_Kenney/beltHandle1.ogg"
+   ]
+  },
+  {
+   "id": "coins",
+   "code": "SE-04",
+   "group": "Stadt",
+   "name": "Kaufen und verkaufen",
+   "when": "Gold wechselt die Hand.",
+   "volume": 0.7,
+   "from": [
+    "RPGsounds_Kenney/handleCoins.ogg",
+    "RPGsounds_Kenney/handleCoins2.ogg"
+   ]
+  },
+  {
+   "id": "door",
+   "code": "SE-05",
+   "group": "Stadt",
+   "name": "Haustür",
+   "when": "Ein Haus betreten oder verlassen.",
+   "volume": 0.6,
+   "from": [
+    "RPGsounds_Kenney/doorOpen_1.ogg",
+    "RPGsounds_Kenney/doorOpen_2.ogg"
+   ]
+  },
+  {
+   "id": "build",
+   "code": "SE-06",
+   "group": "Stadt",
+   "name": "Haus ausbauen",
+   "when": "Ein Haus bekommt die nächste Stufe.",
+   "volume": 0.8,
+   "from": [
+    "smith.wav"
+   ],
+   "cut": 2.5
+  },
+  {
+   "id": "forge",
+   "code": "SE-07",
+   "group": "Stadt",
+   "name": "Aufwertung gelungen",
+   "when": "Ein Teil wird besser.",
+   "volume": 0.8,
+   "from": [
+    "forger.ogg"
+   ],
+   "cut": 2
+  },
+  {
+   "id": "forge_fail",
+   "code": "SE-08",
+   "group": "Stadt",
+   "name": "Aufwertung misslungen",
+   "when": "Das Teil bleibt, wie es ist.",
+   "volume": 0.7,
+   "from": [
+    "sfx_breaking_and_falling/bfh1_metal_falling_03.ogg"
+   ]
+  },
+  {
+   "id": "quest",
+   "code": "SE-09",
+   "group": "Stadt",
+   "name": "Auftrag erledigt",
+   "when": "Eine Nebenquest ist geschafft.",
+   "volume": 0.8,
+   "from": [
+    "newthing.ogg"
+   ],
+   "cut": 3
+  },
+  {
+   "id": "team_off",
+   "code": "SE-10",
+   "group": "Jagd",
+   "name": "Team bricht auf",
+   "when": "Ein Team wird losgeschickt.",
+   "volume": 0.6,
+   "from": [
+    "RPGsounds_Kenney/dropLeather.ogg",
+    "RPGsounds_Kenney/handleSmallLeather.ogg"
+   ]
+  },
+  {
+   "id": "team_home",
+   "code": "SE-11",
+   "group": "Jagd",
+   "name": "Team meldet sich",
+   "when": "Eine Reise endet, zum Beispiel durch eine Niederlage.",
+   "volume": 0.6,
+   "from": [
+    "100-CC0-SFX_0/bell_03.ogg"
+   ],
+   "cut": 1.8
+  },
+  {
+   "id": "swing",
+   "code": "SE-20",
+   "group": "Kampf",
+   "name": "Hieb",
+   "when": "Hiebe mit Schwert, Axt oder Kralle.",
+   "volume": 0.6,
+   "from": [
+    "sword_-_starninjas_1/sword.3.ogg",
+    "sword_-_starninjas_1/sword.4.ogg",
+    "sword_-_starninjas_1/sword.6.ogg"
+   ],
+   "cut": 0.6
+  },
+  {
+   "id": "thrust",
+   "code": "SE-21",
+   "group": "Kampf",
+   "name": "Stich",
+   "when": "Stiche mit Speer, Degen oder Dolch.",
+   "volume": 0.6,
+   "from": [
+    "RPGsounds_Kenney/knifeSlice.ogg",
+    "RPGsounds_Kenney/knifeSlice2.ogg"
+   ]
+  },
+  {
+   "id": "shoot",
+   "code": "SE-22",
+   "group": "Kampf",
+   "name": "Schuss",
+   "when": "Pfeile, Bolzen und Wurfwaffen fliegen los.",
+   "volume": 0.6,
+   "from": [
+    "rpg_sound_pack/swing.wav",
+    "rpg_sound_pack/swing2.wav",
+    "rpg_sound_pack/swing3.wav"
+   ]
+  },
+  {
+   "id": "beast",
+   "code": "SE-23",
+   "group": "Kampf",
+   "name": "Monster greift an",
+   "when": "Bisse und Schläge von Monstern ohne Waffe.",
+   "volume": 0.55,
+   "from": [
+    "rpg_sound_pack/bite-small.wav",
+    "rpg_sound_pack/bite-small2.wav",
+    "rpg_sound_pack/bite-small3.wav"
+   ]
+  },
+  {
+   "id": "leap",
+   "code": "SE-24",
+   "group": "Kampf",
+   "name": "Sprung",
+   "when": "Jemand springt zum Ziel.",
+   "volume": 0.5,
+   "from": [
+    "sfx_100_v2/sfx100v2_air_03.ogg"
+   ]
+  },
+  {
+   "id": "hit",
+   "code": "SE-25",
+   "group": "Kampf",
+   "name": "Treffer",
+   "when": "Schaden kommt an.",
+   "volume": 0.55,
+   "from": [
+    "sfx_breaking_and_falling/bfh1_hit_08.ogg",
+    "sfx_breaking_and_falling/bfh1_hit_09.ogg",
+    "sfx_breaking_and_falling/bfh1_hit_10.ogg",
+    "sfx_breaking_and_falling/bfh1_hit_05.ogg"
+   ]
+  },
+  {
+   "id": "crit",
+   "code": "SE-26",
+   "group": "Kampf",
+   "name": "Kritischer Treffer",
+   "when": "Besonders starker Schaden.",
+   "volume": 0.8,
+   "from": [
+    "sfx_breaking_and_falling/bfh1_hit_01.ogg",
+    "sfx_breaking_and_falling/bfh1_hit_02.ogg"
+   ]
+  },
+  {
+   "id": "block",
+   "code": "SE-27",
+   "group": "Kampf",
+   "name": "Geblockt",
+   "when": "Ein Schild fängt den Schlag ab.",
+   "volume": 0.6,
+   "from": [
+    "sword_clash_-_starninjas_0/sword_clash.5.ogg",
+    "sword_clash_-_starninjas_0/sword_clash.2.ogg"
+   ],
+   "cut": 0.8
+  },
+  {
+   "id": "miss",
+   "code": "SE-28",
+   "group": "Kampf",
+   "name": "Daneben",
+   "when": "Ein Angriff verfehlt.",
+   "volume": 0.35,
+   "from": [
+    "RPGsounds_Kenney/cloth1.ogg",
+    "RPGsounds_Kenney/cloth3.ogg"
+   ]
+  },
+  {
+   "id": "down",
+   "code": "SE-29",
+   "group": "Kampf",
+   "name": "Besiegt",
+   "when": "Eine Figur oder ein Monster geht zu Boden.",
+   "volume": 0.6,
+   "from": [
+    "80-CC0-RPG-SFX_0/creature_die_01.ogg",
+    "80-CC0-creature-SFX_0/hurt_03.ogg"
+   ]
+  },
+  {
+   "id": "windup",
+   "code": "SE-30",
+   "group": "Kampf",
+   "name": "Boss holt aus",
+   "when": "Ein Boss kündigt seinen großen Skill an.",
+   "volume": 0.8,
+   "from": [
+    "80-CC0-creature-SFX_0/roar_02.ogg"
+   ],
+   "cut": 2
+  },
+  {
+   "id": "interrupt",
+   "code": "SE-31",
+   "group": "Kampf",
+   "name": "Ausholen abgebrochen",
+   "when": "Der große Skill wird verhindert.",
+   "volume": 0.8,
+   "from": [
+    "sfx_breaking_and_falling/bfh1_glass_breaking_01.ogg"
+   ]
+  },
+  {
+   "id": "trap",
+   "code": "SE-32",
+   "group": "Kampf",
+   "name": "Falle",
+   "when": "Eine Falle schnappt zu.",
+   "volume": 0.7,
+   "from": [
+    "80-CC0-RPG-SFX_0/chain_02.ogg",
+    "80-CC0-RPG-SFX_0/lock_01.ogg"
+   ]
+  },
+  {
+   "id": "steal",
+   "code": "SE-33",
+   "group": "Kampf",
+   "name": "Gestohlen",
+   "when": "Ein Dieb greift in die Tasche.",
+   "volume": 0.7,
+   "from": [
+    "rpg_sound_pack/coin3.wav"
+   ]
+  },
+  {
+   "id": "victory",
+   "code": "SE-34",
+   "group": "Kampf",
+   "name": "Sieg",
+   "when": "Am Ende eines gewonnenen Kampfes.",
+   "volume": 0.7,
+   "from": [
+    "kenney_interfaceSounds/confirmation_002.ogg"
+   ]
+  },
+  {
+   "id": "defeat",
+   "code": "SE-35",
+   "group": "Kampf",
+   "name": "Niederlage",
+   "when": "Das Team ist geschlagen.",
+   "volume": 0.7,
+   "from": [
+    "100-CC0-SFX_0/gong_02.ogg"
+   ]
+  },
+  {
+   "id": "loot",
+   "code": "SE-36",
+   "group": "Jagd",
+   "name": "Gefunden",
+   "when": "Beute, Truhe oder neue Stufe erscheint am Rand.",
+   "volume": 0.5,
+   "from": [
+    "80-CC0-RPG-SFX_0/item_coins_02.ogg"
+   ]
+  },
+  {
+   "id": "cast",
+   "code": "SE-40",
+   "group": "Zauber",
+   "name": "Zauber allgemein",
+   "when": "Arkane und neutrale Zauber.",
+   "volume": 0.6,
+   "from": [
+    "80-CC0-RPG-SFX_0/spell_01.ogg",
+    "80-CC0-RPG-SFX_0/spell_02.ogg"
+   ]
+  },
+  {
+   "id": "cast_fire",
+   "code": "SE-41",
+   "group": "Zauber",
+   "name": "Feuer",
+   "when": "Feuerzauber.",
+   "volume": 0.65,
+   "from": [
+    "80-CC0-RPG-SFX_0/spell_fire_02.ogg",
+    "80-CC0-RPG-SFX_0/spell_fire_06.ogg",
+    "80-CC0-RPG-SFX_0/spell_fire_07.ogg"
+   ]
+  },
+  {
+   "id": "cast_water",
+   "code": "SE-42",
+   "group": "Zauber",
+   "name": "Wasser",
+   "when": "Wasserzauber und Schleim.",
+   "volume": 0.65,
+   "from": [
+    "water-splash-slime-sfx/splash_02.ogg",
+    "water-splash-slime-sfx/splash_08.ogg",
+    "water-splash-slime-sfx/splash_14.ogg"
+   ]
+  },
+  {
+   "id": "cast_ice",
+   "code": "SE-43",
+   "group": "Zauber",
+   "name": "Eis",
+   "when": "Eiszauber.",
+   "volume": 0.6,
+   "from": [
+    "sfx_breaking_and_falling/bfh1_glass_falling_02.ogg",
+    "sfx_breaking_and_falling/bfh1_glass_falling_03.ogg"
+   ]
+  },
+  {
+   "id": "cast_lightning",
+   "code": "SE-44",
+   "group": "Zauber",
+   "name": "Blitz",
+   "when": "Blitzzauber.",
+   "volume": 0.7,
+   "from": [
+    "sfx_100_v2/sfx100v2_thunder_01.ogg"
+   ],
+   "cut": 1.6
+  },
+  {
+   "id": "cast_wind",
+   "code": "SE-45",
+   "group": "Zauber",
+   "name": "Wind",
+   "when": "Windzauber und Flügelschläge.",
+   "volume": 0.6,
+   "from": [
+    "sfx_100_v2/sfx100v2_air_02.ogg"
+   ]
+  },
+  {
+   "id": "cast_earth",
+   "code": "SE-46",
+   "group": "Zauber",
+   "name": "Erde",
+   "when": "Erdzauber und Steinwürfe.",
+   "volume": 0.65,
+   "from": [
+    "sfx_breaking_and_falling/bfh1_rock_breaking_03.ogg",
+    "sfx_breaking_and_falling/bfh1_rock_falling_05.ogg"
+   ]
+  },
+  {
+   "id": "cast_crystal",
+   "code": "SE-47",
+   "group": "Zauber",
+   "name": "Kristall",
+   "when": "Kristallzauber.",
+   "volume": 0.6,
+   "from": [
+    "80-CC0-RPG-SFX_0/item_gem_04.ogg",
+    "80-CC0-RPG-SFX_0/item_gem_03.ogg"
+   ]
+  },
+  {
+   "id": "cast_nature",
+   "code": "SE-48",
+   "group": "Zauber",
+   "name": "Natur",
+   "when": "Ranken, Wurzeln und Blätter.",
+   "volume": 0.6,
+   "from": [
+    "sfx_breaking_and_falling/bfh1_wood_breaking_03.ogg",
+    "sfx_breaking_and_falling/bfh1_wood_breaking_01.ogg"
+   ]
+  },
+  {
+   "id": "cast_light",
+   "code": "SE-49",
+   "group": "Zauber",
+   "name": "Licht",
+   "when": "Lichtzauber.",
+   "volume": 0.6,
+   "from": [
+    "kenney_interfaceSounds/glass_004.ogg"
+   ]
+  },
+  {
+   "id": "cast_dark",
+   "code": "SE-50",
+   "group": "Zauber",
+   "name": "Dunkelheit",
+   "when": "Schattenzauber.",
+   "volume": 0.6,
+   "from": [
+    "rpg_sound_pack/shade3.wav",
+    "rpg_sound_pack/shade4.wav"
+   ]
+  },
+  {
+   "id": "heal",
+   "code": "SE-51",
+   "group": "Zauber",
+   "name": "Heilung",
+   "when": "Jemand bekommt Leben zurück.",
+   "volume": 0.6,
+   "from": [
+    "rpg_sound_pack/magic1.wav"
+   ]
+  },
+  {
+   "id": "amb_town",
+   "code": "SE-60",
+   "group": "Hintergrund",
+   "name": "Stadt",
+   "when": "Stimmen, Schritte und Vögel in der Stadt.",
+   "volume": 0.35,
+   "from": [],
+   "loop": true,
+   "search": "town crowd birds"
+  },
+  {
+   "id": "amb_tavern",
+   "code": "SE-61",
+   "group": "Hintergrund",
+   "name": "Taverne",
+   "when": "Stimmengewirr und Geschirr im Gasthaus.",
+   "volume": 0.35,
+   "from": [],
+   "loop": true,
+   "search": "tavern crowd"
+  },
+  {
+   "id": "amb_forest",
+   "code": "SE-62",
+   "group": "Hintergrund",
+   "name": "Wald",
+   "when": "Vögel und Blätter im Grünwald.",
+   "volume": 0.35,
+   "from": [
+    "Forest_Ambience_0.mp3"
+   ],
+   "loop": true
+  },
+  {
+   "id": "amb_beach",
+   "code": "SE-63",
+   "group": "Hintergrund",
+   "name": "Brandung",
+   "when": "Wellen an der Küste.",
+   "volume": 0.35,
+   "from": [
+    "jasinski-wave-prev.ogg"
+   ],
+   "loop": true
+  },
+  {
+   "id": "amb_hills",
+   "code": "SE-64",
+   "group": "Hintergrund",
+   "name": "Wind",
+   "when": "Wind in den Steinhügeln.",
+   "volume": 0.35,
+   "from": [
+    "wind.ogg"
+   ],
+   "loop": true
+  },
+  {
+   "id": "amb_lava",
+   "code": "SE-65",
+   "group": "Hintergrund",
+   "name": "Lava",
+   "when": "Blubbern in den Gluthöhlen.",
+   "volume": 0.35,
+   "from": [
+    "water-splash-slime-sfx/loop_bubbles_02.ogg"
+   ],
+   "loop": true
+  },
+  {
+   "id": "amb_shaft",
+   "code": "SE-66",
+   "group": "Hintergrund",
+   "name": "Tiefe",
+   "when": "Dumpfes Dröhnen im Schacht und im Loch.",
+   "volume": 0.35,
+   "from": [
+    "sfx_100_v2/sfx100v2_loop_ambient_01.ogg"
+   ],
+   "loop": true
+  },
+  {
+   "id": "amb_water",
+   "code": "SE-67",
+   "group": "Hintergrund",
+   "name": "Wasserfall",
+   "when": "Fließendes Wasser in der Grotte.",
+   "volume": 0.35,
+   "from": [
+    "sfx_100_v2/sfx100v2_loop_water_03.ogg"
+   ],
+   "loop": true
+  }
+ ],
+ "pieces": []
+}

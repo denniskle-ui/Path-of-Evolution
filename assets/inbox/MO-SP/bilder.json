@@ -19,7 +19,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "4e1aa8dd41ab41008445be8992715ff297b1f2260577cf2a1aa9e9cba98d1f7d",
-  "size": 810385
+  "size": 810385,
+  "moved": "assets/sprites/monsters/source/ai_spider_skills.jpg",
+  "imported": true
  },
  {
   "file": "MO-SP2.1_glow_spider_base_0.jpg",

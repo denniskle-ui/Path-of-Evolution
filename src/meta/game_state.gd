@@ -4,6 +4,9 @@ extends Node
 
 signal changed
 signal language_changed
+## Something happened that has a sound (effect of data/sounds).
+signal heard(effect: String)
+signal volumes_changed
 ## A team out hunting has moved on by itself; `lines` = what happened (Loc.msg dictionaries). Its own signal,
 ## so open pages are not rebuilt all the time.
 signal trip_news(area: String, lines: Array)
@@ -19,6 +22,8 @@ var inventory: Dictionary = {}
 var gold := 0
 ## Built stage per house (data/interiors), see house_stage().
 var houses: Dictionary = {}
+## "music" and "effects", 0 to 1; missing = as Sound starts.
+var volumes: Dictionary = {}
 ## What the team takes along: house -> { "id" (its "options"), "left" (hunts it still lasts) }.
 var supplies: Dictionary = {}
 ## Dish the team has eaten, {} = none.
@@ -341,6 +346,7 @@ func depart() -> void:
 	trip.watched = false
 	trip.from = Time.get_unix_time_from_system()
 	trip.until = trip.from + travel_time()
+	heard.emit("team_off")
 	_after_change()
 
 
@@ -518,6 +524,7 @@ func finish_quest(id: String) -> bool:
 	if q.has("opens"):
 		houses[q.opens] = maxi(1, house_stage(q.opens))
 	add_item(q.reward, 1, false)
+	heard.emit("quest")
 	_after_change()
 	return true
 
@@ -569,6 +576,7 @@ func extend_house(id: String) -> bool:
 		return false
 	_pay(cost)
 	houses[id] = house_stage(id) + 1
+	heard.emit("build")
 	_after_change()
 	return true
 
@@ -665,6 +673,7 @@ func upgrade_item(house: String, item_id: String, who: String = "", roll: float 
 		result = _change_copy(item_id, who, {"quality": ItemForge.quality(item_id) + 1})
 	else:
 		forge_fails[house] = int(forge_fails.get(house, 0)) + 1
+	heard.emit("forge" if works else "forge_fail")
 	_after_change()
 	return result
 
@@ -761,6 +770,7 @@ func buy_item(item_id: String) -> bool:
 	if gold < price or add_item(item_id, 1, false) == 0:
 		return false
 	gold -= price
+	heard.emit("coins")
 	_after_change()
 	return true
 
@@ -769,6 +779,7 @@ func sell_item(item_id: String) -> bool:
 	if free_count(item_id) <= 0:
 		return false
 	gold += ShopModel.sell_price(item_id)
+	heard.emit("coins")
 	inventory[item_id] = int(inventory[item_id]) - 1
 	if inventory[item_id] <= 0:
 		inventory.erase(item_id)
@@ -839,6 +850,7 @@ func equip(c: CharacterData, item_id: String, slot: String = "weapon") -> void:
 			c.offhand_id = ""  # a two-handed weapon takes the shield hand
 		if slot in ["weapon", "offhand"]:
 			LearningSystem.fill_free_slots(c)
+		heard.emit("equip")
 		_after_change()
 
 
@@ -951,6 +963,13 @@ func set_language(code: String) -> void:
 	Loc.set_language(code)
 	save_game()
 	language_changed.emit()
+
+
+## Volume of music and effects, 0 to 1.
+func set_volume(kind: String, value: float) -> void:
+	volumes[kind] = value
+	save_game()
+	volumes_changed.emit()
 
 
 ## Settings tab: AI sprites are the default; off shows the classic figures (for comparison).
@@ -1288,7 +1307,7 @@ func save_game() -> void:
 		chars.append(c.to_dict())
 	var data := {"version": SAVE_VERSION, "roster": chars, "inventory": inventory, "gold": gold, "houses": houses, "supplies": supplies, "forge_fails": forge_fails, "monster_book": known_monsters, "finds": finds, "trips": _trips_to_save(), "quests": quests.state, "granted": DataRegistry.bal("new_game/inventory", {}).keys(), "area": area_id,
 		"battle_counter": battle_counter, "seed": base_seed, "teams": teams, "team": team_index, "language": Loc.language(),
-		"settings": {"ai_characters": Appearance.use_ai_sprites, "ai_monsters": CombatantFactory.use_ai_monsters}}
+		"settings": {"ai_characters": Appearance.use_ai_sprites, "ai_monsters": CombatantFactory.use_ai_monsters, "volumes": volumes}}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(data))
@@ -1389,4 +1408,6 @@ func load_game() -> bool:
 	var settings: Dictionary = data.get("settings", {})
 	Appearance.use_ai_sprites = bool(settings.get("ai_characters", true))
 	CombatantFactory.use_ai_monsters = bool(settings.get("ai_monsters", true))
+	volumes = settings.get("volumes", {})
+	volumes_changed.emit()
 	return not roster.is_empty()

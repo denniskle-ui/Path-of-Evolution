@@ -51,11 +51,8 @@ BQ={n:next(q for q in objs if q['im'] is h['im']) for n,h in HS.items() if 'big'
 objs[:]=[q for q in objs if q['k']!='f']
 IDS=dict(Taverne='tavern',Gilde='guild',Laden='shop',Kräuterhaus='herbalist',Schmiede='smithy',Bibliothek='library',Heilhaus='healer',Nähstube='tailor',Werkstatt='workshop',Gerberei='tannery',Stall='stable',Loch='hole')
 burn=[(q,flame_of(q)) for q in objs if q.get('src') in(('FE',0),('FE',12),('FE',13),('FE',14),('AU',7))]
-exec(open(HERE+'market.py',encoding='utf-8').read())
-if what in('day','evening'):
-    for q,m in burn: a=np.asarray(q['im']).copy(); a[m]=0; q['im']=Image.fromarray(a)
-    compose(what=='evening',OUT+what+'.png')
-else:
+def depth_map():
+    "x + y of the ground below every pixel and the place it belongs to, as picture"
     cover=np.zeros((H,W),bool)
     BRI_=[sc(G['KB'][n],118/G['KB'][n].width) for n in range(4)]; BRI=[None]*4
     key=np.zeros((H,W),np.float32); bid=np.zeros((H,W),np.uint8); own={id(h['im']):n for n,h in HS.items()}; names=list(IDS)
@@ -94,7 +91,15 @@ else:
                 if q['m']: z_=z_[:,::-1]
                 bid[Y:Y+h,X:X+w][a&z_[ya:,xa:][:h,:w]]=names.index(nm_)+1
     hx,hy=pos(*HC); e=((xx-hx)/170)**2+((yy-hy)/95)**2<1; bid[e&(bid==0)]=names.index('Loch')+1
-    d=np.zeros((H,W,3),np.uint8); kx=np.where(key!=0,key+2*OFF,0); print('depth',kx[kx>0].min(),kx.max()); d[...,0]=np.floor(kx); d[...,1]=((kx%1)*255).astype(np.uint8); d[...,2]=bid*20; Image.fromarray(d[MB[1]:MB[3],MB[0]:MB[2]]).save(OUT+f'market_depth_{SHELL}.png',optimize=True)
+    d=np.zeros((H,W,3),np.uint8); kx=np.where(key!=0,key+2*OFF,0); print('depth',kx[kx>0].min(),kx.max()); d[...,0]=np.floor(kx); d[...,1]=((kx%1)*255).astype(np.uint8); d[...,2]=bid*20
+    return d,cover,key,bid,names
+exec(open(HERE+'market.py',encoding='utf-8').read())
+exec(open(HERE+'outside.py',encoding='utf-8').read())
+if what in('day','evening'):
+    for q,m in burn: a=np.asarray(q['im']).copy(); a[m]=0; q['im']=Image.fromarray(a)
+    compose(what=='evening',OUT+what+'.png')
+else:
+    d,cover,key,bid,names=depth_map(); Image.fromarray(d[MB[1]:MB[3],MB[0]:MB[2]]).save(OUT+f'market_depth_{SHELL}.png',optimize=True)
     if SHELL>1: sys.exit()
     Image.fromarray(d).save(OUT+'depth.png',optimize=True)
     S_=Image.new('RGBA',(46*6,55*2))

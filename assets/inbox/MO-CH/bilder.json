@@ -76,6 +76,8 @@
   "width": 1728,
   "height": 2304,
   "sha256": "c3a15c9834df4888a25a1f5c4d96bebeb1b9be311081d7690ffdf8bcf1ea9caf",
-  "size": 1172684
+  "size": 1172684,
+  "moved": "assets/sprites/monsters/source/ai_tower_chimera_skills.jpg",
+  "imported": true
  }
 ]

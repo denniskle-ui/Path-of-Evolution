@@ -43,7 +43,9 @@
   "width": 2688,
   "height": 1512,
   "sha256": "965c0810fad3fe33aed45b7830c7ecdd8010a4d12da7740a1be00e1a4d68c43d",
-  "size": 942143
+  "size": 942143,
+  "moved": "assets/sprites/monsters/source/ai_rubble_golem_skills.jpg",
+  "imported": true
  },
  {
   "file": "MO-ST2.1_crystal_guard_base_0.jpg",

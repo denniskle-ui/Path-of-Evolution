@@ -19,7 +19,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "aa459d2f64983dc151e0aad4ca84ff5f940abcd2d179a626287e78f882006e85",
-  "size": 732370
+  "size": 732370,
+  "moved": "assets/sprites/monsters/source/ai_wolf_skills.jpg",
+  "imported": true
  },
  {
   "file": "MO-WO2.1_steppe_wolf_base_0.jpg",

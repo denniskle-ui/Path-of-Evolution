@@ -59,6 +59,7 @@ var _curtain := ColorRect.new()
 var _outside_zoom := 1.0  # as it was before entering a house
 var _interior: InteriorView
 var _market := TownMarket.new()
+var _houses := TownHouses.new()
 var _depth: ImageTexture
 var _talk: HouseTalk  # with somebody at the market
 var _preview := {}  # house id -> stage to look at
@@ -91,10 +92,11 @@ func _ready() -> void:
 	_depth_image = (load("res://assets/town/town_depth.png") as Texture2D).get_image()
 	_depth = ImageTexture.create_from_image(_depth_image)
 	_market.setup(town, pictures, _depth_image, _depth)
+	_houses.setup(town, pictures, _depth_image)
 	_motion.setup(town, _depth)
 	_world.add_child(_motion)
 	_add_walkers(_depth)
-	_market.update()
+	_show_stages()
 	for b in town.buildings:
 		var m := Sprite2D.new()
 		m.texture = _icon(b)
@@ -109,7 +111,7 @@ func _ready() -> void:
 		_quest_marks[b.id] = mark
 	_update_quest_marks()
 	GameState.changed.connect(_update_quest_marks)
-	GameState.changed.connect(func(): _market.update(_preview))
+	GameState.changed.connect(func(): _show_stages())
 	_build_ui()
 	_curtain.color = Color(0.03, 0.03, 0.06, 0.0)
 	_curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -120,6 +122,13 @@ func _ready() -> void:
 	resized.connect(_on_resized)
 	visibility_changed.connect(_on_visibility_changed)
 	_on_resized()
+
+
+## The market and the big houses as far as they are built.
+func _show_stages() -> void:
+	_market.update(_preview)
+	if _houses.update(_market):
+		_depth.update(_depth_image)
 
 
 func _add_walkers(depth: Texture2D) -> void:
@@ -373,6 +382,7 @@ func _enter(b: Dictionary) -> void:
 	_outside_zoom = from
 	if _glide:
 		_glide.kill()
+	Sound.play("door")
 	_curtain.show()
 	_curtain.color.a = 0.0
 	_glide = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
@@ -397,9 +407,17 @@ func _enter(b: Dictionary) -> void:
 	_glide.tween_callback(_curtain.hide)
 
 
+## Where we are for the music (data/sounds).
+func sound_place() -> String:
+	if _interior:
+		return "tavern" if _interior.entry.get("id", "") == "tavern" else "house"
+	return "town_evening" if _is_evening() else "town_day"
+
+
 func _leave(zoom: float) -> void:
 	if _curtain.visible:
 		return
+	Sound.play("door")
 	_curtain.show()
 	_glide = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_glide.tween_property(_curtain, "color:a", 1.0, ENTER_TIME * 0.4)
@@ -460,7 +478,7 @@ func _show_preview(b: Dictionary) -> void:
 	_end_talk()
 	_select(b)
 	_preview = {b.id: GameState.house_stage(b.id) + 1}
-	_market.update(_preview)
+	_show_stages()
 	_card_text.text = Loc.t("ui.house.preview", {"n": _preview[b.id]})
 	_card_open.text = Loc.t("ui.house.preview_end")
 	_card_open.show()
@@ -472,7 +490,7 @@ func _end_preview() -> void:
 	if _preview.is_empty():
 		return
 	_preview = {}
-	_market.update()
+	_show_stages()
 	_card_close.show()
 
 

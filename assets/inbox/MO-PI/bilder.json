@@ -85,7 +85,9 @@
   "width": 1790,
   "height": 2240,
   "sha256": "9202fcfe168b583b6615de13dd9a44b78c605d90fd21eb5d5cc5af8dd7226988",
-  "size": 800168
+  "size": 800168,
+  "moved": "assets/sprites/monsters/source/ai_mushroom_skills.jpg",
+  "imported": true
  },
  {
   "file": "MO-PI2.1_glow_mushroom_base_0.jpg",
@@ -186,6 +188,8 @@
   "width": 1790,
   "height": 2240,
   "sha256": "9a3adfc06e0457021cfd8b080df90b5909c433d7c65ec0a2d21f8bb8684661fd",
-  "size": 937318
+  "size": 937318,
+  "moved": "assets/sprites/monsters/source/ai_gill_mushroom_skills.jpg",
+  "imported": true
  }
 ]

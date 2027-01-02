@@ -35,6 +35,8 @@ func _run() -> void:
 	_check_signs()
 	_check_town(registry)
 	_check_town_pictures()
+	_check_monster_sheets(registry)
+	_check_sounds(registry)
 	_check_interiors(registry)
 	_check_shared_houses()
 	_check_houses(root.get_node("GameState"))
@@ -415,6 +417,45 @@ func _check_shop(gs: Node) -> void:
 	gs.gold = before
 
 
+## Places, pieces and effects of data/sounds belong together and their files are there; music without an entry
+## would be public without having been released.
+func _check_sounds(registry: Node) -> void:
+	var sounds: Array = registry.get_all("sounds")
+	for s in sounds:
+		match s.kind:
+			"place":
+				for key in ["piece", "like", "ambience"]:
+					_check(s[key] == "" or registry.has_entry("sounds", s[key]), "sound of %s: unknown %s" % [s.id, key])
+			"effect":
+				for f in s.files:
+					_check(ResourceLoader.exists("res://assets/sounds/" + f), "missing sound " + f)
+			"piece":
+				_check(ResourceLoader.exists("res://assets/music/" + s.file), "missing music " + s.file)
+	for a in registry.get_all("areas"):
+		_check(registry.has_entry("sounds", a.id), "area without an entry for its music: " + a.id)
+	var listed := sounds.filter(func(s): return s.kind == "piece").map(func(s): return s.file)
+	for f in (DirAccess.get_files_at("res://assets/music") if DirAccess.dir_exists_absolute("res://assets/music") else []):
+		_check(f.ends_with(".import") or listed.has(f), "music that is not released: " + f)
+	for s in registry.get_all("skills"):
+		for id in load("res://src/presentation/sound/sound.gd").of_action(s.get("anim", ""), s.get("element", "")):
+			_check(id == "" or registry.has_entry("sounds", id), "skill %s: unknown sound %s" % [s.id, id])
+
+
+## Monster sheets hold every row their data names, drawn skill moves from the front and from behind.
+func _check_monster_sheets(registry: Node) -> void:
+	for m in registry.get_all("monsters"):
+		var sprite: Dictionary = m.get("sprite", {})
+		if not sprite.has("rows"):
+			continue
+		_check(sprite.rows.size() == sprite.frames.size() and sprite.rows.all(func(row): return sprite.frames.has(row)), "monster '%s': rows and frames differ" % m.id)
+		if sprite.has("file"):
+			var size := (load(sprite.file) as Texture2D).get_size()
+			_check(size.y >= sprite.rows.size() * sprite.cell[1] and size.x >= sprite.frames.values().max() * sprite.cell[0], "monster '%s': sheet too small" % m.id)
+		for s in m.get("skills", []):
+			var skill: String = s if s is String else s.skill
+			_check(sprite.frames.has(skill + "_front") == sprite.frames.has(skill + "_back"), "monster '%s': '%s' is drawn from one side only" % [m.id, skill])
+
+
 ## A second, lossy compression pass bleeds the festival colours into the paving.
 func _check_town_pictures() -> void:
 	var files := ["town_day", "town_evening"]
@@ -448,6 +489,11 @@ func _check_town(registry: Node) -> void:
 			_check(registry.get_entry("sprite_layers", id).has("battle_sheet"), "town: unknown figure '%s'" % id)
 		for id in town.animals:
 			_check(registry.has_entry("monsters", id), "town: unknown animal '%s'" % id)
+		for part in town.outside:
+			_check(DB.has_entry("interiors", part.id), "town: unknown house outside '%s'" % part.id)
+			for kind in ["day.webp", "evening.webp", "depth.png"]:
+				var file := "res://assets/town/outside/%s_%s" % [part.id, kind]
+				_check(ResourceLoader.exists(file) and (load(file) as Texture2D).get_size() == Vector2(part.size[0] * (4 - part.first), part.size[1]), "town: picture of the house outside, " + file)
 		for id in town.market.keepers:
 			_check(DB.get_entry("interiors", id).get("outside", false) and town.market.keepers[id].size() == MARKET_LAST, "town: market place '%s'" % id)
 		for i in range(1, MARKET_LAST + 1):

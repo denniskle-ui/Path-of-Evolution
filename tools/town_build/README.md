@@ -5,6 +5,7 @@ Diese Skripte erzeugen das Stadtbild und die Innenräume aus den Originalbildern
 ```
 pip install numpy scipy pillow
 python3 tools/town_build/build.py town     # Stadt, etwa 6 Minuten
+python3 tools/town_build/build.py outside  # nur die Ausbaustufen der großen Häuser, etwa 2 Minuten
 python3 tools/town_build/build.py inn      # Gasthaus, beim ersten Mal etwa 2 Minuten
 python3 tools/town_build/build.py lib      # Bücherei mit Kräuterhaus
 python3 tools/town_build/build.py craft    # Handwerkerhof
@@ -22,6 +23,7 @@ Zwischenstände und Vorschaubilder liegen in `build/town_build/` (nicht im Repos
 | `town.py` | legt Boden, Häuser, Deko und Licht an; `town.py tag` oder `abend` schreibt eine Vorschau |
 | `big.py`, `court.py`, `variants.py`, `crane.py` | schneiden die großen Häuser, den Markt und den Lastenaufzug zu |
 | `bake.py`, `market.py` | Bilder, Tiefenbild, begehbare Felder, Türen, Lichter, Flammen |
+| `stages.py`, `outside.py`, `outside_togame.py` | Gasthaus, Bücherei und Handwerkerhof von außen: jeder Teil (z. B. Gilde, Heilhaus) in seiner Ausbaustufe, nur die Pixel, die vom Stadtbild abweichen (`assets/town/outside/`) |
 | `togame.py` | schreibt `data/town/town.json` und `assets/town/` |
 
 - Felder im Spiel sind Felder im Skript plus 10.

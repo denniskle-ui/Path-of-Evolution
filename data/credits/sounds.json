@@ -1,0 +1,19 @@
+[
+	{"id": "sounds/kenney_interfacesounds", "used_as": ["cast_light", "ui_tap", "victory"], "authors": ["Kenney"], "licenses": ["CC0 1.0"], "urls": ["https://opengameart.org/content/interface-sounds"]},
+	{"id": "sounds/rpgsounds_kenney", "used_as": ["coins", "door", "equip", "miss", "team_off", "thrust", "ui_page"], "authors": ["Kenney"], "licenses": ["CC0 1.0"], "urls": ["https://opengameart.org/content/50-rpg-sound-effects"]},
+	{"id": "sounds/smith_wav", "used_as": ["build"], "authors": ["VishwaJai"], "licenses": ["CC0 1.0"], "urls": ["https://opengameart.org/content/blacksmiths-hammer"]},
+	{"id": "sounds/forger_ogg", "used_as": ["forge"], "authors": ["themightyglider"], "licenses": ["CC0 1.0"], "urls": ["https://opengameart.org/content/hammer-on-anvil"]},
+	{"id": "sounds/sfx_breaking_and_falling", "used_as": ["cast_earth", "cast_ice", "cast_nature", "crit", "forge_fail", "hit", "interrupt"], "authors": ["rubberduck"], "licenses": ["CC0 1.0"], "urls": ["https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"]},
+	{"id": "sounds/newthing_ogg", "used_as": ["quest"], "authors": ["congusbongus"], "licenses": ["CC0 1.0"], "urls": ["https://opengameart.org/content/new-thing-get"]},
+	{"id": "sounds/100_cc0_sfx_0", "used_as": ["defeat", "team_home"], "authors": ["rubberduck"], "licenses": ["CC0 1.0"], "urls": ["https://opengameart.org/content/100-cc0-sfx"]},
+	{"id": "sounds/sword___starninjas_1", "used_as": ["swing"], "authors": ["StarNinjas"], "licenses": ["CC0 1.0"], "urls": ["https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes"]},
+	{"id": "sounds/rpg_sound_pack", "used_as": ["beast", "cast_dark", "heal", "shoot", "steal"], "authors": ["artisticdude"], "licenses": ["CC0 1.0"], "urls": ["https://opengameart.org/content/rpg-sound-pack"]},
+	{"id": "sounds/sfx_100_v2", "used_as": ["amb_shaft", "amb_water", "cast_lightning", "cast_wind", "leap"], "authors": ["rubberduck"], "licenses": ["CC0 1.0"], "urls": ["https://opengameart.org/content/100-cc0-sfx-2"]},
+	{"id": "sounds/sword_clash___starninjas_0", "used_as": ["block"], "authors": ["StarNinjas"], "licenses": ["CC0 1.0"], "urls": ["https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes"]},
+	{"id": "sounds/80_cc0_rpg_sfx_0", "used_as": ["cast", "cast_crystal", "cast_fire", "down", "loot", "trap"], "authors": ["rubberduck"], "licenses": ["CC0 1.0"], "urls": ["https://opengameart.org/content/80-cc0-rpg-sfx"]},
+	{"id": "sounds/80_cc0_creature_sfx_0", "used_as": ["down", "windup"], "authors": ["rubberduck"], "licenses": ["CC0 1.0"], "urls": ["https://opengameart.org/content/80-cc0-creature-sfx"]},
+	{"id": "sounds/water_splash_slime_sfx", "used_as": ["amb_lava", "cast_water"], "authors": ["rubberduck"], "licenses": ["CC0 1.0"], "urls": ["https://opengameart.org/content/40-cc0-water-splash-slime-sfx"]},
+	{"id": "sounds/forest_ambience_0_mp3", "used_as": ["amb_forest"], "authors": ["TinyWorlds"], "licenses": ["CC0 1.0"], "urls": ["https://opengameart.org/content/forest-ambience"]},
+	{"id": "sounds/jasinski_wave_prev_ogg", "used_as": ["amb_beach"], "authors": ["jasinski"], "licenses": ["CC0 1.0"], "urls": ["https://opengameart.org/content/beach-ocean-waves"]},
+	{"id": "sounds/wind_ogg", "used_as": ["amb_hills"], "authors": ["SketchMan3"], "licenses": ["CC0 1.0"], "urls": ["https://opengameart.org/content/wind-whoosh-loop"]}
+]

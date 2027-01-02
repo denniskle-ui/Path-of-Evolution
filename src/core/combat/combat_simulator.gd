@@ -941,7 +941,7 @@ func _perform(u: Dictionary, skill: Dictionary, level: int, target: Dictionary) 
 	if skill.get("leap", false):
 		var land := _landing(u, target.pos)
 		if land != u.pos:
-			_log.add(_round, "leap", {"uid": u.uid, "from": u.pos, "to": land})
+			_log.add(_round, "leap", {"uid": u.uid, "from": u.pos, "to": land, "skill": skill.id})
 			if u.get("trait", "") == "shadow_trail":
 				_cast_shadow(u, [u.pos])
 			u.pos = land

@@ -46,6 +46,8 @@ row {key: "<entry id>/<step index>", code, title, design, asset, name, w, h, not
 must declare the capabilities assets, db (images: admin) and downloads.
 Delivered images are kept unprocessed in assets/inbox/<package>/ with a list bilder.json. The page finds them by key and
 size ("inbox" in the catalog) and shows which uploads are in the repository ("done" once "imported" is set there).
+Sound: tools/sound_library.json has the places with music prompts and the effects. Den's choices and the profiles of his pieces
+are rows of the collection "sounds" (admin); read them before changing the library. Audio files never go into the page's storage.
 Characters: a tile opens the delivered sheets and prompts of that figure with a male / female switch.
 When all four male sheets are present, human classes without a custom female entry get one automatically.
 The Pages job rebuilds the public catalog from the repository. Only the installed Claude artifact uses its
@@ -128,6 +130,7 @@ def build_config() -> dict:
     lib["layout_items"] = expand_layout(lib.get("layout", {}), de)
     add_codes(lib)
     lib["inbox"] = inbox()
+    lib["sounds"] = sounds()
     lib["idea_figures"] = [c for c in lib["characters"] if c.get("race") == IDEA["id"]]
     lib["characters"] = [c for c in lib["characters"] if c.get("race") != IDEA["id"]]
     add_idea_fixes(lib, prompts)
@@ -610,6 +613,7 @@ def write_copy_page(out: str, config: dict, pages: bool = False) -> None:
     published = datetime.now(timezone.utc).isoformat(timespec="seconds") if pages else None
     write_page(os.path.join(out, "index.html"), packed, published)
     if pages:
+        shutil.copytree(os.path.join(ROOT, "assets/sounds"), os.path.join(out, "sounds"), ignore=shutil.ignore_patterns("*.import"), dirs_exist_ok=True)
         with open(os.path.join(out, "catalog-v1.json"), "w", encoding="utf-8") as f:
             json.dump({"published": published, "data": packed}, f)
         # Only the page and its referenced images belong in the installable/offline copy.
@@ -627,6 +631,15 @@ def write_site(web: str, config: dict) -> None:
     with open(os.path.join(api, "_data", "config.json"), "w", encoding="utf-8") as f:
         json.dump(config, f, ensure_ascii=False)
     write_page(os.path.join(web, "prompts", "index.html"), None)
+
+
+def sounds() -> dict:
+    """Tab "Klang": places with their music and prompts, effects with their files (assets/sounds, tools/sounds.py)."""
+    data = load("tools/sound_library.json")
+    music = {place: p["file"] for p in data["pieces"] for place in p["places"]}
+    return {"places": [{**p, "file": music.get(p["id"], "")} for p in data["places"]],
+            "effects": [{**{k: e[k] for k in ("id", "code", "group", "name", "when")}, "search": e.get("search", ""), "files": ["%s_%d.ogg" % (e["id"], n) for n in range(1, len(e["from"]) + 1)],
+                         "authors": sorted({data["packs"][f.split("/")[0]]["author"] for f in e["from"]})} for e in data["effects"]]}
 
 
 def inbox() -> dict:
