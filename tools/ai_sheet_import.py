@@ -12,7 +12,8 @@ Usage:
             checked against what the script detects, so a broken AI sheet fails loudly. An optional
             third part keeps only some frames (1-based, dot-separated), e.g. drop a frame where the
             AI swapped the weapon hand; "-" skips the row. Several source images (or the same image
-            twice, to split a row into e.g. idle + walk) go into one output sheet.
+            twice, to split a row into e.g. idle + walk) go into one output sheet. "2m" mirrors frame 2
+            (figure facing left). "4+" as count: at least 4 frames (crumbs at the end of a row fall apart).
   --height  target height in pixels of each source's first frame (top-left, its standing pose, even
             when that frame is not kept); all frames of a source share that scale
             factor, so crouching or lying frames stay smaller. Import at the size the game shows
@@ -175,8 +176,8 @@ def cut_frames(src_path: str, rows_spec: list, bg: str = "magenta") -> tuple:
     first_h = 0
     for (y0, y1), (name, count, keep) in zip(row_bands, rows_spec):
         cols = runs(fg[y0:y1].sum(0) > 2, 20)
-        if len(cols) != count:
-            sys.exit(f"{src_path} row '{name}': expected {count} frames, found {len(cols)}: {cols}")
+        if len(cols) < abs(count) if count < 0 else len(cols) != count:
+            sys.exit(f"{src_path} row '{name}': expected {abs(count)} frames, found {len(cols)}: {cols}")
         frames = []
         for n, (x0, x1) in enumerate(cols, 1):
             m = fg[y0:y1, x0:x1]
@@ -184,7 +185,8 @@ def cut_frames(src_path: str, rows_spec: list, bg: str = "magenta") -> tuple:
             first_h = first_h or int(ys.max() - ys.min() + 1)
             if keep == "-" or (keep and n not in keep):
                 continue
-            frames.append((rgb[y0 + ys.min():y0 + ys.max() + 1, x0:x1], m[ys.min():ys.max() + 1]))
+            frame = (rgb[y0 + ys.min():y0 + ys.max() + 1, x0:x1], m[ys.min():ys.max() + 1])
+            frames.append(tuple(part[:, ::-1] for part in frame) if keep and keep[n] else frame)
         if keep != "-":
             out.append((name, frames))
     return out, first_h
@@ -195,8 +197,8 @@ def parse_rows(spec: str) -> list:
     for part in spec.split(","):
         bits = part.split(":")
         keep = bits[2] if len(bits) > 2 and bits[2] == "-" else (
-            [int(k) for k in bits[2].split(".")] if len(bits) > 2 else [])
-        rows.append((bits[0], int(bits[1]), keep))
+            {int(k.rstrip("m")): k.endswith("m") for k in bits[2].split(".")} if len(bits) > 2 else {})
+        rows.append((bits[0], -int(bits[1][:-1]) if bits[1].endswith("+") else int(bits[1]), keep))
     return rows
 
 

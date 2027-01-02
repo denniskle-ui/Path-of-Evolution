@@ -528,6 +528,14 @@ func _check_monster_skills() -> void:
 	var last := spider.find_custom(func(e): return e.type == "status_end")
 	var ticks := spider.slice(first, last).filter(func(e): return e.type == "damage" and e.get("status", "") == "poison")
 	_check(first > 0 and ticks.size() == 3, "poison ticks on 3 beats (got %d)" % ticks.size())
+	# Passives are always on; an area can switch skills and passives off and set its own levels per monster.
+	_check(fight.call("gill_mushroom", 9999).any(func(e): return e.type == "status" and e.uid == 0 and e.status == "poison"), "touching a gill mushroom poisons")
+	_check(CombatantFactory.from_monster("boar", 1).get("mods", []).size() == 1, "the boar's run-up")
+	var tame := CombatantFactory.from_monster("boar", 1, ["run_up", "boar_rush"])
+	_check(tame.slots.is_empty() and not tame.has("mods"), "a boar without its skills")
+	var rng := RandomNumberGenerator.new()
+	var wood := {"level_range": [1, 3], "explore": {"group_size": [[4, 1]], "monsters": [["boar", 1, {"levels": [7, 8], "off": ["boar_rush"]}]]}}
+	_check(Expedition.roll_group(wood, rng).all(func(u): return u.level in [7, 8] and u.slots.is_empty()), "own levels and skills in an area")
 	# Statuses change stats only while active and never below 0; the same one does not stack.
 	var sim := CombatSimulator.new()
 	sim._log = BattleLog.new()

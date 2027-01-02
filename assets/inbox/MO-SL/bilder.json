@@ -184,7 +184,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "8a8b3b622134f3433040ddcff3a4aca831c56da9049235e47820d6864d287051",
-  "size": 561508
+  "size": 561508,
+  "moved": "assets/sprites/monsters/source/ai_puddle_slime.jpg",
+  "imported": true
  },
  {
   "file": "MO-SL5.3_puddle_slime_base_2.jpg",

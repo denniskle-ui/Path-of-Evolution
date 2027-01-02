@@ -70,7 +70,12 @@ static func roll_group(area: Dictionary, rng: RandomNumberGenerator) -> Array:
 	var levels: Array = area.level_range
 	var out := []
 	for i in int(BattleMap.pick(rng, sizes.map(func(s): return [str(int(s[0])), s[1]]))):
-		out.append(CombatantFactory.from_monster(BattleMap.pick(rng, area.explore.monsters), rng.randi_range(int(levels[0]), int(levels[1]))))
+		# [id, weight] or [id, weight, {"levels": [min, max], "off": [skills it does not use here]}]
+		var all: Array = area.explore.monsters
+		var entry: Array = all[int(BattleMap.pick(rng, range(all.size()).map(func(k): return [str(k), all[k][1]])))]
+		var own: Dictionary = entry[2] if entry.size() > 2 else {}
+		var between: Array = own.get("levels", levels)
+		out.append(CombatantFactory.from_monster(entry[0], rng.randi_range(int(between[0]), int(between[1])), own.get("off", [])))
 	return out
 
 

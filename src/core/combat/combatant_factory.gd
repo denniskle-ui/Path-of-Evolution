@@ -142,7 +142,7 @@ static func _arms(c: CharacterData) -> Dictionary:
 static var use_ai_monsters := true
 
 
-static func from_monster(monster_id: String, level: int) -> Dictionary:
+static func from_monster(monster_id: String, level: int, off: Array = []) -> Dictionary:
 	var m: Dictionary = DB.get_entry("monsters", monster_id)
 	var layers: Array = m.get("layers", []) if use_ai_monsters else m.get("classic_layers", [])
 	var msprite: Dictionary = m.get("sprite", {}) if use_ai_monsters else m.get("classic_sprite", {})
@@ -152,6 +152,8 @@ static func from_monster(monster_id: String, level: int) -> Dictionary:
 	# "skills": skill ids, or { "skill", "condition", "value", "target" } like a character's slot.
 	for entry in m.get("skills", []):
 		var rule: Dictionary = entry if entry is Dictionary else {"skill": entry}
+		if off.has(rule.skill):
+			continue
 		slots.append({"skill": _named_skill(rule.skill), "level": 1, "condition": rule.get("condition", "always"),
 			"value": float(rule.get("value", 0)), "target": rule.get("target", "nearest")})
 	var out := {
@@ -166,6 +168,11 @@ static func from_monster(monster_id: String, level: int) -> Dictionary:
 	for key in ["boss", "rules", "mods"]:
 		if m.has(key):
 			out[key] = m[key].duplicate(true)
+	# "passives": { name: { "rules", "mods" } }, always active unless the area switches one off.
+	for id in m.get("passives", {}):
+		if not off.has(id):
+			for key in m.passives[id]:
+				out[key] = out.get(key, []) + m.passives[id][key].duplicate(true)
 	if m.has("move"):
 		out.stats["move"] = int(m.move)
 	return out

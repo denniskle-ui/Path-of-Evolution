@@ -273,7 +273,7 @@
 	{"id": "keeper.tannery", "en": "Moss, tanner", "de": "Moos, Lederer"},
 	{"id": "keeper.stable", "en": "Puck, monster keeper", "de": "Puck, Monsterzüchter"},
 	{"id": "keeper.tavern.0", "en": "Sit down, there is always a place by the fire. Hungry?", "de": "Setz dich, am Feuer ist immer ein Platz. Hunger?"},
-	{"id": "keeper.tavern.1", "en": "Bring me mushrooms and wolf meat and I will cook you something proper before the hunt.", "de": "Bring mir Pilze und Wolfsfleisch, dann koche ich dir vor der Jagd etwas Richtiges."},
+	{"id": "keeper.tavern.1", "en": "Bring me mushrooms and game meat and I will cook you something proper before the hunt.", "de": "Bring mir Pilze und Wildfleisch, dann koche ich dir vor der Jagd etwas Richtiges."},
 	{"id": "keeper.tavern.2", "en": "The back room? That is for talks that are not meant for everybody.", "de": "Das Hinterzimmer? Das ist für Gespräche, die nicht jeder hören soll."},
 	{"id": "keeper.guild.0", "en": "Welcome to the guild. Who goes down into the hole today?", "de": "Willkommen in der Gilde. Wer geht heute hinunter ins Loch?"},
 	{"id": "keeper.guild.1", "en": "Since the ground gave way we need every hand. And every brave head.", "de": "Seit der Boden nachgegeben hat, brauchen wir jede Hand. Und jeden mutigen Kopf."},

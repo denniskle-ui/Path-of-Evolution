@@ -1,6 +1,6 @@
 [
 	{"id": "quests.cook", "en": "Warm soup again", "de": "Endlich wieder Suppe"},
-	{"id": "quests.cook.desc", "en": "Since the ground gave way the larder is empty and the stove is cold. Bring me 5 mushrooms and 3 pieces of wolf meat from the Greenwood, and I will cook for all of you again.", "de": "Seit der Boden nachgegeben hat, ist die Vorratskammer leer und der Herd kalt. Bring mir 5 Pilze und 3 Stück Wolfsfleisch aus dem Grünwald, dann koche ich wieder für euch."},
+	{"id": "quests.cook.desc", "en": "Since the ground gave way the larder is empty and the stove is cold. Bring me 5 mushrooms and 3 pieces of game meat from the Greenwood, and I will cook for all of you again.", "de": "Seit der Boden nachgegeben hat, ist die Vorratskammer leer und der Herd kalt. Bring mir 5 Pilze und 3 Stück Wildfleisch aus dem Grünwald, dann koche ich wieder für euch."},
 	{"id": "quests.cook.thanks", "en": "Smells like home! From now on I cook before your hunts. And if one of you wants to learn it, grab a ladle.", "de": "Das riecht nach Zuhause! Ab jetzt koche ich vor euren Jagden. Und wer von euch es lernen will, greift zum Kochlöffel."},
 	{"id": "quests.smith", "en": "The buried anvil", "de": "Der verschüttete Amboss"},
 	{"id": "quests.smith.desc", "en": "Korr's smithy stands still. His anvil slid into the collapsed shaft with half the square. Find it, and we will have a smith again.", "de": "Korrs Schmiede steht still. Sein Amboss ist mit dem halben Platz in den Einsturzschacht gerutscht. Findet ihn, dann haben wir wieder einen Schmied."},

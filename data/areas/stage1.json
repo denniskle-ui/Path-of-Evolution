@@ -7,7 +7,7 @@
 			"_info": "Fortlaufende Erkundung: Karte reiht sich an Karte. groups = Gruppen (oder Truhen) je Karte [min, max]. group_size = Monster je Gruppe [Anzahl, Gewicht]. monsters = wer vorkommt [ID, Gewicht]. chest_chance = Chance, dass statt einer Gruppe eine Schatztruhe steht (0.005 = 1 von 200), chest_items = Anzahl Gegenstände darin [min, max]. engage = Abstand in Feldern, bei dem der Kampf beginnt.",
 			"groups": [1, 3],
 			"group_size": [[2, 3], [3, 4], [4, 2], [5, 1]],
-			"monsters": [["mushroom", 5], ["slime", 4], ["spider", 3], ["crow", 3], ["wolf", 1]],
+			"monsters": [["mushroom", 5], ["slime", 4], ["spider", 3], ["crow", 3], ["wolf", 1], ["boar", 3], ["horn_beetle", 3], ["gill_mushroom", 3], ["puddle_slime", 3], ["dust_moth", 3]],
 			"chest_chance": 0.005,
 			"chest_items": [2, 4],
 			"_secret": "Geheimer Bereich statt einer Gruppe: Schalter neben dem Weg, dahinter sinkt eine Wand oder ein Busch, dahinter eine Truhe. secret_chance = 1 von 200, secret_chance_keen = 1 von 150 mit einer Klasse mit \"finds_secrets\" (data/classes). secret_items = Gegenstände, secret_doors = was im Weg steht [Bild, Gewicht].",

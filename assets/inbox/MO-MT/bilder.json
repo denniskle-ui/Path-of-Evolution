@@ -30,7 +30,9 @@
   "width": 1728,
   "height": 2304,
   "sha256": "07c85d15eb6cda49772ca24e64b6c8c0ceaba3e6a41c78fc0625f461488e1c4c",
-  "size": 1053111
+  "size": 1053111,
+  "moved": "assets/sprites/monsters/source/ai_dust_moth.jpg",
+  "imported": true
  },
  {
   "file": "MO-MT1.3_dust_moth_base_2.jpg",
