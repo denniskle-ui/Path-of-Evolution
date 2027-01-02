@@ -198,6 +198,86 @@ def nav_icons():
                 inventory=drawn(BAG, dict(k='#2a1a14', B='#a86c38', b='#7a4a26', y='#ffd75e', o='#5a3620')), archive=small(icon('storm_tome'), 24))
 
 
+def piece(sheet, cols, rows, col, row, side):
+    "one thing of a sheet with pink ground, small and with a light line"
+    im = Image.open(f'{ART}/terrain/source/{sheet}.jpg').convert('RGB')
+    w, h = im.width / cols, im.height / rows
+    a = np.array(im.crop((int(col * w), int(row * h), int((col + 1) * w), int((row + 1) * h)))).astype(int)
+    pink = np.minimum(a[..., 0], a[..., 2]) - a[..., 1] > 60
+    return small(Image.fromarray(np.dstack([a, ~pink * 255]).astype('uint8')), side)
+
+
+def world(w=172, h=196):
+    """The land around the town: volcano and hills above, forest in the middle, coast on the left, the town with the
+    hole on the right. Places of the areas: "map_at" in data/areas. To be replaced by the big map of task G4."""
+    rd = random.Random(5)
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    n1 = smooth(h, w, 30) * 26 + smooth(h, w, 9) * 9
+    n2 = smooth(h, w, 24) * 26 + smooth(h, w, 8) * 8
+    sea = (x < 34 + 12 * np.sin(y / 31) + n1) & (y > 92 + n2) | (y > h - 18 + n2 * .5 + np.maximum(0, x - 90) * .3)
+    blob = lambda cx, cy, rx, ry: np.hypot((x - cx + n1 * .7) / rx, (y - cy + n2 * .7) / ry) < 1
+    ash, hills, forest = blob(34, 42, 40, 38), blob(114, 36, 54, 32), blob(104, 104, 46, 36)
+    c = np.ones((h, w, 3)) * hx('#d3bd88')
+    for m, col in ((hills, '#b99f72'), (ash, '#94806a'), (forest, '#93a263')):
+        c[m] = hx(col)
+    c[sea] = hx('#6f9a9c')
+    shore = sea & ~(np.roll(sea, 4, 1) & np.roll(sea, -4, 1) & np.roll(sea, 4, 0) & np.roll(sea, -4, 0))
+    c[shore] = hx('#93b5ae')
+    c[sea & (y % 8 == 0) & ((x + y * 2) % 19 < 6)] *= 1.16
+    line = '#3d2a1a'
+    c[(sea != np.roll(sea, 1, 0)) | (sea != np.roll(sea, 1, 1))] = hx(line)
+    im = Image.fromarray(np.clip(c, 0, 255).astype('uint8'))
+    d = ImageDraw.Draw(im)
+    river = [(122, 60), (134, 74), (128, 94), (140, 112), (136, 126), (143, 146)]
+    for wide, col in ((6, line), (4, '#6f9a9c')):
+        d.line(river, fill=col, width=wide, joint='curve')
+    seen = []
+
+    def free(px, py, a, b):
+        if any(abs(px - p) < a and abs(py - q) < b for p, q in seen):
+            return False
+        seen.append((px, py))
+        return True
+    keep = [(36, 42, 18, 17), (110, 34, 22, 17), (98, 104, 22, 17), (36, 140, 23, 20), (143, 150, 27, 22)]
+    for px, py in sorted([(rd.randrange(6, w - 6), rd.randrange(12, h - 4)) for _ in range(3000)], key=lambda p: p[1]):
+        if sea[py, px] or any(abs(px - a) < r and abs(py - b) < q for a, b, r, q in keep) or min(math.hypot(px - a, py - b) for a, b in river) < 9:
+            continue
+        if hills[py, px] or ash[py, px]:
+            if free(px, py, 13, 8):
+                q = rd.randrange(7, 12)
+                left, right, top = ('#6d5b4c', '#4c3f38', '#c0562c') if ash[py, px] else ('#a98e66', '#7f6748', '#f4f1e2')
+                d.polygon((px - q, py, px, py - q - 2, px + q, py), fill=left, outline=line)
+                d.polygon((px, py - q - 2, px + q, py, px + 1, py), fill=right)
+                d.line((px, py - q - 2, px + q, py), fill=line)
+                d.polygon((px - 3, py - q + 1, px, py - q - 2, px + 3, py - q + 1), fill=top)
+        elif forest[py, px]:
+            if free(px, py, 6, 5):
+                d.polygon((px - 4, py, px, py - 10, px + 4, py), fill=rd.choice(['#4d6b3e', '#5d7b46', '#3f5b39']), outline='#24331f')
+                d.line((px, py, px, py + 1), fill=line)
+        elif rd.random() < .06 and free(px, py, 12, 10):
+            d.ellipse((px - 3, py - 7, px + 3, py - 1), fill='#86965a', outline='#24331f')
+            d.line((px, py - 1, px, py + 1), fill=line)
+    grain = np.array(paper(w, h, '#d3bd88', 5, 1.2, .35, folds=True)).astype(float)
+    a = np.array(im) * grain[..., :3] / hx('#d3bd88')
+    out = rgba(a, grain[..., 3] > 0)
+    homes = Image.open(f'{ART}/terrain/source/town_homes.jpg').convert('RGB')
+    for box, at in (((100, 40, 920, 1010), (136, 128)), ((1110, 170, 1970, 980), (121, 138)), ((1090, 1060, 1960, 1990), (152, 136))):
+        q = np.array(homes.crop(box)).astype(int)
+        solid = ~((q[..., 0] > 150) & (q[..., 2] > 150) & (q[..., 1] < 110))
+        out.alpha_composite(outlined(small(Image.fromarray(np.dstack([q, solid * 255]).astype('uint8')), 17), line), at)
+    d = ImageDraw.Draw(out)
+    d.ellipse((134, 152, 153, 163), fill='#7a5a38', outline=line)
+    d.ellipse((136, 153, 151, 161), fill='#120b0a')
+    return out
+
+
+def area_spot(sheet, col, row, base, glow):
+    im = field(36, base, glow, 18)
+    p = outlined(piece(sheet, 6, 4, col, row, 24), '#fcf1d2')
+    im.alpha_composite(p, ((36 - p.width) // 2, (36 - p.height) // 2))
+    return im
+
+
 def fonts(folder):
     "the two fonts with Latin letters, figures of one height, and nothing else"
     from fontTools import subset
@@ -255,6 +335,10 @@ if __name__ == '__main__':
     for box, c in (((0, 1, 10, 11), '#2a190f'), ((1, 1, 9, 9), '#c4923f'), ((2, 2, 5, 5), '#ffe6a0')):
         q.ellipse(box, fill=c)
     save('pin', lambda: pin)
+    save('world', world)
+    for name, *what in (('green_forest', 'green_forest_deco', 2, 1, '#243a2c', '#6f8f60'), ('stone_hills', 'stone_hills_deco', 1, 2, '#4d4031', '#a3906c'),
+                        ('beach', 'beach_deco', 0, 0, '#2a5560', '#8fc0bd'), ('volcano', 'volcano_deco', 4, 1, '#3a1712', '#8e3f2a')):
+        save('area_' + name, lambda: area_spot(*what))
     for name, im in nav_icons().items():
         save('nav_' + name, lambda: outlined(im, '#321e12'))
         save('nav_' + name + '_on', lambda: outlined(im, '#fff0cd'))
