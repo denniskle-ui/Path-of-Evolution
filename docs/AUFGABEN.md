@@ -101,9 +101,9 @@ Festgelegt von Den am 30.12.2026. E1 bis E3 kommen vor den neuen Kampfgebieten (
 | E2 | Wege mit Kurven und Abzweigungen | gebaut (PR 84) | Claude (Thread Monster und Gebiete) | `src/core/exploration/`, `src/core/combat/battle_map.gd`, `mini_map.gd` |
 | E3 | Bedienung im Kampf im Stil des Spiels | gebaut (Leiste unten), wartet auf Dens Blick | Claude (Thread Monster und Gebiete) | `src/presentation/battle/battle_screen.gd`, `explore_screen.gd` |
 | E4 | Statvergleiche nur als Differenz | fertig | Stadt-Agent | `src/presentation/ui/paper_page.gd`, `src/core/inventory/gear_diff.gd` |
-| E5 | Langsamerer Fortschritt | offen | frei | `data/balance.json`, `src/core/stats/stat_calculator.gd`, `src/core/learning/` |
-| E6 | Ausrüstung fällt viel seltener | offen | frei, zusammen mit E5 | `data/monsters/`, `data/balance.json`, `src/meta/game_state.gd` |
-| E7 | Laden führt immer eine Waffe je Basisklasse | offen | frei, zusammen mit E6 | `src/core/economy/shop_model.gd`, `data/items/`, `tests/` |
+| E5 | Langsamerer Fortschritt | fertig | Stadt-Agent | `data/balance.json`, `src/core/stats/stat_calculator.gd`, `src/core/learning/` |
+| E6 | Ausrüstung fällt viel seltener | fertig | Stadt-Agent | `data/monsters/`, `data/balance.json`, `src/meta/game_state.gd` |
+| E7 | Laden führt immer eine Waffe je Basisklasse | fertig | Stadt-Agent | `src/core/economy/shop_model.gd`, `data/items/`, `tests/` |
 
 E4 bis E7 warten auf nichts und können sofort beginnen.
 
@@ -176,7 +176,7 @@ G1 und G2 hat Den am 30.12.2026 zugesagt. Den Stil für G3 hat er am 31.12.2026 
 | G1 | Skills anlegen über Leiste und Vorrat | fertig | Stadt-Agent | `src/presentation/team/team_skills.gd`, `team_view.gd` |
 | G2 | Klassenrad mit Baum | fertig | Stadt-Agent | `src/presentation/team/class_ring.gd`, `team_view.gd` |
 | G3 | Neuer Menüstil für das ganze Spiel | fertig, Kampf folgt mit E3 | Stadt-Agent | `src/presentation/town/paper_box.gd`, `src/presentation/main/nav_bar.gd`, `src/presentation/ui/` |
-| G4 | Weltkarte mit reisenden Teams | später, nach G3 | Stadt-Agent | `src/presentation/main/`, `src/meta/game_state.gd`, `data/areas/` |
+| G4 | Weltkarte mit reisenden Teams | fertig | Stadt-Agent | `src/presentation/main/`, `src/meta/game_state.gd`, `data/areas/` |
 | G5 | Figuren den Plätzen der Formation zuordnen | fertig | Stadt-Agent | `src/presentation/team/team_view.gd`, `src/meta/game_state.gd`, `src/core/combat/formation.gd` |
 
 ### G1 Skills anlegen über Leiste und Vorrat
@@ -216,7 +216,8 @@ Von Den am 31.12.2026 gewünscht, ausdrücklich für später. Im gemeinsamen Ent
 - Antippen öffnet ein Fenster mit dem erkundenden Team, Monstern, Boss und Beute. Monster, Boss und Beute erscheinen erst, wenn sie entdeckt sind.
 - Dafür nötig: gespeicherte Entdeckungen je Gebiet und eine Reisephase in `trips`.
 - Reisezeiten in der Pilotversion (von Den bestätigt): 5 Sekunden zum Grünwald, 10 Sekunden zur Küste, Berge dazwischen. Für die fertige Fassung denkt er an etwa 30 Sekunden und 4 Minuten, das wird später noch einmal überarbeitet. Die Zeiten gehören deshalb in `data/balance.json` oder `data/areas/`.
-- Offen, vor dem Bau Den fragen: Reisen bei geschlossenem Spiel, und wohin der Vulkan kommt. In der Weltplanung liegt er als Gluthöhlen im Loch, heute steht er im Umland.
+- Von Den am 02.01.2027 entschieden: Der Vulkan liegt als Gluthöhlen im Loch. Teams reisen auch bei geschlossenem Spiel weiter, kommen an und warten, gekämpft wird erst wieder bei offenem Spiel.
+- Gebaut: `world_map.gd`, `hunt_panel.gd`, `depart` und `call_home` in `game_state.gd`. Reisezeiten in `data/balance.json` „travel“, Ort und Weg je Gebiet (`map_at`, `way`) in `data/areas/`, Bilder aus `tools/menu_style.py`.
 
 ### G5 Figuren den Plätzen der Formation zuordnen
 

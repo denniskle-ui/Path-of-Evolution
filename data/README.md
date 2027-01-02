@@ -42,6 +42,7 @@ Neue Inhalte = neue Einträge oder neue Dateien, **kein Code nötig**. `DataRegi
 | Einsätze bis gelernt | `skills/*.json` → `learn.count` |
 | Klassen-Skalierung, Waffen, Start-Slots | `classes/*.json` |
 | Monster-Stärke und Drop-Chancen | `monsters/*.json` → `stat_scaling`, `hp_multiplier`, `loot` |
+| Tempo von Stufen und Skills, Chance auf Ausrüstung je Monster | `balance.json` → `progress`, `learning`, `loot`, messen mit `tools/measure_progress.gd` |
 
 Grundskill: jede Klasse hat mit `basic_skill` einen schwachen, neutralen Skill ohne Abklingzeit (`skills/basic.json`, `kind: basic`),
 der nicht zu den 5 Slots zählt. Waffen verändern ihn über `items` → `attack`: `power` multipliziert den Skill-%, `range` ersetzt

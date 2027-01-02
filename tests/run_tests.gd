@@ -41,6 +41,7 @@ func _run() -> void:
 	_check_shop(root.get_node("GameState"))
 	_check_quests(root.get_node("GameState"))
 	_check_crafts(root.get_node("GameState"))
+	_check_loot()
 
 	if _failures.is_empty():
 		print("All checks passed.")
@@ -366,10 +367,36 @@ func _check_crafts(gs: Node) -> void:
 	gs.new_game(7)
 
 
+## Equipment is rare however long a monster's list is; the other things roll on their own.
+func _check_loot() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	for id in ["goblin_brute", "boar"]:
+		var m: Dictionary = DB.get_entry("monsters", id)
+		var gear := 0
+		var herbs := 0
+		for i in 4000:
+			for item in Loot.roll(m, rng):
+				if ItemForge.is_equipment(item):
+					gear += 1
+				elif item == "wild_herb" or item == "scrap_iron":
+					herbs += 1
+		_check(gear > 120 and gear < 240, "%s: about 4.5 %% leave equipment (got %d of 4000)" % [id, gear])
+		_check(herbs > 400, "%s: materials fall as often as before (got %d)" % [id, herbs])
+	var boss: Dictionary = DB.get_entry("monsters", "goblin_king")
+	_check(Loot.gear_chance(boss) > 0.3, "bosses carry equipment far more often")
+	var stolen := range(1000).map(func(_i): return Loot.steal(DB.get_entry("monsters", "goblin"), rng))
+	_check(not stolen.has("") and stolen.filter(ItemForge.is_equipment).size() < 100, "a theft yields something, seldom equipment")
+
+
 func _check_shop(gs: Node) -> void:
 	_check(ShopModel.price("steel_sword") > ShopModel.price("old_sword"), "better swords cost more")
 	_check(ShopModel.sell_price("steel_sword") < ShopModel.price("steel_sword"), "selling brings less than buying costs")
 	_check(ShopModel.stock(0).is_empty() and ShopModel.stock(1).size() < ShopModel.stock(3).size(), "the shop offers more when it grows")
+	for c in DB.get_all("classes").filter(func(k): return k.get("parents", []).is_empty()):
+		_check(ShopModel.stock(1).any(func(id): return c.weapon_types.has(DB.get_entry("items", id).get("weapon_type", ""))), "the first shop sells a weapon for '%s'" % c.id)
+	_check(ShopModel._first_weapons().all(func(id): return ShopModel.price(id) >= 100 and ShopModel.price(id) <= 200), "weapons for beginners cost 100 to 200 gold")
+	_check(ShopModel.price("iron_cap") < ShopModel.price("crooked_bow") and ShopModel.price("green_robe") < ShopModel.price("old_sword"), "other equipment is a little cheaper")
 	var listed := 0
 	for g in ShopModel.groups(ShopModel.stock(3)):
 		listed += g.items.size()
@@ -802,7 +829,7 @@ func _check_follow_up_classes(gs: Node) -> void:
 	_check(c.active_class_id == "warrior", "a locked class cannot be chosen")
 	c.class_xp["warrior"] = 130
 	_check(c.class_level("warrior") == 5, "130 class XP are level 5")
-	LearningSystem.apply_usage(c, {"uses": {"slash": 10}, "deeds": {"one_hit": 9}})
+	LearningSystem.apply_usage(c, {"uses": {"slash": LearningSystem.uses_needed(LearningSystem.skill_data("slash"))}, "deeds": {"one_hit": 9}})
 	_check(not ClassRules.is_unlocked(c, "greatswordsman"), "one deed is still missing")
 	LearningSystem.apply_usage(c, {"deeds": {"one_hit": 1}})
 	c.skill_state("slash").learned = false
@@ -1018,7 +1045,7 @@ func _check_new_classes() -> void:
 	_check(log2.stolen.size() == 1 and log2.stolen[0].monster_id == "goblin", "a monster can be robbed only once (got %d)" % log2.stolen.size())
 	var gs: Node = root.get_node("GameState")
 	var rng := RandomNumberGenerator.new()
-	_check(DB.has_entry("items", gs._pick_loot(DB.get_entry("monsters", "goblin").loot, rng)), "a theft yields an item from the loot table")
+	_check(DB.has_entry("items", Loot.steal(DB.get_entry("monsters", "goblin"), rng)), "a theft yields an item from the loot table")
 	# Riposte strikes back at melee attackers, and one counter never triggers another.
 	var fencer := _make_char("fencer", "duelist_rapier")
 	fencer.slots_by_class["fencer"] = [{"skill": "riposte", "condition": "always", "value": 0, "target": "nearest"}]
@@ -1220,10 +1247,13 @@ func _check_stats() -> void:
 func _check_learning() -> void:
 	var c := _make_char("mage", "burnt_wand")
 	_check(LearningSystem.can_use(c, "fireball"), "wand grants Feuerball before it is learned")
+	var uses := LearningSystem.uses_needed(LearningSystem.skill_data("fireball"))
+	LearningSystem.apply_usage(c, {"uses": {"fireball": uses - 1}})
 	_check(not c.is_learned("fireball"), "Feuerball not learned yet")
-	LearningSystem.apply_usage(c, {"uses": {"fireball": 10}})
-	_check(c.is_learned("fireball"), "Feuerball learned after 10 uses")
-	LearningSystem.apply_usage(c, {"uses": {"fireball": 20}})
+	c.skill_state("fireball").progress = 0
+	LearningSystem.apply_usage(c, {"uses": {"fireball": uses}})
+	_check(c.is_learned("fireball"), "Feuerball learned after %d uses" % uses)
+	LearningSystem.apply_usage(c, {"uses": {"fireball": uses * 2}})
 	var fb_level := LearningSystem.skill_level(c, "fireball")
 	_check(fb_level > 1, "Feuerball levels up with use")
 	# Warrior: learn Hieb, then fuse.
@@ -1231,7 +1261,7 @@ func _check_learning() -> void:
 	c.weapon_id = "old_sword"
 	_check(LearningSystem.can_use(c, "fireball"), "learned Feuerball is universal")
 	_check(LearningSystem.available_fusions(c).is_empty(), "no fusion without Hieb")
-	LearningSystem.apply_usage(c, {"uses": {"slash": 10}})
+	LearningSystem.apply_usage(c, {"uses": {"slash": uses}})
 	LearningSystem.apply_usage(c, {"uses": {"slash": 10}})
 	var fusions := LearningSystem.available_fusions(c)
 	_check(fusions.size() == 1 and fusions[0].result == "fire_slash", "Hieb + Feuerball fusion available for Krieger")
@@ -1247,7 +1277,7 @@ func _check_learning() -> void:
 	# Relearn remembers level.
 	c.active_class_id = "mage"
 	c.weapon_id = "burnt_wand"
-	LearningSystem.apply_usage(c, {"uses": {"fireball": 10}})
+	LearningSystem.apply_usage(c, {"uses": {"fireball": uses}})
 	_check(c.is_learned("fireball") and LearningSystem.skill_level(c, "fireball") == fb_level, "relearned Feuerball remembers its level")
 	# Passive via crits.
 	var a := _make_char("archer", "crooked_bow")
@@ -1788,7 +1818,7 @@ func _check_bosses() -> void:
 	var gold: int = state.gold
 	var first := [state._boss_reward(won).size(), state.gold - gold]
 	state._note_monsters(won)
-	_check(first[0] > 1 and first[1] == 200 and state._boss_reward(won).is_empty(), "boss reward only once (%s)" % [first])
+	_check(first[0] > 1 and first[1] == int(DB.get_entry("areas", "green_forest").boss.first.gold) and state._boss_reward(won).is_empty(), "boss reward only once (%s)" % [first])
 	state.free()
 
 
@@ -2004,7 +2034,10 @@ func _check_trips() -> void:
 	_check(not gs.trips.has("green_forest") and gs.is_recovering(0) and not gs.is_recovering(1) and gs.ill_team() == 0 and gs.trips.size() == 1, "every team has its own way home")
 	gs.save_game()
 	gs.load_game()
-	_check(gs.trips.is_empty() and gs.is_recovering(0), "after loading everybody is home, the ill are still ill")
+	_check(gs.trips.size() == 1 and gs.team_in("collapsed_shaft") == 1 and gs.is_recovering(0), "after loading the ill are still ill, the other team waits in its area")
+	gs._process(0.1)
+	_check(gs.trips.collapsed_shaft.exp != null and gs._team_units().size() == 3, "and explores again")
+	_check_travel(gs)
 	var page: GDScript = load("res://src/presentation/battle/hunt_panel.gd")
 	var hunt: Control = page.new()
 	root.add_child(hunt)
@@ -2013,9 +2046,52 @@ func _check_trips() -> void:
 		hunt.open(only)
 		hunt._rebuild()
 		_check(page.areas_of(hunt.place).any(func(a): return a.id == gs.area_id), "an area of the place is chosen")
-	_check(page.areas_of("hole").map(func(a): return a.id) == ["collapsed_shaft", "waterfall_grotto"] and page.areas_of("land").size() == 4, "the hole leads only to what lies in it")
+		for a in page.areas_of(hunt.place):
+			hunt._choose(a.id)
+			hunt._rebuild()
+			_check(hunt._window == a.id and hunt._window_list.get_child_count() >= 6, "the window of '%s' shows team, monsters and finds" % a.id)
+	_check(page.areas_of("hole").map(func(a): return a.id) == ["collapsed_shaft", "waterfall_grotto", "volcano"] and page.areas_of("land").size() == 3, "the hole leads only to what lies in it")
 	hunt.free()
 	gs.new_game(7)
+
+
+## The way into an area and back takes its time, also while the game is closed.
+func _check_travel(gs: Node) -> void:
+	gs.new_game(7)
+	gs.area_id = "beach"
+	gs.depart()
+	var trip: Dictionary = gs.trips.beach
+	gs._process(0.1)
+	_check(gs.travel_time() == 10.0 and trip.exp == null and gs.way_done(trip) < 0.2 and gs.way_left(trip) >= 9, "the team walks to the beach")
+	trip.from -= 4.0
+	trip.until -= 4.0
+	gs.call_home("beach")
+	_check(not gs.trips.has("beach") and trip.home and gs.way_left(trip) <= 5 and is_equal_approx(snappedf(gs.way_done(trip), 0.1), 0.4) and gs.is_away(), "called back halfway it returns from there")
+	trip.until -= 20.0
+	gs._process(0.1)
+	_check(gs.trips.is_empty(), "and is home at last")
+	gs.depart()
+	gs.trips.beach.from -= 20.0
+	gs.trips.beach.until -= 20.0
+	gs.save_game()
+	gs.load_game()
+	_check(gs.trips.has("beach") and gs.trips.beach.exp == null and gs.way_done(gs.trips.beach) == 1.0, "with the game closed it arrives and waits")
+	gs._process(0.1)
+	_check(gs.trips.beach.exp != null, "then it starts to explore")
+	for area in DB.get_all("areas"):
+		_check(area.has("map_at") and area.has("way") and gs.travel_time(area.id) > 0.0 and ResourceLoader.exists("res://assets/ui/style/area_%s.png" % area.id), "area '%s' lies on a map" % area.id)
+	gs.call_home("beach")
+	var at_home: Dictionary = gs.trips.values()[0]
+	at_home.until = 1.0
+	gs.save_game()
+	gs.load_game()
+	gs._process(0.1)
+	_check(gs.trips.is_empty(), "the way home goes on with the game closed")
+	_check(gs.finds.is_empty(), "nothing found yet")
+	gs._now = {"area": "beach", "items": {}}
+	gs._note("wild_herb")
+	gs._now = {}
+	_check(gs.finds.beach.has("wild_herb"), "finds are noted for their area")
 
 
 ## Hidden places: found on the way, reachable, and the wall is gone afterwards.

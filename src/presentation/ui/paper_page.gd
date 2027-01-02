@@ -207,6 +207,20 @@ func framed(pic: Control, side: float, field := "field_plain") -> Control:
 	return frame
 
 
+## The standing monster in a frame.
+func monster_picture(id: String) -> Control:
+	var sheet: Dictionary = CombatantFactory.from_monster(id, 1).msprite
+	var pic := Control.new()
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if not sheet.is_empty() and ResourceLoader.exists(sheet.get("file", "")):
+		var tex: Texture2D = load(sheet.file)
+		pic.draw.connect(func():
+			var src := UnitIcon.crop(sheet, tex)
+			var s := minf(pic.size.x / src.size.x, pic.size.y / src.size.y)
+			pic.draw_texture_rect_region(tex, Rect2((pic.size - src.size * s) / 2.0, src.size * s), src))
+	return framed(pic, 58, "field_jewel")
+
+
 ## What a change brings (GearDiff.between): only the difference of each value, skills learned, resting or back.
 func show_diff(parent: Control, diff: Dictionary) -> void:
 	if not diff.stats.is_empty():

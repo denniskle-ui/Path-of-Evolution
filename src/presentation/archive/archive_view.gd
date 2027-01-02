@@ -392,19 +392,6 @@ func _build_monsters() -> void:
 	label(_list, Loc.t("archive.count", {"n": known.size()}), 18, PaperBox.SOFT)
 	for m in known:
 		var about := BookWindow.about(m)
-		_card(_monster_picture(m.id), [[about[0], 22, PaperBox.TEXT], [about[1], 17, PaperBox.SOFT]], Callable())
+		_card(monster_picture(m.id), [[about[0], 22, PaperBox.TEXT], [about[1], 17, PaperBox.SOFT]], Callable())
 	if known.size() < all.size():
 		_unknown(_list, "archive.dark_monsters")
-
-
-func _monster_picture(id: String) -> Control:
-	var sheet: Dictionary = CombatantFactory.from_monster(id, 1).msprite
-	var pic := Control.new()
-	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	if not sheet.is_empty() and ResourceLoader.exists(sheet.get("file", "")):
-		var tex: Texture2D = load(sheet.file)
-		pic.draw.connect(func():
-			var src := UnitIcon.crop(sheet, tex)
-			var s := minf(pic.size.x / src.size.x, pic.size.y / src.size.y)
-			pic.draw_texture_rect_region(tex, Rect2((pic.size - src.size * s) / 2.0, src.size * s), src))
-	return framed(pic, 58, "field_jewel")

@@ -207,18 +207,18 @@ def piece(sheet, cols, rows, col, row, side):
     return small(Image.fromarray(np.dstack([a, ~pink * 255]).astype('uint8')), side)
 
 
-def world(w=172, h=196):
-    """The land around the town: volcano and hills above, forest in the middle, coast on the left, the town with the
-    hole on the right. Places of the areas: "map_at" in data/areas. To be replaced by the big map of task G4."""
+def world(w=182, h=352):
+    """The land around the town, after the sketch "Aufbau der Welt": frost and mountains above, coast on the left, the
+    forest in front of the town with the hole, grassland below. Places of the areas: "map_at" in data/areas."""
     rd = random.Random(5)
     y, x = np.mgrid[0:h, 0:w].astype(float)
     n1 = smooth(h, w, 30) * 26 + smooth(h, w, 9) * 9
-    n2 = smooth(h, w, 24) * 26 + smooth(h, w, 8) * 8
-    sea = (x < 34 + 12 * np.sin(y / 31) + n1) & (y > 92 + n2) | (y > h - 18 + n2 * .5 + np.maximum(0, x - 90) * .3)
+    n2 = smooth(h, w, 24) * 28 + smooth(h, w, 8) * 8
+    sea = (x < 32 + 13 * np.sin(y / 41) + n1) & (y > 132 + n2) | (y > h - 46 + n2 * .6) & (x < 150 + n1)
     blob = lambda cx, cy, rx, ry: np.hypot((x - cx + n1 * .7) / rx, (y - cy + n2 * .7) / ry) < 1
-    ash, hills, forest = blob(34, 42, 40, 38), blob(114, 36, 54, 32), blob(104, 104, 46, 36)
+    frost, hills, forest, fields = blob(28, 62, 46, 52), blob(106, 56, 62, 44), blob(112, 164, 46, 50), blob(92, 262, 46, 32)
     c = np.ones((h, w, 3)) * hx('#d3bd88')
-    for m, col in ((hills, '#b99f72'), (ash, '#94806a'), (forest, '#93a263')):
+    for m, col in ((hills, '#b99f72'), (frost, '#cfd6cf'), (fields, '#d9c56f'), (forest, '#93a263')):
         c[m] = hx(col)
     c[sea] = hx('#6f9a9c')
     shore = sea & ~(np.roll(sea, 4, 1) & np.roll(sea, -4, 1) & np.roll(sea, 4, 0) & np.roll(sea, -4, 0))
@@ -228,9 +228,10 @@ def world(w=172, h=196):
     c[(sea != np.roll(sea, 1, 0)) | (sea != np.roll(sea, 1, 1))] = hx(line)
     im = Image.fromarray(np.clip(c, 0, 255).astype('uint8'))
     d = ImageDraw.Draw(im)
-    river = [(122, 60), (134, 74), (128, 94), (140, 112), (136, 126), (143, 146)]
+    river = [(112, 88), (124, 104), (117, 122), (135, 142), (131, 162), (147, 178), (153, 200)]
     for wide, col in ((6, line), (4, '#6f9a9c')):
         d.line(river, fill=col, width=wide, joint='curve')
+    d.ellipse((101, 79, 124, 92), fill='#6f9a9c', outline=line)
     seen = []
 
     def free(px, py, a, b):
@@ -238,42 +239,93 @@ def world(w=172, h=196):
             return False
         seen.append((px, py))
         return True
-    keep = [(36, 42, 18, 17), (110, 34, 22, 17), (98, 104, 22, 17), (36, 140, 23, 20), (143, 150, 27, 22)]
-    for px, py in sorted([(rd.randrange(6, w - 6), rd.randrange(12, h - 4)) for _ in range(3000)], key=lambda p: p[1]):
-        if sea[py, px] or any(abs(px - a) < r and abs(py - b) < q for a, b, r, q in keep) or min(math.hypot(px - a, py - b) for a, b in river) < 9:
+    keep = [(152, 206, 28, 26), (92, 168, 24, 21), (112, 46, 24, 19), (92, 264, 22, 18), (30, 58, 21, 18), (30, 196, 24, 20)]
+    for px, py in sorted([(rd.randrange(6, w - 6), rd.randrange(12, h - 6)) for _ in range(4600)], key=lambda p: p[1]):
+        if sea[py, px] or any(abs(px - a) < r and abs(py - b) < q for a, b, r, q in keep):
             continue
-        if hills[py, px] or ash[py, px]:
+        if min(math.hypot(px - a, py - b) for a, b in river) < 10:
+            continue
+        if hills[py, px] or frost[py, px]:
             if free(px, py, 13, 8):
                 q = rd.randrange(7, 12)
-                left, right, top = ('#6d5b4c', '#4c3f38', '#c0562c') if ash[py, px] else ('#a98e66', '#7f6748', '#f4f1e2')
+                left, right = ('#e9eeea', '#a9b9c0') if frost[py, px] else ('#a98e66', '#7f6748')
                 d.polygon((px - q, py, px, py - q - 2, px + q, py), fill=left, outline=line)
                 d.polygon((px, py - q - 2, px + q, py, px + 1, py), fill=right)
                 d.line((px, py - q - 2, px + q, py), fill=line)
-                d.polygon((px - 3, py - q + 1, px, py - q - 2, px + 3, py - q + 1), fill=top)
+                d.polygon((px - 3, py - q + 1, px, py - q - 2, px + 3, py - q + 1), fill='#f4f1e2')
         elif forest[py, px]:
             if free(px, py, 6, 5):
                 d.polygon((px - 4, py, px, py - 10, px + 4, py), fill=rd.choice(['#4d6b3e', '#5d7b46', '#3f5b39']), outline='#24331f')
                 d.line((px, py, px, py + 1), fill=line)
-        elif rd.random() < .06 and free(px, py, 12, 10):
+        elif fields[py, px]:
+            if free(px, py, 15, 9):
+                d.polygon((px - 7, py, px - 3, py - 4, px + 8, py - 4, px + 4, py), fill=rd.choice(['#c9a94a', '#a9ae5c', '#e0cc7a']), outline='#8a6d3a')
+                d.line((px - 3, py - 1, px, py - 4), fill='#8a6d3a')
+        elif rd.random() < .05 and free(px, py, 12, 10):
             d.ellipse((px - 3, py - 7, px + 3, py - 1), fill='#86965a', outline='#24331f')
             d.line((px, py - 1, px, py + 1), fill=line)
     grain = np.array(paper(w, h, '#d3bd88', 5, 1.2, .35, folds=True)).astype(float)
     a = np.array(im) * grain[..., :3] / hx('#d3bd88')
     out = rgba(a, grain[..., 3] > 0)
     homes = Image.open(f'{ART}/terrain/source/town_homes.jpg').convert('RGB')
-    for box, at in (((100, 40, 920, 1010), (136, 128)), ((1110, 170, 1970, 980), (121, 138)), ((1090, 1060, 1960, 1990), (152, 136))):
+    for box, at in (((100, 40, 920, 1010), (143, 182)), ((1110, 170, 1970, 980), (127, 192)), ((1090, 1060, 1960, 1990), (160, 190))):
         q = np.array(homes.crop(box)).astype(int)
         solid = ~((q[..., 0] > 150) & (q[..., 2] > 150) & (q[..., 1] < 110))
         out.alpha_composite(outlined(small(Image.fromarray(np.dstack([q, solid * 255]).astype('uint8')), 17), line), at)
     d = ImageDraw.Draw(out)
-    d.ellipse((134, 152, 153, 163), fill='#7a5a38', outline=line)
-    d.ellipse((136, 153, 151, 161), fill='#120b0a')
+    d.ellipse((141, 205, 161, 217), fill='#7a5a38', outline=line)
+    d.ellipse((143, 206, 159, 215), fill='#120b0a')
     return out
 
 
-def area_spot(sheet, col, row, base, glow):
+def hole(w=182, h=352):
+    """Cut through the hole below the town: layers of earth, the shaft in the middle and a cave for every area, the
+    deeper the further down. Places of the areas: "map_at" in data/areas."""
+    rd = random.Random(8)
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    wave = smooth(h, w, 34) * 20 + smooth(h, w, 10) * 7
+    line = '#1a100c'
+    c = np.ones((h, w, 3)) * hx('#8fa15c')
+    for top, col in ((16, '#a5804f'), (60, '#8a6844'), (112, '#6f6a5e'), (176, '#575f66'), (232, '#5a4038'), (290, '#3a2a30')):
+        c[y > top + wave] = hx(col)
+        c[np.abs(y - top - wave) < 1] = hx(line)
+    fleck = (rng.random((h, w)) < .035) & (y > 22 + wave)
+    for dy, f in ((0, 1.28), (1, .72)):
+        c[np.roll(fleck, dy, 0) & (y > 22 + wave)] *= f
+    edge = smooth(h, w, 12) * 12 + smooth(h, w, 5) * 5
+    shaft = np.abs(x - 91 + edge * .5) < 17 + edge * .6 + np.maximum(0, 14 - y) * 1.2
+    open_ = shaft & (y > 8)
+    glow = np.zeros((h, w, 3))
+    for cx, cy, rx, ry, col in ((38, 84, 34, 27, '#7a5a34'), (144, 158, 34, 29, '#2f6f86'), (40, 226, 35, 29, '#b8481e')):
+        cave = np.hypot((x - cx + edge * .6) / rx, (y - cy + edge * .5) / ry) < 1
+        way = (np.abs(y - cy - 12 + edge * .4) < 7) & (x > min(cx, 91)) & (x < max(cx, 91))
+        open_ |= cave | way
+        glow += np.maximum(0, 1 - np.hypot((x - cx) / (rx * 1.3), (y - cy - 6) / (ry * 1.3)))[..., None] * hx(col)
+    dark = np.ones((h, w, 3)) * hx('#1b1312') * (1 - y / h * .6)[..., None] + glow * .8
+    c[open_] = dark[open_]
+    rim = open_ & ~(np.roll(open_, 2, 0) & np.roll(open_, -2, 0) & np.roll(open_, 2, 1) & np.roll(open_, -2, 1))
+    c[rim] = hx(line)
+    c *= np.clip(1.12 - np.maximum(0, y - 250) / 160, .3, 1)[..., None]
+    im = Image.fromarray(np.clip(c, 0, 255).astype('uint8'))
+    d = ImageDraw.Draw(im)
+    for cx, cy, col, shine in ((144, 158, '#4f9db0', '#a8dbe0'), (40, 226, '#e8702a', '#ffd06a')):  # water and glowing rock
+        d.ellipse((cx - 21, cy + 15, cx + 21, cy + 23), fill=col, outline=line)
+        for i in range(5):
+            q = cx - 15 + rd.randrange(26)
+            d.line((q, cy + 17 + i, q + 5, cy + 17 + i), fill=shine)
+    d.line((165, 132, 165, 174), fill='#a8dbe0', width=3)
+    d.line((167, 132, 167, 174), fill='#4f9db0', width=2)
+    for py in range(20, 268, 7):  # ladder down the shaft
+        d.line((88, py, 94, py), fill='#a8743c')
+    for px in (87, 95):
+        d.line((px, 16, px, 268), fill='#7d5029')
+    grain = np.array(paper(w, h, '#d3bd88', 5, 1.2, .35, folds=True)).astype(float)
+    return rgba(np.array(im) * grain[..., :3] / hx('#d3bd88'), grain[..., 3] > 0)
+
+
+def area_spot(sheet, col, row, base, glow, cols=6, rows=4):
     im = field(36, base, glow, 18)
-    p = outlined(piece(sheet, 6, 4, col, row, 24), '#fcf1d2')
+    p = outlined(piece(sheet, cols, rows, col, row, 24), '#fcf1d2')
     im.alpha_composite(p, ((36 - p.width) // 2, (36 - p.height) // 2))
     return im
 
@@ -336,8 +388,10 @@ if __name__ == '__main__':
         q.ellipse(box, fill=c)
     save('pin', lambda: pin)
     save('world', world)
+    save('hole', hole)
     for name, *what in (('green_forest', 'green_forest_deco', 2, 1, '#243a2c', '#6f8f60'), ('stone_hills', 'stone_hills_deco', 1, 2, '#4d4031', '#a3906c'),
-                        ('beach', 'beach_deco', 0, 0, '#2a5560', '#8fc0bd'), ('volcano', 'volcano_deco', 4, 1, '#3a1712', '#8e3f2a')):
+                        ('beach', 'beach_deco', 0, 0, '#2a5560', '#8fc0bd'), ('volcano', 'volcano_deco', 4, 1, '#3a1712', '#8e3f2a'),
+                        ('collapsed_shaft', 'collapsed_shaft_special', 3, 1, '#3b2a1c', '#a07a4a', 5, 2), ('waterfall_grotto', 'waterfall_grotto_special', 1, 1, '#1d3542', '#5f98a8', 5, 2)):
         save('area_' + name, lambda: area_spot(*what))
     for name, im in nav_icons().items():
         save('nav_' + name, lambda: outlined(im, '#321e12'))
