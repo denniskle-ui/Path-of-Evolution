@@ -26,7 +26,7 @@ var _stages := {}
 var _front := -1
 var _figures := {}  # id -> FigureSprite
 var _stage := Control.new()
-var _body := VBoxContainer.new()
+var _body: VBoxContainer
 var _page: PaperPage
 var _drag := false
 var _moved := Vector2.ZERO
@@ -46,9 +46,12 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", PaperBox.make(10, PaperBox.DESK))
+	panel.add_theme_stylebox_override("panel", StyleArt.table(16))
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(panel)
+	var lower := VBoxContainer.new()  # filled as soon as the ring has its place
+	lower.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body = _page.sheet_in(lower)
 	var halves: BoxContainer = HBoxContainer.new() if _page.wide() else VBoxContainer.new()
 	halves.add_theme_constant_override("separation", _page.z(8))
 	panel.add_child(halves)
@@ -58,7 +61,7 @@ func _ready() -> void:
 	upper.add_theme_constant_override("separation", _page.z(6))
 	halves.add_child(upper)
 	var head := _page.row_in(upper, 8)
-	_page.label(head, Loc.t("ui.team.class_title", {"name": c.display_name}), 25, PaperBox.ACCENT).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_page.title(head, Loc.t("ui.team.class_title", {"name": c.display_name}), 26).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_page.button(head, Loc.t("ui.battle.close"), func(): closed.emit(), 20).custom_minimum_size = Vector2(_page.z(110), _page.z(42))
 	var tabs := _page.row_in(upper, 5)
 	for k_ in DB.get_all("classes"):
@@ -89,9 +92,7 @@ func _ready() -> void:
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	halves.add_child(scroll)
-	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_body.add_theme_constant_override("separation", _page.z(6))
-	scroll.add_child(_body)
+	scroll.add_child(lower)
 	_show_tabs()
 	_place()
 
@@ -120,7 +121,7 @@ func rings() -> Array:
 
 func _show_tabs() -> void:
 	for i in _tabs:
-		PaperBox.style_button(_tabs[i], PaperBox.GOLD if i == _ring else PaperBox.CARD, _page.z(19))
+		PaperBox.style_button(_tabs[i], PaperBox.GOLD if i == _ring else PaperBox.BUTTON, _page.z(19))
 
 
 ## The camera moves to another ring.

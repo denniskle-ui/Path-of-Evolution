@@ -14,7 +14,8 @@ func _init(view: TeamView, c: CharacterData) -> void:
 	_c = c
 
 
-func build(parent: Control) -> void:
+func build(into: Control) -> void:
+	var parent := _v.sheet_in(into, 8, [0.5])
 	_v.heading(parent, Loc.t("ui.team.in_battle"))
 	_v.label(parent, Loc.t("ui.skills.order"), 16, PaperBox.SOFT)
 	_slots(parent)

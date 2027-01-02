@@ -1,5 +1,6 @@
 # UI (Präsentation)
 
+- **Menüstil:** `style_art.gd` zeichnet die gemalten Teile aus `assets/ui/style/` in jeder Größe: `sheet`, `strip`, `desk`, `map` (Papier), `leather`, `leather_red`, `leather_brown`, dazu einzelne Bilder mit `StyleArt.stamp`: `seal` (rotes Siegel), `medal`, `round_*` und `field_*` (Fächer), `pin`. `sheet`, `strip` und `leather` sind weiß und bekommen ihre Farbe über `tint`. Farben, Schriften und Knöpfe stehen in `../town/paper_box.gd` (`GOLD` = rotes Leder, `LEATHER` = braunes Leder, `BUTTON` = Papier). Eine neue Seite beginnt mit `PaperPage`, Text kommt auf `sheet_in` oder `card_box`. Teile ändern: `tools/menu_style.py`.
 - `inventory_panel.gd`, `inventory_grid.gd`: Tab Inventar. Gelbe Ecke = angelegt, oranger Rahmen = liegt in einem inaktiven Set. `InventoryGrid.draw_item` / `draw_type` zeichnen Items und Platzhalter auch für andere Fenster.
 - `paper_page.gd`: gemeinsame Grundlage der hellen Seiten (Team, Inventar): Größen, Texte, Knöpfe, Fenster von unten.
 - `../archive/archive_view.gd`: Tab Archiv (Klassen nach Familien, Skills mit Filtern, Monster). Wie viel es verrät, entscheidet `src/core/learning/archive.gd`: Schatten, Hinweis, genaue Bedingungen, entdeckt. Die Klassenauswahl im Team richtet sich danach.

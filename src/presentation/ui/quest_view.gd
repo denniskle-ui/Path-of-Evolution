@@ -9,7 +9,7 @@ signal closed
 func _build() -> void:
 	var head := row_in(_box, 8)
 	button(head, "‹ " + Loc.t("ui.nav.town"), func(): closed.emit(), 21).custom_minimum_size = Vector2(z(120), z(44))
-	label(head, Loc.t("ui.quest.title"), 26, PaperBox.ACCENT).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title(head, Loc.t("ui.quest.title"), 27).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

@@ -45,7 +45,8 @@ func _scroll_to_top() -> void:
 
 func _build() -> void:
 	var at := _scroll.scroll_vertical if _scroll != null else 0
-	_build_top()
+	if _page != "chars" or not _open or overlay:
+		_build_top()
 	if GameState.is_away(character() if _page == "chars" and _open else null):
 		label(_box, Loc.t("ui.team.away"), 18, PaperBox.ACCENT)
 	if _message != "":
@@ -156,7 +157,7 @@ func _char_row(parent: Control, c: CharacterData, tapped: Callable) -> Button:
 	var pic := CharacterPortrait.new()
 	pic.setup(c)
 	pic.rim = PaperBox.LIGHT
-	row.add_child(framed(pic, 50, "#4a3322"))
+	row.add_child(framed(pic, 50))
 	var texts := VBoxContainer.new()
 	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	texts.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -198,14 +199,14 @@ func _build_way_back() -> void:
 		_open = false
 		_scroll_to_top(), 21)
 	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	back.custom_minimum_size.y = z(40)
+	back.custom_minimum_size.y = z(44)
 	var who := listed()
 	if not who.has(character()):
 		who = GameState.roster
 	for step in [-1, 1]:
 		var next: CharacterData = who[posmod(who.find(character()) + step, who.size())]
 		var b := button(row, "‹" if step < 0 else "›", func(): show_character(next.id), 26)
-		b.custom_minimum_size = Vector2(z(70), z(40))
+		b.custom_minimum_size = Vector2(z(70), z(44))
 		b.disabled = who.size() < 2
 
 
@@ -238,36 +239,71 @@ func _build_character(c: CharacterData) -> void:
 	pic.zoom = 1.35
 	pic.feet = 0.04
 	pic.fit = true
-	pic.custom_minimum_size = Vector2(z(100), z(112))
+	pic.custom_minimum_size = Vector2(z(150), z(150))
 	pic.mouse_filter = Control.MOUSE_FILTER_PASS
 	pic.gui_input.connect(func(e): if e is InputEventMouseButton and not e.pressed: pic.act("attack"))
 	pic.rim = PaperBox.LIGHT
-	head.add_child(TeamStage.niche(pic, GameState.team_of(c), z(3)))
-	var texts := VBoxContainer.new()
-	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	texts.add_theme_constant_override("separation", z(2))
-	head.add_child(texts)
-	label(texts, Loc.t("ui.team.name", {"name": c.display_name, "level": lvl.level}), 26, PaperBox.ACCENT)
+	head.add_child(pic)
+	var texts := sheet_in(head, 3, [0.5])
+	title(texts, c.display_name, 32)
+	var team := GameState.team_of(c)
+	label(texts, Loc.t("ui.team.level_team" if team >= 0 else "ui.team.level_alone", {"n": lvl.level, "team": GameState.team_name(team) if team >= 0 else ""}), 21)
 	_bar(texts, float(lvl.into) / maxf(1.0, lvl.needed), Loc.t("ui.team.xp", {"into": lvl.into, "needed": lvl.needed}))
-	var b := button(texts, Loc.t("ui.team.class_button", {"class": Loc.name_of("classes", c.active_class_id), "level": cl.level}), _pick_class, 21)
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size.y = z(38)
-	var tabs := row_in(into, 4)
+	_class_field(into, c, cl.level)
+	var tabs := row_in(into, 6)
 	for sub in ["gear", "skills", "values"]:
 		var t := button(tabs, Loc.t("ui.team.sub_" + sub), func():
 			_sub = sub
-			_queue(), 21, _sub == sub)
+			_queue(), 21)
+		if _sub == sub:
+			PaperBox.style_button(t, PaperBox.LEATHER, z(21))
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		t.custom_minimum_size.y = z(40)
+		t.custom_minimum_size.y = z(50)
 	match _sub:
 		"gear": _build_gear(into, c)
 		"skills": TeamSkills.new(self, c).build(into)
 		"values": _build_values(into, c)
 	# Texts of different length stand below, so the page looks the same for everybody.
 	if cls.has("trait"):
-		label(into, Loc.t("ui.class.trait", {"name": Loc.name_of("class_traits", cls.trait), "desc": Loc.desc_of("class_traits", cls.trait)}), 17, PaperBox.SOFT)
+		label(sheet_in(into), Loc.t("ui.class.trait", {"name": Loc.name_of("class_traits", cls.trait), "desc": Loc.desc_of("class_traits", cls.trait)}), 17, PaperBox.SOFT)
 	if GameState.has_open_changes(c):
 		label(into, Loc.t("ui.team.waiting"), 17, PaperBox.ACCENT)
+
+
+## The class has a field of its own in red leather; it opens the wheel of the classes.
+func _class_field(parent: Control, c: CharacterData, level: int) -> void:
+	var b := button(parent, "", _pick_class, 20, true)
+	b.name = "ClassField"
+	b.custom_minimum_size.y = z(92)
+	b.tooltip_text = Loc.t("ui.team.class_change")
+	var row := row_in(b, 14)
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = z(18)
+	row.offset_right = -z(18)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var medal := Control.new()
+	medal.custom_minimum_size = Vector2(z(68), z(68))
+	medal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	medal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	medal.draw.connect(func():
+		var all := Rect2(Vector2.ZERO, medal.size)
+		StyleArt.stamp(medal, "medal", all)
+		if c.weapon_id != "":
+			InventoryGrid.draw_item(medal, c.weapon_id, all.grow(-z(12))))
+	row.add_child(medal)
+	var texts := VBoxContainer.new()
+	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texts.alignment = BoxContainer.ALIGNMENT_CENTER
+	texts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texts.add_theme_constant_override("separation", -z(4))
+	row.add_child(texts)
+	for l: Label in [title(texts, Loc.name_of("classes", c.active_class_id), 30, PaperBox.LIGHT), label(texts, Loc.t("ui.team.class_step", {"n": level}), 20, Color("#f0c9a0"))]:
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		l.clip_text = true
+	var change := title(row, Loc.t("ui.team.class_change") + " ›", 23)
+	change.autowrap_mode = TextServer.AUTOWRAP_OFF
+	change.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	change.add_theme_stylebox_override("normal", card_box(PaperBox.PAPER, 9))
 
 
 ## Room left for the page, from the parts above it.
@@ -288,6 +324,11 @@ func _tiles(c: CharacterData) -> EquipmentGrid:
 
 
 func _build_gear(into: Control, c: CharacterData) -> void:
+	if not wide():
+		var tiles := _tiles(c)
+		tiles.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		sheet_in(into, 0, [0.0, 1.0]).add_child(tiles)
+	into = sheet_in(into, 8)
 	var sets := row_in(into, 4)
 	var have := GameState.set_count()
 	for i in GameState.MAX_SETS:
@@ -297,10 +338,6 @@ func _build_gear(into: Control, c: CharacterData) -> void:
 		b.custom_minimum_size.y = z(36)
 		if not open:
 			b.modulate.a = 0.6
-	if not wide():
-		var tiles := _tiles(c)
-		tiles.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		into.add_child(tiles)
 	var second := EquipmentGrid.tile(c, "offhand")
 	if second.state != "":
 		label(into, Loc.t("ui.team.both_hands" if second.state == "both" else "ui.team.no_offhand"), 17, PaperBox.SOFT)
@@ -316,20 +353,19 @@ func _stats(parent: Control, c: CharacterData) -> void:
 	var u := CombatantFactory.from_character(c)
 	var grid := GridContainer.new()
 	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", z(6))
-	grid.add_theme_constant_override("v_separation", z(4))
+	grid.add_theme_constant_override("h_separation", z(18))
+	grid.add_theme_constant_override("v_separation", z(5))
 	parent.add_child(grid)
 	var rows := [[Loc.t("ui.team.hp"), "%d" % u.stats.hp], [Loc.t("ui.team.def"), "%.1f" % u.stats.def], [Loc.t("ui.team.res"), "%.1f" % u.stats.res]]
 	for s in StatCalculator.STATS:
 		rows.append([Loc.t("stat." + s), "%d" % roundi(u.stats[s])])
 	rows.append([Loc.t("ui.team.crit"), "%.0f %%" % (100.0 * StatCalculator.crit_chance(u.stats.dex, u.crit_bonus))])
 	for r: Array in rows:
-		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", card_box(PaperBox.CARD, 4))
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.mouse_filter = Control.MOUSE_FILTER_PASS
-		grid.add_child(card)
-		var line := row_in(card, 4)
+		var line := row_in(grid, 4)
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.draw.connect(func():
+			for x in range(0, int(line.size.x), z(5)):
+				line.draw_rect(Rect2(x, line.size.y, z(2), maxi(1, z(1.5))), PaperBox.RIM))
 		var name := PaperBox.label(r[0], z(17), PaperBox.SOFT)
 		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(name)
@@ -337,6 +373,7 @@ func _stats(parent: Control, c: CharacterData) -> void:
 
 
 func _build_values(parent: Control, c: CharacterData) -> void:
+	parent = sheet_in(parent)
 	_stats(parent, c)
 	heading(parent, Loc.t("ui.team.gifts"))
 	label(parent, "   ".join(Array(StatCalculator.STATS).map(func(s): return "%s %d %%" % [Loc.t("stat." + s), roundi(100.0 * float(c.affinity.get(s, 1.0)))])), 18)
@@ -674,12 +711,19 @@ func tell(text: String) -> void:
 
 func _bar(parent: Control, share: float, text: String) -> void:
 	var bar := Control.new()
-	bar.custom_minimum_size.y = z(18)
+	bar.custom_minimum_size.y = z(27)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.draw.connect(func():
-		bar.draw_rect(Rect2(Vector2.ZERO, bar.size), PaperBox.CARD)
-		bar.draw_rect(Rect2(0, 0, bar.size.x * clampf(share, 0.0, 1.0), bar.size.y), PaperBox.GOLD))
-	var l := PaperBox.label(text, z(15))
+		var edge := maxf(1.0, StyleArt.unit * 0.7)
+		var room := Rect2(Vector2.ZERO, bar.size).grow(-edge)
+		for r: Array in [[Rect2(edge, 0, bar.size.x - 2.0 * edge, bar.size.y), Color("#1c110a")], [Rect2(0, edge, bar.size.x, bar.size.y - 2.0 * edge), Color("#1c110a")], [room, Color("#4a3424")]]:
+			bar.draw_rect(r[0], r[1])
+		var full := Vector2(room.size.x * clampf(share, 0.0, 1.0), room.size.y)
+		bar.draw_rect(Rect2(room.position, full), Color("#b87a22"))
+		bar.draw_rect(Rect2(room.position, full * Vector2(1, 0.4)), Color("#dca540")))
+	var l := PaperBox.label(text, z(19), Color.WHITE)
+	l.add_theme_color_override("font_outline_color", Color("#1c110a"))
+	l.add_theme_constant_override("outline_size", z(5))
 	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

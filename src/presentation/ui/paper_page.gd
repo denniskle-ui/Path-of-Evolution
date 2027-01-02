@@ -16,7 +16,7 @@ var _queued := false
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", PaperBox.make(12, PaperBox.DESK))
+	panel.add_theme_stylebox_override("panel", StyleArt.table(16))
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(panel)
 	_box = VBoxContainer.new()
@@ -82,7 +82,7 @@ func open_sheet(title: String) -> VBoxContainer:
 	box.add_theme_constant_override("separation", z(8))
 	panel.add_child(box)
 	var head := row_in(box, 8)
-	label(head, title, 25, PaperBox.ACCENT).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	self.title(head, title, 27).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button(head, Loc.t("ui.battle.close"), close_sheet, 20).custom_minimum_size = Vector2(z(110), z(40))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -116,14 +116,36 @@ func label(parent: Control, text: String, font_size: float, color := PaperBox.TE
 	return l
 
 
+## A sheet of paper lying on the table with a list in it, held by brass pins (see StyleArt.pin).
+func sheet_in(parent: Control, gap := 6.0, pins := []) -> VBoxContainer:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", PaperBox.make(z(14)))
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.mouse_filter = Control.MOUSE_FILTER_PASS
+	StyleArt.pin(panel, pins)
+	parent.add_child(panel)
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", z(gap))
+	list.mouse_filter = Control.MOUSE_FILTER_PASS
+	panel.add_child(list)
+	return list
+
+
+## A name or heading in small capitals.
+func title(parent: Control, text: String, font_size: float, color := PaperBox.ACCENT) -> Label:
+	var l := label(parent, text, font_size, color)
+	l.add_theme_font_override("font", PaperBox.title_font())
+	return l
+
+
 func heading(parent: Control, text: String) -> void:
-	label(parent, text, 22, PaperBox.ACCENT)
+	title(parent, text, 24)
 
 
 func button(parent: Control, text: String, cb: Callable, font_size: float, strong := false) -> Button:
 	var b := Button.new()
 	b.text = text
-	PaperBox.style_button(b, PaperBox.GOLD if strong else PaperBox.CARD, z(font_size))
+	PaperBox.style_button(b, PaperBox.GOLD if strong else PaperBox.BUTTON, z(font_size))
 	b.mouse_filter = Control.MOUSE_FILTER_PASS
 	b.pressed.connect(cb)
 	parent.add_child(b)
@@ -133,7 +155,7 @@ func button(parent: Control, text: String, cb: Callable, font_size: float, stron
 ## A choice out of [[id, text]]; `picked` gets the id.
 func option(parent: Control, entries: Array, current: Variant, picked: Callable) -> OptionButton:
 	var o := OptionButton.new()
-	PaperBox.style_button(o, PaperBox.CARD, z(18))
+	PaperBox.style_button(o, PaperBox.BUTTON, z(18))
 	o.fit_to_longest_item = false
 	o.clip_text = true
 	o.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -158,7 +180,7 @@ func option(parent: Control, entries: Array, current: Variant, picked: Callable)
 
 
 ## The outlined card of all pages.
-func card_box(color: Color, margin: float) -> StyleBoxFlat:
+func card_box(color: Color, margin: float) -> StyleArt:
 	return PaperBox.card(color, z(margin), z(2))
 
 
@@ -169,16 +191,15 @@ func _flat(color: Color, margin: float) -> StyleBoxFlat:
 	return sb
 
 
-## A picture on a field of its own with an edge.
-func framed(pic: Control, side: float, field: String, edge := "#b98d4a") -> Control:
+## A picture in a place of its own, `field` = piece of the menu style.
+func framed(pic: Control, side: float, field := "field_plain") -> Control:
 	var frame := Control.new()
 	frame.custom_minimum_size = Vector2(z(side), z(side))
 	frame.size = frame.custom_minimum_size
 	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.draw.connect(func():
-		frame.draw_rect(Rect2(Vector2.ZERO, frame.size), Color(edge))
-		frame.draw_rect(Rect2(Vector2.ZERO, frame.size).grow(-z(3)), Color(field)))
+		StyleArt.stamp(frame, field, Rect2(Vector2.ZERO, frame.size)))
 	pic.position = Vector2(z(4), z(4))
 	pic.size = frame.size - Vector2(z(8), z(8))
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE

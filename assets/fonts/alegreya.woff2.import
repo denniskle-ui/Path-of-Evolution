@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://smufk0b3uop7"
-path="res://.godot/imported/jersey15.woff2-df974cc10d152cd9ec0979705e6fad0c.fontdata"
+uid="uid://bl0s85jssq1r7"
+path="res://.godot/imported/alegreya.woff2-2274ef49494be7b8d2b86530640dc4c1.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/jersey15.woff2"
-dest_files=["res://.godot/imported/jersey15.woff2-df974cc10d152cd9ec0979705e6fad0c.fontdata"]
+source_file="res://assets/fonts/alegreya.woff2"
+dest_files=["res://.godot/imported/alegreya.woff2-2274ef49494be7b8d2b86530640dc4c1.fontdata"]
 
 [params]
 
@@ -22,8 +22,8 @@ msdf_size=48
 allow_system_fallback=true
 force_autohinter=false
 modulate_color_glyphs=false
-hinting=3
-subpixel_positioning=4
+hinting=0
+subpixel_positioning=3
 keep_rounding_remainders=true
 oversampling=0.0
 Fallbacks=null
