@@ -3,6 +3,9 @@ extends SceneTree
 ##   godot --headless --path . -s res://tests/run_tests.gd
 ## Exits with code 1 if anything fails.
 
+## Stages of a market place (TownMarket.LAST, which cannot be named before the autoloads are there).
+const MARKET_LAST := 3
+
 var _failures: PackedStringArray = []
 
 
@@ -142,6 +145,9 @@ func _check_interiors(registry: Node) -> void:
 		for o in house.get("options", []):
 			_check(Loc.t("dish." + o.id) != "dish." + o.id, "interior '%s': no name for '%s'" % [house.id, o.id])
 			_check(int(o.stage) < house.stages.size(), "interior '%s': unknown stage of '%s'" % [house.id, o.id])
+		if house.get("outside", false):
+			_check(registry.get_entry("town", "home").market.keepers.has(house.id), "interior '%s': no place at the market" % house.id)
+			continue
 		for i in house.stages.size():
 			var name := "interior '%s', stage %d" % [house.id, i]
 			var s: Dictionary = house.stages[i]
@@ -164,7 +170,7 @@ func _check_interiors(registry: Node) -> void:
 ## Houses are extended with gold and material, dishes strengthen the team for a hunt; both are saved.
 func _check_houses(gs: Node) -> void:
 	for house in DB.get_all("interiors"):
-		_check(house.costs.size() == house.stages.size() - 1, "interior '%s': a price for every stage" % house.id)
+		_check(house.costs.size() == (MARKET_LAST if house.get("outside", false) else house.stages.size() - 1), "interior '%s': a price for every stage" % house.id)
 		for i in house.costs.size():
 			_check(Loc.t("house.%s.%d" % [house.id, i + 1]) != "house.%s.%d" % [house.id, i + 1], "interior '%s': no text for stage %d" % [house.id, i + 1])
 			_check((house.costs[i] == null) == (i < maxi(int(house.start_stage), 1 if gs.house_quest(house.id) != "" else 0)), "interior '%s': price of stage %d" % [house.id, i + 1])
@@ -346,8 +352,11 @@ func _check_shop(gs: Node) -> void:
 
 ## A second, lossy compression pass bleeds the festival colours into the paving.
 func _check_town_pictures() -> void:
-	for light in ["day", "evening"]:
-		var path := "res://assets/town/town_%s.webp" % light
+	var files := ["town_day", "town_evening"]
+	for i in range(1, MARKET_LAST + 1):
+		files += ["market/day_%d" % i, "market/evening_%d" % i]
+	for file in files:
+		var path := "res://assets/town/%s.webp" % file
 		var source := Image.new()
 		var texture := load(path) as Texture2D
 		if not texture or source.load_webp_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
@@ -374,6 +383,11 @@ func _check_town(registry: Node) -> void:
 			_check(registry.get_entry("sprite_layers", id).has("battle_sheet"), "town: unknown figure '%s'" % id)
 		for id in town.animals:
 			_check(registry.has_entry("monsters", id), "town: unknown animal '%s'" % id)
+		for id in town.market.keepers:
+			_check(DB.get_entry("interiors", id).get("outside", false) and town.market.keepers[id].size() == MARKET_LAST, "town: market place '%s'" % id)
+		for i in range(1, MARKET_LAST + 1):
+			for file in ["day_%d.webp", "evening_%d.webp", "depth_%d.png"]:
+				_check(ResourceLoader.exists("res://assets/town/market/" + file % i), "town: no picture of the market, " + file % i)
 		for v in town.vendors:
 			_check(registry.get_entry("sprite_layers", v.sheet).has("battle_sheet"), "town: unknown seller '%s'" % v.sheet)
 			_check(walk.nearest(Vector2(v.at[0], v.at[1])).distance_to(Vector2(v.at[0], v.at[1])) < 2.0, "town: seller '%s' stands far from every way" % v.sheet)

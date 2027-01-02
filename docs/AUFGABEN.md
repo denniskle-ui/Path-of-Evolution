@@ -27,7 +27,7 @@ Für alle gilt:
 
 | Nr. | Aufgabe | Stand | Wer | Ändert vor allem |
 |---|---|---|---|---|
-| A1 | Offener Markt | offen | Stadt-Agent | Stadtbild, `src/presentation/town/`, `data/interiors/` (shop, tailor, tannery) |
+| A1 | Offener Markt | fertig | Stadt-Agent | Stadtbild, `src/presentation/town/`, `data/interiors/` (shop, tailor, tannery) |
 | A2 | Gasthaus innen | offen | Stadt-Agent | `data/interiors/`, `assets/town/interior/` (tavern, guild, healer) |
 | A3 | Bücherei mit Kräuterhaus innen | offen | Stadt-Agent | `data/interiors/`, `assets/town/interior/` (library, herbalist) |
 | A4 | Handwerkerhof innen | offen | Stadt-Agent | `data/interiors/`, `assets/town/interior/` (smithy, workshop) |
@@ -37,7 +37,7 @@ Für alle gilt:
 
 ### A1 Offener Markt
 
-- Stufe 2 des offenen Marktes steht seit A5 im Stadtbild, mit Figuren an allen vier Plätzen. Antippen öffnet noch die alten Innenräume. Es fehlen die Bedienung direkt in der Stadt und die Stufen 1 und 3.
+- Stufe 2 des offenen Marktes steht seit A5 im Stadtbild, mit Figuren an allen vier Plätzen. Seit A1 folgt das Gebäude dem Ausbau des Ladens. Nähstube und Gerberei zeigen ihre eigene Stufe und sind vorher abgedeckt. Daten: `data/town/town.json` „market“, Bilder: `assets/town/market/`.
 - Das Bild dafür: `assets/terrain/source/town_market_court.jpg` mit drei Ausbaustufen. Grundriss: `guide_market_court.png` im selben Ordner, 8 × 4 Felder.
 - Vier Plätze: Laden, Nähstube und Gerberei sind ansprechbar, dazu ein fahrender Händler nur fürs Auge. Als Figuren genügen vorhandene.
 - Der Markt hat keinen Innenraum. Antippen öffnet Gespräch, Handel und Ausbau direkt in der Stadt.

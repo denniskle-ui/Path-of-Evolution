@@ -28,8 +28,7 @@ var _zoom := 1.0
 var _moved := 0.0
 var _keeper: Sprite2D
 var _bubble: Sprite2D
-var _talk: TalkWindow
-var _shop: ShopWindow
+var _talk: HouseTalk
 
 
 func setup(p_entry: Dictionary) -> void:
@@ -173,14 +172,22 @@ func _build_panel() -> void:
 	if _keeper:
 		return
 	_text(Loc.t("ui.room.closed"))
-	var quest := GameState.house_quest(entry.id)
-	if quest != "" and built == 0:
-		var giver: String = DB.get_entry("quests", quest).giver
-		_text(Loc.t("ui.quest.house_unknown") if GameState.quests.status(quest) == "hidden" else Loc.t("ui.quest.house_closed", {"name": Loc.name_of("quests", quest), "house": Loc.name_of("town", giver)}))
+	if closed_text(entry.id) != "" and built == 0:
+		_text(closed_text(entry.id))
 	if not GameState.house_cost(entry.id).is_empty():
 		_text(TalkWindow.next_stage_text(entry.id))
 		_list.add_child(TalkWindow.needs(GameState.house_cost(entry.id)))
 		_button(_list, Loc.t("ui.house.open"), _extend).disabled = not GameState.can_pay(GameState.house_cost(entry.id))
+
+
+## Which quest opens the house, "" = none.
+static func closed_text(house: String) -> String:
+	var quest := GameState.house_quest(house)
+	if quest == "":
+		return ""
+	if GameState.quests.status(quest) == "hidden":
+		return Loc.t("ui.quest.house_unknown")
+	return Loc.t("ui.quest.house_closed", {"name": Loc.name_of("quests", quest), "house": Loc.name_of("town", DB.get_entry("quests", quest).giver)})
 
 
 func _extend() -> void:
@@ -224,13 +231,17 @@ func _button(parent: Control, text: String, cb: Callable) -> Button:
 func open_talk() -> void:
 	if _talk or not _keeper:
 		return
-	_talk = TalkWindow.new()
-	var kitchen := "cook"
-	var actions: Array = entry.actions.filter(func(a): return a != kitchen or GameState.quests.is_done(kitchen))
-	if entry.get("costs", []).size() > 0:
-		actions = actions.filter(func(a): return a != "talk") + ["extend", "talk"]
-	_talk.setup(entry.keeper, actions, entry.id)
-	_talk.chosen.connect(_on_chosen)
+	_talk = HouseTalk.new()
+	_talk.setup(entry)
+	_talk.left.connect(close_talk)
+	_talk.open_requested.connect(func(tab: String): open_requested.emit(tab))
+	_talk.extended.connect(func():
+		close_talk()
+		_set_stage(GameState.house_stage(entry.id))
+		open_talk())
+	_talk.preview.connect(func():
+		close_talk()
+		_set_stage(GameState.house_stage(entry.id) + 1))
 	add_child(_talk)
 	for part: Control in [_panel, _plate, _exit]:
 		part.hide()
@@ -246,46 +257,6 @@ func close_talk() -> void:
 	_exit.show()
 	_build_panel()
 	_layout()
-
-
-func _on_chosen(action: String) -> void:
-	match action:
-		"leave": close_talk()
-		"team":
-			close_talk()
-			open_requested.emit("team")
-		"travel":
-			close_talk()
-			open_requested.emit("hunt")
-		"buy", "sell": _open_shop(action == "sell")
-		"quest_done": pass
-		"extended":
-			close_talk()
-			_set_stage(GameState.house_stage(entry.id))
-			open_talk()
-		"preview":
-			close_talk()
-			_set_stage(GameState.house_stage(entry.id) + 1)
-		"cook", "devices", "potions", "companions": _open_window(SupplyWindow.new().for_house(entry.id))
-		"forge": _open_window(ForgeWindow.new().for_house(entry.id))
-		"gems": _open_window(GemWindow.new())
-		"book": _open_window(BookWindow.new())
-
-
-func _open_shop(selling: bool) -> void:
-	var shop := ShopWindow.new()
-	shop.setup(entry.keeper, GameState.house_stage(entry.id), selling)
-	_open_window(shop)
-
-
-func _open_window(window: ShopWindow) -> void:
-	_talk.hide()
-	_shop = window
-	_shop.closed.connect(func():
-		_shop.queue_free()
-		_shop = null
-		_talk.show())
-	add_child(_shop)
 
 
 # --- Camera and touch ---------------------------------------------------------------
@@ -341,9 +312,7 @@ func _apply_camera() -> void:
 	var house := Vector2(now().size[0], now().size[1])
 	var at := _focus
 	if _talk and _keeper:
-		# Next to the tail of the bubble.
-		var head := area.position + (Vector2(area.size.x * 0.5, area.size.y * 0.4) if _is_wide() else Vector2(area.size.x * 0.5, 30))
-		at = _keeper.position + Vector2(0, _keeper.offset.y) + (area.get_center() - head) / _zoom
+		at = _keeper.position + Vector2(0, _keeper.offset.y) + (area.get_center() - _talk.head_place()) / _zoom
 	else:
 		# The house stays in view: no farther than its edge in the middle third of the screen.
 		var half := area.size / 2.0 / _zoom

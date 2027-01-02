@@ -157,7 +157,7 @@ func _update() -> void:
 	_light_in -= 1
 	if _light_in <= 0:
 		_light_in = 6
-		_light = _light_here()
+		_light = light_at(town, position)
 	_sprite.modulate = Color(Color.WHITE.lerp(_light, evening), _alpha)
 	_shadow.modulate.a = 0.3 * _alpha
 
@@ -173,12 +173,12 @@ func _bridge_height() -> float:
 
 
 ## The same light as in the baked evening picture: blue night plus the warm light of nearby lamps.
-func _light_here() -> Color:
+static func light_at(p_town: Dictionary, at: Vector2) -> Color:
 	var sum := 0.0
-	for l in town.lights:
-		var d := (position - Vector2(l[0], l[1])) * Vector2(1, 2)
+	for l in p_town.lights:
+		var d := (at - Vector2(l[0], l[1])) * Vector2(1, 2)
 		sum += pow(maxf(0.0, 1.0 - d.length() / float(l[2])), 1.5) * float(l[3])
-	var a: Array = town.evening.ambient
-	var w: Array = town.evening.warm
+	var a: Array = p_town.evening.ambient
+	var w: Array = p_town.evening.warm
 	var s := minf(sum, 1.4) * 1.1
 	return Color(a[0] + w[0] * s, a[1] + w[1] * s, a[2] + w[2] * s)
