@@ -1,0 +1,79 @@
+[
+ {
+  "file": "MO-SA_sahuagin_designs_0.jpg",
+  "code": "MO-SA",
+  "key": "sahuagin_designs/0",
+  "title": "Bogen mit 4 Designs, Bogen 1: 4 Designs",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "cf32fafcc54d88b883a6f2717d111da62d22e44b9f4f22efaac61aa95e1ab37d",
+  "size": 794120
+ },
+ {
+  "file": "MO-SA2.1_angler_sahuagin_base_0.jpg",
+  "code": "MO-SA2.1",
+  "key": "angler_sahuagin_base/0",
+  "title": "Anglerpriester, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "0d929732bc62aa58d772deeb209e18c9a4c30b0c52894f9b00bf0b9066e29ff5",
+  "size": 728789
+ },
+ {
+  "file": "MO-SA2.2_angler_sahuagin_base_1.jpg",
+  "code": "MO-SA2.2",
+  "key": "angler_sahuagin_base/1",
+  "title": "Anglerpriester, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "471be707afa7f3deeb0a150ebd6f61fd45a2e9e2de9d510e01dc6562b0f26eac",
+  "size": 1109283
+ },
+ {
+  "file": "MO-SA2.3_angler_sahuagin_base_2.jpg",
+  "code": "MO-SA2.3",
+  "key": "angler_sahuagin_base/2",
+  "title": "Anglerpriester, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "81928b1fb03b14cbed901b355dbff82f039dc763b1a1051441141d4f7fe2520b",
+  "size": 1180345
+ },
+ {
+  "file": "MO-SA3.1_puffer_sahuagin_base_0.jpg",
+  "code": "MO-SA3.1",
+  "key": "puffer_sahuagin_base/0",
+  "title": "Kugelfischwache, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "8b4bd92706dd388a2f1a4d808407099da085e03935b593ce53b7756a0f7a1466",
+  "size": 746519
+ },
+ {
+  "file": "MO-SA3.2_puffer_sahuagin_base_1.jpg",
+  "code": "MO-SA3.2",
+  "key": "puffer_sahuagin_base/1",
+  "title": "Kugelfischwache, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "c5462166fbc7aa04f4048d17daa58899238dc563251c4ced82dda853d28aba8b",
+  "size": 1163674
+ },
+ {
+  "file": "MO-SA3.3_puffer_sahuagin_base_2.jpg",
+  "code": "MO-SA3.3",
+  "key": "puffer_sahuagin_base/2",
+  "title": "Kugelfischwache, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "35e90e4c69a74d51ba9e84481559361136770b598141dbf80a8fbd435bca47bc",
+  "size": 1290175
+ }
+]

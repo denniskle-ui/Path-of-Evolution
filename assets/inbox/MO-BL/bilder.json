@@ -1,0 +1,79 @@
+[
+ {
+  "file": "MO-BL_basilisk_designs_0.jpg",
+  "code": "MO-BL",
+  "key": "basilisk_designs/0",
+  "title": "Bogen mit 4 Designs, Bogen 1: 4 Designs",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "8cb30713b4235f913c50058aecbdcab3a82063f9bdfd56f2e817d7a488c4c869",
+  "size": 627921
+ },
+ {
+  "file": "MO-BL1.1_stone_basilisk_base_0.jpg",
+  "code": "MO-BL1.1",
+  "key": "stone_basilisk_base/0",
+  "title": "Steinblick-Basilisk, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "dddbe793f7ae67aa266ee63cacd70ac3f33969d7ea0f69955273546a0700be50",
+  "size": 648449
+ },
+ {
+  "file": "MO-BL1.2_stone_basilisk_base_1.jpg",
+  "code": "MO-BL1.2",
+  "key": "stone_basilisk_base/1",
+  "title": "Steinblick-Basilisk, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "a736cbe10c75042b1ae8d24987640ce0474eb15dc5b91b00541ef3c605509b2d",
+  "size": 948871
+ },
+ {
+  "file": "MO-BL1.3_stone_basilisk_base_2.jpg",
+  "code": "MO-BL1.3",
+  "key": "stone_basilisk_base/2",
+  "title": "Steinblick-Basilisk, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "3ea065d91b20377e1991ff674e1b48705756450cc35c900bfa362ba7cad35d48",
+  "size": 1054542
+ },
+ {
+  "file": "MO-BL2.1_cock_basilisk_base_0.jpg",
+  "code": "MO-BL2.1",
+  "key": "cock_basilisk_base/0",
+  "title": "Hahnenbasilisk, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "c463104df24304bd50014824d76dc83d9bd2a7b8f7ac50dfbddaffe601ab9045",
+  "size": 715711
+ },
+ {
+  "file": "MO-BL2.2_cock_basilisk_base_1.jpg",
+  "code": "MO-BL2.2",
+  "key": "cock_basilisk_base/1",
+  "title": "Hahnenbasilisk, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "51baced1824fafbdf2d9d65d1be4de10409455bcef791ae7619876394b4ce421",
+  "size": 1078336
+ },
+ {
+  "file": "MO-BL2.3_cock_basilisk_base_2.jpg",
+  "code": "MO-BL2.3",
+  "key": "cock_basilisk_base/2",
+  "title": "Hahnenbasilisk, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "b1b9c05cfd8c87f8ee5241a9649ff4d0e47223edae60b472bb4db9d3f4384d4e",
+  "size": 1164181
+ }
+]

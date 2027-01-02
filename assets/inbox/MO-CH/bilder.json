@@ -1,0 +1,79 @@
+[
+ {
+  "file": "MO-CH_chimera_designs_0.jpg",
+  "code": "MO-CH",
+  "key": "chimera_designs/0",
+  "title": "Bogen mit 4 Designs, Bogen 1: 4 Designs",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "279ee841d05997de4426e818eb4f36e5b711125badd96bc3ce7fbb0a8ff83af6",
+  "size": 657903
+ },
+ {
+  "file": "MO-CH1.1_lion_chimera_base_0.jpg",
+  "code": "MO-CH1.1",
+  "key": "lion_chimera_base/0",
+  "title": "Löwenchimäre, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "88ce196a27a9ade339fee84090df5cd0abbdf72f6a0f2d55bcc91259da17ce9f",
+  "size": 665911
+ },
+ {
+  "file": "MO-CH1.2_lion_chimera_base_1.jpg",
+  "code": "MO-CH1.2",
+  "key": "lion_chimera_base/1",
+  "title": "Löwenchimäre, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "8593bdc3dac4ac7bb12c4f37a7a35a0c6c7fcfde117e681d7fa87aa42e4e9969",
+  "size": 1038586
+ },
+ {
+  "file": "MO-CH1.3_lion_chimera_base_2.jpg",
+  "code": "MO-CH1.3",
+  "key": "lion_chimera_base/2",
+  "title": "Löwenchimäre, Normal, Skills",
+  "note": "Select for sprites with the secondary goat head. Some sprites might miss them",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "13a97751fe0c156d2ab9ba0b2b2e5a93af1de520a480ae4409b344a65b7b4f9d",
+  "size": 1132812
+ },
+ {
+  "file": "MO-CH3.1_tower_chimera_base_0.jpg",
+  "code": "MO-CH3.1",
+  "key": "tower_chimera_base/0",
+  "title": "Turmchimäre, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "63a1c3d2de43d2bd140b166c0b658956ba4998af77bc2f46472b754989123dc6",
+  "size": 692845
+ },
+ {
+  "file": "MO-CH3.2_tower_chimera_base_1.jpg",
+  "code": "MO-CH3.2",
+  "key": "tower_chimera_base/1",
+  "title": "Turmchimäre, Normal, Grundbewegungen",
+  "note": "Some sprites switched their hands and or lack the shield or other assests",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "41266a98707e0206638110d269ba7a924e24bcfa1d080eb7f5c2a9e3b3d2d862",
+  "size": 1097608
+ },
+ {
+  "file": "MO-CH3.3_tower_chimera_base_2.jpg",
+  "code": "MO-CH3.3",
+  "key": "tower_chimera_base/2",
+  "title": "Turmchimäre, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "c3a15c9834df4888a25a1f5c4d96bebeb1b9be311081d7690ffdf8bcf1ea9caf",
+  "size": 1172684
+ }
+]

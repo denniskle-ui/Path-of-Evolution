@@ -11,6 +11,17 @@
   "size": 836563
  },
  {
+  "file": "MO-KN-2_bone_designs_1.jpg",
+  "code": "MO-KN-2",
+  "key": "bone_designs/1",
+  "title": "1. Designs: Knochenwächter, Bogen 2: weitere 4 Designs",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "3dc5b1345350e53bd29cc22c9b8a84d8a64da5e740aa4dc09cf60888472ce172",
+  "size": 606510
+ },
+ {
   "file": "MO-KN1.1_bone_soldier_base_0.jpg",
   "code": "MO-KN1.1",
   "key": "bone_soldier_base/0",
@@ -75,6 +86,72 @@
   "height": 2304,
   "sha256": "b648c1afcb38fea370fb3031ba8667060542b3ff58bbffa9089e45a402713096",
   "size": 1068936
+ },
+ {
+  "file": "MO-KN21.1_bone_own21_base_0.jpg",
+  "code": "MO-KN21.1",
+  "key": "bone_own21_base/0",
+  "title": "Knochenaxt, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "71e47168f9bab146fefc4cf7ec4a67f2924b2a733380a8cf6204a9fb17ae9471",
+  "size": 565176
+ },
+ {
+  "file": "MO-KN21.2_bone_own21_base_1.jpg",
+  "code": "MO-KN21.2",
+  "key": "bone_own21_base/1",
+  "title": "Knochenaxt, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "5ae7c3d79af1657b637196d10a674c052031f816e237894f7595425b084ffee2",
+  "size": 869093
+ },
+ {
+  "file": "MO-KN21.3_bone_own21_base_2.jpg",
+  "code": "MO-KN21.3",
+  "key": "bone_own21_base/2",
+  "title": "Knochenaxt, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "8c2a0ac901f223e5c0b9519a659e6171ec18cbfb5ffa317d6a9143a92c002718",
+  "size": 903513
+ },
+ {
+  "file": "MO-KN22.1_bone_own22_base_0.jpg",
+  "code": "MO-KN22.1",
+  "key": "bone_own22_base/0",
+  "title": "Knochenfahne, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "70ee1033eaa67eb52a352b59925e61762dbab26f167160f1761a7abc0ffc0b26",
+  "size": 437919
+ },
+ {
+  "file": "MO-KN23.1_bone_own23_base_0.jpg",
+  "code": "MO-KN23.1",
+  "key": "bone_own23_base/0",
+  "title": "Knochenschild, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "5823ccdb0ca5c845957455a073cde1c89d53d807281f9d9f96b4a17523329e3d",
+  "size": 583849
+ },
+ {
+  "file": "MO-KN24.1_bone_own24_base_0.jpg",
+  "code": "MO-KN24.1",
+  "key": "bone_own24_base/0",
+  "title": "Knochenhexer, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "52f0abdc369073dd5e03f6b44e0efe2e38e07cee8d34922855eae7a4b5b4a8b3",
+  "size": 600402
  },
  {
   "file": "MO-KN3.1_bone_priest_base_0.jpg",

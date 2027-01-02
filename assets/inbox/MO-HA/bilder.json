@@ -1,0 +1,112 @@
+[
+ {
+  "file": "MO-HA_harpy_designs_0.jpg",
+  "code": "MO-HA",
+  "key": "harpy_designs/0",
+  "title": "Bogen mit 4 Designs, Bogen 1: 4 Designs",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "c489ced0cb6f044104d64a015f904b52dc4f253eebf97ec718a4168f1f62570c",
+  "size": 833656
+ },
+ {
+  "file": "MO-HA1.1_cliff_harpy_base_0.jpg",
+  "code": "MO-HA1.1",
+  "key": "cliff_harpy_base/0",
+  "title": "Klippenharpyie, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "28da4d3b9071e0ec21920be09b81bd4d44858ffd29b17fe9998a24f5a4d97c59",
+  "size": 725793
+ },
+ {
+  "file": "MO-HA1.2_cliff_harpy_base_1.jpg",
+  "code": "MO-HA1.2",
+  "key": "cliff_harpy_base/1",
+  "title": "Klippenharpyie, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "b7504ce3b9967efba3723ebfa04b38ef3f829c16a820b79ce7cc996fa77ec573",
+  "size": 1060055
+ },
+ {
+  "file": "MO-HA1.3_cliff_harpy_base_2.jpg",
+  "code": "MO-HA1.3",
+  "key": "cliff_harpy_base/2",
+  "title": "Klippenharpyie, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "072d39b2bab9b2eddd4790126885370a017b0ef88ed85580d00588ab63490626",
+  "size": 1125739
+ },
+ {
+  "file": "MO-HA2.1_siren_harpy_base_0.jpg",
+  "code": "MO-HA2.1",
+  "key": "siren_harpy_base/0",
+  "title": "Sirene, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "819ccf27a29192b57d21a4ea19fba93e39e128fc909943797cf7677d58db7237",
+  "size": 735053
+ },
+ {
+  "file": "MO-HA2.2_siren_harpy_base_1.jpg",
+  "code": "MO-HA2.2",
+  "key": "siren_harpy_base/1",
+  "title": "Sirene, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "b1ab4890e42ec10f9b8513bb5580bf2eb45b6fa34d3b7274fc845d9f844c7498",
+  "size": 1067414
+ },
+ {
+  "file": "MO-HA2.3_siren_harpy_base_2.jpg",
+  "code": "MO-HA2.3",
+  "key": "siren_harpy_base/2",
+  "title": "Sirene, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "2be0cad7344eddfed059eb34e8e9b57945dab1704c26dd1c493d07e2c98888f0",
+  "size": 1173333
+ },
+ {
+  "file": "MO-HA4.1_spear_harpy_base_0.jpg",
+  "code": "MO-HA4.1",
+  "key": "spear_harpy_base/0",
+  "title": "Speerharpyie, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "4a01dfa958d75fd8f128b1976aa2485793b33469f9564ef6120531286048daa6",
+  "size": 714509
+ },
+ {
+  "file": "MO-HA4.2_spear_harpy_base_1.jpg",
+  "code": "MO-HA4.2",
+  "key": "spear_harpy_base/1",
+  "title": "Speerharpyie, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "85b745890a440322648af0f99187219fa725078cdf6e7a513792d1a24790ba3d",
+  "size": 1123836
+ },
+ {
+  "file": "MO-HA4.3_spear_harpy_base_2.jpg",
+  "code": "MO-HA4.3",
+  "key": "spear_harpy_base/2",
+  "title": "Speerharpyie, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "669a8185ab263cc31c3394f9ccb941d050c1e7fe03c47371d7ce425bf3dfa327",
+  "size": 1157741
+ }
+]

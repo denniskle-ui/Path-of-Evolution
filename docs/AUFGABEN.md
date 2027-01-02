@@ -237,23 +237,37 @@ Freigegeben. Alle Bilder liegen unverarbeitet unter `assets/inbox/`, ein Ordner 
 | D3 | Gluthöhlen | `assets/inbox/VU/` | 14 | wartet auf E1 bis E3 | Bilder-Agent |
 | D4 | Küste | `assets/inbox/ST/` | 14 | wartet auf E1 bis E3 | Bilder-Agent |
 | D5 | Truhe | `assets/inbox/UE/` | 1 | offen | Bilder-Agent |
-| D6 | Schleime | `assets/inbox/MO-SL/` | 17 | offen | Bilder-Agent |
+| D6 | Schleime | `assets/inbox/MO-SL/` | 18 | offen | Bilder-Agent |
 | D7 | Panzerkrabben | `assets/inbox/MO-KB/` | 21 | offen | Bilder-Agent |
 | D8 | Drachenartige | `assets/inbox/MO-DR/` | 19 | offen | Bilder-Agent |
 | D9 | Mimics | `assets/inbox/MO-MI/` | 7 | offen | Bilder-Agent |
 | D10 | Pilze | `assets/inbox/MO-PI/` | 17 | offen | Bilder-Agent |
-| D11 | Zonenbosse | `assets/inbox/BO/` | 18 | offen | Bilder-Agent |
-| D12 | Knochenwächter | `assets/inbox/MO-KN/` | 13 | offen | Bilder-Agent |
+| D11 | Zonenbosse | `assets/inbox/BO/` | 21 | offen | Bilder-Agent |
+| D12 | Knochenwächter | `assets/inbox/MO-KN/` | 20 | offen | Bilder-Agent |
 | D13 | Rankenwesen | `assets/inbox/MO-RA/` | 13 | offen | Bilder-Agent |
 | D14 | Schatten | `assets/inbox/MO-SC/` | 13 | offen | Bilder-Agent |
-| D15 | Steinwesen | `assets/inbox/MO-ST/` | 7 | offen | Bilder-Agent |
+| D15 | Steinwesen | `assets/inbox/MO-ST/` | 13 | offen | Bilder-Agent |
+| D16 | Wölfe | `assets/inbox/MO-WO/` | 8 | offen | Bilder-Agent |
+| D17 | Spinnen | `assets/inbox/MO-SP/` | 5 | offen | Bilder-Agent |
+| D18 | Krähen | `assets/inbox/MO-KR/` | 5 | offen | Bilder-Agent |
+| D19 | Molche | `assets/inbox/MO-LU/` | 13 | offen | Bilder-Agent |
+| D20 | Käfer | `assets/inbox/MO-KF/` | 4 | offen | Bilder-Agent |
+| D21 | Horntiere | `assets/inbox/MO-HT/` | 7 | offen | Bilder-Agent |
+| D22 | Harpien | `assets/inbox/MO-HA/` | 10 | offen | Bilder-Agent |
+| D23 | Hippogreife | `assets/inbox/MO-HG/` | 7 | offen | Bilder-Agent |
+| D24 | Chimären | `assets/inbox/MO-CH/` | 7 | offen | Bilder-Agent |
+| D25 | Dryaden | `assets/inbox/MO-DY/` | 4 | offen | Bilder-Agent |
+| D26 | Basilisken | `assets/inbox/MO-BL/` | 7 | offen | Bilder-Agent |
+| D27 | Sahuagin | `assets/inbox/MO-SA/` | 7 | offen | Bilder-Agent |
+| D28 | Mottenartige | `assets/inbox/MO-MT/` | 7 | offen | Bilder-Agent |
 
-- **Zuerst Truhe, Monster und Zonenbosse** (D5 bis D15). Die Gebiete D1 bis D4 warten auf E1 bis E3. Pro Paket ein PR.
+- **Zuerst Truhe, Monster und Zonenbosse** (D5 bis D28). Die Gebiete D1 bis D4 warten auf E1 bis E3. Pro Paket ein PR.
 - **Nach dem Einbau:** das Original mit `git mv` an seinen Platz verschieben und beim Eintrag in `bilder.json` `"moved": "<neuer Pfad>"` und `"imported": true` setzen. Das Prompt-Tool zeigt es dann als eingebaut.
 - **Gebiete:** Originale nach `assets/terrain/source/<gebiet>_<art>.jpg`. Der Name steht in `bilder.json` als Schlüssel, zum Beispiel `waterfall_grotto_plants/0`. Vorlage zum Zuschneiden: `tools/shaft_tiles.py` mit `data/areas/collapsed_shaft.json`.
 - **Monster:** Vorlage ist `tools/monster_import.py`. Jedes Monster hat Referenz, Grundbewegungen und Skills, dazu eigene Bilder als seltene Form und als Sub-Boss. Die Skill-Bogen kann das Spiel noch nicht abspielen (C3), sie werden vorerst nur abgelegt. Bogen mit vier Designs sind Entwürfe und kommen nicht ins Spiel.
 - **Prompt-Tool nachführen:** gelieferte Bogen in `tools/prompt_library.json` unter `sources` eintragen.
-- **Steinwesen:** geliefert sind der Designbogen, ST1 und ST4. Die Bilder zu ST2 und ST3 fehlen noch.
+- **Noch unvollständig:** Von Knochenfahne (KN22), Knochenschild (KN23) und Knochenhexer (KN24) gibt es erst die Referenz. Bei Wolf, Krähe und Spinne ist der Skill-Bogen neu, die Grundbewegungen sind schon im Spiel.
+- **Hinweise von Den:** Bei der Löwenchimäre (CH1.3) fehlt in manchen Posen der zweite Kopf (Ziege), nur Posen mit Ziegenkopf verwenden. Bei der Turmchimäre (CH3.2) sind in manchen Posen die Hände vertauscht oder der Schild fehlt, diese Posen auslassen.
 - **Umfang:** zuschneiden, ablegen und testen. Neue Gebiete, Werte und Beute erst nach Rückfrage freischalten.
 - Ist ein Bild unbrauchbar, im PR das Kürzel und den Grund nennen. Dann wird es neu erzeugt.
 

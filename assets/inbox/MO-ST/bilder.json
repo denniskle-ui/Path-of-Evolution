@@ -44,6 +44,72 @@
   "size": 942143
  },
  {
+  "file": "MO-ST2.1_crystal_guard_base_0.jpg",
+  "code": "MO-ST2.1",
+  "key": "crystal_guard_base/0",
+  "title": "Kristallwächter, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "f2f953b2e43fd13220088f48a7aed2bcc22251cb8762c2dae31ba767028cf183",
+  "size": 723308
+ },
+ {
+  "file": "MO-ST2.2_crystal_guard_base_1.jpg",
+  "code": "MO-ST2.2",
+  "key": "crystal_guard_base/1",
+  "title": "Kristallwächter, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "75c576a4e4d3858c596c6125d7b953d9d76a73bb77ac28de8a8038ad54d10e1a",
+  "size": 1129667
+ },
+ {
+  "file": "MO-ST2.3_crystal_guard_base_2.jpg",
+  "code": "MO-ST2.3",
+  "key": "crystal_guard_base/2",
+  "title": "Kristallwächter, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "55795fd9ea85a7d7e9d56a45a99a93950b3fa75fdeaccc9142fa3944c389f0b7",
+  "size": 1190027
+ },
+ {
+  "file": "MO-ST3.1_ice_golem_base_0.jpg",
+  "code": "MO-ST3.1",
+  "key": "ice_golem_base/0",
+  "title": "Eisbrocken, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "fe223fd4348e52a64a9e0f2cc4a3671db2e5fc5c27b23a9e3512ded72d8a1a81",
+  "size": 775251
+ },
+ {
+  "file": "MO-ST3.2_ice_golem_base_1.jpg",
+  "code": "MO-ST3.2",
+  "key": "ice_golem_base/1",
+  "title": "Eisbrocken, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "9f628070d3e5fc2c59b019a45f070fda37c3f27917017c5a48ed399f96d61b2b",
+  "size": 1154030
+ },
+ {
+  "file": "MO-ST3.3_ice_golem_base_2.jpg",
+  "code": "MO-ST3.3",
+  "key": "ice_golem_base/2",
+  "title": "Eisbrocken, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "90c6d996a82bc2a243c3fc4f12a5af6f7c3a3d39532d3250b8f60c5798c68d05",
+  "size": 1226825
+ },
+ {
   "file": "MO-ST4.1_pillar_guard_base_0.jpg",
   "code": "MO-ST4.1",
   "key": "pillar_guard_base/0",

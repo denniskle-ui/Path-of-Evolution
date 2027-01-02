@@ -1,0 +1,57 @@
+[
+ {
+  "file": "MO-SP_spider_designs_0.jpg",
+  "code": "MO-SP",
+  "key": "spider_designs/0",
+  "title": "Bogen mit 4 Designs, Bogen 1: 4 Designs",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "0865c7f6e54cad3db7626f13b600323b0acd8f20845708d482267c011ab7db06",
+  "size": 548731
+ },
+ {
+  "file": "MO-SP1.3_spider_base_2.jpg",
+  "code": "MO-SP1.3",
+  "key": "spider_base/2",
+  "title": "Spinne, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "4e1aa8dd41ab41008445be8992715ff297b1f2260577cf2a1aa9e9cba98d1f7d",
+  "size": 810385
+ },
+ {
+  "file": "MO-SP2.1_glow_spider_base_0.jpg",
+  "code": "MO-SP2.1",
+  "key": "glow_spider_base/0",
+  "title": "Leuchtspinne, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "7204cb2bd6469ce6cc6df742a040e4810311f861655d2ccf4dd1994397b4c923",
+  "size": 586592
+ },
+ {
+  "file": "MO-SP2.2_glow_spider_base_1.jpg",
+  "code": "MO-SP2.2",
+  "key": "glow_spider_base/1",
+  "title": "Leuchtspinne, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "ec30089e44111f5d5fd970499077d55dd5b21a688e8ff81a9d0565b7f668192e",
+  "size": 881913
+ },
+ {
+  "file": "MO-SP2.3_glow_spider_base_2.jpg",
+  "code": "MO-SP2.3",
+  "key": "glow_spider_base/2",
+  "title": "Leuchtspinne, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "6421f23e4a44fd01c3176bbba4c5ea0646b7c938dab84c3b64856e9fb9d4be54",
+  "size": 968665
+ }
+]

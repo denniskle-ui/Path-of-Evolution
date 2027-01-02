@@ -1,0 +1,46 @@
+[
+ {
+  "file": "MO-DY_dryad_designs_0.jpg",
+  "code": "MO-DY",
+  "key": "dryad_designs/0",
+  "title": "Bogen mit 4 Designs, Bogen 1: 4 Designs",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "c8f47860b9c9194cca571bedf9ba36f52c1ead8bbde18572a7344655a529502f",
+  "size": 884417
+ },
+ {
+  "file": "MO-DY1.1_birch_dryad_base_0.jpg",
+  "code": "MO-DY1.1",
+  "key": "birch_dryad_base/0",
+  "title": "Birkendryade, Normal, Referenz",
+  "note": "",
+  "width": 2688,
+  "height": 1512,
+  "sha256": "74e3f5767613c45481e86fe444fa4f5ad5c173834c0e6c9563b5736ce986e057",
+  "size": 619645
+ },
+ {
+  "file": "MO-DY1.2_birch_dryad_base_1.jpg",
+  "code": "MO-DY1.2",
+  "key": "birch_dryad_base/1",
+  "title": "Birkendryade, Normal, Grundbewegungen",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "ff715d2c48aba9ca5931d6093896abc9cbb7eb35f833ba3dbe08db1c7b3e16f3",
+  "size": 925612
+ },
+ {
+  "file": "MO-DY1.3_birch_dryad_base_2.jpg",
+  "code": "MO-DY1.3",
+  "key": "birch_dryad_base/2",
+  "title": "Birkendryade, Normal, Skills",
+  "note": "",
+  "width": 1728,
+  "height": 2304,
+  "sha256": "da970f2e5aa51d0870b4ed8f7054b88ca57a794e2db69b826e6fbb49256e75b8",
+  "size": 987776
+ }
+]
