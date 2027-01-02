@@ -6602,7 +6602,11 @@
      "charm_healer_herbs",
      "charm_library_tailor",
      "charm_workshop_tannery",
-     "house_floors"
+     "house_floors",
+     "house_stairs",
+     "house_entrances",
+     "house_dividers",
+     "house_guild_rooms"
     ],
     "desc": "a cozy medieval festival town: light plaster, dark timber, warm grey stone, red and golden cloth, warm torch light"
    },
@@ -8818,6 +8822,87 @@
        "assets/town/interior/tavern_3.png"
       ]
      }
+    }
+   },
+   {
+    "id": "house_stairs",
+    "kind": "objects",
+    "title": "Treppe zum Obergeschoss und Galerie",
+    "only": [
+     "interiors"
+    ],
+    "code": "TR",
+    "guide": "assets/terrain/source/guide_stairs.png",
+    "prompt": {
+     "what": "4 large separate BUILDING PARTS: staircases that climb a whole wall height to an upper floor, and the edge of that floor",
+     "grid": "2 columns x 2 rows",
+     "items": "\n- All three staircases go up in a straight line from the lower right to the upper left, 13 steps, 3 floor tiles wide, exactly as high as a full room wall (about two characters), as in the size guide. Their lower left side is closed down to the ground with timber beams and plaster, a handrail with turned posts runs along that side. The top step ends level with the upper floor.\n- Row 1: 1) simple staircase of plain worn planks without a carpet, 2) the same staircase with a dark red runner and golden edges.\n- Row 2: 3) the same staircase in its richest form: carved newel posts, red runner, small lanterns on the posts, flower garland on the handrail, 4) the edge of the upper floor alone: a thick timber beam, 4 floor tiles long, with a matching balustrade standing on it, seen as the top of an upper LEFT wall.",
+     "shape": "Every object stands alone on the plain background with a clear gap around it: NO floor under it, NO room around it, no shadow. Same timber, same plaster, same line thickness, same angle and the same scale as in Image 1. The three staircases have exactly the same size and outline."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_house_stairs.jpg"
+     ]
+    }
+   },
+   {
+    "id": "house_entrances",
+    "kind": "objects",
+    "title": "Eingangstüren der vier Häuser",
+    "only": [
+     "interiors"
+    ],
+    "code": "EG",
+    "prompt": {
+     "what": "8 separate ENTRANCE DOORS of four houses",
+     "grid": "4 columns x 2 rows",
+     "items": "\n- Every entrance is a strong timber door frame with two stone steps in front, 3 floor tiles wide, clearly higher than a character, seen from OUTSIDE in a wall that runs from the upper left to the lower right (the doorway faces the lower left). Only the frame, the door wings, the steps and the decoration, without the wall beside them.\n- Row 1 (open, both wings swung outward, through the doorway only the plain background is visible): 1) INN and adventurers guild: wide double door, small shingle canopy, two lanterns, hanging sign with a tankard and a sword, 2) LIBRARY: pointed arch of carved dark wood, blue curtain at the side, hanging sign with an open book, 3) CRAFT YARD: heavy door with iron bands and a horseshoe, hanging sign with an anvil and a hammer, 4) HERB HOUSE: light door with glass panes, climbing roses around the frame, hanging sign with a leaf.\n- Row 2: 5) to 8) the same four entrances in the same order with CLOSED doors.",
+     "shape": "Every object stands alone on the plain background with a clear gap around it: NO floor under it, NO room around it, no shadow. Same timber, same plaster, same line thickness, same angle and the same scale as in Image 1. The signs show pictures only, no writing. Each pair in a column has exactly the same size and outline."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_house_entrances.jpg"
+     ]
+    }
+   },
+   {
+    "id": "house_dividers",
+    "kind": "objects",
+    "title": "Raumteiler und breite Durchgänge",
+    "only": [
+     "interiors"
+    ],
+    "code": "RT",
+    "prompt": {
+     "what": "12 separate ROOM DIVIDERS that separate open areas inside one house without closing them off",
+     "grid": "4 columns x 3 rows",
+     "items": "\n- All pieces are seen as an upper LEFT wall (they run from the lower left to the upper right). Low pieces are hip-high and have a thick wooden rail on top. Passages are wide and clearly higher than a character, open below, only the plain background is visible through them.\n- Row 1 (inn): 1) low wall of brick and timber, 2 floor tiles long, 2) wide passage frame, 4 tiles long, carved timber beam on two posts with pulled back red curtains, 3) small passage frame, 2 tiles long, with a short curtain of wooden beads at the top, 4) serving hatch: low wall with a wooden counter top, mugs and a bread basket.\n- Row 2 (library and herb house): 5) low bookcase filled with books as a divider, 2 tiles long, 6) wide passage frame of dark carved wood, 4 tiles long, with a round star ornament in the middle, 7) glass wall of a winter garden, full wall height, 2 tiles long, white timber bars, 8) wide glass passage of the winter garden, 4 tiles long, overgrown with ivy and flowers.\n- Row 3 (craft yard): 9) low wall of grey stone with an iron-bound rail, 2 tiles long, 10) very wide passage frame of heavy beams, 5 tiles long, with iron brackets and a chain hoist, 11) low tool rack with hanging hammers and tongs as a divider, 2 tiles long, 12) round stone pillar with a lantern, full wall height.",
+     "shape": "Every object stands alone on the plain background with a clear gap around it: NO floor under it, NO room around it, no shadow. Same timber, same plaster, same line thickness, same angle and the same scale as in Image 1."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_house_dividers.jpg"
+     ]
+    }
+   },
+   {
+    "id": "house_guild_rooms",
+    "kind": "objects",
+    "title": "Große Gilde, Schlafräume und Tische",
+    "only": [
+     "interiors"
+    ],
+    "code": "SG",
+    "prompt": {
+     "what": "16 separate pieces of FURNITURE for a large adventurers guild, its bedrooms and its tavern",
+     "grid": "4 columns x 4 rows",
+     "items": "\n- Rows 1 and 2 (GUILD HALL): 1) very wide mission board on two posts, full of pinned notes, 2) tall narrow board for urgent missions, dark red frame, few big notes, 3) board with a painted map of a region and colored pins, 4) round pillar board with notes on all sides, 5) long table with two benches, maps and mugs on it, 6) round table with four chairs, playing cards and coins, 7) travel gear: backpacks, rolled blankets and a rope in a pile, 8) equipment rack with cloaks, shields and a helmet.\n- Row 3 (BEDROOMS): 9) single bed with a blue quilt, 10) single bed with a green quilt, 11) single bed with a red quilt and a folded blanket, 12) washstand with bowl, jug and towel. The three beds have exactly the same size and run from the lower left (foot) to the upper right (head), like the beds of a healer.\n- Row 4 (TAVERN): 13) long table with two benches, laid with roast, bread and mugs, 14) round table with four chairs, plates and candles, 15) two barrels as standing tables with mugs on them, 16) bench with a high back and a small table.",
+     "shape": "Every object stands alone on the plain background with a clear gap around it: NO floor under it, NO room around it, no shadow. Same timber, same plaster, same line thickness, same angle and the same scale as in Image 1. Notes and maps are only hinted at, no readable writing."
+    },
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/town_house_guild_rooms.jpg"
+     ]
     }
    }
   ]
