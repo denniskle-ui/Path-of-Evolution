@@ -6611,7 +6611,8 @@
      "people_inn",
      "people_crafts",
      "people_market",
-     "people_guests"
+     "people_guests",
+     "people_helpers"
     ],
     "desc": "a cozy medieval festival town: light plaster, dark timber, warm grey stone, red and golden cloth, warm torch light"
    },
@@ -8973,6 +8974,28 @@
      "grid": "4 columns x 4 rows",
      "items": "\n- Columns: 1) standing relaxed, body turned to the lower right, face visible, 2) and 3) two frames of a small working motion at the same spot, feet unchanged, 4) the same person as a large portrait: head and shoulders, turned slightly to the lower right, friendly look.\n- Row 1, SHOPKEEPER (first person in Image 1): red merchant coat with fur collar, coin purse. Motion: weighing a coin in the hand.\n- Row 2, TAILOR (second person): elegant dark vest, measuring tape around the neck, pin cushion at the wrist. Motion: pulling a needle with thread.\n- Row 3, TANNER (third person): brown leather apron, rolled up sleeves. Motion: rubbing a small piece of leather with a cloth.\n- Row 4, STABLE KEEPER (fourth person): straw hat, checked shirt, rubber boots. Motion: shaking a small feed bucket.",
      "ref": "keep face, hair, skin, ears, horns, tail and body shape of each person, so that they stay recognizable. Their clothes change: everyone gets the clothes described in CONTENT.",
+     "shape": "The same person has the same look, clothes and colors in all cells of the row."
+    }
+   },
+   {
+    "id": "people_helpers",
+    "kind": "people",
+    "title": "Koch und weitere Helfer in den Häusern",
+    "only": [
+     "interiors"
+    ],
+    "code": "PE",
+    "guide": "assets/terrain/source/guide_people_helpers.png",
+    "sources": {
+     "interiors": [
+      "assets/terrain/source/people_helpers.jpg"
+     ]
+    },
+    "prompt": {
+     "what": "4 helpers who work in the houses of a town",
+     "grid": "4 columns x 4 rows",
+     "items": "\n- Columns: 1) standing relaxed, body turned to the lower right, face visible, 2) and 3) two frames of a small working motion at the same spot, feet unchanged, 4) the same person as a large portrait: head and shoulders, turned slightly to the lower right, friendly look.\n- Row 1, COOK (first person in Image 1): tall white chef's hat, white cook's jacket, red neckerchief, white apron. Motion: stirring with a wooden spoon in a small copper pot held in the other arm, the spoon moves from the left to the right side of the pot.\n- Row 2, GARDENER (second person): green leafy hair, brown shoulder cape, earthy gardening apron. Motion: watering with a small tin watering can, upright in the first frame, tilted with a few drops in the second.\n- Row 3, SMITH'S APPRENTICE (third person): brown leather apron, thick gloves. Motion: rubbing a flat piece of iron with a cloth, the cloth moves along the iron.\n- Row 4, GEM CUTTER (fourth person): white hair, teal waistcoat, red sleeves, magnifying lens over one eye. Motion: holding a blue gem up to the lens, then turning it so that it sparkles.",
+     "ref": "keep face, hair, skin, ears, horns, tail and body shape of each person, so that they stay recognizable. Keep their clothes too, with the additions described in CONTENT.",
      "shape": "The same person has the same look, clothes and colors in all cells of the row."
     }
    },
